@@ -25,6 +25,10 @@ export async function openStage(label, now = () => new Date("2026-12-23T12:00:00
       const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: "en-GB", reducedMotion: "reduce", ...options });
       const page = await context.newPage(), errors = [];
       page.setDefaultTimeout(10_000);
+      const trail = []; // what the server answered, so that a failed run on another machine explains itself
+      page.on("requestfailed", (r) => trail.push(`${r.method()} ${r.url()} ${r.failure()?.errorText}`));
+      page.on("response", (r) => { if (r.url().includes("/v1/")) trail.push(`${r.request().method()} ${r.url().split("/v1/")[1]} ${r.status()}`); });
+      page.trail = trail;
       page.on("pageerror", (e) => errors.push(String(e)));
       page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
       await page.goto(url);
@@ -45,6 +49,7 @@ export async function signUp(page, { email, country, name = "Sample Person", onC
 export async function addPage(page, file) {
   await go(page, "documents", "#add");
   await page.setInputFiles("#file", sample(file));
-  await page.waitForFunction((name) => document.querySelector(".trace") && document.querySelector(".paper figcaption")?.textContent === name, file);
+  await page.waitForFunction((name) => document.querySelector(".trace") && document.querySelector(".paper figcaption")?.textContent === name, file)
+    .catch(async () => { throw new Error(`${file} did not open. At ${page.url()}: ${(await page.textContent("main")).replace(/\s+/g, " ").slice(150, 600)}\n${page.trail.slice(-12).join("\n")}`); });
 }
 export const go = async (page, view, ready) => { await page.click(`#n-${view}`); await page.waitForSelector(ready); };
