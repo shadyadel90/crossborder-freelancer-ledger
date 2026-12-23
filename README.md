@@ -1,0 +1,75 @@
+# Crossborder freelancer ledger
+
+A ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Demo rule packs cover Egypt, the UK and the US.
+
+> Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
+
+Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. This is a portfolio project. It has never been deployed and has no users.
+
+## Run it
+
+You need Node 22.18 or later. The database tests need PostgreSQL 16 on the machine. The evals need `tesseract` with English and Arabic, and building the demo also needs `pdftoppm` and ImageMagick.
+
+```sh
+npm ci
+npm test              # engine, gateway, uploads, reminders, wording, demo state
+npm run demo:build && npm run demo    # http://127.0.0.1:4173
+npm run evals         # writes evals/reports/
+
+npm run db:local      # a throwaway PostgreSQL on port 54329
+npm run test:db       # row security and API tests
+npm run api           # local server, prints three synthetic accounts
+```
+
+No key is needed. To use real models, copy `.env.example` to `.env`, fill it in, and start commands with `node --env-file=.env`.
+
+## What was measured
+
+Measured on 23 December 2026, on one Linux machine. Run the commands above to repeat them.
+
+| What | Result | Measured on |
+|---|---|---|
+| Unit tests | 84 of 84 pass | Node 22 |
+| Database and API tests | 50 of 50 pass | PostgreSQL 16, a real server, through two unprivileged roles |
+| Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
+| Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
+| Development documents read fully right | 16 of 17 | **The offline mock, not a language model** |
+| Demo walk-through | Passes for all three countries | Headless Chromium |
+
+The offline mock is a small rule-based program behind the same interface as a real model. Its scores say nothing about how a model would do. The blind documents were written by a separate AI agent that was told not to open the reader's code, and the reader was not changed to fit them. Two later changes were prompted by development documents: Arabic text order in PDFs, and how a description is chosen. The blind score was the same before and after.
+
+## What is real, and what is not
+
+| Part | State |
+|---|---|
+| Money, FX, set-aside, calendar, ledger rules | Built and tested |
+| PostgreSQL schema, row security, person-only locking | Built and tested on a real PostgreSQL |
+| HTTP API | Built and tested. Runs locally only |
+| Gateway: schema check, one repair, failover, limits, cost | Built and tested |
+| Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
+| Costs shown | **Simulated**, from invented prices |
+| Reminder sending | Logic built and tested. **The channels are test doubles**, nothing is sent |
+| Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |
+| Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
+| iOS capture | Written, **not compiled** |
+| StoreKit | **Stub.** No product, no price, no billing |
+| Exchange rates | **Samples**, marked as such on every entry |
+| Tax rates | **Illustrative**, not official |
+
+## Where things are
+
+```
+packages/domain   Money, FX, rule packs, set-aside, calendar, ledger. No imports from outside itself.
+packages/ai       Gateway, schema, instruction scan, provider adapters, offline mock.
+packages/db       Migrations, row security, scoped transactions.
+packages/files    Upload checks, text extraction, region paths.
+packages/notify   Reminder failover, spending cap, code limits.
+packages/i18n     English and right-to-left Arabic.
+apps/api          The server.
+apps/demo         The demo page. It bundles packages/domain and packages/ai as they are.
+evals             Documents, truth, scoring, rules that must hold, reports.
+mobile/ios        Offline receipt capture.
+docs              Design, tax sources, competitors.
+```
+
+Read next: [design](docs/design.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [latest eval report](evals/reports/mock-latest.md).

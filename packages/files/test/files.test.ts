@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
+import { paintedToReading } from "../src/to-text.ts";
 import { LIMITS, REGION_OF, RESIDENCY, deleteAfter, inspect, sniff, storageKey } from "../src/index.ts";
 
 const bytes = (...b: number[]) => new Uint8Array(b);
@@ -27,3 +28,8 @@ test("each country's files stay under its region", () => {
   assert.equal(new Set(Object.values(RESIDENCY).flatMap((r) => Object.values(r))).size, 9);
 });
 test("retention date is fixed at upload", () => assert.equal(deleteAfter("2026-12-23"), "2032-12-31"));
+test("Arabic painted backwards is put in reading order, numbers intact", () => {
+  assert.equal(paintedToReading("50.21 \uFEB2\uFEB4\uFEB3", "ltr"), "\uFEB3\uFEB4\uFEB2 50.21");
+  assert.equal(paintedToReading("plain 12.50", "ltr"), "plain 12.50");
+  assert.equal(paintedToReading("\uFEB3\uFEB2", "rtl"), "\uFEB3\uFEB2");
+});

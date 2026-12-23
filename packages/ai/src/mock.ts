@@ -212,10 +212,10 @@ function readReceipt(lines: string[], country: CountryCode, ask: (q: string) => 
   return [{ date: dates[0]?.iso ?? null, description: titleOf(lines) ?? "Receipt", direction: "out", amount: pick.n.value, currency, sourceLine: pick.i }];
 }
 
-/** The first line that reads like a name. */
+/** The first line that reads like a name: no date, no label, amounts cut off. */
 function titleOf(lines: string[]): string | null {
-  return lines.map((l) => l.replace(/[|*_#=~-]+/g, " ").replace(/\s+/g, " ").trim())
-    .find((l) => (l.match(/[A-Za-z\u0621-\u064A]/g) ?? []).length >= 4 && !/synthetic|sample|عينة|نموذج|receipt|statement|كشف|إيصال/i.test(l)) ?? null;
+  return lines.filter((l) => !dateIn(l, "dmy")).map((l) => l.replace(/\s[\d.,]+\s*$/, "").replace(/[|*_#=~-]+/g, " ").replace(/\s+/g, " ").trim())
+    .find((l) => (l.match(/[A-Za-z\u0621-\u064A]/g) ?? []).length >= 4 && !/synthetic|sample|عينة|نموذج|receipt|statement|كشف|إيصال|\bdate\b|التاريخ|total|الإجمالي/i.test(l)) ?? null;
 }
 
 export class MockProvider implements Provider {

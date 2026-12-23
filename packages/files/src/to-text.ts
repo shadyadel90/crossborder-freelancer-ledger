@@ -6,6 +6,16 @@ import { promisify } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { MediaType } from "./index.ts";
 
+/**
+ * Arabic drawn with ready-shaped glyphs can come back in the order it is painted, last letter
+ * first. The library fixes this only when it sees enough plain Arabic letters, so finish the job:
+ * turn the run around and put its numbers and Latin words back the right way.
+ */
+export function paintedToReading(text: string, direction: string): string {
+  if (direction === "rtl" || !/[\uFB50-\uFDFF\uFE70-\uFEFC]/.test(text)) return text;
+  return [...text].reverse().join("").replace(/[0-9\u0660-\u0669A-Za-z][0-9\u0660-\u0669A-Za-z.,\u066B\u066C/:-]*/g, (run) => [...run].reverse().join(""));
+}
+
 /** Rebuilds printed lines from positioned text. Right-to-left lines are read from the right. */
 export async function pdfToText(bytes: Uint8Array): Promise<string> {
   const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0, isEvalSupported: false } as never);
@@ -20,12 +30,12 @@ export async function pdfToText(bytes: Uint8Array): Promise<string> {
       const x = item.transform[4] as number, y = item.transform[5] as number;
       let row = rows.find((r) => Math.abs(r.y - y) < 4);
       if (!row) rows.push(row = { y, parts: [] });
-      row.parts.push({ x, w: item.width, s: item.str });
+      row.parts.push({ x, w: item.width, s: paintedToReading(item.str, item.dir) });
     }
     rows.sort((a, b) => b.y - a.y);
     for (const row of rows) {
       const joined = row.parts.map((q) => q.s).join("");
-      const rtl = (joined.match(/[\u0600-\u06FF]/g) ?? []).length > (joined.match(/[A-Za-z]/g) ?? []).length;
+      const rtl = (joined.match(/[\u0600-\u06FF\uFB50-\uFEFC]/g) ?? []).length > (joined.match(/[A-Za-z]/g) ?? []).length;
       row.parts.sort((a, b) => (rtl ? b.x - a.x : a.x - b.x));
       let line = "", edge: number | null = null;
       for (const part of row.parts) {
