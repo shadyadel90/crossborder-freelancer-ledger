@@ -16,6 +16,7 @@ public final class Workspace {
 
     @ObservationIgnored private let api: LedgerAPI
     @ObservationIgnored private let now: @Sendable () -> Date
+    @ObservationIgnored private var openPage: PageStore?
 
     public init(me: Me, api: LedgerAPI, outbox: any OutboxStore, now: @escaping @Sendable () -> Date = { Date() }) {
         (self.me, self.api, self.now) = (me, api, now)
@@ -30,8 +31,13 @@ public final class Workspace {
 
     public var canChange: Bool { me.role == .owner }
 
+    /// The page that is open, or a new one. A line and its page share it, so locking the line shows on
+    /// the page. Only the last one is kept, because its pictures take memory.
     public func page(_ id: String) -> PageStore {
-        PageStore(id: id, api: api) { [weak self] in await self?.pagesChanged() }
+        if let openPage, openPage.id == id { return openPage }
+        let page = PageStore(id: id, api: api) { [weak self] in await self?.pagesChanged() }
+        openPage = page
+        return page
     }
 
     public func editor(line: Int, of reading: Reading) -> LineEditor? {
@@ -100,7 +106,8 @@ public final class Workspace {
         async let pages: Void = pagesChanged()
         async let ledger: Void = entries.load()
         async let aside: Void = setAside.load()
-        _ = await (pages, ledger, aside)
+        async let page: Void? = openPage?.detail.load()
+        _ = await (pages, ledger, aside, page)
     }
 }
 

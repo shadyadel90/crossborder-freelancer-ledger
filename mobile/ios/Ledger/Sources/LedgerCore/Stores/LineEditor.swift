@@ -36,6 +36,11 @@ public final class LineEditor {
     public var rateDay: Day?
     public var reason = ""
 
+    public var shownRateDay: Day? {
+        get { rateDay ?? date }
+        set { rateDay = newValue }
+    }
+
     public private(set) var phase = Phase.editing
     public private(set) var isBusy = false
     public private(set) var problem: Problem?
@@ -111,7 +116,7 @@ public final class LineEditor {
     /// With no rate typed the server says that one is needed, in the same way as for the other fields.
     private func writtenRate() -> Rate? {
         let typed = Typed.number(rate)
-        guard !typed.isEmpty, let day = rateDay ?? date else { return nil }
+        guard !typed.isEmpty, let day = shownRateDay else { return nil }
         return Rate(rate: typed, source: Typed.text(rateSource), asOf: day.text, reason: writtenReason)
     }
 

@@ -161,3 +161,15 @@ public final class AppModel {
         phase = .signedOut
     }
 }
+
+#if canImport(Security)
+extension AppModel {
+    /// The app as it runs on a phone. Tests put their own parts in instead.
+    public static func live(server: URL) -> AppModel {
+        let outbox = URL.applicationSupportDirectory.appending(path: "Outbox", directoryHint: .isDirectory)
+        return AppModel(
+            transport: URLSessionTransport(base: server), vault: KeychainVault(), settings: UserDefaultsSettings(),
+            systemLanguages: Locale.preferredLanguages, outbox: { FileOutboxStore(root: outbox, account: $0) })
+    }
+}
+#endif

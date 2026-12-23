@@ -50,6 +50,9 @@ public protocol OutboxStore: Sendable {
     func removeAll() async throws
 }
 
+/// The server's limit for one file.
+public let uploadLimit = 10 * 1024 * 1024
+
 /// The kinds of file the server takes, told from their first bytes.
 public enum FileKind: String, Sendable {
     case jpg, png, pdf

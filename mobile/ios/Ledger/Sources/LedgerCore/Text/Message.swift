@@ -56,7 +56,6 @@ public enum Message: String, CaseIterable, Sendable {
     case kindCsv = "kind.csv"
     case kindPdf = "kind.pdf"
     case kindPhoto = "kind.photo"
-    case docsAdd = "docs.add"
     case docsCamera = "docs.camera"
     case docsLibrary = "docs.library"
     case docsFiles = "docs.files"
@@ -122,19 +121,14 @@ public enum Message: String, CaseIterable, Sendable {
     case traceTitle = "trace.title"
     case traceMock = "trace.mock"
     case traceRaw = "trace.raw"
+    case traceAgain = "trace.again"
     case traceInjection = "trace.injection"
-    case traceInjectionOk = "trace.injection.ok"
     case traceCache = "trace.cache"
     case traceProvider = "trace.provider"
     case traceValidation = "trace.validation"
-    case traceValidationOk = "trace.validation.ok"
     case traceRepair = "trace.repair"
-    case traceRepairOk = "trace.repair.ok"
-    case traceRepairFail = "trace.repair.fail"
     case traceGrounding = "trace.grounding"
-    case traceGroundingOk = "trace.grounding.ok"
     case traceQuota = "trace.quota"
-    case traceQuotaFail = "trace.quota.fail"
     case traceCost = "trace.cost"
     case traceHuman = "trace.human"
     case traceHumanBody = "trace.human.body"
@@ -142,7 +136,6 @@ public enum Message: String, CaseIterable, Sendable {
     case traceOk = "trace.ok"
     case traceWarn = "trace.warn"
     case traceFail = "trace.fail"
-    case setTitle = "set.title"
     case setSub = "set.sub"
     case setRates = "set.rates"
     case setReceipts = "set.receipts"
@@ -213,7 +206,6 @@ public enum Message: String, CaseIterable, Sendable {
     case overWaitOther = "over.wait.other"
     case overNone = "over.none"
     case overSub = "over.sub"
-    case overWaiting = "over.waiting"
     case overUnread = "over.unread"
     case overUnreadable = "over.unreadable"
     case overNowait = "over.nowait"
@@ -393,8 +385,6 @@ public enum Message: String, CaseIterable, Sendable {
             "ملف PDF")
         case .kindPhoto: ("Photo",
             "صورة")
-        case .docsAdd: ("Add a page",
-            "إضافة صفحة")
         case .docsCamera: ("Take a photo",
             "التقاط صورة")
         case .docsLibrary: ("Choose from photos",
@@ -525,32 +515,22 @@ public enum Message: String, CaseIterable, Sendable {
             "قارئ بديل دون اتصال، لم يُستدعَ أي نموذج")
         case .traceRaw: ("Raw text",
             "النص الخام")
+        case .traceAgain: ("Read again",
+            "إعادة القراءة")
         case .traceInjection: ("Orders hidden in the page",
             "أوامر مخفية في الصفحة")
-        case .traceInjectionOk: ("None of the known patterns",
-            "لا شيء من الأنماط المعروفة")
         case .traceCache: ("Seen before",
             "قراءة سابقة")
         case .traceProvider: ("Reader reply",
             "رد القارئ")
         case .traceValidation: ("Shape check",
             "فحص الشكل")
-        case .traceValidationOk: ("Fits the schema",
-            "مطابق للبنية المطلوبة")
         case .traceRepair: ("One repair",
             "إصلاح واحد")
-        case .traceRepairOk: ("Corrected on the only retry allowed",
-            "صُحِّح في المحاولة الوحيدة المسموحة")
-        case .traceRepairFail: ("Still wrong, so nothing is proposed",
-            "ما زال خاطئًا، فلا يوجد اقتراح")
         case .traceGrounding: ("Match with the page",
             "المطابقة مع الصفحة")
-        case .traceGroundingOk: ("Every amount is printed where the reader says",
-            "كل مبلغ مطبوع في الموضع الذي ذكره القارئ")
         case .traceQuota: ("Daily limit",
             "الحد اليومي")
-        case .traceQuotaFail: ("Reached, no call made",
-            "بلغ نهايته، دون أي استدعاء")
         case .traceCost: ("Cost",
             "التكلفة")
         case .traceHuman: ("Your confirmation",
@@ -565,8 +545,6 @@ public enum Message: String, CaseIterable, Sendable {
             "يحتاج انتباهًا")
         case .traceFail: ("Failed",
             "لم ينجح")
-        case .setTitle: ("Set aside {amount}",
-            "المبلغ المُجنَّب {amount}")
         case .setSub: ("Tax year {year}, from {n} locked entries",
             "السنة الضريبية {year}، القيود المقفلة {n}")
         case .setRates: ("Illustrative rates, not the official ones",
@@ -707,8 +685,6 @@ public enum Message: String, CaseIterable, Sendable {
             "لا شيء بانتظار المراجعة")
         case .overSub: ("Tax year {year}. The figures count locked entries only.",
             "السنة الضريبية {year}. الأرقام من القيود المقفلة فقط.")
-        case .overWaiting: ("Waiting for you",
-            "بانتظار المراجعة")
         case .overUnread: ("Files not read yet: {n}",
             "ملفات لم تُقرأ بعد: {n}")
         case .overUnreadable: ("Nothing readable in {n} files",

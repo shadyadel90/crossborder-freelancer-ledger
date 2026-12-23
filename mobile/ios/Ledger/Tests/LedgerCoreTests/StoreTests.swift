@@ -143,6 +143,27 @@ private func app(_ server: FakeServer, _ vault: any SessionVault, settings: Memo
         #expect(workspace.documents.items?.count == 3)
     }
 
+    @Test func lockingALineShowsOnItsPageAndInTheLedger() async throws {
+        let server = FakeServer(), document = "GET /v1/documents/c692e981"
+        await server.on(document) { _ in HTTPResponse(status: 200, body: try fixture("document")) }
+        await server.on("GET /v1/documents/c692e981/page") { _ in reply(200, "a,b", headers: ["content-type": "text/plain"]) }
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on("POST /v1/extractions/79d63fec-9a0a-4988-b3f3-8aca09fde741/lines/1/lock") { _ in HTTPResponse(status: 201, body: try fixture("locked")) }
+        await server.on("GET /v1/entries") { _ in HTTPResponse(status: 200, body: try fixture("entries")) }
+        let model = app(server, MemoryVault(stored(me: owner)))
+        await model.start()
+        let workspace = try #require(model.workspace), page = workspace.page("c692e981")
+        await page.load()
+        #expect(page.content == .text("a,b"))
+        #expect(!page.canRead)
+        let editor = try #require(workspace.editor(line: 1, of: try #require(page.detail.value?.reading)))
+        #expect(editor.amount == "4.80" && editor.direction == .out)
+        await editor.confirm()
+        await editor.lock()
+        #expect(await server.sent(document).count == 2)
+        #expect(workspace.entries.items?.count == 3)
+    }
+
     @Test func aViewerChecksAnEntryAndCannotChangeIt() async throws {
         let server = FakeServer(), viewer = Me(email: "v@example.test", name: "Omar Example", role: .viewer, country: .GB, region: "eu-central", homeCurrency: "GBP")
         await server.on("GET /v1/entries") { _ in HTTPResponse(status: 200, body: try fixture("entries")) }

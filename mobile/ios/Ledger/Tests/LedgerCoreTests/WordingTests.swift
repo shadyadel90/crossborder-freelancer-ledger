@@ -27,7 +27,8 @@ private func placeholders(_ text: String) -> Set<String> { Set(text.matches(of: 
         for message in Message.allCases {
             let (en, ar) = message.words
             #expect(!en.isEmpty && !ar.isEmpty, "\(message)")
-            #expect(placeholders(en) == placeholders(ar), "\(message)")
+            // Arabic has words for one day and two days, and writes no number there.
+            if message != .calDaysOne, message != .calDaysTwo { #expect(placeholders(en) == placeholders(ar), "\(message)") }
             #expect(!(en + ar).contains("\u{2014}"), "\(message) has an em dash")
             #expect(!ar.unicodeScalars.contains { (0x0660...0x0669).contains($0.value) }, "\(message) has Arabic digits")
         }

@@ -227,8 +227,8 @@ public struct LockedEntry: Codable, Equatable, Sendable {
     public let rate: String
 }
 
-public struct Entry: Codable, Equatable, Identifiable, Sendable {
-    public struct Exchange: Codable, Equatable, Sendable {
+public struct Entry: Codable, Hashable, Identifiable, Sendable {
+    public struct Exchange: Codable, Hashable, Sendable {
         public let rate: String
         public let source: String
         public let isSample: Bool
@@ -238,7 +238,7 @@ public struct Entry: Codable, Equatable, Identifiable, Sendable {
     }
 
     /// What an accountant left on an entry. It changes nothing in the ledger.
-    public struct Check: Codable, Equatable, Sendable {
+    public struct Check: Codable, Hashable, Sendable {
         public enum State: String, Codable, CaseIterable, Sendable {
             case checked, question
             public var name: Message { self == .checked ? .checkChecked : .checkQuestion }
