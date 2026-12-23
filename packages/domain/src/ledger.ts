@@ -59,11 +59,11 @@ function requireHuman(actor: Actor, act: string): string {
 
 /** Turns checked strings into money. Any missing or malformed field stops here. */
 export function confirmFields(
-  actor: Actor, proposed: ProposedFields, submitted: ProposedFields, meta: { id: string; at: string },
+  actor: Actor, proposed: ProposedFields, submitted: ProposedFields, meta: { id: string; at: string; today?: IsoDate },
 ): ConfirmedFields {
   const confirmedBy = requireHuman(actor, "confirm fields");
   if (!submitted.date || !isIsoDate(submitted.date)) throw new LedgerRefusal("BAD_DATE", "A real date is needed");
-  if (submitted.date > meta.at.slice(0, 10)) throw new LedgerRefusal("FUTURE_DATE", "The date is in the future");
+  if (submitted.date > (meta.today ?? meta.at.slice(0, 10))) throw new LedgerRefusal("FUTURE_DATE", "The date is in the future");
   if (submitted.direction !== "in" && submitted.direction !== "out") {
     throw new LedgerRefusal("BAD_DIRECTION", "Say whether the money came in or went out");
   }

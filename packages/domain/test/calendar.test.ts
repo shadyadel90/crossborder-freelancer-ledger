@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PACKS, deadlinesFor, isIsoDate, reminderTimes, taxYearOf, taxYearRange, upcomingDeadlines, zonedInstant } from "../src/index.ts";
+import { PACKS, deadlinesFor, isIsoDate, reminderTimes, taxYearOf, taxYearRange, todayIn, upcomingDeadlines, zonedInstant } from "../src/index.ts";
 
 const dates = (c: "EG" | "GB" | "US", y: number) => Object.fromEntries(deadlinesFor(PACKS[c], y).map((d) => [d.rule.id, d.date]));
 
@@ -47,4 +47,9 @@ test("upcoming list is sorted and starts today", () => {
 test("date check rejects days that do not exist", () => {
   assert.ok(isIsoDate("2028-02-29"));
   for (const bad of ["2027-02-29", "2026-13-01", "26-1-1", "2026-04-31"]) assert.ok(!isIsoDate(bad));
+});
+test("today is the date in the person's country, not in UTC", () => {
+  const justAfterMidnightInCairo = new Date("2026-12-22T22:30:00Z");
+  assert.equal(todayIn(PACKS.EG, justAfterMidnightInCairo), "2026-12-23");
+  assert.equal(todayIn(PACKS.US, justAfterMidnightInCairo), "2026-12-22");
 });
