@@ -246,10 +246,17 @@ test("the CSV carries the disclaimer, and a description cannot become a formula"
   assert.ok(!/(^|,)"?[=+@]/m.test(r.body.slice(1)));
 });
 test("the audit names the person and the reader", async () => {
-  const { events } = (await call("GET", "/v1/audit", "eg")).body;
-  assert.deepEqual(events.map((e: any) => [e.action, e.actor_kind, e.assisted_by]).reverse(), [
-    ["fields.confirmed", "human", "offline-mock"], ["entry.locked", "human", "offline-mock"], ["fields.confirmed", "human", null], ["entry.locked", "human", null],
-    ["fields.confirmed", "human", null], ["entry.corrected", "human", null]]);
+  const { events, next } = (await call("GET", "/v1/audit", "eg")).body, all = events.toReversed();
+  assert.equal(next, null);
+  const steps = all.filter((e: any) => /^(fields|entry)/.test(e.action));
+  assert.deepEqual(steps.map((e: any) => [e.action, e.by, e.assistedBy]), [
+    ["fields.confirmed", "Synthetic Person", "offline-mock"], ["entry.locked", "Synthetic Person", "offline-mock"], ["fields.confirmed", "Synthetic Person", null], ["entry.locked", "Synthetic Person", null],
+    ["fields.confirmed", "Synthetic Person", null], ["entry.corrected", "Synthetic Person", null]]);
+  assert.equal(steps.at(-1).detail.home[0], "90225.00", "a correction says what was there before");
+  assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: "eg-freelancer-demo 2026.12-demo.1" }], "the version of the rules is noted once");
+  assert.equal(all.filter((e: any) => e.action === "rate.kept").length, 1);
+  const check = (await call("GET", "/v1/audit/check", "viewer")).body;
+  assert.deepEqual([check.intact, check.events, check.last], [true, all.length, events[0].sha256]);
 });
 test("the daily limit is kept in the database and stops further calls", async () => {
   for (let i = 0; i < 24; i++) await call("POST", `/v1/documents/${(await upload("gb", "a.csv", Buffer.from(`Date,Description,Amount,Currency\n2026-01-0${(i % 9) + 1},limit ${i},5.00,GBP`))).body.documentId}/extract`, "gb");
