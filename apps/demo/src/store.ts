@@ -50,7 +50,10 @@ export class Workspace {
     return { id: this.id("fx"), base: fields.currency as never, quote: home, ...parseRate(rate), source: "SAMPLE", isSample: true, asOf, capturedAt };
   }
 
+  /** A page with a line in the ledger is not read again: its other lines would come back as new ones. */
+  isSettled(id: string): boolean { return this.readings.get(id)?.lines.some((l) => l.entry) ?? false; }
   async read(id: string, text: string): Promise<Reading> {
+    if (this.isSettled(id)) return this.readings.get(id)!;
     const result = await this.#gateway.extract(this.scope, text);
     this.spent += result.costMicroUsd;
     const reading: Reading = { result, text, lines: (result.extraction?.lines ?? []).map((l) => {
@@ -118,7 +121,7 @@ export class Workspace {
     }
     // A waiting line only leaves a mark. Its amount is not used, because nobody has confirmed it.
     for (const { line: { draft: d } } of this.waiting()) {
-      if (d.direction !== "in" || !d.date || !isIsoDate(d.date) || !d.currency || !isCurrency(d.currency) || taxYearOf(this.pack, d.date) !== this.taxYear) continue;
+      if (d.direction !== "in" || !d.date || !isIsoDate(d.date) || d.date > DEMO_TODAY || !d.currency || !isCurrency(d.currency) || taxYearOf(this.pack, d.date) !== this.taxYear) continue;
       row(d.currency).waiting[slot(d.date)]!++;
     }
     return { months, rows: [...rows.values()].sort((a, b) => (a.home.minor === b.home.minor ? a.currency.localeCompare(b.currency) : a.home.minor > b.home.minor ? -1 : 1)) };

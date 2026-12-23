@@ -14,7 +14,7 @@ const walk = async (c, inj, blankDoc) => {
   assert.match(await p.textContent(".notice"), DISCLAIMER);
   assert.equal(await T(".landing").count(), 0, "nothing lands before a person confirms");
   await p.click("#trial-confirm"); assert.equal(await T(".landing").count(), 1); await p.click("#trial-lock"); assert.equal(await T(".counter .stamp").count(), 2);
-  await p.click("#go-" + c); await p.waitForSelector(".board"); const country = await p.getAttribute("#c-" + c, "aria-pressed"); assert.equal(country, "true");
+  await p.click("#go-" + c); await p.waitForSelector(".board"); assert.equal(await p.evaluate(() => document.activeElement.tagName), "H1", "focus follows to the new view"); const country = await p.getAttribute("#c-" + c, "aria-pressed"); assert.equal(country, "true");
   const board = async () => ({ total: await p.textContent(".figure"), wait: await T(".todo-list li").count(), bars: await T(".col").count(), income: (await T(".cur-name").allTextContents()).join() });
   const b0 = await board(); assert.ok(b0.wait > 0);
   assert.match(await p.textContent(".notice"), DISCLAIMER);
@@ -29,9 +29,10 @@ const walk = async (c, inj, blankDoc) => {
   // The dashboard moves with the ledger: the waiting lines are gone and the figures changed.
   await p.click("#n-overview"); await p.waitForSelector(".board"); const b1 = await board();
   assert.equal(b1.wait, 0); assert.notEqual(b1.total, b0.total); if (c !== "US") assert.notEqual(b1.income, b0.income);
-  await T(".rates li button").first().click(); await p.waitForSelector(".entry details[open]"); await T(".entry details[open] summary").click();
+  await T(".rates li button").first().click(); await p.waitForSelector(".entry details[open]"); assert.equal(await p.evaluate(() => document.activeElement.tagName), "SUMMARY"); await T(".entry details[open] summary").click();
   // Back to the website after the country changed the language, which once broke it.
   await p.click("#brand"); await p.waitForSelector(".hero"); await p.goBack(); await p.waitForSelector(".entry"); await p.click("#n-documents"); await p.waitForSelector(".docs");
+  assert.equal(await T("#edit-text").count(), 0, "a page in the ledger is not read again");
   for (const [k, code] of [["unconfirmed","NOT_CONFIRMED"],["model","HUMAN_REQUIRED"],["duplicate","DUPLICATE"],["program","UNKNOWN_TYPE"]]) { await p.click("#b-" + k); assert.match(await p.textContent("#refused"), new RegExp(code)); }
   await p.click("#d-" + inj); await p.click("#read"); await p.waitForSelector(".trace");
   assert.ok(await T(".fields .alert").count(), "warned"); assert.ok(await T(".rawtext .flag").count());

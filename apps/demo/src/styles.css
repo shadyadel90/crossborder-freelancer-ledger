@@ -37,6 +37,7 @@ a { color: var(--carbon); text-underline-offset: 3px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; text-align: start; }
 :focus-visible { outline: 3px solid var(--carbon); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .soft { color: var(--soft); }
 .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -294,6 +295,7 @@ a.plainbtn { display: inline-flex; align-items: center; color: inherit; }
 .next li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px 16px; padding-block: 10px; }
 .next li + li { border-top: 1px solid var(--rule); }
 .next time { font-weight: 600; }
+.todo-list .alert { margin-block: 8px; font-size: 15px; }
 .next small { display: block; color: var(--soft); }
 .rates ul { margin-block: 4px; }
 .rates li button { display: grid; grid-template-columns: 124px minmax(0, 1fr) 84px minmax(0, 1.3fr) 18px; gap: 4px 12px; align-items: center; width: 100%; min-height: 48px; }

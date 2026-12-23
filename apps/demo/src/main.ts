@@ -176,7 +176,7 @@ function traceView(d: DemoDocument, r: Reading): string {
   const lines = r.text.replace("\uFEFF", "").split(/\r?\n/);
   const raw = `
     <ol class="rawtext" dir="ltr">${lines.map((l, i) => `<li class="${flagged.has(i) ? "flag" : ""}"><i>${i}</i><span dir="auto">${esc(l) || "&nbsp;"}</span></li>`).join("")}</ol>
-    ${state.editingText === null
+    ${ws().isSettled(d.id) ? `<p class="soft">${esc(t("docs.settled"))}</p>` : state.editingText === null
       ? `<button id="edit-text" class="quiet" data-act="edit-text">${esc(t("act.edit"))}</button>`
       : `<label for="raw">${esc(t("trace.edit"))}</label><textarea id="raw" dir="auto" rows="9" spellcheck="false">${esc(state.editingText)}</textarea><div class="acts"><button id="again" class="main" data-act="again">${esc(t("trace.again"))}</button><button id="restore" class="quiet" data-act="restore">${esc(t("trace.reset"))}</button></div>`}`;
   const n = { chars: r.text.length, lines: lines.length };
@@ -338,6 +338,7 @@ function evalsView(): string {
 /** The freelancer's home screen. Every figure comes from the same ledger the other screens use. */
 function overviewView(): string {
   const w = ws(), s = w.setAside(), wait = w.waiting(), home = w.pack.homeCurrency;
+  const illegible = [...w.readings.values()].filter((r) => !r.lines.length).length;
   const unread = DOCUMENTS[state.country].filter((d) => !w.readings.has(d.id)).length;
   const all = upcomingDeadlines(w.pack, DEMO_TODAY).slice(0, 3);
   const fx = [...w.ledger.effective].filter((e) => e.fx.source !== "IDENTITY").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
@@ -353,9 +354,10 @@ function overviewView(): string {
         const m = c ? amount(c.direction === "out" ? money(-c.amount.minor, c.amount.currency) : c.amount) : f.amount && f.currency ? copied(f.amount, f.currency, f.direction === "out") : `<span class="need">${esc(f.amount ? t("blank.currency") : t("over.blank"))}</span>`;
         return `<li><button id="w-${docId}-${index}" class="${c ? "ink" : "copy"}" data-act="open-doc" data-v="${docId}"><span>${data(f.description)}<small>${f.date && isIsoDate(f.date) ? day(f.date) : esc(t("blank.date"))}${state.lang === "ar" ? "،" : ","} ${esc(f.direction ? t(f.direction === "in" ? "field.in" : "field.out") : t("blank.direction"))}</small></span>${m}${icon("chevron-right", "chev flip")}</button></li>`;
       }).join("")}</ul>${wait.length > 4 ? `<p class="soft">${esc(t("over.more", { n: wait.length - 4 }))}</p>` : ""}` : `<p class="soft">${esc(t("over.nowait"))}</p>`}
+      ${illegible ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: illegible }))}</p>` : ""}
       ${unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: unread }))}</a>` : ""}</section>
     ${incomeView(w)}
-    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${all.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(days(left(d)))}${w.pack.country === "EG" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small></span></li>`).join("")}</ol>
+    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${all.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(days(left(d)))}${w.pack.country === "EG" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small><small>${note(d.rule.appliesWhen)}</small></span></li>`).join("")}</ol>
       <a class="aside-link" href="#calendar">${esc(t("over.dates.all"))}</a></section>
     <section class="rates"><h2>${esc(t("over.fx"))}</h2><p class="soft">${esc(t("over.fx.sub"))}</p>
       <ul>${fx.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><span class="n orig">${amount(e.direction === "out" ? money(-e.amount.minor, e.amount.currency) : e.amount)}</span><span class="n rate">${ltr(`x ${rateToString(e.fx)}`)}</span><strong class="n">${amount(e.direction === "out" ? money(-e.home.minor, home) : e.home)}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul>
@@ -369,7 +371,8 @@ function incomeView(w: Workspace): string {
   const top = rows.flatMap((r) => r.byMonth).reduce((m, x) => (x.minor > m ? x.minor : m), 0n);
   const short = (m: Money) => new Intl.NumberFormat(locale().tag, { notation: "compact", maximumFractionDigits: 1 }).format(Number(m.minor) / 10 ** exponentOf(m.currency));
   const name = (m: string) => esc(part(m, { month: "long", year: "numeric" }));
-  const used = months.map((m, i) => ({ m, i })).filter(({ i }) => rows.some((r) => r.byMonth[i]!.minor > 0n));
+  const used = months.map((m, i) => ({ m, i })).filter(({ i }) => rows.some((r) => r.byMonth[i]!.minor > 0n || r.waiting[i]));
+  const marks = rows.some((r) => r.waiting.some(Boolean));
   return `<section class="income"><h2>${esc(t("over.income"))}</h2><p class="soft">${t("over.income.sub", { currency: ltr(home) })}</p>
     <div class="rows">${rows.map((r) => {
       const best = r.byMonth.reduce((b, x, i) => (x.minor > r.byMonth[b]!.minor ? i : b), 0);
@@ -377,9 +380,9 @@ function incomeView(w: Workspace): string {
       <div class="months" aria-hidden="true">${r.byMonth.map((m, i) => `<div class="${m.minor > 0n || r.waiting[i] ? "on" : ""}">${r.waiting[i] ? `<i class="dot"></i>` : ""}${m.minor > 0n ? `${i === best ? `<em>${data(short(m))}</em>` : ""}<i class="col" style="height:${Math.max(2, share(m.minor, top) * 0.72)}%"></i>` : ""}${m.minor > 0n || r.waiting[i] ? `<span class="tip">${name(months[i]!)}<br>${m.minor > 0n ? amount(m) : esc(t("over.dot"))}</span>` : ""}</div>`).join("")}</div></div>`;
     }).join("")}
     <div class="cur-row axis" aria-hidden="true"><div></div><div class="months">${months.map((m, i) => `<div>${i % 3 === 0 ? `<span>${esc(part(m, { month: "short" }))}</span>` : ""}</div>`).join("")}</div></div></div>
-    ${rows.some((r) => r.waiting.some(Boolean)) ? `<p class="key"><i class="dot"></i>${esc(t("over.dot"))}</p>` : ""}
+    ${marks ? `<p class="key"><i class="dot"></i>${esc(t("over.dot"))}</p>` : ""}
     <details class="figures" data-fold="income" ${state.open.has("income") ? "open" : ""}><summary>${icon("chevron-right", "chev flip")}${esc(t("over.figures"))}</summary>
-      <div class="pan" tabindex="0"><table><thead><tr><th>${esc(t("over.month"))}</th>${rows.map((r) => `<th class="n">${ltr(r.currency === home ? home : `${r.currency} > ${home}`)}</th>`).join("")}</tr></thead><tbody>${used.map(({ m, i }) => `<tr><td>${name(m)}</td>${rows.map((r) => `<td class="n">${r.byMonth[i]!.minor > 0n ? ltr(formatAmount(r.byMonth[i]!)) : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
+      <div class="pan" tabindex="0"><table><thead><tr><th>${esc(t("over.month"))}</th>${rows.map((r) => `<th class="n">${ltr(r.currency === home ? home : `${r.currency} > ${home}`)}</th>`).join("")}${marks ? `<th class="n">${esc(t("over.marks"))}</th>` : ""}</tr></thead><tbody>${used.map(({ m, i }) => `<tr><td>${name(m)}</td>${rows.map((r) => `<td class="n">${r.byMonth[i]!.minor > 0n ? ltr(formatAmount(r.byMonth[i]!)) : ""}</td>`).join("")}${marks ? `<td class="n">${rows.reduce((n, r) => n + r.waiting[i]!, 0) || ""}</td>` : ""}</tr>`).join("")}</tbody></table></div></details>
   </section>`;
 }
 
@@ -420,11 +423,11 @@ function counterView(): string {
   const seen = line.confirmed ? line.entry ? { entry: line.entry, effect: null } : space.preview(line) : null;
   const row = (l: Line, live: boolean) => `<li class="${l.confirmed ? "ink" : "copy"} ${live ? "" : "rest"}"><span class="date">${day(l.draft.date!)}</span><span>${data(l.draft.description)}</span><strong>${copied(l.draft.amount!, l.draft.currency!, l.draft.direction === "out")}</strong></li>`;
   return `<section class="counter" id="how" aria-label="${esc(t("home.how"))}">
-    <div class="pane sheet"><h2>${esc(t("home.page"))}</h2><div class="paper" tabindex="0"><img src="${d.image}" alt="${esc(DOCUMENTS[state.lang === "ar" ? "EG" : "US"].find((m) => m.id === doc)!.about[state.lang])}"></div></div>
+    <div class="pane sheet"><h2>${esc(t("home.page"))}</h2><div class="paper" tabindex="0"><img src="${d.image}" alt="${esc(Object.values(DOCUMENTS).flat().find((m) => m.id === doc)!.about[state.lang])}"></div></div>
     <div class="pane carbon"><h2>${esc(t("home.copy"))}</h2><ol>${r.lines.map((l) => row(l, l === line)).join("")}</ol>
       <p class="soft">${esc(t("fields.note"))}</p>
       ${line.confirmed ? `<p class="stamp">${icon("check")}${esc(t("trace.human.sum", { done: 1, all: r.lines.length }))}</p>` : `<button id="trial-confirm" class="main" data-act="trial-confirm">${icon("check")}${esc(t("act.confirm"))}</button>`}</div>
-    <div class="pane book"><h2>${esc(t("home.book"))}</h2>${seen ? `
+    <div class="pane book"><h2>${esc(t(seen?.effect ? "home.preview" : "home.book"))}</h2>${seen ? `
       <p class="landing">${amount(seen.entry.home)}</p>
       <p>${amount(seen.entry.amount)}<br>${ltr(`1 ${seen.entry.fx.base} = ${rateToString(seen.entry.fx)} ${seen.entry.fx.quote}`)}<br><span class="soft">${t("line.sample", { date: day(seen.entry.fx.asOf) })}</span></p>
       ${seen.effect ? `<p>${esc(t("home.lead"))}<br><strong>${amount(seen.effect, true)}</strong></p><button id="trial-lock" class="main" data-act="trial-lock">${icon("lock")}${esc(t("act.lock"))}</button>`
@@ -460,6 +463,15 @@ function openView(v: View | "home"): void {
   window.scrollTo(0, 0);
 }
 
+/** Where focus goes once the next view is drawn, so a keyboard does not fall back to the top of the page. */
+let landing: string | null = null;
+function follow(view: View, selector = "h1"): void { landing = selector; location.hash = view; }
+function land(selector: string): void {
+  const el = document.querySelector<HTMLElement>(selector);
+  if (!el) return;
+  if (el.tabIndex < 0) el.tabIndex = -1;
+  el.focus({ preventScroll: selector === "h1" });
+}
 const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
   async country(v) {
     state.country = v as CountryCode; state.lang = DEFAULT_LANG[state.country]; state.editingText = null; state.refused = null; state.correcting = null; state.listOpen = false;
@@ -470,12 +482,12 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
     // On the website the specimen and the way in follow the language. Inside, the country stays put.
     if (state.view === "home") { if (v === "ar") state.country = "EG"; else if (state.country === "EG") state.country = "GB"; await ensureFirst(); await ensureTrial(); }
   },
-  async enter(v) { state.country = v as CountryCode; await ensureFirst(); location.hash = "overview"; },
-  "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; location.hash = "documents"; },
-  "open-entry"(v) { state.open.add(v); location.hash = "ledger"; },
+  async enter(v) { state.country = v as CountryCode; await ensureFirst(); follow("overview"); },
+  "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; follow("documents"); },
+  "open-entry"(v) { state.open.add(v); follow("ledger", `[data-fold="${v}"] > summary`); },
   "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); say(t("act.confirm")); },
   "trial-lock"() { state.trial!.space.lock(state.trial!.line); say(t("act.locked")); },
-  async "trial-again"() { state.trial = null; await ensureTrial(); },
+  async "trial-again"() { await ensureTrial(true); },
   list() { state.listOpen = true; },
   doc(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.refused = null; },
   async read() { await read(currentDoc()); say(t("docs.waiting")); },
@@ -527,7 +539,7 @@ app.addEventListener("click", async (event) => {
   const b = (event.target as Element).closest<HTMLElement>("[data-act]");
   if (!b) return;
   const act = b.dataset.act!;
-  if (act === "jump") { document.getElementById(b.dataset.v!)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+  if (act === "jump") { land(`#${b.dataset.v} h2`); document.getElementById(b.dataset.v!)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
   await ACTIONS[act]!(b.dataset.v ?? "");
   render();
   if (act === "trial-confirm") document.getElementById("trial-lock")?.focus({ preventScroll: true });
@@ -563,6 +575,7 @@ async function route(): Promise<void> {
   // The language may have changed with the country since the website was last on screen.
   if (!VIEWS.includes(wanted)) await ensureTrial();
   openView(VIEWS.includes(wanted) ? wanted : "home");
+  if (landing) { land(landing); landing = null; }
 }
 window.addEventListener("hashchange", () => void route());
 
@@ -572,12 +585,13 @@ async function ensureFirst(): Promise<void> {
   if (!ws().readings.has(first.id)) await read(first);
 }
 /** The website runs one line through the same steps, in a workspace of its own. */
-async function ensureTrial(): Promise<void> {
-  if (state.trial?.lang === state.lang) return;
-  const [country, doc] = state.lang === "ar" ? ["EG", "d10"] as const : ["GB", "d09"] as const;
+async function ensureTrial(again = false): Promise<void> {
+  const { lang } = state;
+  if (!again && state.trial?.lang === lang) return;
+  const [country, doc] = lang === "ar" ? ["EG", "d10"] as const : ["GB", "d09"] as const;
   const space = new Workspace(country);
   const { lines } = await space.read(doc, byId.get(doc)!.text);
-  state.trial = { lang: state.lang, space, doc, line: lines[0]! };
+  if (state.lang === lang || !state.trial) state.trial = { lang, space, doc, line: lines[0]! };
 }
 async function start(kept?: { country?: CountryCode; lang?: Lang }): Promise<void> {
   if (kept?.country && COUNTRIES.includes(kept.country)) state.country = kept.country;
