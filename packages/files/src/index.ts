@@ -7,6 +7,9 @@ export type Refusal = "EMPTY" | "TOO_LARGE" | "UNKNOWN_TYPE" | "TYPE_MISMATCH";
 
 const starts = (b: Uint8Array, ...sig: number[]) => sig.every((v, i) => b[i] === v);
 
+/** The right kind of file, but it cannot be opened: broken, cut short, or locked with a password. */
+export class Unreadable extends Error { override name = "Unreadable"; }
+
 /** Decides the type from the first 512 bytes, never from the name or the browser's claim. */
 export function sniff(bytes: Uint8Array): MediaType | null {
   const head = bytes.subarray(0, LIMITS.sniff);

@@ -4,7 +4,7 @@ import { basename, dirname, join } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { type Extraction, ExtractionGateway, type TenantScope, type TraceStep } from "@ledger/ai";
 import { withScope } from "@ledger/db";
-import { type MediaType, RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
+import { type MediaType, Unreadable, RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
 import { pageCount, pageImage, toText } from "@ledger/files/to-text";
 import { placeOf as placeIn, removePage } from "./keep.ts";
 import type { Context, Session } from "./context.ts";
@@ -34,6 +34,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     try {
       const type = inspect(name, new Uint8Array(await readFile(held)));
       if (!type.ok) throw new Refused(422, type.refusal, "This file was refused. Send a PDF, PNG, JPEG or CSV whose name matches its content");
+      if (type.mediaType === "application/pdf") await pageCount(new Uint8Array(bytes)); // refuses one that no later step could open
       // Answered after the transaction has ended. Before that, the next request would not find the page.
       const done = await inScope(s, async (db) => {
         const made = (await db.query(
@@ -93,7 +94,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     const readOr = async <T>(path: string, parse: (t: string) => T, otherwise: T) => { try { return parse(await readFile(path, "utf8")); } catch { return otherwise; } };
     return {
       documentId: d.document_id, fileName: d.file_name, mediaType: d.media_type, uploadedAt: d.uploaded_at, deleteAfter: d.delete_after, deleted,
-      pages: deleted || d.media_type !== "application/pdf" ? 1 : await pageCount(new Uint8Array(await readFile(kept))),
+      pages: deleted || d.media_type !== "application/pdf" ? 1 : await pageCount(new Uint8Array(await readFile(kept))).catch((e) => { if (e instanceof Unreadable) return 1; throw e; }),
       reading: reading ? {
         extractionId: reading.extraction_id, provider: reading.provider, mode: reading.mode, status: reading.status, flags: reading.injection_flags, attempts: reading.attempts,
         costMicroUsd: reading.cost_micro_usd, costSimulated: reading.cost_simulated,
@@ -114,7 +115,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     if (!shown) throw missing("page");
     return reply.headers({
       "content-type": pdf ? "image/png" : d.media_type === "text/csv" ? "text/plain; charset=utf-8" : d.media_type,
-      "cache-control": "private, max-age=3600", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox",
+      "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox",
     }).send(Buffer.from(shown));
   });
 

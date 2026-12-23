@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { LedgerRefusal, MoneyError } from "@ledger/domain";
+import { Unreadable } from "@ledger/files";
 import type { Log } from "./log.ts";
 import { Busy } from "./password.ts";
 
@@ -40,6 +41,9 @@ export function answerInJson(app: FastifyInstance, log: Log): void {
     if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
     if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
     if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
+    if (error instanceof Unreadable) return send(422, "UNREADABLE", error.message);
+    if (error.code === "22003") return send(422, "BAD_AMOUNT", "The amount is larger than the ledger can hold");
+    if (error.code === "22021" || error.code === "22P05") return send(400, "BAD_REQUEST", "A character in this text cannot be stored");
     if (error.validation) return send(400, "BAD_REQUEST", error.message);
     const known = error.code === "P0001" && DATABASE_REFUSALS[error.hint ?? ""];
     if (known) return send(known[0], error.hint!, known[1]);

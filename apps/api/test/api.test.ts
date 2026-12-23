@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
 import { createTestDatabase } from "@ledger/db";
 import { DISCLAIMER, PACKS } from "@ledger/domain";
+import { RESIDENCY } from "@ledger/files";
 import { Bulkhead, Busy } from "../src/password.ts";
 import { seedAccount } from "../src/seed.ts";
 import { buildServer } from "../src/server.ts";
@@ -270,9 +271,29 @@ test("deadlines carry a source", async () => {
   assert.equal(deadlines[0].date, "2027-01-31");
   assert.match(deadlines[0].source.url, /^https:\/\/www\.gov\.uk\//);
 });
+test("a page that cannot be opened is refused at the door, and one stored earlier says so", async () => {
+  const whole = await fixture("d08-statement-gbp.pdf");
+  const r = await upload("gb", "broken.pdf", whole.subarray(0, 300));
+  assert.deepEqual([r.status, r.body.error.code], [422, "UNREADABLE"]);
+  const id = (await upload("gb", "kept.pdf", Buffer.concat([whole, Buffer.from("\n%")]))).body.documentId;
+  const { rows: [d] } = await db.owner.query("SELECT region_id, storage_key FROM documents WHERE document_id = $1", [id]);
+  await writeFile(join(storage, RESIDENCY[d.region_id as "eu-central"].bucket, d.storage_key), whole.subarray(0, 300));
+  assert.equal((await call("GET", `/v1/documents/${id}`, "gb")).status, 200);
+  for (const [method, path] of [["GET", "page"], ["POST", "extract"]] as const) assert.equal((await call(method, `/v1/documents/${id}/${path}`, "gb")).body.error.code, "UNREADABLE", path);
+});
+test("text the database cannot hold and amounts beyond it are refused with a reason", async () => {
+  const entry = { date: "2026-10-01", description: "a\u0000b", direction: "in", amount: "1.00", currency: "GBP" };
+  assert.equal((await call("POST", "/v1/entries", "gb", entry)).body.error.code, "BAD_REQUEST");
+  const huge = { ...entry, description: "x", amount: "999999999999999.00", currency: "USD", rate: { rate: "999999999", source: "SAMPLE", asOf: "2026-10-01" } };
+  for (const url of ["/v1/preview", "/v1/entries"]) assert.deepEqual([(await call("POST", url, "gb", huge)).status, (await call("POST", url, "gb", huge)).body.error.code], [422, "BAD_AMOUNT"], url);
+  const csv = Buffer.from(`Date,Description,Amount,Currency\n${"2026-10-01,Long enough to pass the first look,5.00,GBP\n".repeat(12)}2026-10-02,Nul\u0000here,6.00,GBP\n`);
+  const id = (await upload("gb", "nul.csv", csv)).body.documentId;
+  assert.equal((await call("POST", `/v1/documents/${id}/extract`, "gb")).status, 201);
+});
 test("deleting an account clears the person, ends the session and keeps the ledger", async () => {
   assert.equal((await call("POST", "/v1/me/close", "eg", { password: "wrong" })).status, 401);
   assert.equal((await call("POST", "/v1/me/close", "eg", { password: PASSWORD })).status, 204);
   assert.equal((await call("GET", "/v1/entries", "eg")).status, 401);
-  assert.equal((await call("GET", "/v1/entries", "viewer")).body.entries.length, 3);
+  assert.equal((await call("GET", "/v1/entries", "viewer")).status, 401, "the people they let in leave with them");
+  assert.equal((await db.owner.query("SELECT 1 FROM ledger_entries e JOIN users u ON u.user_id = e.locked_by WHERE u.anonymized_at IS NOT NULL")).rowCount, 3);
 });
