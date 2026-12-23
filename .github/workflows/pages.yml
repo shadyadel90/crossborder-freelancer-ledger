@@ -1,0 +1,34 @@
+name: Demo page on GitHub Pages
+
+# Never runs by itself. Someone has to switch Pages on in the settings and press the button. The page is then public.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: .github/install.sh tesseract-ocr tesseract-ocr-ara poppler-utils imagemagick
+      - run: npm ci
+      - run: npm run demo:build && npm run demo:walk
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/demo/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

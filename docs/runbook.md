@@ -42,6 +42,22 @@ A merge to `main` files a release by itself, once every check has passed: https:
 
 `.github/scan-secrets.sh` searches every commit for keys, here as well as on GitHub.
 
+## Put the demo online
+
+**Not done.** It needs an account that only the owner can open. The page is one file with invented data, no server and no way to send anything. Anyone with the address can open it. The repository stays private.
+
+| Host | Once | Then | Cost |
+|---|---|---|---|
+| Cloudflare Pages | `npx wrangler@4 login` | `npm run demo:deploy:cloudflare` | Free plan |
+| Vercel | `npx vercel@latest login` | `npm run demo:deploy:vercel` | Free for personal, non-commercial use |
+| GitHub Pages | Settings, Pages, Source: GitHub Actions | Actions, "Demo page on GitHub Pages", Run workflow | A private repository needs a paid plan for this |
+
+The first two build here and send the finished folder, because their own machines have no Tesseract. Check the limits of the plan on the host's own page first. The headers allow no network, no frames and no search engines.
+
+To take it down, delete the project at the host.
+
+The server and the database need more: a host for containers, PostgreSQL 16 with a role that can pass row security, HTTPS, backups, and an answer to every line of the list at the end of this page.
+
 ## Reading the log
 
 The server writes one JSON object to a line. Each reply carries `x-trace-id`, and every line of that request has the same `trace_id`. A `traceparent` header from another service is carried on.
