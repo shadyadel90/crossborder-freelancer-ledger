@@ -116,7 +116,7 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Reminder sending | Logic built and tested. **The channels are test doubles**, nothing is sent |
 | Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |
 | Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
-| iPhone app: sign-up, pages, locking, ledger, set-aside, dates, accountant | The logic is built and tested with Swift 6 on Linux. **The screens are written and have never been compiled**, because that needs a Mac |
+| iPhone app: sign-up, pages, locking, ledger, set-aside, dates, accountant | The logic is built and tested with Swift 6 on Linux. **The screens are written and have never been compiled**, because that needs a Mac. [What they should look like](docs/design/iphone), drawn from their source |
 | StoreKit | **Stub.** No product, no price, no billing |
 | Accountant access, checks and questions | Built and tested |
 | Audit history, chained by hash | Built and tested. It cannot see events cut off its end without a copy of the last hash |
