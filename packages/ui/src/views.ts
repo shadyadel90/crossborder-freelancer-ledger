@@ -168,19 +168,21 @@ export function createViews(host: Host) {
   <ul class="ledger"><li class="cols-head" aria-hidden="true"><span>${esc(t("ledger.date"))}</span><span>${esc(t("ledger.description"))}</span><span class="n">${esc(t("ledger.amount"))}</span><span class="n">${esc(t("ledger.rate"))}</span><span class="n">${t("ledger.home", { currency: ltr(home) })}</span><span></span></li>
   ${rows.map((e) => entryView(e, extra(e))).join("")}</ul>`;
 
+  const name = (person: string | null | undefined) => (person ? data(person) : esc(t("ledger.nobody")));
   function entryView(e: EntryModel, extra: string): string {
     const same = e.fx.source === "IDENTITY", old = e.replaced;
     const row = (k: MessageKey, v: string) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`;
     return `<li class="entry ${old ? "old" : ""}"><details data-fold="${e.entryId}" ${host.open.has(e.entryId) ? "open" : ""}>
-    <summary><span class="date">${day(e.date)}</span><span class="desc">${data(e.description)}${old ? `<small>${esc(t("ledger.replaced"))}</small>` : e.correctsEntryId ? `<small>${esc(t("ledger.correction"))}</small>` : ""}</span>
+    <summary><span class="date">${day(e.date)}</span><span class="desc">${data(e.description)}${old ? `<small>${esc(t("ledger.replaced"))}</small>` : e.correctsEntryId ? `<small>${esc(t("ledger.correction"))}</small>` : ""}${e.check && !old ? `<small class="${e.check.state}">${esc(t(e.check.state === "question" ? "ledger.question" : "ledger.checked"))}</small>` : ""}</span>
       <span class="n orig">${same ? "" : amount(signed(e.amount, e.direction))}</span><span class="n rate">${same ? "" : ltr(rateToString(e.fx))}</span><span class="n home">${amount(signed(e.home, e.direction))}</span>${icon("chevron-right", "chev flip")}</summary>
     <div class="body"><dl class="trail">
       ${row("ledger.source", same ? esc(t("ledger.source.identity")) : e.fx.isSample ? esc(t("ledger.source.sample")) : data(e.fx.source))}
       ${same ? "" : row("ledger.asof", day(e.fx.asOf))}
       ${e.fxReason ? row("ledger.reason", data(e.fxReason)) : ""}
       ${row("ledger.captured", ltr(e.fx.capturedAt.replace("T", " ").slice(0, 16) + " UTC"))}
-      ${row("ledger.confirmed", e.person ? t("ledger.named", { name: data(e.person), date: day(e.confirmedAt) }) : t("ledger.person", { date: day(e.confirmedAt) }))}
+      ${row("ledger.confirmed", e.person !== undefined ? t("ledger.named", { name: name(e.person), date: day(e.confirmedAt) }) : t("ledger.person", { date: day(e.confirmedAt) }))}
       ${row("ledger.assist", e.readBy ? ltr(e.readBy) : esc(t("ledger.assist.none")))}</dl>
+      ${e.check ? `<p class="${e.check.state === "question" ? "alert" : "checked"}">${icon(e.check.state === "question" ? "circle-dashed" : "check")}<span>${t("ledger.named", { name: name(e.check.by), date: day(e.check.at) })}${e.check.note ? `<br>${data(e.check.note)}` : ""}</span></p>` : ""}
       ${code(arithmetic(e))}
       ${extra}</div></details></li>`;
   }
@@ -208,7 +210,7 @@ export function createViews(host: Host) {
   }).join("")}</ol><p class="soft">${esc(t("cal.remind.note"))}</p>`;
   }
 
-  interface Overview { pack: RulePack; today: string; taxYear: number; setAside: SetAside; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; deadlines: readonly Deadline[]; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
+  interface Overview { pack: RulePack; today: string; taxYear: number; setAside: SetAside; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; deadlines: readonly Deadline[]; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
   /** The freelancer's home screen. Every figure comes from the same ledger the other screens use. `start` is the first step, for an account with nothing in it. */
   function overviewView(o: Overview, start = ""): string {
     const { pack, waitingCount: n } = o, fresh = !n && !o.unread && !o.unreadable && !o.conversions.length && o.setAside.receipts.minor === 0n;
@@ -223,6 +225,7 @@ export function createViews(host: Host) {
         const m = c ? amount(signed(c.amount, c.direction)) : f.amount && f.currency ? copied(f.amount, f.currency, f.direction === "out") : `<span class="need">${esc(f.amount ? t("blank.currency") : t("over.blank"))}</span>`;
         return `<li><button id="w-${docId}-${index}" class="${c ? "ink" : "copy"}" data-act="open-doc" data-v="${docId}"><span>${data(f.description)}<small>${f.date && isIsoDate(f.date) ? day(f.date) : esc(t("blank.date"))}${comma()} ${esc(f.direction ? t(f.direction === "in" ? "field.in" : "field.out") : t("blank.direction"))}</small></span>${m}${icon("chevron-right", "chev flip")}</button></li>`;
       }).join("")}</ul>${n > 4 ? `<p class="soft">${esc(t("over.more", { n: n - 4 }))}</p>` : ""}` : `<p class="soft">${esc(t(fresh ? "over.fresh" : "over.nowait"))}</p>${fresh ? start : ""}`}
+      ${o.questions ? `<p class="alert">${icon("circle-dashed")}<a href="#ledger">${esc(t("over.questions", { n: o.questions }))}</a></p>` : ""}
       ${o.unreadable ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: o.unreadable }))}</p>` : ""}
       ${o.unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: o.unread }))}</a>` : ""}</section>
     ${incomeView(o.income, pack.homeCurrency)}

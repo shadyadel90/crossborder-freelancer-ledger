@@ -22,7 +22,8 @@ export interface RateDraft { base: Currency; quote: Currency; rate: string; sour
 export interface EntryModel extends Checked {
   entryId: string; home: Money; fx: FxSnapshot; fxReason?: string | null;
   correctsEntryId: string | null; replaced: boolean;
-  readBy: string | null; confirmedAt: string; /** Who confirmed it. The demo has one nameless person. */ person?: string;
+  readBy: string | null; confirmedAt: string; /** Who confirmed it. The demo has one nameless person. */ person?: string | null;
+  /** What the accountant said about it, newest first and only one. */ check?: { state: "checked" | "question"; note: string; by: string | null; at: string } | null;
 }
 export interface WaitingModel { docId: string; index: number; fields: ProposedFields; checked: Checked | null }
 export interface IncomeRow { currency: Currency; original: Money; home: Money; byMonth: Money[]; waiting: number[] }

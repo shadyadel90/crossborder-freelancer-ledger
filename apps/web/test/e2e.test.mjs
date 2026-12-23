@@ -75,6 +75,35 @@ test("an order hidden in a page is shown and not followed, and a renamed program
   assert.deepEqual(errors, []);
 });
 
+test("an accountant is invited, asks about an entry, and cannot change it", async () => {
+  const owner = await stage.visit(), books = await stage.visit({ locale: "ar-EG" });
+  await signUp(owner.page, { email: "eg2@example.test", country: "EG" });
+  const add = async (amount, rate) => {
+    const p = owner.page; await go(p, "ledger", "#hand-open"); await p.click("#hand-open");
+    await p.fill("#date-hand", "2026-11-02"); await p.fill("#amount-hand", amount); await p.selectOption("#direction-hand", "in"); await p.selectOption("#currency-hand", "USD"); await p.fill("#description-hand", "Retainer");
+    await p.click("#ok-hand"); await p.fill("#rate-hand", rate); await p.fill("#source-hand", "Sample bank"); await p.click("#rt-hand");
+  };
+  await add("100", "50.1"); await owner.page.click("#k-hand"); await owner.page.waitForSelector(".entry");
+  await add("200", "49.8"); await owner.page.fill("#reason-hand", "Paid out by another bank"); await owner.page.click("#rt-hand"); await owner.page.click("#k-hand"); await owner.page.waitForFunction(() => document.querySelectorAll(".entry").length === 2);
+  await owner.page.locator(".entry summary").first().click(); assert.match(await owner.page.textContent(".entry details[open]"), /Paid out by another bank/);
+  await go(owner.page, "account", "#invite"); await owner.page.click("#invite");
+  const code = (await owner.page.textContent("#invitation-code")).trim(), p = books.page;
+  await p.click('a[href="#sign-up"]'); await p.click('a[href="#join"]');
+  await p.fill("#code", code); await p.fill("#name", "محاسب تجريبي"); await p.fill("#email", "books@example.test"); await p.fill("#password", PASSWORD); await p.click("#go");
+  await p.click("#saved"); await p.waitForSelector(".board");
+  await go(p, "documents", ".head"); assert.equal(await p.locator("#add").count(), 0);
+  await go(p, "ledger", ".entry"); assert.equal(await p.locator("#hand-open, [data-act=fix]").count(), 0);
+  await p.locator(".entry summary").first().click(); await p.locator("[data-act=ask]").first().click();
+  await p.locator("[data-act=ask-send]").click(); await p.waitForSelector(".ask .bad");
+  await p.keyboard.press("Tab"); await p.locator(".ask input").fill("Which invoice is this?"); await p.locator("[data-act=ask-send]").click(); await p.waitForSelector(".entry small.question");
+  await go(owner.page, "overview", '.todo-list a[href="#ledger"]'); await owner.page.click('.todo-list a[href="#ledger"]'); await owner.page.waitForSelector(".entry small.question");
+  assert.match(await owner.page.textContent(".entry details[open]"), /محاسب تجريبي[\s\S]*Which invoice is this\?/);
+  await p.locator("[data-act=check]").first().click(); await p.waitForSelector(".entry small.checked");
+  await go(owner.page, "account", ".people"); await owner.page.locator("[data-act=end-access]").click(); await owner.page.waitForSelector("#invite");
+  await p.click("#n-overview"); await p.waitForSelector("#go");
+  assert.deepEqual([...owner.errors, ...books.errors], []);
+});
+
 test("the way back in, a new password, and closing the account", async () => {
   const email = "us@example.test", { page, errors } = await stage.visit();
   const code = await signUp(page, { email, country: "US" });
