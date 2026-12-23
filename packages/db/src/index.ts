@@ -117,8 +117,9 @@ export async function openDatabase(name: string) {
   const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 10 });
   const extractor = new pg.Pool({ connectionString: urlFor("ledger_extractor", name), max: 2 });
   const admin = new pg.Pool({ connectionString: urlFor("ledger_admin", name), max: 3 });
-  for (const p of [owner, app, extractor, admin]) p.on("error", () => {}); // an idle connection may be cut from the other side
-  return { name, owner, app, extractor, admin, async close() { await Promise.all([owner, app, extractor, admin].map((p) => p.end())); } };
+  const keeper = new pg.Pool({ connectionString: urlFor("ledger_keeper", name), max: 1 });
+  for (const p of [owner, app, extractor, admin, keeper]) p.on("error", () => {}); // an idle connection may be cut from the other side
+  return { name, owner, app, extractor, admin, keeper, async close() { await Promise.all([owner, app, extractor, admin, keeper].map((p) => p.end())); } };
 }
 export type Database = Awaited<ReturnType<typeof openDatabase>>;
 

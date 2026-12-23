@@ -6,6 +6,7 @@ import { type Extraction, ExtractionGateway, type TenantScope, type TraceStep } 
 import { withScope } from "@ledger/db";
 import { type MediaType, RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
 import { pageCount, pageImage, toText } from "@ledger/files/to-text";
+import { placeOf as placeIn, removePage } from "./keep.ts";
 import type { Context, Session } from "./context.ts";
 import { Refused, id, missing, params, sha256 } from "./http.ts";
 import type { PgQuotaStore } from "./quota.ts";
@@ -15,7 +16,7 @@ const PAGE_SIZE = 50;
 export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaStore): void {
   const { options, now, session, owner, keys, inScope } = ctx;
   const gateway = new ExtractionGateway({ providers: options.providers, quota, ...(options.limits ? { limits: options.limits } : {}) });
-  const placeOf = (s: Session, key: string) => join(options.storageDir, RESIDENCY[s.scope.regionId as Region].bucket, key);
+  const placeOf = (s: Session, key: string) => placeIn(options.storageDir, s.scope.regionId, key);
   /** Beside the file, so they live in its region and go when it goes. */
   const textOf = (kept: string) => `${kept}.txt`, traceOf = (kept: string, extractionId: string) => `${kept}.${extractionId}.json`;
 
@@ -29,6 +30,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     const kept = placeOf(s, key);
     await mkdir(dirname(held), { recursive: true });
     await writeFile(held, bytes, { mode: 0o600 });
+    let moved = false;
     try {
       const type = inspect(name, new Uint8Array(await readFile(held)));
       if (!type.ok) throw new Refused(422, type.refusal, "This file was refused. Send a PDF, PNG, JPEG or CSV whose name matches its content");
@@ -44,9 +46,13 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
         }
         await mkdir(dirname(kept), { recursive: true });
         await rename(held, kept);
+        moved = true;
         return [201, { documentId: made.document_id, mediaType: type.mediaType, deleteAfter: made.delete_after }] as const;
       });
       return reply.status(done[0]).send(done[1]);
+    } catch (error) {
+      if (moved) await removePage(kept); // it was not stored after all, so no row would ever lead to the file
+      throw error;
     } finally {
       await rm(held, { force: true });
     }
