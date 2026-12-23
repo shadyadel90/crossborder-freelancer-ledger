@@ -14,6 +14,8 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
 | Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean` |
 | Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
+| Everything in containers | `docker compose up --build`, then http://127.0.0.1:8787. `docker compose down` stops it and keeps the data, `down --volumes` deletes it |
+| Is it alive, can it work | `GET /healthz` and `GET /readyz`. The second names the part that fails |
 | Stop the server | Ctrl-C. The data stays |
 | Start with nothing | Stop the server, then `dropdb -h 127.0.0.1 -p 54329 -U ledger_owner ledger_local` and delete `.storage` |
 | Stop the database | `/usr/lib/postgresql/16/bin/pg_ctl -D .pgdata stop`, with the path of your PostgreSQL. As root: `su postgres -s /bin/sh -c '/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/ledger-pgdata stop'` |
@@ -32,6 +34,21 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Sign-in answers `WAIT` | Too many wrong tries for this email or from this address | Wait. To let one person in at once, delete their rows from `sign_in_attempts` |
 | Sign-in answers that it is busy | The password hashing queue is full | Expected under a flood. If it stays, look for an attack before raising the limit |
 | `demo:build` stops at an image | Poppler, ImageMagick or Tesseract is missing | Install them, with English and Arabic data for Tesseract |
+
+## Reading the log
+
+The server writes one JSON object to a line. Each reply carries `x-trace-id`, and every line of that request has the same `trace_id`. A `traceparent` header from another service is carried on.
+
+| `event` | When | Worth knowing |
+|---|---|---|
+| `started`, `stopping`, `cleaned` | Around a run | The readers in use, what the daily run deleted |
+| `request` | Each request, except a health check that passed | The pattern of the route, never the address, with status and milliseconds |
+| `page.read` | A page was read | Which reader, attempts, cost in micro-USD |
+| `failed` | An unexpected error | Name, message and the first three places in the code |
+
+Find one request: `npm run -s api | grep 0af7651916cd43dd8448eb211c80319c`
+
+Emails, tokens, keys, codes, account numbers and long numbers are taken out of every line. Names cannot be recognised, so the code never passes one.
 
 ## A wrong tax rule
 
@@ -54,4 +71,4 @@ Keys are read from the environment and tests check that they never reach a trace
 
 ## Before any real use
 
-Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, monitoring, a checked rule pack, and a real reminder channel.
+Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, someone who is told when `/readyz` fails, a checked rule pack, and a real reminder channel.
