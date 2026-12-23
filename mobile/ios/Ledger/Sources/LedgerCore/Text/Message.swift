@@ -653,8 +653,8 @@ public enum Message: String, CaseIterable, Sendable {
             "بعد {n} يومًا")
         case .calToday: ("today",
             "اليوم")
-        case .calMoved: ("Moved from {date}, a weekend",
-            "منقول من {date} لأنه عطلة أسبوعية")
+        case .calMoved: ("Moved from {date}, a weekend or a holiday",
+            "منقول من {date} لأنه يوم عطلة")
         case .calSource: ("Source",
             "المصدر")
         case .calUnconfirmed: ("Not confirmed for this year",
