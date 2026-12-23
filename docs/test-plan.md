@@ -8,7 +8,7 @@
 | Unit | Rules, arithmetic, gateway, wording, demo state, that the tests named here exist, and that links between documents work | `npm test` | Node |
 | Database and server | Isolation, person-only locking and the routes, on a real PostgreSQL through unprivileged roles | `npm run db:local && npm run test:db` | PostgreSQL 16 |
 | Evals | How well documents are read, and eleven rules that must hold whatever a model answers | `npm run evals` | Tesseract |
-| End to end | Eight journeys through the web app, the server and the database, one of them with the keyboard alone, then axe-core and our own measurements on every screen, in both languages, on a computer and a phone, in light and dark, and magnified four times | `npm run db:local && npm run test:e2e` | PostgreSQL 16, Poppler, Tesseract, Linux |
+| End to end | Twelve journeys through the web app, the server and the database, one of them with the keyboard alone, then axe-core and our own measurements on every screen, in both languages, on a computer and a phone, in light and dark, and magnified four times | `npm run db:local && npm run test:e2e` | PostgreSQL 16, Poppler, Tesseract, Linux |
 | iPhone logic | Sessions, waiting pages, locking, wording and every answer of the server, without a phone | `swift test` in `mobile/ios/Ledger` | Swift 6 |
 | Page walk | The website, the overview and every screen work in a browser in three countries | `npm run demo:build && npm run demo:walk` | Linux, Poppler, ImageMagick, Tesseract |
 | Page audit | Contrast at least 4.5 to 1, text at least 13, controls at least 44 high, every field labelled, on every screen in light and dark | `npm run demo:audit` | The built page, Linux |
@@ -19,7 +19,7 @@
 
 **Synthetic data only.** No real statement, name or account goes into a fixture.
 
-**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 555 KB.
+**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 596 KB.
 
 **When the image could have changed** GitHub also builds it, starts it with PostgreSQL, opens an account and checks that it is not root, in `.github/workflows/container.yml`.
 
@@ -50,8 +50,12 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | The history shows when it was changed | "an event that was changed is found, even with the rules switched off", "an event that was taken out is found", "an event that was hashed again after a change breaks the next one", "twenty steps at once still make one chain" |
 | The history holds no names and invents no one | "no name, email or free text goes into an event", "an ordinary role cannot change, remove or invent an event" |
 | Staff cannot see money, and only an admin changes anything | "the admin role cannot read a single amount, page or history, whatever the code does", "a freelancer's sign-in opens nothing in the admin panel", "support looks, and only an admin changes" |
+| A new password ends every other session | "a recovery code works once, ends every session and gives a new code", "renewing one token many times at once gives one session, and none outlives a new password" |
+| What is locked is what was shown | "typing while the check is on its way never locks a figure that was not shown", "an entry whose answer was lost is saved once, with the amount that was sent first" |
+| Nobody writes into, or stays in, someone else's ledger | "a window that belongs to someone else writes nothing into this ledger", "when the owner closes the account, everyone they let in leaves and open invitations end", "no answer about a person may be kept by a browser" |
+| Limits hold off the one who guesses, not the others | "behind a proxy, what the caller writes in the header changes nothing", "a full office can sign in, and wrong tries from its address still count" |
 | A list costs the same however long it is | "no screen walks through another workspace to find its own rows", "the numbers a page keeps about itself match its readings and its entries", "an entry copies its date and amount from what was confirmed, whatever the caller sends" |
-| A page goes when its time is up, and never before | "a page past its date loses its file, its text and its trace, and its entries stay", "a page cannot be deleted before its date, whatever the program asks", "a run that stopped after the file was gone is finished by the next one" |
+| A page goes when its time is up, and never before | "a page past its date loses its file, its text and its trace, and its entries stay", "a page cannot be deleted before its date, whatever the program asks", "a run that stopped after the file was gone is finished by the next one", "a run on the wrong folder deletes nothing and says so, and the right one still finds the page" |
 | Nothing private reaches the log | "a whole visit, from sign-in to a locked line, writes nothing private to the log", "what looks private is taken out of a line, and ids stay", "an unexpected error is logged with its trace, and the caller learns nothing from it" |
 | A server that cannot work says so | "healthy and ready are two questions, and the answer names the part that fails" |
 | Tenants, regions and countries stay apart | "with no scope set, every table reads as empty", "guessing another tenant's ids finds nothing", "writing a row into another scope is refused", "another tenant or country cannot use these ids" |

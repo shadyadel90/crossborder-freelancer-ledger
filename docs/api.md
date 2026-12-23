@@ -8,7 +8,8 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 - **Unknown fields** in a request are refused, and so is an empty body that claims to be JSON.
 - **Currencies:** AED, BHD, EGP, EUR, GBP, JOD, JPY, KWD, SAR, TND, USD.
 - **Any route** can answer `BAD_REQUEST` (400), `SIGN_IN` (401), `NOT_FOUND` (404) or `INTERNAL` (500). After the last one nothing was saved.
-- **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed.
+- **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed. It may also send `x-ledger-person` with the `userId` it was opened for, and gets 409 `OTHER_PERSON` when someone else is signed in by now.
+- **Nothing is kept:** every answer says `cache-control: no-store`.
 - **A viewer** can read everything in its workspace. Routes that change something answer 403 `READ_ONLY`.
 
 ## People
@@ -22,7 +23,8 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 | `POST /v1/recovery` | `email`, `code`, `password`, `device` | `token`, `expiresAt`, the next `recoveryCode`. Every other session ends |
 | `GET /v1/me` | | `email`, `name`, `role`, `country`, `region`, `homeCurrency` |
 | `POST /v1/me/password` | `current`, `password` | 204. Other sessions end |
-| `POST /v1/me/close` | `password` | 204. The person is cleared and the ledger stays |
+| `POST /v1/me/recovery-code` | `password` | A new `recoveryCode`. The old one stops working |
+| `POST /v1/me/close` | `password` | 204. The person is cleared and the ledger stays. When it is the owner, everyone they let in loses access and open invitations end |
 
 Codes: `EMAIL_TAKEN`, `WRONG_SIGN_IN`, `WRONG_CODE`, `SIGN_IN`, `WAIT` (429, with `Retry-After` in seconds), `BUSY`.
 
