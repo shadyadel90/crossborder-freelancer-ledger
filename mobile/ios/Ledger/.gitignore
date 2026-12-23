@@ -1,5 +1,5 @@
 .build/
 Package.resolved
 # Made by XcodeGen from project.yml.
-Ledger.xcodeproj/
+App/Ledger.xcodeproj/
 App/Info.plist
