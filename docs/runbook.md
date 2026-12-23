@@ -35,6 +35,12 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Sign-in answers that it is busy | The password hashing queue is full | Expected under a flood. If it stays, look for an attack before raising the limit |
 | `demo:build` stops at an image | Poppler, ImageMagick or Tesseract is missing | Install them, with English and Arabic data for Tesseract |
 
+## Releases
+
+A merge to `main` files a release by itself, once every check has passed: https://github.com/shadyadel90/crossborder-freelancer-ledger/releases. To go back, run an older one: unpack `keepside-source.tar.gz` and start that. The tables only move forward, so an older server may refuse a newer database. Copy the database before you update.
+
+`.github/scan-secrets.sh` searches every commit for keys, here as well as on GitHub.
+
 ## Reading the log
 
 The server writes one JSON object to a line. Each reply carries `x-trace-id`, and every line of that request has the same `trace_id`. A `traceparent` header from another service is carried on.
