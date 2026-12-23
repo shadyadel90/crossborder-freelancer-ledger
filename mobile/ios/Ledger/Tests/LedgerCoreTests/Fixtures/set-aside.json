@@ -1,0 +1,62 @@
+{
+ "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+ "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
+ "pack": {
+  "id": "gb-self-assessment-demo",
+  "version": "2026.12-demo.1"
+ },
+ "taxYear": 2026,
+ "currency": "GBP",
+ "entries": 2,
+ "receipts": "39501.00",
+ "expenses": "0.00",
+ "profit": "39501.00",
+ "setAside": "6490.22",
+ "yours": "33010.78",
+ "buckets": [
+  {
+   "id": "income-tax",
+   "labelKey": "bucket.gb.income",
+   "amount": "5015.17",
+   "bands": [
+    {
+     "from": "0.00",
+     "to": "10000.00",
+     "inBand": "10000.00",
+     "basisPoints": 0
+    },
+    {
+     "from": "10000.00",
+     "to": "40000.00",
+     "inBand": "29501.00",
+     "basisPoints": 1700
+    },
+    {
+     "from": "40000.00",
+     "to": null,
+     "inBand": "0.00",
+     "basisPoints": 3300
+    }
+   ]
+  },
+  {
+   "id": "national-insurance",
+   "labelKey": "bucket.gb.ni",
+   "amount": "1475.05",
+   "bands": [
+    {
+     "from": "0.00",
+     "to": "10000.00",
+     "inBand": "10000.00",
+     "basisPoints": 0
+    },
+    {
+     "from": "10000.00",
+     "to": null,
+     "inBand": "29501.00",
+     "basisPoints": 500
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+import Foundation
+import Testing
+@testable import LedgerCore
+
+private let proposal = ProposedLine(date: "2026-09-04", description: "Invoice 114", direction: .into, amount: "2400.00", currency: "USD")
+
+@MainActor
+private func editor(_ server: FakeServer, _ target: LineEditor.Target = .line(2, extraction: "x"), _ line: ProposedLine? = proposal) async throws -> LineEditor {
+    LineEditor(target: target, proposal: line, homeCurrency: "GBP", api: try await signedIn(server), changed: {})
+}
+
+private func rate(in request: HTTPRequest?) throws -> [String: String]? { try jsonObject(request)["rate"] as? [String: String] }
+
+@MainActor
+@Suite struct LineEditorTests {
+    @Test func aBlankFieldIsSentAsNullAndNoRateIsInvented() async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in refusal(422, "BAD_DATE") }
+        let editor = try await editor(server, .byHand, nil)
+        await editor.confirm()
+        let sent = try jsonObject(await server.requests.first)
+        #expect(Set(sent.keys) == ["date", "description", "direction", "amount", "currency"])
+        #expect(sent["date"] is NSNull && sent["direction"] is NSNull && sent["amount"] is NSNull && sent["currency"] is NSNull)
+        #expect(sent["description"] as? String == "")
+        #expect(editor.phase == .editing)
+        #expect(editor.problem == .refused(code: "BAD_DATE", retryAfter: nil))
+    }
+
+    @Test func lockingSendsWhatWasConfirmedToTheRightLine() async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on("POST /v1/extractions/x/lines/2/lock") { _ in HTTPResponse(status: 201, body: try fixture("locked")) }
+        let editor = try await editor(server)
+        editor.rate = "٠٫٧٩"
+        editor.rateSource = " SAMPLE "
+        await editor.confirm()
+        guard case .confirmed(_, let preview) = editor.phase else { Issue.record("not confirmed: \(editor.phase)"); return }
+        #expect(preview.home == Money("1896.00", "GBP"))
+        // Nothing may slip in between what the person saw and what is locked.
+        editor.amount = "9999.00"
+        await editor.lock()
+        let shown = try jsonObject(await server.sent("POST /v1/preview").first), locked = try jsonObject(await server.requests.last)
+        #expect(locked["amount"] as? String == "2400.00")
+        #expect(NSDictionary(dictionary: shown).isEqual(to: locked))
+        #expect(try rate(in: await server.requests.last) == ["rate": "0.79", "source": "SAMPLE", "asOf": "2026-09-04"])
+        #expect(editor.phase == .locked(try fixture("locked", as: LockedEntry.self)))
+    }
+
+    @Test func aDifferentRateAsksForAReasonAndSendsIt() async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on("POST /v1/extractions/x/lines/2/lock") { request in
+            let rate = try jsonObject(request)["rate"] as? [String: String]
+            return rate?["reason"] == nil ? refusal(422, "RATE_REASON") : HTTPResponse(status: 201, body: try fixture("locked"))
+        }
+        let editor = try await editor(server)
+        editor.rate = "0.79"
+        editor.rateSource = "SAMPLE"
+        editor.reason = "typed before anyone asked"
+        await editor.confirm()
+        await editor.lock()
+        #expect(editor.needsReason)
+        #expect(editor.problem?.code == "RATE_REASON")
+        #expect(try rate(in: await server.requests.last)?["reason"] == nil)
+        editor.reason = " The bank used another rate "
+        await editor.lock()
+        #expect(try rate(in: await server.requests.last)?["reason"] == "The bank used another rate")
+        guard case .locked = editor.phase else { Issue.record("not locked"); return }
+    }
+
+    @Test(arguments: [(LineEditor.Target.byHand, "POST /v1/entries", true), (.line(2, extraction: "x"), "POST /v1/extractions/x/lines/2/lock", false)])
+    func aLostAnswerWarnsOnlyWhereASecondTryCouldDoubleTheEntry(target: LineEditor.Target, route: String, warns: Bool) async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on(route) { _ in throw TransportFailure.noReply }
+        let editor = try await editor(server, target)
+        editor.rate = "0.79"
+        await editor.confirm()
+        await editor.lock()
+        #expect(await server.sent(route).count == 1)
+        #expect(editor.problem == .noReply)
+        #expect(editor.mayBeLocked == warns)
+        guard case .confirmed = editor.phase else { Issue.record("lost the confirmation"); return }
+    }
+
+    @Test func noConnectionAtAllIsNotAPossibleEntry() async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on("POST /v1/entries") { _ in throw TransportFailure.notSent }
+        let editor = try await editor(server, .byHand)
+        editor.rate = "0.79"
+        await editor.confirm()
+        await editor.lock()
+        #expect(editor.problem == .offline)
+        #expect(!editor.mayBeLocked)
+    }
+
+    @Test func onlyWhatTheReaderCopiedIsBlue() async throws {
+        let editor = try await editor(FakeServer(), .byHand, ProposedLine(date: "2026-13-40", description: "Fee", direction: nil, amount: "4.80", currency: "GBP"))
+        #expect(editor.isCopied(.amount) && editor.isCopied(.currency) && editor.isCopied(.description))
+        // A date that does not exist is left for the person, not shown as copied.
+        #expect(editor.date == nil && !editor.isCopied(.date) && !editor.isCopied(.direction))
+        editor.amount = "4.90"
+        #expect(!editor.isCopied(.amount))
+        #expect(!editor.needsRate)
+        editor.currency = "EUR"
+        #expect(editor.needsRate)
+    }
+}

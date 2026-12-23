@@ -1,0 +1,13 @@
+{
+ "entryId": "25f48f8a-d0a1-472d-b84e-c08b49b2e41a",
+ "amount": {
+  "amount": "2400.00",
+  "currency": "USD"
+ },
+ "home": {
+  "amount": "1896.00",
+  "currency": "GBP"
+ },
+ "rate": "0.79",
+ "edited": []
+}
