@@ -1,7 +1,7 @@
 /** Builds one self-contained page: real engine, real gateway, synthetic files, fonts and icons. */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -66,5 +66,7 @@ const kilobytes = Math.round(Buffer.byteLength(page) / 1024);
 const LIMIT = 600;
 if (kilobytes > LIMIT) throw new Error(`The page is ${kilobytes} KB. The limit is ${LIMIT} KB.`);
 await writeFile(at("apps/demo/dist/index.html"), page);
+// A host reads these from the folder it is given: Cloudflare the first, Vercel the second.
+for (const name of ["_headers", "vercel.json"]) await copyFile(at(`apps/demo/host/${name}`), at(`apps/demo/dist/${name}`));
 await rm(work, { recursive: true, force: true });
 console.log(`apps/demo/dist/index.html, ${kilobytes} KB, ${documents.length} documents`);

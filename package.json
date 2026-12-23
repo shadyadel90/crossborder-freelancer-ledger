@@ -23,6 +23,8 @@
     "fixtures": "node evals/make-fixtures.ts",
     "evals": "node evals/run.ts",
     "demo:build": "node apps/demo/build.ts",
+    "demo:deploy:cloudflare": "npm run demo:build && npx wrangler@4 pages deploy apps/demo/dist --project-name keepside --branch main",
+    "demo:deploy:vercel": "npm run demo:build && npx vercel@latest deploy apps/demo/dist --prod",
     "demo:audit": "node apps/demo/test/audit.mjs",
     "demo:walk": "node apps/demo/test/walk.mjs",
     "demo": "node apps/demo/serve.ts",
