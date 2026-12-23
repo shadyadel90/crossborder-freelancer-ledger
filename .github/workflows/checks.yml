@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# A newer push replaces the run before it, which saves free minutes.
+# A newer push to a pull request replaces the run before it, which saves free minutes. Every merge on main is checked.
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   code:
@@ -35,8 +35,17 @@ jobs:
           PG_BIN: /usr/lib/postgresql/16/bin
         run: npm run db:local && npm run test:db
       - name: Evals with the offline reader
+        id: evals
         # Fails when a safety rule fails. The reading score is a measurement, so it is shown and not judged.
-        run: npm run evals && cat evals/reports/mock-latest.md >> "$GITHUB_STEP_SUMMARY"
+        run: npm run evals
+      - name: Show the eval report
+        if: ${{ !cancelled() && steps.evals.outcome != 'skipped' }}
+        run: cat evals/reports/mock-latest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: The saved eval report is up to date
+        # The page shows the saved report, so a changed score has to be committed with the change that caused it.
+        run: |
+          diff <(git show HEAD:evals/reports/mock-latest.json | jq -S 'del(.ranAt)') <(jq -S 'del(.ranAt)' evals/reports/mock-latest.json) \
+            || { echo "::error::The scores changed. Run npm run evals and commit the new report."; exit 1; }
 
   page:
     name: Page walk and audit
