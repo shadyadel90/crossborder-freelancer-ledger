@@ -14,6 +14,8 @@ You need Node 22.18 or later. The database tests need PostgreSQL 16 on the machi
 npm ci
 npm test              # engine, gateway, uploads, reminders, wording, demo state
 npm run demo:build && npm run demo    # http://127.0.0.1:4173
+npm run demo:walk     # every screen in three countries, Linux only
+npm run demo:audit    # contrast, sizes and labels, Linux only
 npm run evals         # writes evals/reports/
 
 npm run db:local      # a throwaway PostgreSQL on port 54329
@@ -29,7 +31,7 @@ Measured on 23 December 2026, on one Linux machine. Run the commands above to re
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 91 of 91 pass | Node 22 |
+| Unit tests | 94 of 94 pass | Node 22 |
 | Database and API tests | 50 of 50 pass | PostgreSQL 16, a real server, through two unprivileged roles |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -70,9 +72,9 @@ apps/demo         The product website, the dashboard and the working screens, bu
                   It bundles packages/domain and packages/ai as they are.
 evals             Documents, truth, scoring, rules that must hold, reports.
 mobile/ios        Offline receipt capture.
-docs              Design, tax sources, competitors, design frames, pull request records.
+docs              Design, decisions, sprints, test plan, runbook, handoffs, tax sources, competitors.
 ```
 
 The screens are on a [design canvas](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca), private to its owner.
 
-Read next: [design](docs/design.md), [screens and frames](docs/design/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [latest eval report](evals/reports/mock-latest.md).
+Read next: [how work gets in](CONTRIBUTING.md), [handoff for a developer](docs/handoff/developer.md), [handoff for a designer](docs/handoff/design.md), [design](docs/design.md), [decisions](docs/adr/README.md), [test plan](docs/test-plan.md), [runbook](docs/runbook.md), [sprint 1](docs/sprints/sprint-1.md) and [backlog](docs/sprints/backlog.md), [merge records](docs/pull-requests/README.md), [screens and frames](docs/design/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [latest eval report](evals/reports/mock-latest.md).

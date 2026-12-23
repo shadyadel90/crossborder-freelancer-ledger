@@ -4,5 +4,5 @@
     "strict": true, "noUncheckedIndexedAccess": true, "noEmit": true, "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "skipLibCheck": true, "types": ["node"]
   },
-  "include": ["packages", "apps", "evals"]
+  "include": ["packages", "apps", "evals", "docs"]
 }
