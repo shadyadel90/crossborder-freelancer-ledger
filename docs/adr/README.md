@@ -13,3 +13,5 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0007](0007-node-runs-the-source.md) | Node runs the TypeScript source, in npm workspaces |
 | [0008](0008-the-demo-is-the-product-code.md) | The demo page runs the product's own code |
 | [0009](0009-a-blind-set-scores-the-reader.md) | Documents the author has not seen score the reader |
+| [0010](0010-an-email-finds-its-workspace-by-hash.md) | An email finds its workspace by its hash |
+| [0011](0011-sessions-and-getting-back-in.md) | A cookie for the browser, a token for the phone, a code to get back in |
