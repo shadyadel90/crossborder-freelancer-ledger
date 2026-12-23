@@ -113,10 +113,10 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
     return { ...locked(entry), entryId: undefined, disclaimer: DISCLAIMER, taxYear: year, setAside: moneyOut(total(after)), change: moneyOut(subtract(total(after), total(before))) };
   });
 
-  const COLUMNS = `e.entry_id, c.entry_date, c.description, c.direction, c.amount_minor, c.currency, c.confirmed_at, c.edited_fields, e.home_minor, e.home_currency, e.corrects_entry_id, e.locked_at,
+  const COLUMNS = `e.entry_id, e.entry_date, c.description, e.direction, e.amount_minor, e.currency, c.confirmed_at, c.edited_fields, e.home_minor, e.home_currency, e.corrects_entry_id, e.locked_at,
     e.locked_at::text AS locked_text, f.fx_id, f.base, f.quote, f.rate_digits, f.rate_scale, f.source, f.is_sample, f.as_of, f.captured_at, f.reason, x.provider, k.state AS check_state, k.note AS check_note, k.checked_at, k.checked_by_name,
     (SELECT display_name FROM users u WHERE (u.tenant_id, u.region_id, u.country_code, u.user_id) = (c.tenant_id, c.region_id, c.country_code, c.confirmed_by)) AS confirmed_by_name,
-    EXISTS (SELECT 1 FROM ledger_entries n WHERE (n.tenant_id, n.region_id, n.country_code, n.corrects_entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id)) AS replaced`;
+    EXISTS (SELECT 1 FROM ledger_entries n WHERE n.corrects_entry_id IS NOT NULL AND (n.tenant_id, n.region_id, n.country_code, n.corrects_entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id)) AS replaced`;
   const FROM = `FROM ledger_entries e JOIN confirmations c USING (tenant_id, region_id, country_code, confirmation_id) JOIN fx_snapshots f USING (tenant_id, region_id, country_code, fx_id)
     LEFT JOIN extractions x USING (tenant_id, region_id, country_code, extraction_id)
     LEFT JOIN LATERAL (SELECT q.state, q.note, q.checked_at, u.display_name AS checked_by_name FROM entry_checks q JOIN users u ON (u.tenant_id, u.region_id, u.country_code, u.user_id) = (q.tenant_id, q.region_id, q.country_code, q.checked_by)
@@ -128,8 +128,8 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   }, async (request) => {
     const s = await session(request), at = request.query.before ? cursorIn(request.query.before) : null;
     const rows = await inScope(s, async (db) => (await db.query(
-      `SELECT ${COLUMNS} ${FROM} ${at ? "WHERE (c.entry_date, e.locked_at, e.entry_id) < ($1::date, $2::timestamptz, $3::uuid)" : ""}
-       ORDER BY c.entry_date DESC, e.locked_at DESC, e.entry_id DESC LIMIT ${PAGE_SIZE + 1}`, [...(at ?? [])])).rows);
+      `SELECT ${COLUMNS} ${FROM} ${at ? "WHERE (e.entry_date, e.locked_at, e.entry_id) < ($1::date, $2::timestamptz, $3::uuid)" : ""}
+       ORDER BY e.entry_date DESC, e.locked_at DESC, e.entry_id DESC LIMIT ${PAGE_SIZE + 1}`, [...(at ?? [])])).rows);
     const page = rows.slice(0, PAGE_SIZE), last = page.at(-1);
     return { entries: page.map(entryOut), next: rows.length > PAGE_SIZE ? Buffer.from(JSON.stringify([last.entry_date, last.locked_text, last.entry_id])).toString("base64url") : null };
   });
@@ -143,7 +143,7 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
 
   app.get("/v1/entries.csv", async (request, reply) => {
     const s = await session(request);
-    const rows = await inScope(s, async (db) => (await db.query(`SELECT ${COLUMNS} ${FROM} ORDER BY c.entry_date, e.locked_at, e.entry_id`)).rows);
+    const rows = await inScope(s, async (db) => (await db.query(`SELECT ${COLUMNS} ${FROM} ORDER BY e.entry_date, e.locked_at, e.entry_id`)).rows);
     const head = ["date", "description", "direction", "amount", "currency", "rate", "rate source", "rate date", "rate reason", "home amount", "home currency", "state", "entry", "corrects", "check", "check note"];
     const lines = rows.map(entryOut).map((e) => [e.date, e.description, e.direction, e.amount.amount, e.amount.currency, e.fx.rate, e.fx.source, e.fx.asOf.toISOString().slice(0, 10), e.fx.reason ?? "", e.home.amount, e.home.currency,
       e.replaced ? "replaced" : e.correctsEntryId ? "correction" : "entry", e.entryId, e.correctsEntryId ?? "", e.check?.state ?? "", e.check?.note ?? ""]);
