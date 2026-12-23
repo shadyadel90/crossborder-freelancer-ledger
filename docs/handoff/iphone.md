@@ -20,6 +20,16 @@ That is one Debug build with the tests. If the scheme has trouble with the tests
 
 Then start the server in the repository's root with `npm ci && npm run db:local && npm run api`, open `App/Ledger.xcodeproj` and press Run. Do not turn code signing off for that: the Keychain refuses an app without it.
 
+## What the screens should look like
+
+[Fourteen screens in both languages](../design/iphone), drawn from the SwiftUI source with the answers of the real server. They are drawings: the app has not run. On the first run, compare each screen with its drawing. A difference in a list's spacing or in the bars is the system's and fine. A difference in words, order, colour or figures is a mistake in one of the two.
+
+| | | |
+|---|---|---|
+| <img src="../design/iphone/line-editing-en.webp" alt="A line that was copied and not checked" width="220"> | <img src="../design/iphone/line-confirmed-en.webp" alt="The line confirmed, with its rate, before it is locked" width="220"> | <img src="../design/iphone/set-aside-ar.webp" alt="Set aside, in Arabic" width="220"> |
+
+After a change to a screen, change its drawing in `mobile/ios/design/screens.ts` and run `npm run design:iphone`.
+
 ## Where things are
 
 ### LedgerCore, no SwiftUI
@@ -103,4 +113,5 @@ On a phone, once a server can be reached from it:
 - No screen shows the history of the workspace or the list of people. Both are on the web.
 - An accountant cannot be removed from the phone.
 - The names of files chosen from Files are sent as they are. The server refuses a name that does not match the content.
+- The recovery code cannot be replaced from the phone. The web page can.
 - No app icon.

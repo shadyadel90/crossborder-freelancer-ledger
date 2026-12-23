@@ -28,6 +28,7 @@
     "demo:audit": "node apps/demo/test/audit.mjs",
     "demo:walk": "node apps/demo/test/walk.mjs",
     "demo": "node apps/demo/serve.ts",
+    "design:iphone": "node mobile/ios/design/draw.ts",
     "design:frames": "node apps/demo/design/export-frames.ts",
     "design:screenshots": "npm run demo:build && npm run web:build && node apps/web/design/screenshots.mjs",
     "web:build": "node apps/web/build.ts",

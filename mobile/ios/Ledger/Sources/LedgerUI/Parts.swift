@@ -186,6 +186,8 @@ struct RuledField<Control: View>: View {
             if let note { Text(note).font(.footnote).foregroundStyle(Palette.stop) }
         }
         .padding(.vertical, 4)
+        // The field has a line of its own, and two lines would look like an empty row.
+        .listRowSeparator(.hidden)
     }
 }
 

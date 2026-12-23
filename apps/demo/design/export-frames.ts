@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Page, chromium as playwright } from "playwright-core";
+import { CSS, SCREENS as IPHONE, drawScreens } from "../../../mobile/ios/design/screens.ts";
 // @ts-expect-error plain browser code, handed to the page as text
 import { inline } from "./inline.js";
 
@@ -49,8 +50,8 @@ async function save(name: string, title: string, shot: Record<string, any>, widt
   const head = `<!doctype html>\n<html lang="${shot.lang}" dir="${shot.dir}">\n<head>\n<meta charset="utf-8">\n<title>${title}</title>`;
   await writeFile(join(out, "frames", `${name}.html`), `${head}\n<meta name="viewport" content="width=${width}">\n<style>\n${fonts}\nbody{margin:0}\n${shot.basics}\n</style>\n</head>\n<body>\n${inner(box)}\n</body>\n</html>\n`);
   let html = inner(box.replace(`width: ${width}px`, "width: 100%"));
-  for (const [uri, data] of new Set([...html.matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g)])) {
-    const image = `${createHash("sha256").update(data!).digest("hex").slice(0, 12)}.webp`;
+  for (const [uri, type, data] of new Set([...html.matchAll(/data:image\/(webp|png);base64,([A-Za-z0-9+/=]+)/g)])) {
+    const image = `${createHash("sha256").update(data!).digest("hex").slice(0, 12)}.${type}`;
     await writeFile(join(out, "images", image), Buffer.from(data!, "base64"));
     html = html.replaceAll(uri!, `IMAGE:${image}`);
   }
@@ -119,9 +120,20 @@ for (const [id, title] of [["foundations-colour", "Colour"], ["foundations-type"
   const shot = await p.evaluate(inline, "#board") as Record<string, any>;
   await save(id, title, { ...shot, lang: "en", dir: "ltr" }, 1360, { screen: id, device: "desktop", lang: "en" });
 }
+// The iPhone app has never run, so its frames are drawings made from its source and say so.
+for (const lang of ["ar", "en"] as const) {
+  const drawings = await drawScreens(lang);
+  await p.setViewportSize({ width: 390, height: 844 });
+  for (const [id, title] of IPHONE) {
+    await p.setContent(`<!doctype html><html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}"><style>${fonts}body{margin:0;${FAMILY}}${CSS}</style><div id="board">${drawings[id]}</div></html>`);
+    await p.evaluate(() => document.fonts.ready);
+    const height = await p.evaluate(() => Math.ceil(document.querySelector("#board")!.getBoundingClientRect().height));
+    await save(`iphone-${id}-phone-${lang}`, `iPhone drawing: ${title}`, { ...(await p.evaluate(inline, "#board") as Record<string, any>), height, lang, dir: lang === "ar" ? "rtl" : "ltr" }, 390, { screen: `iphone-${id}`, device: "phone", lang });
+  }
+}
 await browser.close();
-const order = [...SCREENS.map((s) => s.id), "foundations-colour", "foundations-type", "foundations-states"];
+const order = [...SCREENS.map((s) => s.id), ...IPHONE.map(([id]) => `iphone-${id}`), "foundations-colour", "foundations-type", "foundations-states"];
 index.sort((a, b) => order.indexOf(a.screen) - order.indexOf(b.screen) || a.device.localeCompare(b.device) || a.lang.localeCompare(b.lang));
 await writeFile(join(out, "index.json"), `${JSON.stringify(index, null, 1)}\n`);
-await writeFile(join(out, "frames", "index.md"), `# Design frames\n\nEach file is one built screen, saved from the running page. Fonts and images are inside it, and it needs no script. All figures are synthetic and the rates are illustrative.\n\n| File | Screen | Device | Language | Size |\n|---|---|---|---|---|\n${index.map((f) => `| ${f.file} | ${f.title} | ${f.device} | ${f.lang === "ar" ? "Arabic" : "English"} | ${f.width} x ${f.height} |`).join("\n")}\n`);
+await writeFile(join(out, "frames", "index.md"), `# Design frames\n\nEach file is one built screen, saved from the running page. The files that begin with "iphone" are drawings made from the source of an app that has not been compiled yet. Fonts and images are inside it, and it needs no script. All figures are synthetic and the rates are illustrative.\n\n| File | Screen | Device | Language | Size |\n|---|---|---|---|---|\n${index.map((f) => `| ${f.file} | ${f.title} | ${f.device} | ${f.lang === "ar" ? "Arabic" : "English"} | ${f.width} x ${f.height} |`).join("\n")}\n`);
 console.log(`${index.length} frames in ${out}`);
