@@ -37,8 +37,8 @@ export const SAMPLES: Readonly<Record<CountryCode, Sample>> = {
 export const TEAM = [["Dana Whitlock", "dana@example.test", "admin"], ["Sam Ferro", "sam@example.test", "support"]] as const;
 
 /** Everything goes through the routes that people use, so every rule holds and every step is in the history. */
-export async function seedDemo(db: Database, storageDir: string, tell: (line: string) => void = () => {}): Promise<{ entries: number; waiting: number }> {
-  const server = buildServer({ app: db.app, extractor: db.extractor, admin: db.admin, providers: [new MockProvider()], storageDir });
+export async function seedDemo(db: Database, storageDir: string, tell: (line: string) => void = () => {}, now?: () => Date): Promise<{ entries: number; waiting: number }> {
+  const server = buildServer({ app: db.app, extractor: db.extractor, admin: db.admin, providers: [new MockProvider()], storageDir, ...(now ? { now } : {}) });
   const call = async (method: "GET" | "POST", url: string, token = "", payload?: object | Buffer, more: Record<string, string> = {}) => {
     const r = await server.inject({ method, url, ...(payload ? { payload } : {}), headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(Buffer.isBuffer(payload) ? { "content-type": "application/octet-stream" } : {}), ...more } });
     if (r.statusCode >= 400) throw new Error(`${method} ${url} answered ${r.statusCode}: ${r.body}`);

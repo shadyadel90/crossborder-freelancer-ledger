@@ -1,0 +1,328 @@
+{
+ "today": "2026-12-23",
+ "setAside": {
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
+  "pack": {
+   "id": "gb-self-assessment-demo",
+   "version": "2026.12-demo.1"
+  },
+  "taxYear": 2026,
+  "currency": "GBP",
+  "entries": 2,
+  "receipts": "39501.00",
+  "expenses": "0.00",
+  "profit": "39501.00",
+  "setAside": "6490.22",
+  "yours": "33010.78",
+  "buckets": [
+   {
+    "id": "income-tax",
+    "labelKey": "bucket.gb.income",
+    "amount": "5015.17",
+    "bands": [
+     {
+      "from": "0.00",
+      "to": "10000.00",
+      "inBand": "10000.00",
+      "basisPoints": 0
+     },
+     {
+      "from": "10000.00",
+      "to": "40000.00",
+      "inBand": "29501.00",
+      "basisPoints": 1700
+     },
+     {
+      "from": "40000.00",
+      "to": null,
+      "inBand": "0.00",
+      "basisPoints": 3300
+     }
+    ]
+   },
+   {
+    "id": "national-insurance",
+    "labelKey": "bucket.gb.ni",
+    "amount": "1475.05",
+    "bands": [
+     {
+      "from": "0.00",
+      "to": "10000.00",
+      "inBand": "10000.00",
+      "basisPoints": 0
+     },
+     {
+      "from": "10000.00",
+      "to": null,
+      "inBand": "29501.00",
+      "basisPoints": 500
+     }
+    ]
+   }
+  ]
+ },
+ "questions": 0,
+ "deadlines": [
+  {
+   "id": "online-return",
+   "labelKey": "deadline.gb.return",
+   "taxYear": 2025,
+   "date": "2027-01-31",
+   "movedFrom": null,
+   "appliesWhen": "Online Self Assessment return and the tax still owed for the year.",
+   "confidence": "confirmed",
+   "source": {
+    "title": "Self Assessment tax returns: Deadlines",
+    "publisher": "GOV.UK",
+    "url": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+    "checkedOn": "2026-12-23",
+    "supports": "Register by 5 October, file online and pay by 31 January, second payment 31 July."
+   },
+   "reminders": [
+    {
+     "days": 30,
+     "at": "2027-01-01T09:00:00.000Z"
+    },
+    {
+     "days": 7,
+     "at": "2027-01-24T09:00:00.000Z"
+    },
+    {
+     "days": 1,
+     "at": "2027-01-30T09:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "id": "mtd-q3",
+   "labelKey": "deadline.gb.mtd",
+   "taxYear": 2026,
+   "date": "2027-02-07",
+   "movedFrom": null,
+   "appliesWhen": "Sole traders in Making Tax Digital for Income Tax: qualifying income over 50,000 GBP from 6 April 2026, over 30,000 GBP from 6 April 2027.",
+   "confidence": "confirmed",
+   "source": {
+    "title": "Use Making Tax Digital for Income Tax: Send quarterly updates",
+    "publisher": "GOV.UK",
+    "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates",
+    "checkedOn": "2026-12-23",
+    "supports": "Quarterly updates are due on 7 August, 7 November, 7 February and 7 May."
+   },
+   "reminders": [
+    {
+     "days": 30,
+     "at": "2027-01-08T09:00:00.000Z"
+    },
+    {
+     "days": 7,
+     "at": "2027-01-31T09:00:00.000Z"
+    },
+    {
+     "days": 1,
+     "at": "2027-02-06T09:00:00.000Z"
+    }
+   ]
+  },
+  {
+   "id": "mtd-q4",
+   "labelKey": "deadline.gb.mtd",
+   "taxYear": 2026,
+   "date": "2027-05-07",
+   "movedFrom": null,
+   "appliesWhen": "Sole traders in Making Tax Digital for Income Tax: qualifying income over 50,000 GBP from 6 April 2026, over 30,000 GBP from 6 April 2027.",
+   "confidence": "confirmed",
+   "source": {
+    "title": "Use Making Tax Digital for Income Tax: Send quarterly updates",
+    "publisher": "GOV.UK",
+    "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates",
+    "checkedOn": "2026-12-23",
+    "supports": "Quarterly updates are due on 7 August, 7 November, 7 February and 7 May."
+   },
+   "reminders": [
+    {
+     "days": 30,
+     "at": "2027-04-07T08:00:00.000Z"
+    },
+    {
+     "days": 7,
+     "at": "2027-04-30T08:00:00.000Z"
+    },
+    {
+     "days": 1,
+     "at": "2027-05-06T08:00:00.000Z"
+    }
+   ]
+  }
+ ],
+ "waiting": {
+  "count": 6,
+  "lines": [
+   {
+    "documentId": "3cb0192d-99e0-4f35-a2c4-6c531a6779af",
+    "extractionId": "3188dac4-a97d-4929-982e-18a3806340e2",
+    "line": 0,
+    "fields": {
+     "date": "2026-11-06",
+     "description": "Received from Cinderpath Games",
+     "direction": "in",
+     "amount": "3300.00",
+     "currency": "GBP"
+    }
+   },
+   {
+    "documentId": "3cb0192d-99e0-4f35-a2c4-6c531a6779af",
+    "extractionId": "3188dac4-a97d-4929-982e-18a3806340e2",
+    "line": 1,
+    "fields": {
+     "date": "2026-11-12",
+     "description": "Card purchase Inkwell Paper Co",
+     "direction": "out",
+     "amount": "28.40",
+     "currency": "GBP"
+    }
+   },
+   {
+    "documentId": "3cb0192d-99e0-4f35-a2c4-6c531a6779af",
+    "extractionId": "3188dac4-a97d-4929-982e-18a3806340e2",
+    "line": 2,
+    "fields": {
+     "date": "2026-11-27",
+     "description": "Received from Oxbow Lane Ltd reference INV-0023 design sprint",
+     "direction": "in",
+     "amount": "1150.00",
+     "currency": "GBP"
+    }
+   },
+   {
+    "documentId": "c692e981-e7f5-4a54-813e-7773077425af",
+    "extractionId": "79d63fec-9a0a-4988-b3f3-8aca09fde741",
+    "line": 1,
+    "fields": {
+     "date": "2026-09-11",
+     "description": "Wallet fee",
+     "direction": "out",
+     "amount": "4.80",
+     "currency": "USD"
+    }
+   },
+   {
+    "documentId": "c692e981-e7f5-4a54-813e-7773077425af",
+    "extractionId": "79d63fec-9a0a-4988-b3f3-8aca09fde741",
+    "line": 2,
+    "fields": {
+     "date": "2026-09-28",
+     "description": "Invoice 115 from Larkfield Robotics",
+     "direction": "in",
+     "amount": "2400.00",
+     "currency": "USD"
+    }
+   }
+  ]
+ },
+ "pages": {
+  "unread": 1,
+  "unreadable": 0
+ },
+ "income": {
+  "months": [
+   "2026-04-01",
+   "2026-05-01",
+   "2026-06-01",
+   "2026-07-01",
+   "2026-08-01",
+   "2026-09-01",
+   "2026-10-01",
+   "2026-11-01",
+   "2026-12-01",
+   "2027-01-01",
+   "2027-02-01",
+   "2027-03-01"
+  ],
+  "rows": [
+   {
+    "currency": "GBP",
+    "original": "38000.00",
+    "home": "38000.00",
+    "byMonth": [
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "38000.00",
+     "0.00",
+     "0.00",
+     "0.00"
+    ],
+    "waiting": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "currency": "USD",
+    "original": "1900.00",
+    "home": "1501.00",
+    "byMonth": [
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "1501.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00",
+     "0.00"
+    ],
+    "waiting": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "conversions": [
+  {
+   "entryId": "a15af2fa-53eb-4663-9c54-24424206c86f",
+   "date": "2026-09-04",
+   "direction": "in",
+   "amount": {
+    "amount": "1900.00",
+    "currency": "USD"
+   },
+   "home": {
+    "amount": "1501.00",
+    "currency": "GBP"
+   },
+   "rate": "0.79",
+   "source": "SAMPLE"
+  }
+ ]
+}

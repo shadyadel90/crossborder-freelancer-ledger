@@ -1,0 +1,22 @@
+{
+ "amount": {
+  "amount": "2400.00",
+  "currency": "USD"
+ },
+ "home": {
+  "amount": "1896.00",
+  "currency": "GBP"
+ },
+ "rate": "0.79",
+ "edited": [],
+ "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+ "taxYear": 2026,
+ "setAside": {
+  "amount": "0.00",
+  "currency": "GBP"
+ },
+ "change": {
+  "amount": "0.00",
+  "currency": "GBP"
+ }
+}

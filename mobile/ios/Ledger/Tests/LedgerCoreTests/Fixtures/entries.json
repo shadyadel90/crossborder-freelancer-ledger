@@ -1,0 +1,86 @@
+{
+ "entries": [
+  {
+   "entryId": "33dcfb11-3dfb-41bc-ae7b-9b4ceafaea09",
+   "date": "2026-12-01",
+   "description": "Large project",
+   "direction": "in",
+   "correctsEntryId": null,
+   "replaced": false,
+   "lockedAt": "2026-12-23T19:14:45.235Z",
+   "confirmedAt": "2026-12-23T19:14:45.235Z",
+   "edited": [],
+   "readBy": null,
+   "amount": {
+    "amount": "38000.00",
+    "currency": "GBP"
+   },
+   "home": {
+    "amount": "38000.00",
+    "currency": "GBP"
+   },
+   "fx": {
+    "rate": "1",
+    "source": "IDENTITY",
+    "isSample": false,
+    "asOf": "2026-12-23T12:00:00.000Z",
+    "capturedAt": "2026-12-23T19:14:45.235Z"
+   }
+  },
+  {
+   "entryId": "a15af2fa-53eb-4663-9c54-24424206c86f",
+   "date": "2026-09-04",
+   "description": "Invoice 114 from Larkfield Robotics",
+   "direction": "in",
+   "correctsEntryId": "25f48f8a-d0a1-472d-b84e-c08b49b2e41a",
+   "replaced": false,
+   "lockedAt": "2026-12-23T19:14:45.229Z",
+   "confirmedAt": "2026-12-23T19:14:45.229Z",
+   "edited": [],
+   "readBy": null,
+   "amount": {
+    "amount": "1900.00",
+    "currency": "USD"
+   },
+   "home": {
+    "amount": "1501.00",
+    "currency": "GBP"
+   },
+   "fx": {
+    "rate": "0.79",
+    "source": "SAMPLE",
+    "isSample": true,
+    "asOf": "2026-09-04T00:00:00.000Z",
+    "capturedAt": "2026-12-23T19:14:45.219Z"
+   }
+  },
+  {
+   "entryId": "25f48f8a-d0a1-472d-b84e-c08b49b2e41a",
+   "date": "2026-09-04",
+   "description": "Invoice 114 from Larkfield Robotics",
+   "direction": "in",
+   "correctsEntryId": null,
+   "replaced": true,
+   "lockedAt": "2026-12-23T19:14:45.219Z",
+   "confirmedAt": "2026-12-23T19:14:45.219Z",
+   "edited": [],
+   "readBy": "offline-mock",
+   "amount": {
+    "amount": "2400.00",
+    "currency": "USD"
+   },
+   "home": {
+    "amount": "1896.00",
+    "currency": "GBP"
+   },
+   "fx": {
+    "rate": "0.79",
+    "source": "SAMPLE",
+    "isSample": true,
+    "asOf": "2026-09-04T00:00:00.000Z",
+    "capturedAt": "2026-12-23T19:14:45.219Z"
+   }
+  }
+ ],
+ "next": null
+}

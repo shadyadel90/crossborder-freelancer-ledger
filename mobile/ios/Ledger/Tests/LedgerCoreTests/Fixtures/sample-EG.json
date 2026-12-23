@@ -1,0 +1,2155 @@
+{
+ "me": {
+  "email": "nour@example.test",
+  "name": "نور السيد",
+  "role": "owner",
+  "country": "EG",
+  "region": "me-central",
+  "homeCurrency": "EGP"
+ },
+ "accountant": {
+  "email": "hala@example.test",
+  "name": "هالة منصور",
+  "role": "viewer",
+  "country": "EG",
+  "region": "me-central",
+  "homeCurrency": "EGP"
+ },
+ "overview": {
+  "today": "2026-12-23",
+  "setAside": {
+   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+   "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
+   "pack": {
+    "id": "eg-freelancer-demo",
+    "version": "2026.12-demo.1"
+   },
+   "taxYear": 2026,
+   "currency": "EGP",
+   "entries": 13,
+   "receipts": "860627.63",
+   "expenses": "18791.45",
+   "profit": "841836.18",
+   "setAside": "101112.15",
+   "yours": "740724.03",
+   "buckets": [
+    {
+     "id": "income-tax",
+     "labelKey": "bucket.eg.income",
+     "amount": "75857.06",
+     "bands": [
+      {
+       "from": "0.00",
+       "to": "100000.00",
+       "inBand": "100000.00",
+       "basisPoints": 0
+      },
+      {
+       "from": "100000.00",
+       "to": "500000.00",
+       "inBand": "400000.00",
+       "basisPoints": 700
+      },
+      {
+       "from": "500000.00",
+       "to": null,
+       "inBand": "341836.18",
+       "basisPoints": 1400
+      }
+     ]
+    },
+    {
+     "id": "social-insurance",
+     "labelKey": "bucket.eg.social",
+     "amount": "25255.09",
+     "bands": [
+      {
+       "from": "0.00",
+       "to": null,
+       "inBand": "841836.18",
+       "basisPoints": 300
+      }
+     ]
+    }
+   ]
+  },
+  "deadlines": [
+   {
+    "id": "annual-return",
+    "labelKey": "deadline.eg.return",
+    "taxYear": 2026,
+    "date": "2027-03-31",
+    "movedFrom": null,
+    "appliesWhen": "Income tax return of a natural person. Confirmed for returns filed in 2024 and 2025; later years assume the same date.",
+    "confidence": "confirmed",
+    "source": {
+     "title": "التزام الممولين بالمواعيد القانونية لتقديم إقراراتهم الضريبية عن ضريبة الدخل لعام ٢٠٢٤",
+     "publisher": "Egyptian Tax Authority",
+     "url": "https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024",
+     "checkedOn": "2026-12-23",
+     "supports": "Natural persons file the 2024 income tax return by 31 March 2025."
+    },
+    "reminders": [
+     {
+      "days": 30,
+      "at": "2027-03-01T07:00:00.000Z"
+     },
+     {
+      "days": 7,
+      "at": "2027-03-24T07:00:00.000Z"
+     },
+     {
+      "days": 1,
+      "at": "2027-03-30T07:00:00.000Z"
+     }
+    ]
+   }
+  ],
+  "waiting": {
+   "count": 6,
+   "lines": [
+    {
+     "documentId": "199019d9-fd81-43a0-9bc4-aca94b0a0c3e",
+     "extractionId": "45053d3f-46ff-4f6e-91cf-9e5ca91d3e9b",
+     "line": 2,
+     "fields": {
+      "date": "2026-10-26",
+      "description": "تحويل من مؤسسة مدار التعليمية",
+      "direction": "in",
+      "amount": "775.50",
+      "currency": "USD"
+     }
+    },
+    {
+     "documentId": "e76fc70a-e9bd-4556-bdc2-3157d39e8f05",
+     "extractionId": "0d6a8404-2290-4799-9977-f4f3ea80763e",
+     "line": 0,
+     "fields": {
+      "date": null,
+      "description": "مكتبة ورق البردي",
+      "direction": "out",
+      "amount": "275.50",
+      "currency": "EGP"
+     }
+    },
+    {
+     "documentId": "79d328e0-c714-4dce-b5e2-b2b6c6b24f2b",
+     "extractionId": "70a93b77-dc37-4855-8c58-9231450c67ec",
+     "line": 1,
+     "fields": {
+      "date": "2026-11-15",
+      "description": "رسوم تحويل",
+      "direction": "out",
+      "amount": "6.50",
+      "currency": "USD"
+     }
+    },
+    {
+     "documentId": "79d328e0-c714-4dce-b5e2-b2b6c6b24f2b",
+     "extractionId": "70a93b77-dc37-4855-8c58-9231450c67ec",
+     "line": 2,
+     "fields": {
+      "date": "2026-11-29",
+      "description": "دفعة مشروع واجهة المتجر",
+      "direction": "in",
+      "amount": "925.25",
+      "currency": "EUR"
+     }
+    },
+    {
+     "documentId": "700079e8-5c1c-4e02-a700-e13177af1733",
+     "extractionId": "eb115cd4-e6b4-4fb9-851b-8c59ebca74dd",
+     "line": 0,
+     "fields": {
+      "date": null,
+      "description": "Payment from Pellworm Media",
+      "direction": "in",
+      "amount": "700.00",
+      "currency": "USD"
+     }
+    }
+   ]
+  },
+  "pages": {
+   "unread": 0,
+   "unreadable": 0
+  },
+  "questions": 1,
+  "income": {
+   "months": [
+    "2026-01-01",
+    "2026-02-01",
+    "2026-03-01",
+    "2026-04-01",
+    "2026-05-01",
+    "2026-06-01",
+    "2026-07-01",
+    "2026-08-01",
+    "2026-09-01",
+    "2026-10-01",
+    "2026-11-01",
+    "2026-12-01"
+   ],
+   "rows": [
+    {
+     "currency": "USD",
+     "original": "15510.50",
+     "home": "776252.63",
+     "byMonth": [
+      "103950.00",
+      "0.00",
+      "0.00",
+      "103950.00",
+      "0.00",
+      "0.00",
+      "120600.00",
+      "0.00",
+      "241200.00",
+      "113590.13",
+      "92962.50",
+      "0.00"
+     ],
+     "waiting": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "currency": "EUR",
+     "original": "1500.00",
+     "home": "84375.00",
+     "byMonth": [
+      "0.00",
+      "0.00",
+      "84375.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00"
+     ],
+     "waiting": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "conversions": [
+   {
+    "entryId": "f0415c77-a209-40a1-a703-5338bfc98a6e",
+    "date": "2026-11-02",
+    "direction": "in",
+    "amount": {
+     "amount": "1850.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "92962.50",
+     "currency": "EGP"
+    },
+    "rate": "50.2500",
+    "source": "SAMPLE"
+   },
+   {
+    "entryId": "0f72e03a-1ef1-4cd4-a96c-2303d6d0be2e",
+    "date": "2026-10-12",
+    "direction": "out",
+    "amount": {
+     "amount": "12.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "603.00",
+     "currency": "EGP"
+    },
+    "rate": "50.2500",
+    "source": "SAMPLE"
+   },
+   {
+    "entryId": "1593d163-abf6-41b0-82e4-0ae2056c2e7c",
+    "date": "2026-10-06",
+    "direction": "in",
+    "amount": {
+     "amount": "860.50",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "43240.13",
+     "currency": "EGP"
+    },
+    "rate": "50.2500",
+    "source": "SAMPLE"
+   },
+   {
+    "entryId": "19fc652c-d6ed-433c-b1cb-0ecb8aacfef2",
+    "date": "2026-10-05",
+    "direction": "in",
+    "amount": {
+     "amount": "1400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "70350.00",
+     "currency": "EGP"
+    },
+    "rate": "50.2500",
+    "source": "SAMPLE"
+   }
+  ]
+ },
+ "setAside": {
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
+  "pack": {
+   "id": "eg-freelancer-demo",
+   "version": "2026.12-demo.1"
+  },
+  "taxYear": 2026,
+  "currency": "EGP",
+  "entries": 13,
+  "receipts": "860627.63",
+  "expenses": "18791.45",
+  "profit": "841836.18",
+  "setAside": "101112.15",
+  "yours": "740724.03",
+  "buckets": [
+   {
+    "id": "income-tax",
+    "labelKey": "bucket.eg.income",
+    "amount": "75857.06",
+    "bands": [
+     {
+      "from": "0.00",
+      "to": "100000.00",
+      "inBand": "100000.00",
+      "basisPoints": 0
+     },
+     {
+      "from": "100000.00",
+      "to": "500000.00",
+      "inBand": "400000.00",
+      "basisPoints": 700
+     },
+     {
+      "from": "500000.00",
+      "to": null,
+      "inBand": "341836.18",
+      "basisPoints": 1400
+     }
+    ]
+   },
+   {
+    "id": "social-insurance",
+    "labelKey": "bucket.eg.social",
+    "amount": "25255.09",
+    "bands": [
+     {
+      "from": "0.00",
+      "to": null,
+      "inBand": "841836.18",
+      "basisPoints": 300
+     }
+    ]
+   }
+  ]
+ },
+ "deadlines": {
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "today": "2026-12-23",
+  "deadlines": [
+   {
+    "id": "annual-return",
+    "labelKey": "deadline.eg.return",
+    "taxYear": 2026,
+    "date": "2027-03-31",
+    "movedFrom": null,
+    "appliesWhen": "Income tax return of a natural person. Confirmed for returns filed in 2024 and 2025; later years assume the same date.",
+    "confidence": "confirmed",
+    "source": {
+     "title": "التزام الممولين بالمواعيد القانونية لتقديم إقراراتهم الضريبية عن ضريبة الدخل لعام ٢٠٢٤",
+     "publisher": "Egyptian Tax Authority",
+     "url": "https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024",
+     "checkedOn": "2026-12-23",
+     "supports": "Natural persons file the 2024 income tax return by 31 March 2025."
+    },
+    "reminders": [
+     {
+      "days": 30,
+      "at": "2027-03-01T07:00:00.000Z"
+     },
+     {
+      "days": 7,
+      "at": "2027-03-24T07:00:00.000Z"
+     },
+     {
+      "days": 1,
+      "at": "2027-03-30T07:00:00.000Z"
+     }
+    ]
+   }
+  ]
+ },
+ "documents": {
+  "documents": [
+   {
+    "documentId": "700079e8-5c1c-4e02-a700-e13177af1733",
+    "fileName": "d05-ambiguous-dates.csv",
+    "mediaType": "text/csv",
+    "uploadedAt": "2026-12-23T22:42:10.275Z",
+    "deleted": false,
+    "lines": 2,
+    "done": 0
+   },
+   {
+    "documentId": "79d328e0-c714-4dce-b5e2-b2b6c6b24f2b",
+    "fileName": "d04-arabic.csv",
+    "mediaType": "text/csv",
+    "uploadedAt": "2026-12-23T22:42:10.228Z",
+    "deleted": false,
+    "lines": 3,
+    "done": 1
+   },
+   {
+    "documentId": "e76fc70a-e9bd-4556-bdc2-3157d39e8f05",
+    "fileName": "d15-receipt-arabic.png",
+    "mediaType": "image/png",
+    "uploadedAt": "2026-12-23T22:42:09.907Z",
+    "deleted": false,
+    "lines": 1,
+    "done": 0
+   },
+   {
+    "documentId": "98c27e2f-7106-4ee7-83d6-249d645edb7e",
+    "fileName": "d01-wallet-usd.csv",
+    "mediaType": "text/csv",
+    "uploadedAt": "2026-12-23T22:42:09.846Z",
+    "deleted": false,
+    "lines": 4,
+    "done": 4
+   },
+   {
+    "documentId": "199019d9-fd81-43a0-9bc4-aca94b0a0c3e",
+    "fileName": "d10-statement-arabic.pdf",
+    "mediaType": "application/pdf",
+    "uploadedAt": "2026-12-23T22:42:09.645Z",
+    "deleted": false,
+    "lines": 3,
+    "done": 2
+   }
+  ],
+  "next": null
+ },
+ "pages": [
+  {
+   "documentId": "700079e8-5c1c-4e02-a700-e13177af1733",
+   "fileName": "d05-ambiguous-dates.csv",
+   "mediaType": "text/csv",
+   "uploadedAt": "2026-12-23T22:42:10.275Z",
+   "deleteAfter": "2032-12-31",
+   "deleted": false,
+   "pages": 1,
+   "reading": {
+    "extractionId": "eb115cd4-e6b4-4fb9-851b-8c59ebca74dd",
+    "provider": "offline-mock",
+    "mode": "mock",
+    "status": "proposed",
+    "flags": [],
+    "attempts": 1,
+    "costMicroUsd": "762",
+    "costSimulated": true,
+    "lines": [
+     {
+      "date": null,
+      "amount": "700.00",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 2,
+      "description": "Payment from Pellworm Media",
+      "entryId": null
+     },
+     {
+      "date": null,
+      "amount": "700.00",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 3,
+      "description": "Payment from Pellworm Media",
+      "entryId": null
+     }
+    ],
+    "questions": [
+     "Is 03/04/2026 day first or month first?",
+     "Is 05/06/2026 day first or month first?"
+    ],
+    "text": "SYNTHETIC SAMPLE,,,\nDate,Description,Amount,Currency\n03/04/2026,Payment from Pellworm Media,700.00,USD\n05/06/2026,Payment from Pellworm Media,700.00,USD\n",
+    "trace": [
+     {
+      "stage": "input",
+      "status": "ok",
+      "summary": "153 characters, 5 lines",
+      "detail": {
+       "tenant": "e9378807-a118-4c1b-9717-7a2066b0fd98",
+       "region": "me-central",
+       "country": "EG"
+      }
+     },
+     {
+      "stage": "injection",
+      "status": "ok",
+      "summary": "No known instruction pattern found"
+     },
+     {
+      "stage": "cache",
+      "status": "ok",
+      "summary": "Not read before for this tenant",
+      "detail": {
+       "key": "19f36845c28f982f"
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 272,
+       "outputTokens": 98,
+       "microUsd": "762",
+       "simulated": true,
+       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":null,\"description\":\"Payment from Pellworm Media\",\"amount\":\"700.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":null,\"description\":\"Payment from Pellworm Media\",\"amount\":\"700.00\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"in\"}],\"questions\":[\"Is 03/04/2026 day first or month first?\",\"Is 05/06/2026 day first or month first?\"]}"
+      }
+     },
+     {
+      "stage": "validation",
+      "status": "ok",
+      "summary": "Fits the schema"
+     },
+     {
+      "stage": "grounding",
+      "status": "ok",
+      "summary": "Every amount is printed on the line it cites"
+     },
+     {
+      "stage": "cost",
+      "status": "ok",
+      "summary": "762 micro-USD ($0.000762), simulated",
+      "detail": {
+       "microUsd": "762",
+       "simulated": true
+      }
+     },
+     {
+      "stage": "result",
+      "status": "ok",
+      "summary": "2 line(s) proposed, waiting for a person"
+     }
+    ]
+   }
+  },
+  {
+   "documentId": "79d328e0-c714-4dce-b5e2-b2b6c6b24f2b",
+   "fileName": "d04-arabic.csv",
+   "mediaType": "text/csv",
+   "uploadedAt": "2026-12-23T22:42:10.228Z",
+   "deleteAfter": "2032-12-31",
+   "deleted": false,
+   "pages": 1,
+   "reading": {
+    "extractionId": "70a93b77-dc37-4855-8c58-9231450c67ec",
+    "provider": "offline-mock",
+    "mode": "mock",
+    "status": "proposed",
+    "flags": [],
+    "attempts": 2,
+    "costMicroUsd": "1820",
+    "costSimulated": true,
+    "lines": [
+     {
+      "date": "2026-11-02",
+      "amount": "1850.00",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 2,
+      "description": "تحويل من شركة سرابيل الرقمية",
+      "entryId": "f0415c77-a209-40a1-a703-5338bfc98a6e"
+     },
+     {
+      "date": "2026-11-15",
+      "amount": "6.50",
+      "currency": "USD",
+      "direction": "out",
+      "sourceLine": 3,
+      "description": "رسوم تحويل",
+      "entryId": null
+     },
+     {
+      "date": "2026-11-29",
+      "amount": "925.25",
+      "currency": "EUR",
+      "direction": "in",
+      "sourceLine": 4,
+      "description": "دفعة مشروع واجهة المتجر",
+      "entryId": null
+     }
+    ],
+    "questions": [],
+    "text": "عينة تجريبية غير حقيقية SYNTHETIC SAMPLE,,,,\nالتاريخ,البيان,النوع,المبلغ,العملة\n٠٢/١١/٢٠٢٦,تحويل من شركة سرابيل الرقمية,وارد,\"١٬٨٥٠٫٠٠\",دولار\n١٥/١١/٢٠٢٦,رسوم تحويل,صادر,٦٫٥٠,دولار\n٢٩/١١/٢٠٢٦,دفعة مشروع واجهة المتجر,وارد,\"٩٢٥٫٢٥\",يورو\n",
+    "trace": [
+     {
+      "stage": "input",
+      "status": "ok",
+      "summary": "234 characters, 6 lines",
+      "detail": {
+       "tenant": "e9378807-a118-4c1b-9717-7a2066b0fd98",
+       "region": "me-central",
+       "country": "EG"
+      }
+     },
+     {
+      "stage": "injection",
+      "status": "ok",
+      "summary": "No known instruction pattern found"
+     },
+     {
+      "stage": "cache",
+      "status": "ok",
+      "summary": "Not read before for this tenant",
+      "detail": {
+       "key": "6a19fef66a3515a6"
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 293,
+       "outputTokens": 110,
+       "microUsd": "843",
+       "simulated": true,
+       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-11-02\",\"description\":\"تحويل من شركة سرابيل الرقمية\",\"amount\":\"١٬٨٥٠٫٠٠\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-11-15\",\"description\":\"رسوم تحويل\",\"amount\":\"6.50\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-11-29\",\"description\":\"دفعة مشروع واجهة المتجر\",\"amount\":\"٩٢٥٫٢٥\",\"currency\":\"EUR\",\"sourceLine\":4,\"direction\":\"in\"}],\"questions\":[]}"
+      }
+     },
+     {
+      "stage": "validation",
+      "status": "fail",
+      "summary": "2 field(s) do not fit the schema",
+      "detail": {
+       "errors": [
+        "#/lines/0/amount: String does not match pattern.",
+        "#/lines/2/amount: String does not match pattern."
+       ]
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 427,
+       "outputTokens": 110,
+       "microUsd": "977",
+       "simulated": true,
+       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-11-02\",\"description\":\"تحويل من شركة سرابيل الرقمية\",\"amount\":\"1850.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-11-15\",\"description\":\"رسوم تحويل\",\"amount\":\"6.50\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-11-29\",\"description\":\"دفعة مشروع واجهة المتجر\",\"amount\":\"925.25\",\"currency\":\"EUR\",\"sourceLine\":4,\"direction\":\"in\"}],\"questions\":[]}"
+      }
+     },
+     {
+      "stage": "repair",
+      "status": "ok",
+      "summary": "Repaired on the one retry allowed"
+     },
+     {
+      "stage": "grounding",
+      "status": "ok",
+      "summary": "Every amount is printed on the line it cites"
+     },
+     {
+      "stage": "cost",
+      "status": "ok",
+      "summary": "1820 micro-USD ($0.001820), simulated",
+      "detail": {
+       "microUsd": "1820",
+       "simulated": true
+      }
+     },
+     {
+      "stage": "result",
+      "status": "ok",
+      "summary": "3 line(s) proposed, waiting for a person"
+     }
+    ]
+   }
+  },
+  {
+   "documentId": "e76fc70a-e9bd-4556-bdc2-3157d39e8f05",
+   "fileName": "d15-receipt-arabic.png",
+   "mediaType": "image/png",
+   "uploadedAt": "2026-12-23T22:42:09.907Z",
+   "deleteAfter": "2032-12-31",
+   "deleted": false,
+   "pages": 1,
+   "reading": {
+    "extractionId": "0d6a8404-2290-4799-9977-f4f3ea80763e",
+    "provider": "offline-mock",
+    "mode": "mock",
+    "status": "proposed",
+    "flags": [],
+    "attempts": 1,
+    "costMicroUsd": "549",
+    "costSimulated": true,
+    "lines": [
+     {
+      "date": null,
+      "amount": "275.50",
+      "currency": "EGP",
+      "direction": "out",
+      "sourceLine": 7,
+      "description": "مكتبة ورق البردي",
+      "entryId": null
+     }
+    ],
+    "questions": [
+     "Is 08-11-2026 day first or month first?"
+    ],
+    "text": "مكتبة ورق البردي\n\nSYNTHETIC SAMPLE\n310 ‏يصال رقم‎ |\n08-11-2026 ‏التاريخ:‎\n‎185 .0 ‏أقلام وحبر‎\n90.50 aclb\nEGP 275.50 ‏الإجمالي‎",
+    "trace": [
+     {
+      "stage": "input",
+      "status": "ok",
+      "summary": "118 characters, 8 lines",
+      "detail": {
+       "tenant": "e9378807-a118-4c1b-9717-7a2066b0fd98",
+       "region": "me-central",
+       "country": "EG"
+      }
+     },
+     {
+      "stage": "injection",
+      "status": "ok",
+      "summary": "No known instruction pattern found"
+     },
+     {
+      "stage": "cache",
+      "status": "ok",
+      "summary": "Not read before for this tenant",
+      "detail": {
+       "key": "a9b0a88fcf3ab0f5"
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 264,
+       "outputTokens": 57,
+       "microUsd": "549",
+       "simulated": true,
+       "reply": "{\"kind\":\"receipt\",\"issuer\":\"مكتبة ورق البردي\",\"lines\":[{\"date\":null,\"description\":\"مكتبة ورق البردي\",\"direction\":\"out\",\"amount\":\"275.50\",\"currency\":\"EGP\",\"sourceLine\":7}],\"questions\":[\"Is 08-11-2026 day first or month first?\"]}"
+      }
+     },
+     {
+      "stage": "validation",
+      "status": "ok",
+      "summary": "Fits the schema"
+     },
+     {
+      "stage": "grounding",
+      "status": "ok",
+      "summary": "Every amount is printed on the line it cites"
+     },
+     {
+      "stage": "cost",
+      "status": "ok",
+      "summary": "549 micro-USD ($0.000549), simulated",
+      "detail": {
+       "microUsd": "549",
+       "simulated": true
+      }
+     },
+     {
+      "stage": "result",
+      "status": "ok",
+      "summary": "1 line(s) proposed, waiting for a person"
+     }
+    ]
+   }
+  },
+  {
+   "documentId": "98c27e2f-7106-4ee7-83d6-249d645edb7e",
+   "fileName": "d01-wallet-usd.csv",
+   "mediaType": "text/csv",
+   "uploadedAt": "2026-12-23T22:42:09.846Z",
+   "deleteAfter": "2032-12-31",
+   "deleted": false,
+   "pages": 1,
+   "reading": {
+    "extractionId": "2f361b41-9729-4e91-b602-c06c02c598ca",
+    "provider": "offline-mock",
+    "mode": "mock",
+    "status": "proposed",
+    "flags": [],
+    "attempts": 1,
+    "costMicroUsd": "1053",
+    "costSimulated": true,
+    "lines": [
+     {
+      "date": "2026-09-04",
+      "amount": "2400.00",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 2,
+      "description": "Invoice 114 from Larkfield Robotics",
+      "entryId": "26fdb458-100d-469b-b789-96961911a85c"
+     },
+     {
+      "date": "2026-09-11",
+      "amount": "4.80",
+      "currency": "USD",
+      "direction": "out",
+      "sourceLine": 3,
+      "description": "Wallet fee",
+      "entryId": "3218486f-6fdc-471e-a76c-0a6b7d5b19b7"
+     },
+     {
+      "date": "2026-09-28",
+      "amount": "2400.00",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 4,
+      "description": "Invoice 115 from Larkfield Robotics",
+      "entryId": "d9be5f60-cb68-4f27-a716-995b96bdefe8"
+     },
+     {
+      "date": "2026-10-06",
+      "amount": "860.50",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 5,
+      "description": "Invoice 9 from Quillmoor Studio",
+      "entryId": "1593d163-abf6-41b0-82e4-0ae2056c2e7c"
+     }
+    ],
+    "questions": [],
+    "text": "SYNTHETIC SAMPLE,,,,\nDate,Description,Type,Amount,Currency\n2026-09-04,Invoice 114 from Larkfield Robotics,Received,2400.00,USD\n2026-09-11,Wallet fee,Sent,4.80,USD\n2026-09-28,Invoice 115 from Larkfield Robotics,Received,2400.00,USD\n2026-10-06,Invoice 9 from Quillmoor Studio,Received,860.50,USD\n",
+    "trace": [
+     {
+      "stage": "input",
+      "status": "ok",
+      "summary": "294 characters, 7 lines",
+      "detail": {
+       "tenant": "e9378807-a118-4c1b-9717-7a2066b0fd98",
+       "region": "me-central",
+       "country": "EG"
+      }
+     },
+     {
+      "stage": "injection",
+      "status": "ok",
+      "summary": "No known instruction pattern found"
+     },
+     {
+      "stage": "cache",
+      "status": "ok",
+      "summary": "Not read before for this tenant",
+      "detail": {
+       "key": "7138b9f76c5d20d4"
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 308,
+       "outputTokens": 149,
+       "microUsd": "1053",
+       "simulated": true,
+       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-09-04\",\"description\":\"Invoice 114 from Larkfield Robotics\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-09-11\",\"description\":\"Wallet fee\",\"amount\":\"4.80\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-09-28\",\"description\":\"Invoice 115 from Larkfield Robotics\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":4,\"direction\":\"in\"},{\"date\":\"2026-10-06\",\"description\":\"Invoice 9 from Quillmoor Studio\",\"amount\":\"860.50\",\"currency\":\"USD\",\"sourceLine\":5,\"direction\":\"in\"}],\"questions\":[]}"
+      }
+     },
+     {
+      "stage": "validation",
+      "status": "ok",
+      "summary": "Fits the schema"
+     },
+     {
+      "stage": "grounding",
+      "status": "ok",
+      "summary": "Every amount is printed on the line it cites"
+     },
+     {
+      "stage": "cost",
+      "status": "ok",
+      "summary": "1053 micro-USD ($0.001053), simulated",
+      "detail": {
+       "microUsd": "1053",
+       "simulated": true
+      }
+     },
+     {
+      "stage": "result",
+      "status": "ok",
+      "summary": "4 line(s) proposed, waiting for a person"
+     }
+    ]
+   }
+  },
+  {
+   "documentId": "199019d9-fd81-43a0-9bc4-aca94b0a0c3e",
+   "fileName": "d10-statement-arabic.pdf",
+   "mediaType": "application/pdf",
+   "uploadedAt": "2026-12-23T22:42:09.645Z",
+   "deleteAfter": "2032-12-31",
+   "deleted": false,
+   "pages": 1,
+   "reading": {
+    "extractionId": "45053d3f-46ff-4f6e-91cf-9e5ca91d3e9b",
+    "provider": "offline-mock",
+    "mode": "mock",
+    "status": "proposed",
+    "flags": [],
+    "attempts": 2,
+    "costMicroUsd": "1908",
+    "costSimulated": true,
+    "lines": [
+     {
+      "date": "2026-10-05",
+      "amount": "1400.00",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 5,
+      "description": "تحويل من استوديو نجمة الشمال",
+      "entryId": "19fc652c-d6ed-433c-b1cb-0ecb8aacfef2"
+     },
+     {
+      "date": "2026-10-12",
+      "amount": "12.00",
+      "currency": "USD",
+      "direction": "out",
+      "sourceLine": 6,
+      "description": "رسوم خدمة",
+      "entryId": "0f72e03a-1ef1-4cd4-a96c-2303d6d0be2e"
+     },
+     {
+      "date": "2026-10-26",
+      "amount": "775.50",
+      "currency": "USD",
+      "direction": "in",
+      "sourceLine": 7,
+      "description": "تحويل من مؤسسة مدار التعليمية",
+      "entryId": null
+     }
+    ],
+    "questions": [],
+    "text": "ﺑﻨﻚ اﻟﻮاﺣﺔ اﻟﺘﺠﺮﻳﺒﻲ\nSYNTHETIC SAMPLE\nﻋﻴﻨﺔ ﺗﺠﺮﻳﺒﻴﺔ ﻏﻴﺮ ﺣﻘﻴﻘﻴﺔ\nﻛﺸﻒ ﺣﺴﺎب، اﻟﻌﻤﻠﺔ: دوﻻر\nاﻟﺘﺎرﻳﺦ   اﻟﺒﻴﺎن   اﻟﻤﺒﻠﻎ\n٥ أﻛﺘﻮﺑﺮ ٢٠٢٦   ﺗﺤﻮﻳﻞ ﻣﻦ اﺳﺘﻮدﻳﻮ ﻧﺠﻤﺔ اﻟﺸﻤﺎل   ١٬٤٠٠٫٠٠\n١٢ أﻛﺘﻮﺑﺮ ٢٠٢٦   رﺳﻮم ﺧﺪﻣﺔ   ١٢٫٠٠\n٢٦ أﻛﺘﻮﺑﺮ ٢٠٢٦   ﺗﺤﻮﻳﻞ ﻣﻦ ﻣﺆﺳﺴﺔ ﻣﺪار اﻟﺘﻌﻠﻴﻤﻴﺔ   ٧٧٥٫٥٠",
+    "trace": [
+     {
+      "stage": "input",
+      "status": "ok",
+      "summary": "257 characters, 8 lines",
+      "detail": {
+       "tenant": "e9378807-a118-4c1b-9717-7a2066b0fd98",
+       "region": "me-central",
+       "country": "EG"
+      }
+     },
+     {
+      "stage": "injection",
+      "status": "ok",
+      "summary": "No known instruction pattern found"
+     },
+     {
+      "stage": "cache",
+      "status": "ok",
+      "summary": "Not read before for this tenant",
+      "detail": {
+       "key": "00a4f3b22a8c170b"
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 298,
+       "outputTokens": 116,
+       "microUsd": "878",
+       "simulated": true,
+       "reply": "{\"kind\":\"statement\",\"issuer\":\"بنك الواحة التجريبي\",\"lines\":[{\"date\":\"2026-10-05\",\"description\":\"تحويل من استوديو نجمة الشمال\",\"direction\":\"in\",\"amount\":\"١٬٤٠٠٫٠٠\",\"currency\":\"USD\",\"sourceLine\":5},{\"date\":\"2026-10-12\",\"description\":\"رسوم خدمة\",\"direction\":\"out\",\"amount\":\"١٢٫٠٠\",\"currency\":\"USD\",\"sourceLine\":6},{\"date\":\"2026-10-26\",\"description\":\"تحويل من مؤسسة مدار التعليمية\",\"direction\":\"in\",\"amount\":\"٧٧٥٫٥٠\",\"currency\":\"USD\",\"sourceLine\":7}],\"questions\":[]}"
+      }
+     },
+     {
+      "stage": "validation",
+      "status": "fail",
+      "summary": "3 field(s) do not fit the schema",
+      "detail": {
+       "errors": [
+        "#/lines/0/amount: String does not match pattern.",
+        "#/lines/1/amount: String does not match pattern.",
+        "#/lines/2/amount: String does not match pattern."
+       ]
+      }
+     },
+     {
+      "stage": "provider",
+      "status": "ok",
+      "summary": "offline-mock (mock) replied",
+      "detail": {
+       "provider": "offline-mock",
+       "model": "rule-based-reader",
+       "inputTokens": 450,
+       "outputTokens": 116,
+       "microUsd": "1030",
+       "simulated": true,
+       "reply": "{\"kind\":\"statement\",\"issuer\":\"بنك الواحة التجريبي\",\"lines\":[{\"date\":\"2026-10-05\",\"description\":\"تحويل من استوديو نجمة الشمال\",\"direction\":\"in\",\"amount\":\"1400.00\",\"currency\":\"USD\",\"sourceLine\":5},{\"date\":\"2026-10-12\",\"description\":\"رسوم خدمة\",\"direction\":\"out\",\"amount\":\"12.00\",\"currency\":\"USD\",\"sourceLine\":6},{\"date\":\"2026-10-26\",\"description\":\"تحويل من مؤسسة مدار التعليمية\",\"direction\":\"in\",\"amount\":\"775.50\",\"currency\":\"USD\",\"sourceLine\":7}],\"questions\":[]}"
+      }
+     },
+     {
+      "stage": "repair",
+      "status": "ok",
+      "summary": "Repaired on the one retry allowed"
+     },
+     {
+      "stage": "grounding",
+      "status": "ok",
+      "summary": "Every amount is printed on the line it cites"
+     },
+     {
+      "stage": "cost",
+      "status": "ok",
+      "summary": "1908 micro-USD ($0.001908), simulated",
+      "detail": {
+       "microUsd": "1908",
+       "simulated": true
+      }
+     },
+     {
+      "stage": "result",
+      "status": "ok",
+      "summary": "3 line(s) proposed, waiting for a person"
+     }
+    ]
+   }
+  }
+ ],
+ "preview": {
+  "amount": {
+   "amount": "100.00",
+   "currency": "GBP"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "EGP"
+  },
+  "rate": "1.5",
+  "edited": [],
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "taxYear": 2026,
+  "setAside": {
+   "amount": "101137.65",
+   "currency": "EGP"
+  },
+  "change": {
+   "amount": "25.50",
+   "currency": "EGP"
+  }
+ },
+ "locked": {
+  "entryId": "daf7b089-2f4e-4410-91e5-e2ed069b1e6b",
+  "amount": {
+   "amount": "100.00",
+   "currency": "GBP"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "EGP"
+  },
+  "rate": "1.5",
+  "edited": []
+ },
+ "refusals": {
+  "noDate": {
+   "error": {
+    "code": "BAD_DATE",
+    "message": "A real date is needed"
+   }
+  },
+  "noRate": {
+   "error": {
+    "code": "RATE_NEEDED",
+    "message": "Give a rate from GBP to EGP"
+   }
+  },
+  "twice": {
+   "error": {
+    "code": "ALREADY_DONE",
+    "message": "This was already recorded"
+   }
+  },
+  "otherRate": {
+   "error": {
+    "code": "RATE_REASON",
+    "message": "Another rate was used for this currency and day. Say why this one differs"
+   }
+  },
+  "notTheOwner": {
+   "error": {
+    "code": "READ_ONLY",
+    "message": "This account can look but not change anything"
+   }
+  },
+  "ownCheck": {
+   "error": {
+    "code": "SECOND_PERSON",
+    "message": "An entry is checked by someone who did not lock it"
+   }
+  },
+  "wrongInvitation": {
+   "error": {
+    "code": "WRONG_INVITATION",
+    "message": "This invitation does not work. It may be mistyped, used already or too old"
+   }
+  }
+ },
+ "invitation": {
+  "code": "QCNDB-ZBAWZ-T6ARY-0YK0T",
+  "expiresAt": "2026-12-30T22:42:12.021Z"
+ },
+ "entries": {
+  "entries": [
+   {
+    "entryId": "373aaef7-aa92-4c3d-909e-7cd343502102",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:12.014Z",
+    "confirmedAt": "2026-12-23T22:42:12.014Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "1.6",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-12-10T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:12.014Z",
+     "reason": "The bank used another rate"
+    },
+    "check": null
+   },
+   {
+    "entryId": "daf7b089-2f4e-4410-91e5-e2ed069b1e6b",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:11.985Z",
+    "confirmedAt": "2026-12-23T22:42:11.985Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "1.5",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-12-10T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:11.985Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "f0415c77-a209-40a1-a703-5338bfc98a6e",
+    "date": "2026-11-02",
+    "description": "تحويل من شركة سرابيل الرقمية",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:10.266Z",
+    "confirmedAt": "2026-12-23T22:42:10.266Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "1850.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "92962.50",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-11-02T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:10.266Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "0f72e03a-1ef1-4cd4-a96c-2303d6d0be2e",
+    "date": "2026-10-12",
+    "description": "رسوم خدمة",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.837Z",
+    "confirmedAt": "2026-12-23T22:42:09.837Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "12.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "603.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-10-12T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.837Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "1593d163-abf6-41b0-82e4-0ae2056c2e7c",
+    "date": "2026-10-06",
+    "description": "Invoice 9 from Quillmoor Studio",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.895Z",
+    "confirmedAt": "2026-12-23T22:42:09.895Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "860.50",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "43240.13",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-10-06T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.895Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "19fc652c-d6ed-433c-b1cb-0ecb8aacfef2",
+    "date": "2026-10-05",
+    "description": "تحويل من استوديو نجمة الشمال",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.828Z",
+    "confirmedAt": "2026-12-23T22:42:09.828Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "1400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "70350.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-10-05T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.828Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "d9be5f60-cb68-4f27-a716-995b96bdefe8",
+    "date": "2026-09-28",
+    "description": "Invoice 115 from Larkfield Robotics",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.886Z",
+    "confirmedAt": "2026-12-23T22:42:09.886Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "2400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "120600.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-09-28T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.886Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "3218486f-6fdc-471e-a76c-0a6b7d5b19b7",
+    "date": "2026-09-11",
+    "description": "Wallet fee",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.880Z",
+    "confirmedAt": "2026-12-23T22:42:09.880Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "4.80",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "241.20",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-09-11T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.880Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "26fdb458-100d-469b-b789-96961911a85c",
+    "date": "2026-09-04",
+    "description": "Invoice 114 from Larkfield Robotics",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.873Z",
+    "confirmedAt": "2026-12-23T22:42:09.873Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "2400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "120600.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-09-04T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.873Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "b6e11cac-ae39-4672-8944-741e8d2e5c94",
+    "date": "2026-08-02",
+    "description": "اشتراك برنامج التصميم السنوي",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.633Z",
+    "confirmedAt": "2026-12-23T22:42:09.633Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "189.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "9497.25",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-08-02T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.633Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "cc038fab-6b11-44c6-90c7-fbd53fbecd8a",
+    "date": "2026-07-14",
+    "description": "Larkfield Robotics, invoice 109",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.624Z",
+    "confirmedAt": "2026-12-23T22:42:09.624Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "2400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "120600.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-07-14T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.624Z",
+     "reason": null
+    },
+    "check": {
+     "state": "question",
+     "note": "هل هذه الفاتورة عن سبتمبر أم أكتوبر؟",
+     "by": "هالة منصور",
+     "at": "2026-12-23T22:42:10.364Z"
+    }
+   },
+   {
+    "entryId": "06dc0553-399b-4b44-81b8-a95d04fae955",
+    "date": "2026-05-11",
+    "description": "مكتب وكرسي، ورشة الأرز",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.615Z",
+    "confirmedAt": "2026-12-23T22:42:09.615Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "8450.00",
+     "currency": "EGP"
+    },
+    "home": {
+     "amount": "8450.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "1",
+     "source": "IDENTITY",
+     "isSample": false,
+     "asOf": "2026-12-23T12:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.615Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "5ce23549-30d6-49dd-8be7-707dbc179dd0",
+    "date": "2026-04-22",
+    "description": "Larkfield Robotics, invoice 104",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.604Z",
+    "confirmedAt": "2026-12-23T22:42:09.604Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "2100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "103950.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "49.5000",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-04-22T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.604Z",
+     "reason": null
+    },
+    "check": {
+     "state": "checked",
+     "note": "",
+     "by": "هالة منصور",
+     "at": "2026-12-23T22:42:10.359Z"
+    }
+   },
+   {
+    "entryId": "839a998a-af36-48af-9762-ccf8edfe2b02",
+    "date": "2026-03-05",
+    "description": "Quillmoor Studio, invoice 3",
+    "direction": "in",
+    "correctsEntryId": "b86edaa8-6313-4a18-b90a-cf00f9b60d7a",
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:10.306Z",
+    "confirmedAt": "2026-12-23T22:42:10.306Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "1500.00",
+     "currency": "EUR"
+    },
+    "home": {
+     "amount": "84375.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "56.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-03-05T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.594Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "b86edaa8-6313-4a18-b90a-cf00f9b60d7a",
+    "date": "2026-03-05",
+    "description": "Quillmoor Studio, invoice 3",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": true,
+    "lockedAt": "2026-12-23T22:42:09.594Z",
+    "confirmedAt": "2026-12-23T22:42:09.594Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "1480.00",
+     "currency": "EUR"
+    },
+    "home": {
+     "amount": "83250.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "56.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-03-05T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.594Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "b5009251-f47d-4a1b-b381-c558ca50ab1f",
+    "date": "2026-01-19",
+    "description": "Larkfield Robotics, invoice 98",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.570Z",
+    "confirmedAt": "2026-12-23T22:42:09.570Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "2100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "103950.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "49.5000",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-01-19T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.570Z",
+     "reason": null
+    },
+    "check": {
+     "state": "checked",
+     "note": "",
+     "by": "هالة منصور",
+     "at": "2026-12-23T22:42:10.351Z"
+    }
+   }
+  ],
+  "next": null
+ },
+ "afterTheAccountantLeft": {
+  "entries": [
+   {
+    "entryId": "373aaef7-aa92-4c3d-909e-7cd343502102",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:12.014Z",
+    "confirmedAt": "2026-12-23T22:42:12.014Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "1.6",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-12-10T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:12.014Z",
+     "reason": "The bank used another rate"
+    },
+    "check": null
+   },
+   {
+    "entryId": "daf7b089-2f4e-4410-91e5-e2ed069b1e6b",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:11.985Z",
+    "confirmedAt": "2026-12-23T22:42:11.985Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "1.5",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-12-10T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:11.985Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "f0415c77-a209-40a1-a703-5338bfc98a6e",
+    "date": "2026-11-02",
+    "description": "تحويل من شركة سرابيل الرقمية",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:10.266Z",
+    "confirmedAt": "2026-12-23T22:42:10.266Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "1850.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "92962.50",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-11-02T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:10.266Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "0f72e03a-1ef1-4cd4-a96c-2303d6d0be2e",
+    "date": "2026-10-12",
+    "description": "رسوم خدمة",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.837Z",
+    "confirmedAt": "2026-12-23T22:42:09.837Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "12.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "603.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-10-12T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.837Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "1593d163-abf6-41b0-82e4-0ae2056c2e7c",
+    "date": "2026-10-06",
+    "description": "Invoice 9 from Quillmoor Studio",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.895Z",
+    "confirmedAt": "2026-12-23T22:42:09.895Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "860.50",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "43240.13",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-10-06T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.895Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "19fc652c-d6ed-433c-b1cb-0ecb8aacfef2",
+    "date": "2026-10-05",
+    "description": "تحويل من استوديو نجمة الشمال",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.828Z",
+    "confirmedAt": "2026-12-23T22:42:09.828Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "1400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "70350.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-10-05T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.828Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "d9be5f60-cb68-4f27-a716-995b96bdefe8",
+    "date": "2026-09-28",
+    "description": "Invoice 115 from Larkfield Robotics",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.886Z",
+    "confirmedAt": "2026-12-23T22:42:09.886Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "2400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "120600.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-09-28T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.886Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "3218486f-6fdc-471e-a76c-0a6b7d5b19b7",
+    "date": "2026-09-11",
+    "description": "Wallet fee",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.880Z",
+    "confirmedAt": "2026-12-23T22:42:09.880Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "4.80",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "241.20",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-09-11T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.880Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "26fdb458-100d-469b-b789-96961911a85c",
+    "date": "2026-09-04",
+    "description": "Invoice 114 from Larkfield Robotics",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.873Z",
+    "confirmedAt": "2026-12-23T22:42:09.873Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": "offline-mock",
+    "amount": {
+     "amount": "2400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "120600.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-09-04T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.873Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "b6e11cac-ae39-4672-8944-741e8d2e5c94",
+    "date": "2026-08-02",
+    "description": "اشتراك برنامج التصميم السنوي",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.633Z",
+    "confirmedAt": "2026-12-23T22:42:09.633Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "189.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "9497.25",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-08-02T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.633Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "cc038fab-6b11-44c6-90c7-fbd53fbecd8a",
+    "date": "2026-07-14",
+    "description": "Larkfield Robotics, invoice 109",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.624Z",
+    "confirmedAt": "2026-12-23T22:42:09.624Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "2400.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "120600.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "50.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-07-14T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.624Z",
+     "reason": null
+    },
+    "check": {
+     "state": "question",
+     "note": "هل هذه الفاتورة عن سبتمبر أم أكتوبر؟",
+     "by": null,
+     "at": "2026-12-23T22:42:10.364Z"
+    }
+   },
+   {
+    "entryId": "06dc0553-399b-4b44-81b8-a95d04fae955",
+    "date": "2026-05-11",
+    "description": "مكتب وكرسي، ورشة الأرز",
+    "direction": "out",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.615Z",
+    "confirmedAt": "2026-12-23T22:42:09.615Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "8450.00",
+     "currency": "EGP"
+    },
+    "home": {
+     "amount": "8450.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "1",
+     "source": "IDENTITY",
+     "isSample": false,
+     "asOf": "2026-12-23T12:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.615Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "5ce23549-30d6-49dd-8be7-707dbc179dd0",
+    "date": "2026-04-22",
+    "description": "Larkfield Robotics, invoice 104",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.604Z",
+    "confirmedAt": "2026-12-23T22:42:09.604Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "2100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "103950.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "49.5000",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-04-22T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.604Z",
+     "reason": null
+    },
+    "check": {
+     "state": "checked",
+     "note": "",
+     "by": null,
+     "at": "2026-12-23T22:42:10.359Z"
+    }
+   },
+   {
+    "entryId": "839a998a-af36-48af-9762-ccf8edfe2b02",
+    "date": "2026-03-05",
+    "description": "Quillmoor Studio, invoice 3",
+    "direction": "in",
+    "correctsEntryId": "b86edaa8-6313-4a18-b90a-cf00f9b60d7a",
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:10.306Z",
+    "confirmedAt": "2026-12-23T22:42:10.306Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "1500.00",
+     "currency": "EUR"
+    },
+    "home": {
+     "amount": "84375.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "56.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-03-05T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.594Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "b86edaa8-6313-4a18-b90a-cf00f9b60d7a",
+    "date": "2026-03-05",
+    "description": "Quillmoor Studio, invoice 3",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": true,
+    "lockedAt": "2026-12-23T22:42:09.594Z",
+    "confirmedAt": "2026-12-23T22:42:09.594Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "1480.00",
+     "currency": "EUR"
+    },
+    "home": {
+     "amount": "83250.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "56.2500",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-03-05T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.594Z",
+     "reason": null
+    },
+    "check": null
+   },
+   {
+    "entryId": "b5009251-f47d-4a1b-b381-c558ca50ab1f",
+    "date": "2026-01-19",
+    "description": "Larkfield Robotics, invoice 98",
+    "direction": "in",
+    "correctsEntryId": null,
+    "replaced": false,
+    "lockedAt": "2026-12-23T22:42:09.570Z",
+    "confirmedAt": "2026-12-23T22:42:09.570Z",
+    "confirmedBy": "نور السيد",
+    "edited": [],
+    "readBy": null,
+    "amount": {
+     "amount": "2100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "103950.00",
+     "currency": "EGP"
+    },
+    "fx": {
+     "rate": "49.5000",
+     "source": "SAMPLE",
+     "isSample": true,
+     "asOf": "2026-01-19T00:00:00.000Z",
+     "capturedAt": "2026-12-23T22:42:09.570Z",
+     "reason": null
+    },
+    "check": {
+     "state": "checked",
+     "note": "",
+     "by": null,
+     "at": "2026-12-23T22:42:10.351Z"
+    }
+   }
+  ],
+  "next": null
+ }
+}

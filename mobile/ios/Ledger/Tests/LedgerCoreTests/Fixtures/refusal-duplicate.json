@@ -1,0 +1,7 @@
+{
+ "error": {
+  "code": "DUPLICATE",
+  "message": "You already uploaded this file"
+ },
+ "documentId": "3cb0192d-99e0-4f35-a2c4-6c531a6779af"
+}
