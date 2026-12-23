@@ -24,3 +24,4 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0018](0018-rows-carry-what-lists-need.md) | Rows carry what the lists need |
 | [0019](0019-pages-go-when-their-time-is-up.md) | Pages go when their time is up |
 | [0020](0020-one-image-and-a-log-without-people.md) | One image, and a log without people in it |
+| [0021](0021-a-release-for-every-merge.md) | A release for every merge, and no deployment |
