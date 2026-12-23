@@ -127,6 +127,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     const kept = placeOf(s, d.storage_key);
     const text = await toText(d.media_type, new Uint8Array(await readFile(kept)));
     const result = await gateway.extract({ ...s.scope, countryCode: s.country } as TenantScope, text);
+    ctx.log("info", "page.read", { document: d.document_id, provider: result.provider, mode: result.mode, status: result.status, attempts: result.attempts, micro_usd: result.costMicroUsd, simulated: result.costSimulated, flags: result.flags.length });
     const proposal = result.extraction ?? { kind: "receipt", issuer: null, lines: [], questions: [] };
     // Saved by the role that can write proposals and nothing else.
     const row = await withScope(options.extractor, s.scope, { kind: "ai" }, async (db) => (await db.query(

@@ -4,6 +4,7 @@ import type { Provider, QuotaLimits } from "@ledger/ai";
 import { type DbActor, type PoolClient, type Scope, withScope } from "@ledger/db";
 import type { CountryCode } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
+import type { Log } from "./log.ts";
 import { Refused, UUID, sha256 } from "./http.ts";
 
 export interface ServerOptions {
@@ -17,6 +18,9 @@ export interface ServerOptions {
   readonly now?: () => Date;
   /** Set when the site is served over https. Safari drops such a cookie on plain http, so it is off on a local machine. */
   readonly secureCookies?: boolean;
+  /** Set when a proxy of ours stands in front. The address of a caller then comes from the header it adds. */
+  readonly trustProxy?: boolean;
+  readonly log?: Log;
 }
 
 export interface Session { scope: Scope; country: CountryCode; userId: string; role: "owner" | "viewer"; actor: DbActor; tokenSha256: Buffer }
@@ -57,6 +61,7 @@ export function createContext(options: ServerOptions) {
 
   return {
     options,
+    log: options.log ?? (() => {}),
     now: options.now ?? (() => new Date()),
     session,
     async owner(request: FastifyRequest): Promise<Session> {

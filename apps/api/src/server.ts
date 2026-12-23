@@ -4,7 +4,9 @@ import { adminRoutes } from "./admin.ts";
 import { type ServerOptions, createContext } from "./context.ts";
 import { documentRoutes } from "./documents.ts";
 import { entryRoutes } from "./entries.ts";
+import { healthRoutes } from "./health.ts";
 import { answerInJson } from "./http.ts";
+import { logRequests } from "./log.ts";
 import { peopleRoutes } from "./people.ts";
 import { PgQuotaStore } from "./quota.ts";
 import { reportRoutes } from "./reports.ts";
@@ -12,9 +14,11 @@ import { reportRoutes } from "./reports.ts";
 export function buildServer(options: ServerOptions): FastifyInstance {
   const ctx = createContext(options), quota = new PgQuotaStore(options.extractor);
   // Unknown fields are refused, not dropped: a client that sends one has the wrong idea of what it does.
-  const app = Fastify({ bodyLimit: 11 * 1024 * 1024, ajv: { customOptions: { removeAdditional: false } } });
+  const app = Fastify({ bodyLimit: 11 * 1024 * 1024, trustProxy: options.trustProxy ?? false, ajv: { customOptions: { removeAdditional: false } } });
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_r, b, done) => done(null, b));
-  answerInJson(app);
+  logRequests(app, ctx.log);
+  answerInJson(app, ctx.log);
+  healthRoutes(app, options);
   const gate = accountRoutes(app, ctx);
   peopleRoutes(app, ctx, gate);
   adminRoutes(app, ctx, gate);

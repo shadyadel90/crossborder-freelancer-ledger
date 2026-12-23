@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { LedgerRefusal, MoneyError } from "@ledger/domain";
+import type { Log } from "./log.ts";
 import { Busy } from "./password.ts";
 
 /** A refusal with a code the clients translate. The message is for whoever reads the response by hand. */
@@ -31,7 +32,7 @@ const DATABASE_REFUSALS: Record<string, [status: number, message: string]> = {
   SECOND_PERSON: [403, "An entry is checked by someone who did not lock it"],
 };
 
-export function answerInJson(app: FastifyInstance): void {
+export function answerInJson(app: FastifyInstance, log: Log): void {
   app.setReplySerializer((payload) => JSON.stringify(payload, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
   app.setErrorHandler((error: Error & { validation?: unknown; code?: string; hint?: string; statusCode?: number }, _request, reply) => {
     const send = (status: number, code: string, message: string) => reply.status(status).send({ error: { code, message } });
@@ -45,7 +46,7 @@ export function answerInJson(app: FastifyInstance): void {
     if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
     if (error.statusCode === 413) return send(413, "TOO_LARGE", "The limit is 10 MB");
     if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);
-    console.error("request failed:", error.name, error.code ?? "");
+    log("error", "failed", { name: error.name, code: error.code, message: error.message, at: error.stack?.split("\n").slice(1, 4).map((l) => l.trim()) });
     return send(500, "INTERNAL", "Something failed on our side. Nothing was saved");
   });
 }
