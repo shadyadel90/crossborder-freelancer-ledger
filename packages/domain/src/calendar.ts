@@ -1,0 +1,85 @@
+import type { DeadlineRule, RulePack } from "./rule-pack.ts";
+
+/** A calendar date with no time and no zone: YYYY-MM-DD. */
+export type IsoDate = string;
+
+export interface Deadline {
+  readonly rule: DeadlineRule;
+  readonly taxYear: number;
+  readonly date: IsoDate;
+  readonly movedFrom: IsoDate | null;
+  /** The instant the day ends in the pack's time zone, in UTC. */
+  readonly endsAt: string;
+}
+
+export function isIsoDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const d = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text;
+}
+
+export function addDays(date: IsoDate, days: number): IsoDate {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+/** The instant when a wall clock in `timeZone` shows this date and time. */
+export function zonedInstant(date: IsoDate, time: string, timeZone: string): Date {
+  const wanted = Date.parse(`${date}T${time}Z`);
+  const format = new Intl.DateTimeFormat("en-CA", {
+    timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const shown = (instant: number): number => {
+    const p = Object.fromEntries(format.formatToParts(instant).map((x) => [x.type, x.value]));
+    return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);
+  };
+  let guess = wanted;
+  for (let i = 0; i < 3; i++) guess += wanted - shown(guess);
+  return new Date(guess);
+}
+
+/** The year in which the tax year holding this date began. */
+export function taxYearOf(pack: RulePack, date: IsoDate): number {
+  const year = Number(date.slice(0, 4));
+  return date >= iso(year, pack.taxYearStart.month, pack.taxYearStart.day) ? year : year - 1;
+}
+
+export function taxYearRange(pack: RulePack, taxYear: number): { start: IsoDate; end: IsoDate } {
+  const { month, day } = pack.taxYearStart;
+  return { start: iso(taxYear, month, day), end: addDays(iso(taxYear + 1, month, day), -1) };
+}
+
+export function deadlinesFor(pack: RulePack, taxYear: number): Deadline[] {
+  return pack.deadlines
+    .map((rule): Deadline => {
+      const nominal = iso(taxYear + rule.yearOffset, rule.month, rule.day);
+      const weekday = new Date(`${nominal}T00:00:00Z`).getUTCDay();
+      const shift = rule.weekend === "next-weekday" ? (weekday === 6 ? 2 : weekday === 0 ? 1 : 0) : 0;
+      const date = addDays(nominal, shift);
+      return {
+        rule, taxYear, date, movedFrom: shift ? nominal : null,
+        endsAt: zonedInstant(addDays(date, 1), "00:00:00", pack.timeZone).toISOString(),
+      };
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.rule.id.localeCompare(b.rule.id));
+}
+
+/** Upcoming deadlines over the tax years that can still have one due. */
+export function upcomingDeadlines(pack: RulePack, today: IsoDate): Deadline[] {
+  const current = taxYearOf(pack, today);
+  return [current - 2, current - 1, current]
+    .flatMap((y) => deadlinesFor(pack, y))
+    .filter((d) => d.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.rule.id.localeCompare(b.rule.id));
+}
+
+/** Reminder instants at 9 in the morning, local time, some days ahead. */
+export function reminderTimes(deadline: Deadline, pack: RulePack, daysBefore: readonly number[] = [30, 7, 1]) {
+  return daysBefore.map((days) => ({
+    days, at: zonedInstant(addDays(deadline.date, -days), "09:00:00", pack.timeZone).toISOString(),
+  }));
+}

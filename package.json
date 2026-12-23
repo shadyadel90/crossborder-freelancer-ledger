@@ -1,0 +1,35 @@
+{
+  "name": "crossborder-freelancer-ledger",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"packages/{domain,ai,i18n,notify,files}/test/*.test.ts\" \"apps/demo/test/*.test.ts\"",
+    "test:db": "node --test --test-concurrency=1 \"packages/db/test/*.test.ts\" \"apps/api/test/*.test.ts\"",
+    "db:local": "sh packages/db/local-postgres.sh",
+    "fixtures": "node evals/make-fixtures.ts",
+    "evals": "node evals/run.ts",
+    "demo:build": "node apps/demo/build.ts",
+    "demo": "node apps/demo/serve.ts",
+    "api": "node apps/api/src/main.ts",
+    "check": "npm run typecheck && npm test && npm run test:db && npm run evals"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "@types/node": "^22.20.8",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.5.438",
+    "pdfkit": "^0.21.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}
