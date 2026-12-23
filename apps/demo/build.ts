@@ -52,7 +52,7 @@ const font = async (family: string, subset: string, weight: number) => {
 };
 const fonts = (await Promise.all([400, 600].flatMap((w) => [font("ibm-plex-sans", "latin", w), font("ibm-plex-sans-arabic", "arabic", w)]))).join("\n");
 
-const ICONS = ["files", "scissors-line-dashed", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link"];
+const ICONS = ["files", "scissors-line-dashed", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link", "layout-dashboard", "arrow-right"];
 const icons = Object.fromEntries(await Promise.all(ICONS.map(async (name) => {
   const svg = await readFile(at(`node_modules/lucide-static/icons/${name}.svg`), "utf8");
   return [name, svg.replace(/<!--[\s\S]*?-->/g, "").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/\s+/g, " ").trim()];
