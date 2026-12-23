@@ -9,6 +9,8 @@ import { Refused, UUID, sha256 } from "./http.ts";
 export interface ServerOptions {
   readonly app: pg.Pool;
   readonly extractor: pg.Pool;
+  /** The role for the people who run the service. Without it the admin panel does not exist. */
+  readonly admin?: pg.Pool;
   readonly providers: readonly Provider[];
   readonly storageDir: string;
   readonly limits?: QuotaLimits;
@@ -48,7 +50,7 @@ export function createContext(options: ServerOptions) {
     const tokenSha256 = sha256(match[3]!);
     const row = await withScope(options.app, scope, { kind: "system" }, async (db) => (await db.query(
       `SELECT u.user_id, u.role FROM sessions s JOIN users u USING (tenant_id, region_id, country_code, user_id)
-       WHERE s.token_sha256 = $1 AND s.expires_at > now() AND u.anonymized_at IS NULL`, [tokenSha256])).rows[0]);
+       WHERE s.token_sha256 = $1 AND s.expires_at > now() AND u.anonymized_at IS NULL AND u.suspended_at IS NULL`, [tokenSha256])).rows[0]);
     if (!row) throw denied();
     return { scope, country, userId: row.user_id, role: row.role, actor: { kind: "human", userId: row.user_id }, tokenSha256 };
   }

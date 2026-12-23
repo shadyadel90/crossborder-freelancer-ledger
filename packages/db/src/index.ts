@@ -106,18 +106,19 @@ export async function migrate(client: pg.Client | pg.PoolClient): Promise<string
 /** Connects to a database by name, making and migrating it first when needed. */
 export async function openDatabase(name: string) {
   if (!/^[a-z][a-z0-9_]{0,62}$/.test(name)) throw new Error(`Not a plain database name: ${name}`);
-  const admin = new pg.Client(OWNER_URL);
-  await admin.connect();
+  const server = new pg.Client(OWNER_URL);
+  await server.connect();
   try {
-    if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount) await admin.query(`CREATE DATABASE ${name}`);
-  } finally { await admin.end(); }
+    if (!(await server.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount) await server.query(`CREATE DATABASE ${name}`);
+  } finally { await server.end(); }
   const owner = new pg.Pool({ connectionString: urlFor(new URL(OWNER_URL).username, name), max: 2 });
   const c = await owner.connect();
   try { await migrate(c); } finally { c.release(); }
   const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 10 });
   const extractor = new pg.Pool({ connectionString: urlFor("ledger_extractor", name), max: 2 });
-  for (const p of [owner, app, extractor]) p.on("error", () => {}); // an idle connection may be cut from the other side
-  return { name, owner, app, extractor, async close() { await Promise.all([owner.end(), app.end(), extractor.end()]); } };
+  const admin = new pg.Pool({ connectionString: urlFor("ledger_admin", name), max: 3 });
+  for (const p of [owner, app, extractor, admin]) p.on("error", () => {}); // an idle connection may be cut from the other side
+  return { name, owner, app, extractor, admin, async close() { await Promise.all([owner, app, extractor, admin].map((p) => p.end())); } };
 }
 export type Database = Awaited<ReturnType<typeof openDatabase>>;
 
