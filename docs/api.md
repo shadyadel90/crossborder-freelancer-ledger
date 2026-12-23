@@ -26,6 +26,20 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 
 Codes: `EMAIL_TAKEN`, `WRONG_SIGN_IN`, `WRONG_CODE`, `SIGN_IN`, `WAIT` (429, with `Retry-After` in seconds), `BUSY`.
 
+## The accountant
+
+An owner invites someone to look. That person reads the whole workspace, leaves checks on entries, and changes nothing else.
+
+| Route | Who | Send | Get |
+|---|---|---|---|
+| `POST /v1/invitations` | Owner | nothing | `code`, shown once, and `expiresAt`, a week later. The owner passes it on. Nothing is sent |
+| `POST /v1/invitations/accept` | Anyone with a code | `code`, `email`, `password`, `name`, `device` | `token`, `expiresAt`, `recoveryCode`, as at sign-up. The code works once |
+| `GET /v1/people` | Both | | `people`: `userId`, `name`, `email`, `role`, `joinedAt` |
+| `POST /v1/people/:id/remove` | Owner | nothing | 204. Signs the accountant out for good. Their checks stay without a name |
+| `POST /v1/entries/:id/checks` | Accountant | `state` (`checked` or `question`), `note`, needed for a question | `state`, `note`, `by`, `at`. The newest check of an entry counts |
+
+Codes: `WRONG_INVITATION`, `TOO_MANY_INVITATIONS`, `EMAIL_TAKEN`, `WAIT`, `SECOND_PERSON`, `NOTE_NEEDED`.
+
 ## Pages
 
 | Route | Send | Get |
@@ -44,7 +58,7 @@ Codes: `EMPTY`, `TOO_LARGE`, `UNKNOWN_TYPE`, `TYPE_MISMATCH`, `DUPLICATE` (409, 
 
 ## The ledger
 
-Fields are `date`, `description`, `direction`, `amount`, `currency`, all five every time, as the person confirmed them. Another currency than the home one also needs `rate`: `{ "rate": "50.125", "source": "...", "asOf": "2026-11-02" }`.
+Fields are `date`, `description`, `direction`, `amount`, `currency`, all five every time, as the person confirmed them. Another currency than the home one also needs `rate`: `{ "rate": "50.125", "source": "...", "asOf": "2026-11-02" }`. When the newest rate kept for the same currency and day is another one, `reason` is needed too, up to 200 characters.
 
 | Route | Send | Get |
 |---|---|---|
@@ -53,16 +67,16 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 | `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |
 | `POST /v1/entries/:id/correct` | `amount` | The new entry. It keeps the first rate |
-| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `lockedAt`, `edited`. `next` or null |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. `next` or null |
 | `GET /v1/entries.csv` | | The whole ledger, for an accountant |
 
-Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
+Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
 
 ## Figures
 
 | Route | Get |
 |---|---|
-| `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
+| `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `questions`, entries an accountant asked about, `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
 | `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
 | `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
