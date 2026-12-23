@@ -2,7 +2,7 @@ import icons from "virtual:icons";
 import { type CountryCode, PACKS, type ProposedFields, isIsoDate, parseDecimal, upcomingDeadlines } from "@ledger/domain";
 import { type Lang, type MessageKey, hasMessage, localeFor } from "@ledger/i18n";
 import { type EntryModel, type LineModel, type RateDraft, createViews, esc, toLatinDigits } from "@ledger/ui";
-import { ApiError, api } from "./api.ts";
+import { ApiError, api, speakFor } from "./api.ts";
 import { changeIn, entryIn, fxIn, overviewIn, setAsideIn } from "./models.ts";
 
 const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar", "account"] as const;
@@ -14,9 +14,9 @@ type Door = (typeof DOORS)[number];
 const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", account: "user" };
 const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
 
-interface Me { email: string; name: string; role: "owner" | "viewer"; country: CountryCode; region: string; homeCurrency: string }
+interface Me { userId: string; email: string; name: string; role: "owner" | "viewer"; country: CountryCode; region: string; homeCurrency: string }
 /** A line on its way into the ledger. It lives here until it is locked, so moving between screens loses nothing. */
-interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; rateUsed?: RateDraft | null }
+interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; rateUsed?: RateDraft | null; /** What the server was asked about and the person was shown. Only this can be locked. */ shown?: { draft: ProposedFields; rate: RateDraft | null } }
 interface Page { documentId: string; fileName: string; mediaType: string; pages: number; deleted: boolean; reading: any | null }
 
 const saved = localStorage.getItem("lang");
@@ -87,9 +87,19 @@ function documentsView(): string {
   return `<div class="head"><h1>${esc(t("docs.title"))}</h1><p>${esc(t("docs.sub"))}</p></div>
   <div class="docs ${state.listOpen || !page ? "listing" : ""}">${side}<section class="desk">${state.busy ? loadingView(state.busy) : page ? `<button id="back" class="quiet back" data-act="list">${icon("arrow-left", "flip")}${esc(t("docs.back"))}</button>${desk(page)}` : list.length ? `<p class="soft">${esc(t("docs.pick"))}</p>` : ""}</section></div>`;
 }
+/** The pictures of the open page, by number. They live in this window and nowhere else, so signing out leaves none in the browser's store. */
+const pictures = new Map<number, string>();
+let pictured: string | null = null;
+function dropPictures(): void { for (const url of pictures.values()) URL.revokeObjectURL(url); pictures.clear(); pictured = null; }
+async function picture(page: Page, sheet: number): Promise<void> {
+  if (pictured !== page.documentId) { dropPictures(); pictured = page.documentId; }
+  if (page.deleted || page.mediaType === "text/csv" || pictures.has(sheet)) return;
+  const blob = await fetch(`/v1/documents/${page.documentId}/page?page=${sheet}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+  if (blob && pictured === page.documentId && !pictures.has(sheet)) pictures.set(sheet, URL.createObjectURL(blob));
+}
 function paper(p: Page): string {
   if (p.deleted) return `<p class="alert">${icon("triangle-alert")}${esc(t("docs.gone"))}</p>`;
-  const body = p.mediaType === "text/csv" ? `<pre dir="auto" tabindex="0" id="csv">${esc(state.data.csv ?? "")}</pre>` : `<img src="/v1/documents/${p.documentId}/page?page=${state.sheet}" alt="${esc(t("docs.paper"))}">`;
+  const body = p.mediaType === "text/csv" ? `<pre dir="auto" tabindex="0" id="csv">${esc(state.data.csv ?? "")}</pre>` : pictures.get(state.sheet) ? `<img src="${pictures.get(state.sheet)}" alt="${esc(t("docs.paper"))}">` : `<p class="alert">${icon("triangle-alert")}${esc(t("docs.nopicture"))}</p>`;
   const pager = p.pages > 1 ? `<div class="pager"><button id="pg-back" class="quiet" data-act="sheet" data-v="-1" ${state.sheet === 1 ? "disabled" : ""}>${esc(t("docs.previous"))}</button><span>${esc(t("docs.of", { n: state.sheet, all: p.pages }))}</span><button id="pg-next" class="quiet" data-act="sheet" data-v="1" ${state.sheet === p.pages ? "disabled" : ""}>${esc(t("docs.next"))}</button></div>` : "";
   return `<figure class="paper">${body}${pager}<figcaption>${data(p.fileName)}</figcaption></figure>`;
 }
@@ -107,7 +117,7 @@ function desk(p: Page): string {
 }
 function workOn(p: Page, l: any, index: number): Work {
   const id = `${p.reading.extractionId}-${index}`, known = state.work.get(id);
-  if (known) return known;
+  if (known && (known.locked || !l.entryId)) return known; // locked in another window since: the ledger's version counts
   const { date, description, direction, amount, currency } = l, fields: ProposedFields = { date, description, direction, amount, currency };
   const work: Work = { key: `${p.reading.extractionId.slice(0, 8)}-${index}`, index, url: `/v1/extractions/${p.reading.extractionId}/lines/${index}/lock`, proposed: fields, draft: { ...fields }, error: null, checked: null, landing: null, rate: null, locked: false };
   if (l.entryId) {
@@ -158,6 +168,8 @@ function accountView(): string {
     <section class="card"><h2>${esc(t("acct.password"))}</h2><p class="soft">${esc(t("acct.password.why"))}</p>
       <form class="stack" data-send="password"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>${field("current", "acct.current", 'type="password" autocomplete="current-password" dir="ltr" maxlength="200"')}${field("fresh", "back.password", 'type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="200"', "up.password.hint")}
       ${d.asked === "password" && state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : ""}${state.note === "acct.changed" ? `<p class="stamp" role="status">${icon("check")}${esc(t("acct.changed"))}</p>` : ""}<button class="main" id="change">${esc(t("acct.change"))}</button></form></section>
+    <section class="card"><h2>${esc(t("acct.code"))}</h2><p>${esc(t("acct.code.why"))}</p>
+      <form class="stack" data-send="new-code">${field("again", "in.password", 'type="password" autocomplete="off" dir="ltr" maxlength="200"')}${d.asked === "new-code" && state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : ""}<button class="plainbtn" id="new-code">${esc(t("acct.code.go"))}</button></form></section>
     <section class="card"><h2>${esc(t("acct.close"))}</h2><p>${esc(t("acct.close.why"))}</p>
       <form class="stack" data-send="close">${field("leaving", "in.password", 'type="password" autocomplete="off" dir="ltr" maxlength="200"')}${d.asked === "close" && state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : ""}<button class="plainbtn stop" id="close">${esc(t("acct.close.go"))}</button></form></section>
   </div>`;
@@ -204,11 +216,13 @@ const LOADERS: Record<View, () => Promise<any>> = {
 };
 /** The entries that came from this page, and its text when it is a CSV. */
 async function besides(page: Page) {
+  const shown = picture(page, state.sheet);
   const ids = (page.reading?.lines ?? []).map((l: any) => l.entryId).filter(Boolean) as string[];
   const [entries, csv] = await Promise.all([
     Promise.all(ids.map((id) => api("GET", `/v1/entries/${id}`))),
     page.mediaType === "text/csv" && !page.deleted ? fetch(`/v1/documents/${page.documentId}/page`).then((r) => (r.ok ? r.text() : "")).catch(() => "") : "",
   ]);
+  await shown;
   return { csv, locked: new Map(entries.map((e: any) => [e.entryId, entryIn(e)])) };
 }
 
@@ -244,14 +258,21 @@ async function load(quiet = false): Promise<void> {
   render();
 }
 async function signedOut(e: unknown): Promise<boolean> {
+  if (e instanceof ApiError && e.code === "OTHER_PERSON") { await changePerson(e); return true; }
   if (!(e instanceof ApiError) || e.code !== "SIGN_IN") return false;
   forgetPerson(); state.formError = e; location.hash = "sign-in"; route();
   return true;
 }
-function forgetPerson(): void { state.me = null; state.data = null; state.work.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
-async function enter(code?: string): Promise<void> {
-  state.me = await api<Me>("GET", "/v1/me"); state.form = {}; state.formError = null; state.recoveryCode = code ?? null; state.copied = false;
-  if (code) return render();
+/** Another window signed someone else in. Everything of the person before goes, and the new one is told whose ledger this is. */
+async function changePerson(why: ApiError): Promise<void> {
+  forgetPerson(); history.replaceState(null, "", "#overview"); state.view = "overview"; state.loading = false; state.problem = why;
+  try { state.me = await api<Me>("GET", "/v1/me"); speakFor(state.me.userId); render(); } catch (e) { state.problem = null; if (!(await signedOut(e))) { state.formError = e as ApiError; location.hash = "sign-in"; route(); } }
+}
+function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
+/** A code is shown first, before anything else is asked of the server, because it cannot be shown twice. */
+function keepCode(code: string): void { state.form = {}; state.formError = null; state.recoveryCode = code; state.copied = false; render(); }
+async function enter(): Promise<void> {
+  speakFor(null); state.me = await api<Me>("GET", "/v1/me"); speakFor(state.me.userId); state.form = {}; state.formError = null;
   if (DOORS.includes(location.hash.slice(1) as Door) || !location.hash) location.hash = "overview"; else route();
 }
 
@@ -259,14 +280,18 @@ async function enter(code?: string): Promise<void> {
 async function check(w: Work): Promise<void> {
   const home = PACKS[country()].homeCurrency, r = w.rate;
   if (r && (r.error = !r.rate.trim() ? "BAD_RATE" : !r.source.trim() ? "RATE_SOURCE" : !isIsoDate(r.asOf.trim()) ? "BAD_RATE_DATE" : r.reason !== null && !r.reason.trim() ? "RATE_REASON" : null)) return;
+  const asked = JSON.stringify([w.draft, r]), shown = { draft: { ...w.draft }, rate: r ? { ...r } : null }, changed = () => JSON.stringify([w.draft, w.rate]) !== asked;
   try {
-    const p = await api("POST", "/v1/preview", { ...w.draft, ...(w.rate ? { rate: rateOut(w.rate) } : {}) });
+    const p = await api("POST", "/v1/preview", { ...shown.draft, ...(shown.rate ? { rate: rateOut(shown.rate) } : {}) });
+    if (changed()) return; // typed on while waiting: the answer is about something else, so the fields stay open
+    w.shown = shown;
     w.checked = { date: w.draft.date!, description: w.draft.description, direction: w.draft.direction!, amount: parseDecimal(p.amount.amount, p.amount.currency) };
     w.landing = { fx: p.amount.currency === home ? { ...fxIn(home, home, { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home, { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home), effect: changeIn(p.change) };
     if (w.rate) state.lastSource = w.rate.source;
     w.rateUsed = w.rate; w.rate = null; w.error = null;
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
+    if (changed()) { await signedOut(e); return; }
     if (e.code === "RATE_NEEDED") {
       const f = w.draft as { [K in keyof ProposedFields]: NonNullable<ProposedFields[K]> };
       w.checked = { date: f.date, description: f.description, direction: f.direction, amount: parseDecimal(f.amount, f.currency as never) }; w.landing = null; w.error = null;
@@ -280,7 +305,7 @@ async function check(w: Work): Promise<void> {
 }
 const rateOut = (r: RateDraft) => ({ rate: r.rate.trim(), source: r.source.trim(), asOf: r.asOf.trim(), ...(r.reason ? { reason: r.reason.trim() } : {}) });
 async function lock(w: Work): Promise<boolean> {
-  const sent = { ...w.draft, ...(w.rateUsed ? { rate: rateOut(w.rateUsed) } : {}), ...(w.entryKey ? { key: w.entryKey } : {}) }, now = JSON.stringify(sent);
+  const { draft, rate } = w.shown!, sent = { ...draft, ...(rate ? { rate: rateOut(rate) } : {}), ...(w.entryKey ? { key: w.entryKey } : {}) }, now = JSON.stringify(sent);
   try {
     await api("POST", w.url, sent);
   } catch (e) {
@@ -318,13 +343,13 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   lang(v) { state.lang = v as Lang; localStorage.setItem("lang", v); },
   retry: () => { void (state.me ? load() : start()); return false; },
   async copy() { await navigator.clipboard?.writeText(state.recoveryCode!).then(() => { state.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("recovery-code")!)); },
-  saved() { state.recoveryCode = null; if (location.hash === "#overview") route(); else location.hash = "overview"; return false; },
+  async saved() { state.recoveryCode = null; if (state.me) route(); else await start(); return false; },
   pick() { picker.click(); },
   list() { state.listOpen = true; },
   doc(v) { openPage(v); return false; },
   "open-doc"(v) { openPage(v); return false; },
   "open-entry"(v) { state.open.add(v); location.hash = "ledger"; return false; },
-  sheet(v) { state.sheet += Number(v); },
+  async sheet(v) { state.sheet += Number(v); await picture(state.data.page, state.sheet); },
   async read() {
     state.busy = "docs.reading"; render();
     try { await api("POST", `/v1/documents/${state.docId}/extract`); } catch (e) { if (!(await signedOut(e))) state.uploadError = errorText(e as ApiError); }
@@ -360,7 +385,9 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   },
   async invite() { state.invitation = await api("POST", "/v1/invitations"); },
   async "end-access"(v) { await api("POST", `/v1/people/${v}/remove`); await load(true); return false; },
-  async "sign-out"() { await api("DELETE", "/v1/sessions").catch(() => {}); forgetPerson(); location.hash = "sign-in"; route(); return false; },
+  async "sign-out"() {
+    try { await api("DELETE", "/v1/sessions"); } catch (e) { if (!(e instanceof ApiError) || !["SIGN_IN", "OTHER_PERSON"].includes(e.code)) throw new ApiError("STILL_IN"); if (e.code === "OTHER_PERSON") throw e; }
+    forgetPerson(); location.hash = "sign-in"; route(); return false; },
 };
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
@@ -391,14 +418,15 @@ app.addEventListener("submit", async (event) => {
   form.querySelector("button")!.disabled = true;
   try {
     if (send === "sign-in") { await api("POST", "/v1/sessions", { email: f.email, password: f.password }); await enter(); }
-    else if (send === "sign-up") { const r = await api("POST", "/v1/accounts", { email: f.email, password: f.password, name: f.name, country: f.country }); await enter(r.recoveryCode); }
-    else if (send === "join") { const r = await api("POST", "/v1/invitations/accept", { code: f.code, email: f.email, password: f.password, name: f.name }); await enter(r.recoveryCode); }
-    else if (send === "recover") { const r = await api("POST", "/v1/recovery", { email: f.email, code: f.code, password: f.password }); await enter(r.recoveryCode); }
+    else if (send === "sign-up") { const r = await api("POST", "/v1/accounts", { email: f.email, password: f.password, name: f.name, country: f.country }); keepCode(r.recoveryCode); }
+    else if (send === "join") { const r = await api("POST", "/v1/invitations/accept", { code: f.code, email: f.email, password: f.password, name: f.name }); keepCode(r.recoveryCode); }
+    else if (send === "recover") { const r = await api("POST", "/v1/recovery", { email: f.email, code: f.code, password: f.password }); keepCode(r.recoveryCode); }
     else if (send === "password") { await api("POST", "/v1/me/password", { current: f.current, password: f.fresh }); state.form = {}; state.note = "acct.changed"; }
+    else if (send === "new-code") { const r = await api("POST", "/v1/me/recovery-code", { password: f.again }); keepCode(r.recoveryCode); }
     else if (send === "close") { await api("POST", "/v1/me/close", { password: f.leaving }); forgetPerson(); location.hash = "sign-in"; }
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
-    state.formError = e;
+    if (e.code !== "OTHER_PERSON" || !(await signedOut(e))) state.formError = e;
   } finally { state.busy = null; }
   render();
 });

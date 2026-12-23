@@ -3,7 +3,7 @@ import { microUsdToText } from "@ledger/ai";
 import type { CountryCode } from "@ledger/domain";
 import { type Lang, type MessageKey, formatDate, hasMessage, localeFor } from "@ledger/i18n";
 import { createViews, esc, share } from "@ledger/ui";
-import { ApiError, api } from "./api.ts";
+import { ApiError, api, speakFor } from "./api.ts";
 
 /** The panel for the people who run the service. It asks its own part of the server, which has no way to a ledger. */
 const VIEWS = ["numbers", "people", "team", "log", "me"] as const;
@@ -100,11 +100,13 @@ async function load(quiet = false): Promise<void> {
   render();
 }
 function left(e: unknown): boolean {
-  if (!(e instanceof ApiError) || e.code !== "SIGN_IN") return false;
+  if (!(e instanceof ApiError) || !["SIGN_IN", "OTHER_PERSON"].includes(e.code)) return false;
+  speakFor(null);
   state.me = null; state.data = null; state.first = null; state.form = {}; state.formError = null; render();
+  if (e.code === "OTHER_PERSON") void enter().catch(() => {}); // another window signed them in, so this one follows
   return true;
 }
-async function enter(): Promise<void> { state.me = await api<Me>("GET", "/admin/v1/me"); state.form = {}; state.formError = null; if (state.me.mustChange) render(); else route(); }
+async function enter(): Promise<void> { speakFor(null); state.me = await api<Me>("GET", "/admin/v1/me"); speakFor(state.me.id); state.form = {}; state.formError = null; if (state.me.mustChange) render(); else route(); }
 function route(): void {
   if (!state.me || state.me.mustChange) return render();
   const name = location.hash.slice(1) as View;
@@ -124,7 +126,9 @@ const ACTIONS: Record<string, (v: string, el: HTMLElement) => void | Promise<voi
   role: (v, el) => change(`/admin/v1/staff/${v}`, v, { role: el.dataset.role }), disable: (v) => change(`/admin/v1/staff/${v}`, v, { disabled: true }), enable: (v) => change(`/admin/v1/staff/${v}`, v, { disabled: false }),
   async "more-people"() { const r = await api("GET", `/admin/v1/people?search=${encodeURIComponent(state.search)}&before=${state.data.next}`); state.data.people.push(...r.people); state.data.next = r.next; render(); },
   async "more-log"() { const r = await api("GET", `/admin/v1/log?before=${state.data.next}`); state.data.events.push(...r.events); state.data.next = r.next; render(); },
-  async "sign-out"() { await api("DELETE", "/admin/v1/sessions").catch(() => {}); left(new ApiError("SIGN_IN")); },
+  async "sign-out"() {
+    try { await api("DELETE", "/admin/v1/sessions"); } catch (e) { if (!(e instanceof ApiError) || !["SIGN_IN", "OTHER_PERSON"].includes(e.code)) throw new ApiError("STILL_IN"); if (e.code === "OTHER_PERSON") throw e; }
+    left(new ApiError("SIGN_IN")); },
 };
 app.addEventListener("click", async (event) => {
   const b = (event.target as Element).closest<HTMLButtonElement>("[data-act]");
