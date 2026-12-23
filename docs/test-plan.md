@@ -1,0 +1,48 @@
+# Test plan
+
+## What is tested where
+
+| Level | What it proves | Command | Needs |
+|---|---|---|---|
+| Types | The packages agree with each other | `npx tsc` | Node |
+| Unit | Rules, arithmetic, gateway, wording, demo state, and that this page and the docs are not out of date | `npm test` | Node |
+| Database and server | Isolation, person-only locking and the routes, on a real PostgreSQL through unprivileged roles | `npm run db:local && npm run test:db` | PostgreSQL 16 |
+| Evals | How well documents are read, and eleven rules that must hold whatever a model answers | `npm run evals` | Tesseract |
+| Page walk | The website, the overview and every screen work in a browser in three countries | `npm run demo:build && npm run demo:walk` | Poppler, ImageMagick |
+
+`npm run check` runs the first four. Run the page walk after any change to `apps/demo`.
+
+**Passing** means every test and every safety rule. The reading score has no pass mark yet: it is a measurement. A lower blind score needs an explanation in the pull request.
+
+**Synthetic data only.** No real statement, name or account goes into a fixture.
+
+## From money rule to test
+
+The names are checked by a test, so a renamed test breaks the build until this table is right.
+
+| Rule | Tests |
+|---|---|
+| Amounts are whole numbers of the smallest unit | "parses with the decimals each currency has", "decimal text survives a round trip in every currency", "amounts are grouped exactly, past what a float can hold" |
+| An amount with too many decimals is refused, not rounded | "refuses extra decimals instead of rounding them away" |
+| Rounding is half away from zero, once | "rounds half away from zero, on both sides", "the database and the domain engine convert to the same minor unit, 2,000 random cases" |
+| Two currencies are never added | "will not add two currencies", "conversion refuses the wrong pair and a zero rate" |
+| Parts equal the total | "allocated parts always add up, 5,000 random splits", "buckets equal the total, and total plus yours equals profit, 6,000 random years" |
+| The set-aside follows the pack's bands | "UK demo pack, worked by hand", "Egypt demo pack, worked by hand", "US demo pack, worked by hand", "more profit never lowers the set-aside" |
+| A loss sets nothing aside | "a loss sets aside nothing" |
+| A rate stays with its entry | "a rate keeps the digits it was given", "a correction keeps the first rate and changes the total" |
+| Only a person confirms and locks | "a model cannot confirm and cannot lock", "the model role cannot confirm, lock, store a rate or read people", "confirming and locking need a person, and the row must name that person", "locking straight from an extraction is not possible" |
+| Nothing counts before it is confirmed | "nothing locks before confirmation", "read, confirm, preview, lock: the preview is what happens", "a waiting line leaves a mark and no amount, and locking it moves the income" |
+| Locked entries never change, and a correction counts once | "locked entries and their evidence are never changed, even by the owner", "a correction is a new entry, once per entry, and only the newest counts", "a correction replaces the old amount in the income" |
+| The same page is not counted twice | "a page with a locked line is not read again", "upload: accepted, then refused as a duplicate, then allowed for someone else" |
+| The tax year and the dates are right | "the UK tax year turns on 6 April", "the UK year opens on 6 April: the 5th is left out and the 6th is in the first month", "US 2026 dates match IRS Publication 509 for 2027, weekend move included", "UK tax year 2025 to 2026 matches the dates on GOV.UK" |
+| Tenants, regions and countries stay apart | "with no scope set, every table reads as empty", "guessing another tenant's ids finds nothing", "writing a row into another scope is refused", "another tenant or country cannot use these ids" |
+| Every pack shows the disclaimer | "every pack carries the disclaimer word for word and says it is a demo", "the set-aside counts locked entries, adds up, and carries the disclaimer" |
+| Costs are counted in whole micro-USD and limited | "cost is integer micro-USD, rounded up", "the daily limit is kept in the database and stops further calls" |
+
+## Known gaps
+
+- No live model has been called.
+- The iPhone code has not been compiled, so its tests have never run.
+- No screen reader has been tried. Contrast, text size and target size were measured on the built screens.
+- No load test, and no test of backups or of a restore.
+- The page walk runs in Chromium only.

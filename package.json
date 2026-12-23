@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test \"packages/{domain,ai,i18n,notify,files}/test/*.test.ts\" \"apps/demo/test/*.test.ts\"",
+    "test": "node --test \"packages/{domain,ai,i18n,notify,files}/test/*.test.ts\" \"apps/demo/test/*.test.ts\" \"docs/test/*.test.ts\"",
     "test:db": "node --test --test-concurrency=1 \"packages/db/test/*.test.ts\" \"apps/api/test/*.test.ts\"",
     "db:local": "sh packages/db/local-postgres.sh",
     "fixtures": "node evals/make-fixtures.ts",
