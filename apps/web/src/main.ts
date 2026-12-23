@@ -7,7 +7,7 @@ import { changeIn, entryIn, fxIn, overviewIn, setAsideIn } from "./models.ts";
 
 const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar", "account"] as const;
 type View = (typeof VIEWS)[number];
-const DOORS = ["sign-in", "sign-up", "recover"] as const;
+const DOORS = ["sign-in", "sign-up", "recover", "join"] as const;
 type Door = (typeof DOORS)[number];
 const NAV_ICON: Record<View, string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", account: "user" };
 const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
@@ -25,7 +25,7 @@ const state = {
   data: null as any, problem: null as ApiError | null, loading: true,
   form: {} as Record<string, string>, formError: null as ApiError | null, busy: null as MessageKey | null,
   recoveryCode: null as string | null, copied: false, note: null as MessageKey | null, uploadError: null as string | null,
-  open: new Set<string>(["trace-raw"]), listOpen: false, sheet: 1, correcting: null as string | null, correctError: null as string | null,
+  open: new Set<string>(["trace-raw"]), listOpen: false, sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null,
   work: new Map<string, Work>(), hand: null as Work | null, lastSource: "",
 };
 const country = () => state.me?.country ?? "GB";
@@ -37,6 +37,7 @@ const canWrite = () => state.me?.role === "owner";
 
 /* The way in */
 const field = (name: string, label: MessageKey, attrs: string, hint?: MessageKey, bad = false) => `<div class="f ${bad ? "need" : ""}"><label for="${name}">${esc(t(label))}</label><input id="${name}" name="${name}" data-form="${name}" required ${attrs} ${hint ? `aria-describedby="h-${name}"` : ""}>${hint ? `<small id="h-${name}">${esc(t(hint))}</small>` : ""}</div>`;
+const CODE = 'autocomplete="off" dir="ltr" maxlength="40" spellcheck="false" autocapitalize="characters"';
 const EMAIL = () => field("email", "in.email", 'type="email" autocomplete="username" dir="ltr" maxlength="254"');
 const NEW_PASSWORD = (label: MessageKey) => field("password", label, 'type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="200"', "up.password.hint");
 const submit = (label: MessageKey) => `${state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : ""}<button class="main" id="go" ${state.busy ? "disabled" : ""}>${esc(t(label))}</button>`;
@@ -47,8 +48,10 @@ function doorView(): string {
       <p class="links"><a href="#sign-up">${esc(t("in.new"))}</a><a href="#recover">${esc(t("in.forgot"))}</a></p>`,
     "sign-up": () => `<h2>${esc(t("up.title"))}</h2><form class="stack" data-send="sign-up">${field("name", "up.name", 'autocomplete="name" dir="auto" maxlength="80"')}${EMAIL()}${NEW_PASSWORD("in.password")}
       <div class="f"><label for="country">${esc(t("up.country"))}</label><select id="country" name="country" data-form="country" required aria-describedby="h-country"><option value="">${esc(t("field.choose"))}</option>${COUNTRIES.map((c) => `<option value="${c}" ${state.form.country === c ? "selected" : ""}>${esc(t(`country.${c}`))}</option>`).join("")}</select><small id="h-country">${esc(t("up.country.hint"))}</small></div>
-      ${submit("up.go")}</form><p class="links"><a href="#sign-in">${esc(t("up.have"))}</a></p>`,
-    recover: () => `<h2>${esc(t("back.title"))}</h2><form class="stack" data-send="recover">${EMAIL()}${field("code", "back.code", 'autocomplete="off" dir="ltr" maxlength="40" spellcheck="false" autocapitalize="characters"')}${NEW_PASSWORD("back.password")}${submit("back.go")}</form>
+      ${submit("up.go")}</form><p class="links"><a href="#sign-in">${esc(t("up.have"))}</a><a href="#join">${esc(t("join.have"))}</a></p>`,
+    join: () => `<h2>${esc(t("join.title"))}</h2><p>${esc(t("join.why"))}</p><form class="stack" data-send="join">${field("code", "join.code", CODE)}${field("name", "up.name", 'autocomplete="name" dir="auto" maxlength="80"')}${EMAIL()}${NEW_PASSWORD("in.password")}${submit("join.go")}</form>
+      <p class="links"><a href="#sign-in">${esc(t("up.have"))}</a></p>`,
+    recover: () => `<h2>${esc(t("back.title"))}</h2><form class="stack" data-send="recover">${EMAIL()}${field("code", "back.code", CODE)}${NEW_PASSWORD("back.password")}${submit("back.go")}</form>
       <p class="links"><a href="#sign-in">${esc(t("in.title"))}</a></p>`,
   };
   const card = state.recoveryCode ? `<h2 tabindex="-1">${esc(t("code.title"))}</h2><p>${esc(t("code.why"))}</p><p class="code-slip" dir="ltr" id="recovery-code">${esc(state.recoveryCode)}</p>
@@ -124,8 +127,24 @@ function ledgerView(): string {
   const hand = h ? `<section class="hand"><h2>${esc(t("hand.open"))}</h2><p class="soft">${esc(t("hand.why"))}</p>${h.checked ? `<ol class="lines">${views.lineView(h)}</ol>` : views.fieldsForm(h, "confirm-hand")}<button id="hand-close" class="quiet" data-act="hand-close">${esc(t("hand.close"))}</button></section>` : "";
   return `<div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
   <div class="tools">${canWrite() && !h ? `<button id="hand-open" class="plainbtn" data-act="hand-open">${esc(t("hand.open"))}</button>` : ""}${entries.length ? `<a class="plainbtn" id="csv-link" href="/v1/entries.csv" download>${esc(t("ledger.csv"))}</a>` : ""}</div>
-  ${hand}${entries.length ? views.ledgerList(PACKS[country()].homeCurrency, entries, (e) => (canWrite() ? views.correction(e, state.correcting === e.entryId, state.correctError) : "")) : `<div class="state"><p>${esc(t("ledger.empty"))}</p>${canWrite() ? `<a class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""}</div>`}
+  ${hand}${entries.length ? views.ledgerList(PACKS[country()].homeCurrency, entries, (e) => (canWrite() ? views.correction(e, state.correcting === e.entryId, state.correctError) : checkForm(e))) : `<div class="state"><p>${esc(t("ledger.empty"))}</p>${canWrite() ? `<a class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""}</div>`}
   ${next ? `<button id="older" class="plainbtn" data-act="older-entries">${esc(t("ledger.older"))}</button>` : ""}`;
+}
+
+/** What an accountant can do with an entry: say it was checked, or ask. */
+function checkForm(e: EntryModel): string {
+  if (e.replaced) return "";
+  const id = e.entryId, bad = state.correctError;
+  return state.asking === id ? `<div class="fix ask"><label for="ask-${id}">${esc(t("check.note"))}</label><input id="ask-${id}" dir="auto" maxlength="500" autocomplete="off" ${bad ? 'aria-invalid="true"' : ""}>${bad ? `<small class="bad">${esc(problem(bad))}</small>` : ""}
+      <div class="acts"><button id="as-${id}" class="main" data-act="ask-send" data-v="${id}">${esc(t("check.send"))}</button><button id="ac-${id}" class="quiet" data-act="ask-stop">${esc(t("ledger.cancel"))}</button></div></div>`
+    : `<div class="acts">${e.check?.state === "checked" ? "" : `<button id="ck-${id}" class="plainbtn" data-act="check" data-v="${id}">${icon("check")}${esc(t("check.do"))}</button>`}<button id="aq-${id}" class="plainbtn" data-act="ask" data-v="${id}">${esc(t("check.ask"))}</button></div>`;
+}
+
+function peopleView(): string {
+  const people = state.data.people as { userId: string; name: string; email: string; role: Me["role"]; joinedAt: string }[], others = people.filter((p) => p.role === "viewer"), inv = state.invitation;
+  return `<section class="card wide"><h2>${esc(t("people.title"))}</h2><p class="soft">${esc(t("people.why"))}</p>
+    ${others.length ? `<ul class="people">${others.map((p) => `<li><span><strong>${data(p.name)}</strong><small>${ltr(p.email)}<br>${esc(t("people.role.viewer"))}</small></span><button id="end-${p.userId}" class="plainbtn stop" data-act="end-access" data-v="${p.userId}">${esc(t("people.end"))}</button></li>`).join("")}</ul>` : `<p>${esc(t("people.none"))}</p>`}
+    ${inv ? `<p>${t("people.code", { date: day(inv.expiresAt) })}</p><p class="code-slip" dir="ltr" id="invitation-code">${esc(inv.code)}</p>` : `<button id="invite" class="plainbtn" data-act="invite">${esc(t("people.invite"))}</button>`}</section>`;
 }
 
 function accountView(): string {
@@ -133,6 +152,7 @@ function accountView(): string {
   return `<div class="head"><h1>${esc(t("acct.title"))}</h1><p>${t("ledger.named", { name: data(me.name), date: ltr(me.email) })}</p></div>
   <div class="account">
     <section class="card wide"><p>${esc(t(`country.${me.country}`))}. ${t("acct.where", { region: ltr(me.region) })}. ${esc(t("acct.usage", { n: d.calls }))}.</p><button id="out" class="plainbtn" data-act="sign-out">${esc(t("acct.out"))}</button></section>
+    ${canWrite() ? peopleView() : ""}
     <section class="card"><h2>${esc(t("acct.password"))}</h2><p class="soft">${esc(t("acct.password.why"))}</p>
       <form class="stack" data-send="password"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>${field("current", "acct.current", 'type="password" autocomplete="current-password" dir="ltr" maxlength="200"')}${field("fresh", "back.password", 'type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="200"', "up.password.hint")}
       ${d.asked === "password" && state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : ""}${state.note === "acct.changed" ? `<p class="stamp" role="status">${icon("check")}${esc(t("acct.changed"))}</p>` : ""}<button class="main" id="change">${esc(t("acct.change"))}</button></form></section>
@@ -153,10 +173,10 @@ const LOADERS: Record<View, () => Promise<any>> = {
     const [{ documents: list, next }, page] = await Promise.all([api("GET", "/v1/documents"), state.docId ? api<Page>("GET", `/v1/documents/${state.docId}`) : null]);
     return { list, next, page, ...(page ? await besides(page) : {}) };
   },
-  async ledger() { const r = await api("GET", "/v1/entries"); return { entries: r.entries.map((e: any) => entryIn(e, state.me!.name)), next: r.next }; },
+  async ledger() { const r = await api("GET", "/v1/entries"); return { entries: r.entries.map((e: any) => entryIn(e)), next: r.next }; },
   setaside: async () => setAsideIn(country(), await api("GET", "/v1/set-aside")),
   async calendar() { const { today } = await api("GET", "/v1/deadlines"), pack = PACKS[country()]; return { pack, today, now: new Date().toISOString(), deadlines: upcomingDeadlines(pack, today) }; },
-  async account() { return { calls: (await api("GET", "/v1/usage")).calls }; },
+  async account() { const [{ calls }, { people }] = await Promise.all([api("GET", "/v1/usage"), api("GET", "/v1/people")]); return { calls, people }; },
 };
 /** The entries that came from this page, and its text when it is a CSV. */
 async function besides(page: Page) {
@@ -165,7 +185,7 @@ async function besides(page: Page) {
     Promise.all(ids.map((id) => api("GET", `/v1/entries/${id}`))),
     page.mediaType === "text/csv" && !page.deleted ? fetch(`/v1/documents/${page.documentId}/page`).then((r) => (r.ok ? r.text() : "")).catch(() => "") : "",
   ]);
-  return { csv, locked: new Map(entries.map((e: any) => [e.entryId, entryIn(e, state.me!.name)])) };
+  return { csv, locked: new Map(entries.map((e: any) => [e.entryId, entryIn(e)])) };
 }
 
 const app = document.getElementById("app")!;
@@ -204,7 +224,7 @@ async function signedOut(e: unknown): Promise<boolean> {
   forgetPerson(); state.formError = e; location.hash = "sign-in"; route();
   return true;
 }
-function forgetPerson(): void { state.me = null; state.data = null; state.work.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; }
+function forgetPerson(): void { state.me = null; state.data = null; state.work.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
 async function enter(code?: string): Promise<void> {
   state.me = await api<Me>("GET", "/v1/me"); state.form = {}; state.formError = null; state.recoveryCode = code ?? null; state.copied = false;
   if (code) return render();
@@ -284,7 +304,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
     state.busy = null; await load(true); return false;
   },
   async "older-docs"() { const r = await api("GET", `/v1/documents?before=${state.data.next}`); state.data.list.push(...r.documents); state.data.next = r.next; },
-  async "older-entries"() { const r = await api("GET", `/v1/entries?before=${state.data.next}`); state.data.entries.push(...r.entries.map((e: any) => entryIn(e, state.me!.name))); state.data.next = r.next; },
+  async "older-entries"() { const r = await api("GET", `/v1/entries?before=${state.data.next}`); state.data.entries.push(...r.entries.map((e: any) => entryIn(e))); state.data.next = r.next; },
   confirm: (v) => check(lineAt(v)),
   "confirm-hand": () => check(state.hand!),
   rate: (v) => check(lineAt(v)),
@@ -302,12 +322,21 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
     try { await api("POST", `/v1/entries/${v}/correct`, { amount }); state.correcting = null; say(t("ledger.correction")); await load(true); return false; }
     catch (e) { if (await signedOut(e)) return false; state.correctError = e instanceof ApiError && e.code !== "BAD_REQUEST" ? e.code : "BAD_AMOUNT"; }
   },
+  async check(v) { await api("POST", `/v1/entries/${v}/checks`, { state: "checked" }); say(t("ledger.checked")); await load(true); return false; },
+  ask(v) { state.asking = v; state.correctError = null; },
+  "ask-stop"() { state.asking = null; },
+  async "ask-send"(v) {
+    try { await api("POST", `/v1/entries/${v}/checks`, { state: "question", note: (document.getElementById(`ask-${v}`) as HTMLInputElement).value }); state.asking = null; await load(true); return false; }
+    catch (e) { if (await signedOut(e)) return false; state.correctError = e instanceof ApiError ? e.code : "INTERNAL"; }
+  },
+  async invite() { state.invitation = await api("POST", "/v1/invitations"); },
+  async "end-access"(v) { await api("POST", `/v1/people/${v}/remove`); await load(true); return false; },
   async "sign-out"() { await api("DELETE", "/v1/sessions").catch(() => {}); forgetPerson(); location.hash = "sign-in"; route(); return false; },
 };
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
   confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; },
-  unconfirm: (v) => [`date-${lineAt(v).key}`], fix: (v) => [`fix-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"],
+  unconfirm: (v) => [`date-${lineAt(v).key}`], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"],
 };
 
 app.addEventListener("click", async (event) => {
@@ -334,6 +363,7 @@ app.addEventListener("submit", async (event) => {
   try {
     if (send === "sign-in") { await api("POST", "/v1/sessions", { email: f.email, password: f.password }); await enter(); }
     else if (send === "sign-up") { const r = await api("POST", "/v1/accounts", { email: f.email, password: f.password, name: f.name, country: f.country }); await enter(r.recoveryCode); }
+    else if (send === "join") { const r = await api("POST", "/v1/invitations/accept", { code: f.code, email: f.email, password: f.password, name: f.name }); await enter(r.recoveryCode); }
     else if (send === "recover") { const r = await api("POST", "/v1/recovery", { email: f.email, code: f.code, password: f.password }); await enter(r.recoveryCode); }
     else if (send === "password") { await api("POST", "/v1/me/password", { current: f.current, password: f.fresh }); state.form = {}; state.note = "acct.changed"; }
     else if (send === "close") { await api("POST", "/v1/me/close", { password: f.leaving }); forgetPerson(); location.hash = "sign-in"; }
@@ -381,7 +411,7 @@ function route(): void {
   if (state.recoveryCode) return render();
   state.view = VIEWS.includes(name as View) ? name as View : "overview";
   state.docId = state.view === "documents" && /^[0-9a-f-]{36}$/.test(id ?? "") ? id! : null;
-  state.correcting = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {};
+  state.correcting = null; state.asking = null; state.invitation = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {};
   void load(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

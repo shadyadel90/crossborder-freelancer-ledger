@@ -44,3 +44,8 @@ html[lang="ar"] .door .why h1 { line-height: 1.4; font-size: clamp(30px, 4vw, 48
   .account { grid-template-columns: minmax(0, 1fr); }
   .banner { padding-inline: 16px; }
 }
+
+.people { display: grid; }
+.people li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 12px; border-top: 1px solid var(--rule); }
+.people small { display: block; color: var(--soft); }
+.entry .ask input { width: min(100%, 420px); }

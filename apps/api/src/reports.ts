@@ -51,7 +51,7 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
     const s = await session(request), pack = PACKS[s.country], home = pack.homeCurrency, today = todayIn(pack, now()), taxYear = taxYearOf(pack, today);
     const { start, end } = taxYearRange(pack, taxYear), first = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1;
     const slotOf = (date: string) => Math.min(11, Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1 - first);
-    const { totals, income, waiting, marks, pages, latest } = await inScope(s, async (db) => ({
+    const { totals, income, waiting, marks, pages, latest, questions } = await inScope(s, async (db) => ({
       totals: await yearTotals(db, pack, taxYear),
       income: (await db.query(
         // The UK year starts on the 6th, so its first days next April share the last month.
@@ -66,6 +66,9 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
       latest: (await db.query(
         `SELECT e.entry_id, e.entry_date, e.direction, e.amount_minor, e.currency, e.home_minor, f.rate_digits, f.rate_scale, f.source FROM effective_entries e JOIN fx_snapshots f USING (tenant_id, region_id, country_code, fx_id)
          WHERE f.base <> f.quote ORDER BY e.entry_date DESC, e.locked_at DESC LIMIT 4`)).rows,
+      questions: (await db.query(
+        `SELECT count(*)::int AS n FROM (SELECT DISTINCT ON (entry_id) entry_id, state FROM entry_checks ORDER BY entry_id, check_id DESC) k
+         WHERE k.state = 'question' AND NOT EXISTS (SELECT 1 FROM ledger_entries n WHERE n.corrects_entry_id = k.entry_id)`)).rows[0].n as number,
     }));
     const rows = new Map<Currency, { original: bigint; home: bigint; byMonth: bigint[]; waiting: number[] }>();
     const row = (c: Currency) => rows.get(c) ?? rows.set(c, { original: 0n, home: 0n, byMonth: Array(12).fill(0n), waiting: Array(12).fill(0) }).get(c)!;
@@ -75,7 +78,7 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
     return {
       today, setAside: setAsideOut(pack, taxYear, totals), deadlines: deadlinesOut(pack, today).slice(0, 3),
       waiting: { count: waiting[0]?.all ?? 0, lines: waiting.map((w) => ({ documentId: w.document_id, extractionId: w.extraction_id, line: w.line, fields: pickFields(w.fields) })) },
-      pages,
+      pages, questions,
       income: {
         months: Array.from({ length: 12 }, (_, i) => `${Math.floor((first + i) / 12)}-${String(((first + i) % 12) + 1).padStart(2, "0")}-01`),
         rows: [...rows].sort(([a, x], [b, y]) => (x.home === y.home ? a.localeCompare(b) : x.home > y.home ? -1 : 1))

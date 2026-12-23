@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
-import { type Scope, createWorkspace, findLogin, withScope } from "@ledger/db";
+import { type PoolClient, type Scope, createWorkspace, findLogin, withScope } from "@ledger/db";
 import { type CountryCode, PACKS } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
 import { COOKIE, type Context, fromBrowser } from "./context.ts";
@@ -18,20 +18,21 @@ export const emailKey = (email: string) => sha256(`email:${tidy(email)}`);
 
 const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 /** Twenty letters and digits, 100 random bits. The letters that look like digits are left out. */
-export const newRecoveryCode = () => [...randomBytes(20)].map((b) => LETTERS[b & 31]).join("").replace(/.{5}(?=.)/g, "$&-");
-const codeKey = (typed: string) => sha256(`recovery:${typed.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "")}`);
+export const newCode = () => [...randomBytes(20)].map((b) => LETTERS[b & 31]).join("").replace(/.{5}(?=.)/g, "$&-");
+export const codeKey = (kind: "recovery" | "invitation", typed: string) => sha256(`${kind}:${typed.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "")}`);
 
 export interface NewAccount { email: string; password: string; name: string; country: CountryCode; role?: "owner" | "viewer"; tenantId?: string }
-/** One transaction: the workspace, the person and the way to find them by email, or none of it. */
-export async function createAccount(app: pg.Pool, a: NewAccount) {
+/** One transaction: the workspace, the person and the way to find them by email, or none of it. `first` runs inside it. */
+export async function createAccount(app: pg.Pool, a: NewAccount, first: (db: PoolClient) => Promise<void> = async () => {}) {
   const scope: Scope = { tenantId: a.tenantId ?? randomUUID(), regionId: REGION_OF[a.country], countryCode: a.country };
-  const recoveryCode = newRecoveryCode(), hash = await hashPassword(a.password);
+  const recoveryCode = newCode(), hash = await hashPassword(a.password);
   const userId = await withScope(app, scope, { kind: "system" }, async (db) => {
+    await first(db);
     if (!a.tenantId) await createWorkspace(db, scope, "Freelancer");
     const user = (await db.query(
       `INSERT INTO users (tenant_id, region_id, country_code, email, display_name, password_hash, role, recovery_sha256)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING user_id`,
-      [scope.tenantId, scope.regionId, a.country, tidy(a.email), a.name.trim(), hash, a.role ?? "owner", codeKey(recoveryCode)])).rows[0].user_id as string;
+      [scope.tenantId, scope.regionId, a.country, tidy(a.email), a.name.trim(), hash, a.role ?? "owner", codeKey("recovery", recoveryCode)])).rows[0].user_id as string;
     const made = await db.query("INSERT INTO logins VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", [emailKey(a.email), scope.tenantId, scope.regionId, a.country, user]);
     // There is no message to send, so the page has to say it. The limit per address keeps this from being used to test a list.
     if (!made.rowCount) throw new Refused(409, "EMAIL_TAKEN", "There is already an account with this email");
@@ -40,7 +41,7 @@ export async function createAccount(app: pg.Pool, a: NewAccount) {
   return { scope, userId, recoveryCode };
 }
 
-export function accountRoutes(app: FastifyInstance, ctx: Context): void {
+export function accountRoutes(app: FastifyInstance, ctx: Context) {
   const { options, session, inScope } = ctx;
   const credentials = { email: { ...text(254), pattern: "^\\s*[^\\s@]+@[^\\s@]+\\.[^\\s@]+\\s*$" }, device: { enum: Object.keys(DAYS) } };
   const newPassword = text(200, 10);
@@ -51,6 +52,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context): void {
   }
   const forget = (...subjects: string[]) => options.app.query("DELETE FROM sign_in_attempts WHERE subject_sha256 = ANY($1)", [subjects.map(sha256)]);
   const subjects = (email: string, request: FastifyRequest) => ({ pair: `pair:${tidy(email)}:${request.ip}`, address: `address:${request.ip}`, account: `account:${tidy(email)}` });
+  const limitSignUp = (request: FastifyRequest) => limit(`sign-up:${request.ip}`, FREE_TRIES.signUp);
   async function limitSignIn(email: string, request: FastifyRequest) {
     const s = subjects(email, request);
     await limit(s.address, FREE_TRIES.address);
@@ -74,7 +76,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context): void {
   app.post<{ Body: { email: string; password: string; name: string; country: CountryCode; device?: Device } }>("/v1/accounts", {
     schema: body({ ...credentials, password: newPassword, name: text(80), country: { enum: COUNTRIES } }, ["email", "password", "name", "country"]),
   }, async (request, reply) => {
-    await limit(`sign-up:${request.ip}`, FREE_TRIES.signUp);
+    await limitSignUp(request);
     const { scope, userId, recoveryCode } = await createAccount(options.app, request.body);
     return reply.status(201).send({ ...(await startSession(request, reply, scope, userId, request.body.device)), recoveryCode });
   });
@@ -115,9 +117,9 @@ export function accountRoutes(app: FastifyInstance, ctx: Context): void {
     const { email, code, password, device } = request.body;
     const done = await limitSignIn(email, request);
     const login = await findLogin(options.app, emailKey(email));
-    const recoveryCode = newRecoveryCode(), hash = await hashPassword(password);
+    const recoveryCode = newCode(), hash = await hashPassword(password);
     const changed = login && await withScope(options.app, login.scope, { kind: "system" }, async (db) => {
-      const r = await db.query("UPDATE users SET password_hash = $1, recovery_sha256 = $2 WHERE user_id = $3 AND recovery_sha256 = $4 AND anonymized_at IS NULL", [hash, codeKey(recoveryCode), login.userId, codeKey(code)]);
+      const r = await db.query("UPDATE users SET password_hash = $1, recovery_sha256 = $2 WHERE user_id = $3 AND recovery_sha256 = $4 AND anonymized_at IS NULL", [hash, codeKey("recovery", recoveryCode), login.userId, codeKey("recovery", code)]);
       if (r.rowCount) await db.query("DELETE FROM sessions WHERE user_id = $1", [login.userId]);
       return r.rowCount === 1;
     });
@@ -159,4 +161,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context): void {
     if (fromBrowser(request)) setCookie(reply, "", 0);
     return reply.status(204).send();
   });
+  return { credentials, newPassword, limitSignUp, startSession };
 }
+/** What another way in, an invitation, needs from this one. */
+export type AccountGate = ReturnType<typeof accountRoutes>;

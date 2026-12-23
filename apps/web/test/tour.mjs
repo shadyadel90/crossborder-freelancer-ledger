@@ -16,6 +16,7 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await page.waitForSelector("#go"); await look("sign-in");
   await page.click('a[href="#recover"]'); await page.waitForSelector("#code"); await look("recover");
   await page.click('a[href="#sign-in"]:not(.brand)'); await page.click('a[href="#sign-up"]'); await page.waitForSelector("#country"); await look("sign-up");
+  await page.click('a[href="#join"]'); await page.waitForSelector("#code"); await look("join");
   await signUp(page, { email, country: "EG", name: lang === "ar" ? "شخص تجريبي" : "Sample Person", onCode: () => look("recovery-code") });
   await look("overview-empty");
   await go(page, "documents", ".adder"); await look("documents-empty");
@@ -29,7 +30,7 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await page.click("#hand-open"); await page.waitForSelector("#date-hand"); await look("by-hand");
   await go(page, "setaside", ".slip"); await look("set-aside");
   await go(page, "calendar", ".dates"); await look("dates");
-  await go(page, "account", "#out"); await look("account");
+  await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
   let release; const held = new Promise((r) => { release = r; });
   await page.route("**/v1/overview", async (r) => { await held; await r.continue(); });
   await page.click("#n-overview"); await page.waitForSelector("[aria-busy]"); await look("loading"); release(); await page.waitForSelector(".board"); await page.unroute("**/v1/overview");

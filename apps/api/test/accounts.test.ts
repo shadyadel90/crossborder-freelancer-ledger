@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
 import { createTestDatabase } from "@ledger/db";
-import { FREE_TRIES, newRecoveryCode } from "../src/accounts.ts";
+import { FREE_TRIES, newCode } from "../src/accounts.ts";
 import { buildServer } from "../src/server.ts";
 
 let db: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -79,7 +79,7 @@ test("a recovery code works once, ends every session and gives a new code", asyn
   const made = await signUp();
   const code: string = made.body.recoveryCode;
   assert.match(code, /^([0-9A-HJKMNP-TV-Z]{5}-){3}[0-9A-HJKMNP-TV-Z]{5}$/);
-  const wrong = await call("POST", "/v1/recovery", { email: made.email, code: newRecoveryCode(), password: "another pass phrase" });
+  const wrong = await call("POST", "/v1/recovery", { email: made.email, code: newCode(), password: "another pass phrase" });
   assert.deepEqual([wrong.status, wrong.body.error.code], [401, "WRONG_CODE"]);
   const back = await call("POST", "/v1/recovery", { email: made.email, code: code.toLowerCase().replaceAll("-", " "), password: "another pass phrase" });
   assert.equal(back.status, 201);

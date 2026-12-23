@@ -39,7 +39,7 @@ export async function openStage(label, now = () => new Date("2026-12-23T12:00:00
 }
 /** Opens an account and leaves the person on the overview. Gives back the recovery code. */
 export async function signUp(page, { email, country, name = "Sample Person", onCode = () => {} }) {
-  if (!(await page.locator("#country").count())) await page.click('a[href="#sign-up"]');
+  if (!(await page.locator("#country").count())) { const from = page.locator('a[href="#sign-up"]'); if (!(await from.count())) await page.click('a[href="#sign-in"]:not(.brand)'); await from.click(); }
   await page.fill("#name", name); await page.fill("#email", email); await page.fill("#password", PASSWORD); await page.selectOption("#country", country);
   await page.click("#go");
   const code = (await page.textContent("#recovery-code")).trim();

@@ -10,12 +10,13 @@ import { Refused, body, id, missing, params, text } from "./http.ts";
 import { yearTotals } from "./reports.ts";
 
 export const moneyOut = (m: { minor: bigint; currency: Currency }) => ({ amount: toDecimal(m), currency: m.currency });
-interface Rate { rate: string; source: string; asOf: string }
+interface Rate { rate: string; source: string; asOf: string; reason?: string }
+type Snapshot = FxSnapshot & { reason?: string | null };
 const PAGE_SIZE = 50;
 
 const field = (maxLength: number) => ({ type: ["string", "null"], maxLength });
 const FIELDS = { date: field(10), description: { type: "string", maxLength: 500 }, direction: { enum: ["in", "out", null] }, amount: field(24), currency: field(3) };
-const RATE = { rate: { type: "object", additionalProperties: false, required: ["rate", "source", "asOf"], properties: { rate: text(20), source: text(80), asOf: text(10, 10) } } };
+const RATE = { rate: { type: "object", additionalProperties: false, required: ["rate", "source", "asOf"], properties: { rate: text(20), source: text(80), asOf: text(10, 10), reason: { type: "string", maxLength: 200 } } } };
 const withFields = body({ ...FIELDS, ...RATE }, Object.keys(FIELDS));
 
 /**
@@ -26,7 +27,7 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   const { now, session, owner, keys, inScope, human } = ctx;
   const stamp = (s: Session) => ({ id: "", at: now().toISOString(), today: todayIn(PACKS[s.country], now()) });
 
-  function snapshot(s: Session, c: ConfirmedFields, given?: Rate): FxSnapshot {
+  function snapshot(s: Session, c: ConfirmedFields, given?: Rate): Snapshot {
     const home = PACKS[s.country].homeCurrency, at = now().toISOString();
     if (c.amount.currency === home) return identitySnapshot(home, at);
     if (!given) throw new Refused(422, "RATE_NEEDED", `Give a rate from ${c.amount.currency} to ${home}`);
@@ -35,19 +36,19 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
     if (!source) throw new Refused(422, "RATE_SOURCE", "Say where the rate comes from");
     let parsed: ReturnType<typeof parseRate>;
     try { parsed = parseRate(given.rate); } catch { throw new Refused(422, "BAD_RATE", "Give the rate in digits, above zero"); }
-    return { id: "", base: c.amount.currency, quote: home, ...parsed, source, isSample: source.toUpperCase() === "SAMPLE", asOf: `${given.asOf}T00:00:00.000Z`, capturedAt: at };
+    return { id: "", base: c.amount.currency, quote: home, ...parsed, source, isSample: source.toUpperCase() === "SAMPLE", asOf: `${given.asOf}T00:00:00.000Z`, capturedAt: at, reason: given.reason?.trim() || null };
   }
 
   /** The one place that writes an entry. `fx` with an id is a rate already stored, which a correction keeps. */
-  async function write(db: PoolClient, s: Session, c: ConfirmedFields, fx: FxSnapshot, from: { extractionId: string; line: number } | null, corrects: string | null, key?: string): Promise<LockedEntry> {
+  async function write(db: PoolClient, s: Session, c: ConfirmedFields, fx: Snapshot, from: { extractionId: string; line: number } | null, corrects: string | null, key?: string): Promise<LockedEntry> {
     const confirmation = (await db.query(
       `INSERT INTO confirmations (tenant_id, region_id, country_code, extraction_id, line_index, confirmed_by, entry_date, description, direction, amount_minor, currency, edited_fields, confirmation_id)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,coalesce($13::uuid, gen_random_uuid())) RETURNING confirmation_id`,
       [...keys(s), from?.extractionId ?? null, from?.line ?? null, s.userId, c.date, c.description, c.direction, c.amount.minor, c.amount.currency, from ? c.edited : [], key ?? null])).rows[0].confirmation_id as string;
     const fxId = fx.id && !fx.id.startsWith("identity-") ? fx.id : (await db.query(
-      `INSERT INTO fx_snapshots (tenant_id, region_id, country_code, base, quote, rate_digits, rate_scale, source, is_sample, as_of)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING fx_id`,
-      [...keys(s), fx.base, fx.quote, fx.rateDigits, fx.rateScale, fx.source, fx.isSample, fx.asOf])).rows[0].fx_id as string;
+      `INSERT INTO fx_snapshots (tenant_id, region_id, country_code, base, quote, rate_digits, rate_scale, source, is_sample, as_of, reason)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING fx_id`,
+      [...keys(s), fx.base, fx.quote, fx.rateDigits, fx.rateScale, fx.source, fx.isSample, fx.asOf, fx.reason ?? null])).rows[0].fx_id as string;
     const entry = lockEntry(human(s), { ...c, confirmationId: confirmation }, fx, { id: "", at: now().toISOString() }, corrects);
     const entryId = (await db.query(
       `INSERT INTO ledger_entries (tenant_id, region_id, country_code, confirmation_id, fx_id, home_minor, home_currency, corrects_entry_id, locked_by)
@@ -66,7 +67,7 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
       if (!proposed) throw missing("proposed line");
       const c = confirmFields(human(s), proposed, fields, stamp(s));
       return write(db, s, c, snapshot(s, c, rate), { extractionId, line }, null);
-    }).catch((e: { hint?: string }) => { throw e.hint === "OLD_READING" ? new Refused(409, "OLD_READING", "This page was read again since. Open it again") : e; });
+    });
     return reply.status(201).send(locked(entry));
   });
 
@@ -96,7 +97,15 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
     const s = await session(request), { rate, ...fields } = request.body, pack = PACKS[s.country];
     const c = confirmFields(human(s), fields, fields, stamp(s));
     const entry = lockEntry(human(s), c, snapshot(s, c, rate), stamp(s));
-    const year = taxYearOf(pack, entry.date), before = await inScope(s, (db) => yearTotals(db, pack, year));
+    const year = taxYearOf(pack, entry.date), fx = entry.fx;
+    const before = await inScope(s, async (db) => {
+      // Asked here so that the person hears of it before they lock. The database asks again when they do.
+      if (rate && fx.base !== fx.quote && !rate.reason?.trim()) {
+        const last = (await db.query("SELECT rate_digits, rate_scale FROM fx_snapshots WHERE base = $1 AND as_of = $2 ORDER BY captured_at DESC, fx_id LIMIT 1", [fx.base, fx.asOf])).rows[0];
+        if (last && last.rate_digits * 10n ** BigInt(fx.rateScale) !== fx.rateDigits * 10n ** BigInt(last.rate_scale)) throw rateReason();
+      }
+      return yearTotals(db, pack, year);
+    });
     const key = entry.direction === "in" ? "receipts" : "expenses";
     const after = { ...before, [key]: money(before[key].minor + entry.home.minor, pack.homeCurrency) };
     const total = (t: typeof before) => calculateSetAside(pack, t.receipts, t.expenses).total;
@@ -104,10 +113,13 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   });
 
   const COLUMNS = `e.entry_id, c.entry_date, c.description, c.direction, c.amount_minor, c.currency, c.confirmed_at, c.edited_fields, e.home_minor, e.home_currency, e.corrects_entry_id, e.locked_at,
-    e.locked_at::text AS locked_text, f.fx_id, f.base, f.quote, f.rate_digits, f.rate_scale, f.source, f.is_sample, f.as_of, f.captured_at, x.provider,
+    e.locked_at::text AS locked_text, f.fx_id, f.base, f.quote, f.rate_digits, f.rate_scale, f.source, f.is_sample, f.as_of, f.captured_at, f.reason, x.provider, k.state AS check_state, k.note AS check_note, k.checked_at, k.checked_by_name,
+    (SELECT display_name FROM users u WHERE (u.tenant_id, u.region_id, u.country_code, u.user_id) = (c.tenant_id, c.region_id, c.country_code, c.confirmed_by)) AS confirmed_by_name,
     EXISTS (SELECT 1 FROM ledger_entries n WHERE (n.tenant_id, n.region_id, n.country_code, n.corrects_entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id)) AS replaced`;
   const FROM = `FROM ledger_entries e JOIN confirmations c USING (tenant_id, region_id, country_code, confirmation_id) JOIN fx_snapshots f USING (tenant_id, region_id, country_code, fx_id)
-    LEFT JOIN extractions x USING (tenant_id, region_id, country_code, extraction_id)`;
+    LEFT JOIN extractions x USING (tenant_id, region_id, country_code, extraction_id)
+    LEFT JOIN LATERAL (SELECT q.state, q.note, q.checked_at, u.display_name AS checked_by_name FROM entry_checks q JOIN users u ON (u.tenant_id, u.region_id, u.country_code, u.user_id) = (q.tenant_id, q.region_id, q.country_code, q.checked_by)
+      WHERE (q.tenant_id, q.region_id, q.country_code, q.entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id) ORDER BY q.check_id DESC LIMIT 1) k ON true`;
 
   /** Newest first, a page at a time, with what each entry was replaced by or replaces. */
   app.get<{ Querystring: { before?: string } }>("/v1/entries", {
@@ -131,14 +143,16 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   app.get("/v1/entries.csv", async (request, reply) => {
     const s = await session(request);
     const rows = await inScope(s, async (db) => (await db.query(`SELECT ${COLUMNS} ${FROM} ORDER BY c.entry_date, e.locked_at, e.entry_id`)).rows);
-    const head = ["date", "description", "direction", "amount", "currency", "rate", "rate source", "rate date", "home amount", "home currency", "state", "entry", "corrects"];
-    const lines = rows.map(entryOut).map((e) => [e.date, e.description, e.direction, e.amount.amount, e.amount.currency, e.fx.rate, e.fx.source, String(e.fx.asOf.toISOString()).slice(0, 10), e.home.amount, e.home.currency,
-      e.replaced ? "replaced" : e.correctsEntryId ? "correction" : "entry", e.entryId, e.correctsEntryId ?? ""]);
+    const head = ["date", "description", "direction", "amount", "currency", "rate", "rate source", "rate date", "rate reason", "home amount", "home currency", "state", "entry", "corrects", "check", "check note"];
+    const lines = rows.map(entryOut).map((e) => [e.date, e.description, e.direction, e.amount.amount, e.amount.currency, e.fx.rate, e.fx.source, e.fx.asOf.toISOString().slice(0, 10), e.fx.reason ?? "", e.home.amount, e.home.currency,
+      e.replaced ? "replaced" : e.correctsEntryId ? "correction" : "entry", e.entryId, e.correctsEntryId ?? "", e.check?.state ?? "", e.check?.note ?? ""]);
     // The mark at the start tells spreadsheet programs that Arabic text follows.
     return reply.headers({ "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="ledger-${s.country.toLowerCase()}-${now().toISOString().slice(0, 10)}.csv"` })
       .serializer(String).send(`\uFEFF${[[DISCLAIMER], head, ...lines].map((l) => l.map(csvCell).join(",")).join("\r\n")}\r\n`);
   });
 }
+
+const rateReason = () => new Refused(422, "RATE_REASON", "Another rate was used for this currency and day. Say why this one differs");
 
 /** A cell that starts like a formula is a formula to a spreadsheet, and a description can come from anyone's page. */
 export const csvCell = (value: string) => {
@@ -155,7 +169,8 @@ function cursorIn(text: string): [string, string, string] {
 const fxOf = (r: Record<string, any>): FxSnapshot => ({ id: r.fx_id, base: r.base, quote: r.quote, rateDigits: r.rate_digits, rateScale: r.rate_scale, source: r.source, isSample: r.is_sample, asOf: r.as_of.toISOString(), capturedAt: r.captured_at.toISOString() });
 export const entryOut = (r: Record<string, any>) => ({
   entryId: r.entry_id as string, date: r.entry_date as string, description: r.description as string, direction: r.direction as "in" | "out", correctsEntryId: r.corrects_entry_id as string | null, replaced: r.replaced as boolean,
-  lockedAt: r.locked_at, confirmedAt: r.confirmed_at, edited: r.edited_fields as string[], readBy: r.provider as string | null,
+  lockedAt: r.locked_at, confirmedAt: r.confirmed_at, confirmedBy: r.confirmed_by_name as string | null, edited: r.edited_fields as string[], readBy: r.provider as string | null,
   amount: moneyOut(money(r.amount_minor, r.currency)), home: moneyOut(money(r.home_minor, r.home_currency)),
-  fx: { rate: rateToString({ rateDigits: r.rate_digits, rateScale: r.rate_scale }), source: r.source as string, isSample: r.is_sample as boolean, asOf: r.as_of as Date, capturedAt: r.captured_at },
+  fx: { rate: rateToString({ rateDigits: r.rate_digits, rateScale: r.rate_scale }), source: r.source as string, isSample: r.is_sample as boolean, asOf: r.as_of as Date, capturedAt: r.captured_at, reason: r.reason as string | null },
+  check: r.check_state ? { state: r.check_state as "checked" | "question", note: r.check_note as string, by: r.checked_by_name as string | null, at: r.checked_at as Date } : null,
 });

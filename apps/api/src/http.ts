@@ -20,15 +20,25 @@ export const id = { type: "string", pattern: UUID };
 export const body = (properties: Record<string, object>, required: string[]) => ({ body: { type: "object", additionalProperties: false, properties, required } });
 export const params = (...names: string[]) => ({ params: { type: "object", properties: Object.fromEntries(names.map((n) => [n, n === "line" ? { type: "integer", minimum: 0, maximum: 5000 } : id])), required: names } });
 
+/** Rules the database keeps by itself. It names them in the hint. */
+const DATABASE_REFUSALS: Record<string, [status: number, message: string]> = {
+  OLD_READING: [409, "This page was read again since. Open it again"],
+  PAGE_SETTLED: [409, "A line of this page is already in the ledger, so the page is not read again"],
+  RATE_REASON: [422, "Another rate was used for this currency and day. Say why this one differs"],
+  SECOND_PERSON: [403, "An entry is checked by someone who did not lock it"],
+};
+
 export function answerInJson(app: FastifyInstance): void {
   app.setReplySerializer((payload) => JSON.stringify(payload, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
-  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; statusCode?: number }, _request, reply) => {
+  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; hint?: string; statusCode?: number }, _request, reply) => {
     const send = (status: number, code: string, message: string) => reply.status(status).send({ error: { code, message } });
     if (error instanceof Refused) { reply.headers(error.headers); return send(error.status, error.code, error.message); }
     if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
     if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
     if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
     if (error.validation) return send(400, "BAD_REQUEST", error.message);
+    const known = error.code === "P0001" && DATABASE_REFUSALS[error.hint ?? ""];
+    if (known) return send(known[0], error.hint!, known[1]);
     if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
     if (error.statusCode === 413) return send(413, "TOO_LARGE", "The limit is 10 MB");
     if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);

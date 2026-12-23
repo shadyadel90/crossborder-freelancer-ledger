@@ -57,13 +57,23 @@ export async function withScope<T>(
  * security shows is the one whose hash the caller sent.
  */
 export async function findLogin(pool: pg.Pool, emailSha256: Buffer): Promise<{ scope: Scope; userId: string } | null> {
+  const row = await findByHash(pool, "app.email_sha256", emailSha256, "SELECT tenant_id, region_id, country_code, user_id FROM logins");
+  return row ? { scope: scopeOf(row), userId: row.user_id as string } : null;
+}
+/** The workspace an invitation leads to, found the same way. */
+export async function findInvitation(pool: pg.Pool, codeSha256: Buffer): Promise<Scope | null> {
+  const row = await findByHash(pool, "app.invitation_sha256", codeSha256, "SELECT tenant_id, region_id, country_code FROM invitations WHERE expires_at > now()");
+  return row ? scopeOf(row) : null;
+}
+const scopeOf = (row: Record<string, unknown>): Scope => ({ tenantId: row.tenant_id as string, regionId: row.region_id as string, countryCode: row.country_code as string });
+async function findByHash(pool: pg.Pool, setting: string, hash: Buffer, sql: string): Promise<Record<string, unknown> | undefined> {
   const db = await pool.connect();
   try {
     await db.query("BEGIN READ ONLY");
-    await db.query("SELECT set_config('app.email_sha256', $1, true)", [emailSha256.toString("hex")]);
-    const row = (await db.query("SELECT tenant_id, region_id, country_code, user_id FROM logins")).rows[0];
+    await db.query("SELECT set_config($1, $2, true)", [setting, hash.toString("hex")]);
+    const row = (await db.query(sql)).rows[0];
     await db.query("COMMIT");
-    return row ? { scope: { tenantId: row.tenant_id, regionId: row.region_id, countryCode: row.country_code }, userId: row.user_id } : null;
+    return row;
   } catch (error) {
     await db.query("ROLLBACK").catch(() => {});
     throw error;

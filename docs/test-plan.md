@@ -38,6 +38,9 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | A rate stays with its entry | "a rate keeps the digits it was given", "locked entries and their evidence are never changed, even by the owner", and in the demo "a correction keeps the first rate and changes the total" |
 | Only a person confirms and locks | "a model cannot confirm and cannot lock", "the model role cannot confirm, lock, store a rate or read people", "confirming and locking need a person, and the row must name that person", "locking needs every field from the person, not a pointer to what was read" |
 | Nothing counts before it is confirmed | "nothing locks before confirmation", "read, confirm, preview, lock: the preview is what happens", "lock a line: the fields, the rate and the entry are stored together or not at all", "a waiting line leaves a mark and no amount, and locking it moves the income" |
+| A second rate for the same currency and day says why | "a second rate for the same currency and day needs a reason, and keeps it", "two different rates arriving together cannot both pass without a reason" |
+| A check comes from someone who did not lock the entry | "an entry is checked by someone who did not lock it, and the newest check counts", "the database refuses a check by the person who locked the entry, or in someone else's name" |
+| An accountant reads and changes nothing | "the accountant reads the ledger and can change nothing in it", "an invitation lets one person in, once" |
 | Locked entries never change, and a correction counts once | "locked entries and their evidence are never changed, even by the owner", "a correction is a new entry, once per entry, and only the newest counts", "a correction replaces the old amount in the income" |
 | The same page is not counted twice | "a page with a locked line is not read again", "a page with a locked line is not read again, and an old reading cannot be used", "reading a page and locking its line at the same moment never counts the money twice", "upload: accepted, then refused as a duplicate, then allowed for someone else" |
 | The tax year and the dates are right | "the UK tax year turns on 6 April", "the UK year opens on 6 April: the 5th is left out and the 6th is in the first month", "US 2026 dates match IRS Publication 509 for 2027, weekend move included", "UK tax year 2025 to 2026 matches the dates on GOV.UK" |
@@ -49,7 +52,6 @@ The names are checked by a test, so a renamed test breaks the build until this t
 
 ## Known gaps
 
-- The server does not check that a correction keeps the first rate, or ask why it differs.
 - No live model has been called.
 - The iPhone code has not been compiled, so its tests have never run.
 - No screen reader has been tried. Contrast, text size and target size were measured on the built screens.
