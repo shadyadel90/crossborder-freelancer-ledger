@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import pg from "pg";
 
@@ -18,9 +19,14 @@ export type DbActor = { kind: "human"; userId: string } | { kind: "ai" } | { kin
 
 export const OWNER_URL = process.env.LEDGER_OWNER_URL ?? "postgres://ledger_owner@127.0.0.1:54329/postgres";
 
+/** The roles the server works as. None of them owns a table or can pass row security. */
+const ROLES = ["ledger_app", "ledger_extractor", "ledger_admin", "ledger_keeper"] as const;
+/** A password for each role from one secret, so that knowing the password of one opens none of the others. Hex, so it is safe inside a statement. */
+const passwordOf = (role: string) => createHmac("sha256", process.env.LEDGER_DB_SECRET!).update(role).digest("hex");
+
 export function urlFor(role: string, database: string): string {
   const url = new URL(OWNER_URL);
-  url.username = role;
+  if (role !== url.username) { url.username = role; url.password = process.env.LEDGER_DB_SECRET ? passwordOf(role) : ""; }
   url.pathname = `/${database}`;
   return url.toString();
 }
@@ -113,7 +119,10 @@ export async function openDatabase(name: string) {
   } finally { await server.end(); }
   const owner = new pg.Pool({ connectionString: urlFor(new URL(OWNER_URL).username, name), max: 2 });
   const c = await owner.connect();
-  try { await migrate(c); } finally { c.release(); }
+  try {
+    await migrate(c);
+    if (process.env.LEDGER_DB_SECRET) for (const role of ROLES) await c.query(`ALTER ROLE ${role} PASSWORD '${passwordOf(role)}'`);
+  } finally { c.release(); }
   const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 10 });
   const extractor = new pg.Pool({ connectionString: urlFor("ledger_extractor", name), max: 2 });
   const admin = new pg.Pool({ connectionString: urlFor("ledger_admin", name), max: 3 });
