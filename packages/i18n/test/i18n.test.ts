@@ -39,5 +39,5 @@ test("dates follow the country", () => {
   assert.equal(translate(localeFor("en", "US"), "evals.of", { a: 1, b: 2 }), "1 of 2");
 });
 test("every note a pack shows has Arabic", () => {
-  for (const p of Object.values(PACKS)) for (const x of [...p.citations.map((c) => c.supports), ...p.notConfirmed, ...p.deadlines.map((d) => d.appliesWhen)]) assert.notEqual(packNote("ar", x), x, x);
+  for (const p of Object.values(PACKS)) for (const x of [...p.citations.map((c) => c.supports), ...p.notConfirmed, ...p.notes.map((n) => n.text), ...p.deadlines.map((d) => d.appliesWhen)]) assert.notEqual(packNote("ar", x), x, x);
 });
