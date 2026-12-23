@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { CURRENCIES, type CountryCode, exponentOf, lockEntry } from "@ledger/domain";
-import { DEMO_NOW, DOCUMENTS, HISTORY } from "../src/data.ts";
+import { HISTORY } from "../../../evals/story.ts";
+import { DEMO_NOW, DOCUMENTS } from "../src/data.ts";
 import { type Line, MODEL, Workspace, refusal } from "../src/store.ts";
 
 const COUNTRIES: CountryCode[] = ["EG", "GB", "US"];
