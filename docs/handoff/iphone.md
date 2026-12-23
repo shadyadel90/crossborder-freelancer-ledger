@@ -66,7 +66,14 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 
 `App/` holds the app target: `project.yml`, `LedgerApp.swift` and the camera sentence in both languages.
 
+## When the server changes
+
+`npm run phone:answers` in the repository's root saves what the server sends about the sample people into `Tests/LedgerCoreTests/Fixtures/sample-*.json`. `swift test` then reads every answer with the app's models. The server's own tests fail when these files are out of date.
+
 ## Check by hand
+
+`npm run seed:demo` first gives you people to sign in as, with pages, questions and lines that wait.
+
 
 On a simulator:
 
@@ -89,10 +96,11 @@ On a phone, once a server can be reached from it:
 
 ## Known gaps
 
-- **An entry typed by hand can be doubled.** If the answer to locking it is lost, the server cannot tell a second try from a second entry, because `POST /v1/entries` takes no key. The app says so and asks the person to look in the ledger first. A key in the contract would close this.
 - Nothing is uploaded while the app is closed or the phone is locked.
 - If the answer to a renewal is lost, the old token may already be dead and the person signs in again. Waiting pages are kept.
 - Signing out without a connection ends the session on the phone. The server keeps it until it expires.
-- After a check is saved the app shows it with its own clock until the list is loaded again. No call reads one entry.
+- After a check is saved the app shows it with its own clock until the list is loaded again.
+- No screen shows the history of the workspace or the list of people. Both are on the web.
+- An accountant cannot be removed from the phone.
 - The names of files chosen from Files are sent as they are. The server refuses a name that does not match the content.
 - No app icon.
