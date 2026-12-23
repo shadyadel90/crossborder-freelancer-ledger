@@ -1,0 +1,37 @@
+import { createHash } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import { LedgerRefusal, MoneyError } from "@ledger/domain";
+import { Busy } from "./password.ts";
+
+/** A refusal with a code the clients translate. The message is for whoever reads the response by hand. */
+export class Refused extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly headers: Record<string, string>;
+  constructor(status: number, code: string, message: string, headers: Record<string, string> = {}) { super(message); this.status = status; this.code = code; this.headers = headers; }
+}
+export const missing = (what: string) => new Refused(404, "NOT_FOUND", `No such ${what}`);
+export const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest();
+
+export const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+export const COUNTRIES = ["EG", "GB", "US"] as const;
+export const text = (maxLength: number, minLength = 1) => ({ type: "string", minLength, maxLength });
+export const id = { type: "string", pattern: UUID };
+export const body = (properties: Record<string, object>, required: string[]) => ({ body: { type: "object", additionalProperties: false, properties, required } });
+export const params = (...names: string[]) => ({ params: { type: "object", properties: Object.fromEntries(names.map((n) => [n, n === "line" ? { type: "integer", minimum: 0, maximum: 5000 } : id])), required: names } });
+
+export function answerInJson(app: FastifyInstance): void {
+  app.setReplySerializer((payload) => JSON.stringify(payload, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
+  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; statusCode?: number }, _request, reply) => {
+    const send = (status: number, code: string, message: string) => reply.status(status).send({ error: { code, message } });
+    if (error instanceof Refused) { reply.headers(error.headers); return send(error.status, error.code, error.message); }
+    if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
+    if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
+    if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
+    if (error.validation) return send(400, "BAD_REQUEST", error.message);
+    if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
+    if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);
+    console.error("request failed:", error.name, error.code ?? "");
+    return send(500, "INTERNAL", "Something failed on our side. Nothing was saved");
+  });
+}

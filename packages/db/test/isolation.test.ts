@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { type FxSnapshot, convert, money, parseRate, type Currency, CURRENCIES } from "@ledger/domain";
-import { type DbActor, type Scope, createTestDatabase, createWorkspace, withScope } from "../src/index.ts";
+import { type DbActor, type Scope, createTestDatabase, createWorkspace, findLogin, withScope } from "../src/index.ts";
 
 import { random } from "../../domain/test/random.ts";
 
@@ -15,7 +15,7 @@ const scopes = [eg, gb, other];
 const system: DbActor = { kind: "system" };
 const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
 const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
-const TABLES = ["workspaces", "users", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage"];
+const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage"];
 const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
 const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
   const x = e as { code: string; message: string };
@@ -28,6 +28,7 @@ async function seed(s: Scope) {
     "INSERT INTO users (tenant_id, region_id, country_code, email, display_name, phone_e164, role) VALUES ($1,$2,$3,'sample@example.test','Sample Person','+201000000000','owner') RETURNING user_id", cols(s))).rows[0].user_id as string);
   const asUser: DbActor = { kind: "human", userId: user };
   const doc = await withScope(db.app, s, asUser, async (c) => {
+    await c.query("INSERT INTO logins VALUES (sha256(convert_to($4,'UTF8')),$1,$2,$3,$5)", [...cols(s), `${s.tenantId}${s.countryCode}`, user]);
     await c.query("INSERT INTO sessions VALUES ($1,$2,$3, sha256(convert_to($4,'UTF8')), $5, now() + interval '1 hour')", [...cols(s), randomUUID(), user]);
     return (await c.query("INSERT INTO documents (tenant_id, region_id, country_code, sha256, media_type, byte_size, storage_key, uploaded_by, delete_after) VALUES ($1,$2,$3,sha256('same bytes'),'text/csv',10,'k',$4,'2033-01-01') RETURNING document_id", [...cols(s), user])).rows[0].document_id as string;
   });
@@ -82,6 +83,32 @@ for (const table of TABLES) {
 }
 test("with no scope set, every table reads as empty", async () => {
   for (const t of [...TABLES, "tenants", "effective_entries"]) assert.equal((await db.app.query(`SELECT 1 FROM ${t}`)).rowCount, 0, t);
+});
+test("an email finds its own workspace and no other, and the list cannot be read", async () => {
+  const key = (s: Scope) => createHash("sha256").update(`${s.tenantId}${s.countryCode}`).digest();
+  for (const s of scopes) assert.deepEqual((await findLogin(db.app, key(s)))?.scope, s);
+  assert.equal(await findLogin(db.app, key({ ...eg, countryCode: "US" })), null);
+  assert.equal((await db.app.query("SELECT 1 FROM logins")).rowCount, 0);
+});
+test("the app role can open a workspace only inside the scope it set", async () => {
+  const mine = { ...eg, tenantId: randomUUID() }, theirs = { ...eg, tenantId: randomUUID() };
+  await withScope(db.app, mine, system, (c) => createWorkspace(c, mine));
+  await assert.rejects(withScope(db.app, mine, system, (c) => createWorkspace(c, theirs)), pgCode("42501", /row-level security/));
+});
+test("sign-in tries: some are free, then the wait doubles, and parallel tries count one by one", async () => {
+  const count = async (who: string) => (await db.app.query("SELECT app.count_sign_in(sha256(convert_to($1,'UTF8')), 5) s", [who])).rows[0].s as number;
+  const burst = await Promise.all(Array.from({ length: 30 }, () => count("burst")));
+  assert.equal(burst.filter((s) => s === 0).length, 5);
+  assert.ok(burst.every((s) => s >= 0 && s <= 60));
+  for (let i = 0; i < 5; i++) assert.equal(await count("slow"), 0);
+  for (const wait of [60, 120, 240, 480, 960, 1920, 3600, 3600]) {
+    assert.equal(await count("slow"), wait);
+    await db.owner.query("UPDATE sign_in_attempts SET wait_until = now() WHERE subject_sha256 = sha256('slow')");
+    assert.equal(await count("slow"), 0, "one more try once the wait is over");
+  }
+  await db.owner.query("UPDATE sign_in_attempts SET wait_until = now(), last_at = now() - interval '61 minutes' WHERE subject_sha256 = sha256('slow')");
+  assert.equal(await count("slow"), 0);
+  assert.equal(await count("slow"), 0, "an hour without a try starts over");
 });
 test("a half-set scope reads as empty", async () => {
   for (const drop of ["tenantId", "regionId", "countryCode"] as const) {

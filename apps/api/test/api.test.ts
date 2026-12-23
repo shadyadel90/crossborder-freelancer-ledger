@@ -33,7 +33,7 @@ before(async () => {
     const a = await seedAccount(db, country, `${who}@example.test`, PASSWORD);
     if (who === "eg") await seedAccount(db, "EG", "viewer@example.test", PASSWORD, "viewer", a.scope.tenantId);
     for (const [name, email] of who === "eg" ? [["eg", a.email], ["viewer", "viewer@example.test"]] : [[who, a.email]]) {
-      token[name!] = (await call("POST", "/v1/sessions", null, { tenantId: a.scope.tenantId, country, email, password: PASSWORD })).body.token;
+      token[name!] = (await call("POST", "/v1/sessions", null, { email, password: PASSWORD })).body.token;
     }
   }
 });
@@ -46,9 +46,8 @@ test("passwords are stored as Argon2id, and a wrong one is refused", async () =>
   const { rows } = await db.owner.query("SELECT password_hash FROM users");
   assert.equal(rows.length, 4);
   for (const r of rows) assert.match(r.password_hash, /^\$argon2id\$/);
-  const tenantId = token.eg!.split(".")[1]!;
   for (const email of ["eg@example.test", "nobody@example.test"]) {
-    assert.equal((await call("POST", "/v1/sessions", null, { tenantId, country: "EG", email, password: "wrong" })).status, 401);
+    assert.equal((await call("POST", "/v1/sessions", null, { email, password: "wrong" })).status, 401);
   }
 });
 test("the hashing gate turns work away once its queue is full", async () => {
@@ -159,7 +158,8 @@ test("deadlines carry a source", async () => {
   assert.match(deadlines[0].source.url, /^https:\/\/www\.gov\.uk\//);
 });
 test("deleting an account clears the person, ends the session and keeps the ledger", async () => {
-  assert.equal((await call("DELETE", "/v1/me", "eg")).status, 204);
+  assert.equal((await call("POST", "/v1/me/close", "eg", { password: "wrong" })).status, 401);
+  assert.equal((await call("POST", "/v1/me/close", "eg", { password: PASSWORD })).status, 204);
   assert.equal((await call("GET", "/v1/entries", "eg")).status, 401);
   assert.equal((await call("GET", "/v1/entries", "viewer")).body.entries.length, 2);
 });

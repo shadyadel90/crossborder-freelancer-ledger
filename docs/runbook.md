@@ -9,9 +9,10 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Install | `npm ci` |
 | Demo page | `npm run demo:build && npm run demo`, then open http://127.0.0.1:4173 |
 | Database | `npm run db:local`. Listens on 127.0.0.1:54329 only |
-| Server | `npm run api`. Makes a throwaway database and prints three synthetic accounts. Listens on 127.0.0.1:8787, or `PORT` |
+| Server | `npm run api`. Opens the database `ledger_local`, or `LEDGER_DATABASE`, and brings its tables up to date. Listens on 127.0.0.1:8787, or `PORT` |
 | Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
-| Stop the server | Ctrl-C. It drops its database |
+| Stop the server | Ctrl-C. The data stays |
+| Start with nothing | Stop the server, then `dropdb -h 127.0.0.1 -p 54329 -U ledger_owner ledger_local` and delete `.storage` |
 | Stop the database | `/usr/lib/postgresql/16/bin/pg_ctl -D .pgdata stop`, with the path of your PostgreSQL. As root: `su postgres -s /bin/sh -c '/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/ledger-pgdata stop'` |
 
 ## When something fails
@@ -25,6 +26,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | A failed `quota` step in the trace, "the daily limit is reached" | The workspace used its calls or its budget for the day | Wait for the next day (UTC), or pass higher `limits` to `buildServer` in `apps/api/src/main.ts` on purpose |
 | 404 "No such confirmation" from the server, or `NOT_CONFIRMED` and `HUMAN_REQUIRED` from the engine or the database | Something tried to lock without a person's confirmation | Working as intended. Look at the caller |
 | `DUPLICATE` on an upload | The same bytes are already in this workspace | Working as intended |
+| Sign-in answers `WAIT` | Too many wrong tries for this email or from this address | Wait. To let one person in at once, delete their rows from `sign_in_attempts` |
 | Sign-in answers that it is busy | The password hashing queue is full | Expected under a flood. If it stays, look for an attack before raising the limit |
 | `demo:build` stops at an image | Poppler, ImageMagick or Tesseract is missing | Install them, with English and Arabic data for Tesseract |
 
@@ -41,4 +43,4 @@ Keys are read from the environment and tests check that they never reach a trace
 
 ## Before any real use
 
-Not one of these exists: separate databases for each region, backups and a tested restore, sign-up with password reset, a limit on sign-in attempts, monitoring, a checked rule pack, and a real reminder channel.
+Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, monitoring, a checked rule pack, and a real reminder channel.

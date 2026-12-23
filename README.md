@@ -20,7 +20,7 @@ npm run evals         # writes evals/reports/
 
 npm run db:local      # a throwaway PostgreSQL on port 54329
 npm run test:db       # row security and API tests
-npm run api           # local server, prints three synthetic accounts
+npm run api           # local server on a database that stays
 ```
 
 No key is needed. To use real models, copy `.env.example` to `.env`, fill it in, and start commands with `node --env-file=.env`.
@@ -47,6 +47,7 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Money, FX, set-aside, calendar, ledger rules | Built and tested |
 | PostgreSQL schema, row security, person-only locking | Built and tested on a real PostgreSQL |
 | HTTP API | Built and tested. Runs locally only |
+| Accounts: sign-up, sign-in with a limit on tries, recovery code | Built and tested. **No email is sent or checked**, so nothing proves who owns an address |
 | Gateway: schema check, one repair, failover, limits, cost | Built and tested |
 | Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
 | Costs shown | **Simulated**, from invented prices |
