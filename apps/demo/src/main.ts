@@ -187,7 +187,7 @@ function siteView(): string {
     <ul>${COUNTRIES.map((c) => {
       const p = spaces[c].pack, d = upcomingDeadlines(p, DEMO_TODAY)[0]!;
       return `<li><h3>${esc(t(`country.${c}`))}</h3><p>${t("home.books", { currency: ltr(p.homeCurrency) })}<br><span class="soft">${p.buckets.map((b) => esc(t(b.labelKey as MessageKey))).join(state.lang === "ar" ? "، " : ", ")}</span></p>
-        <p><span class="soft">${esc(t("home.next"))}</span> ${day(d.date)}<br><span class="soft">${esc(t(d.rule.labelKey as MessageKey))}${c === "EG" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</span></p>
+        <p><span class="soft">${esc(t("home.next"))}</span> ${day(d.date)}<br><span class="soft">${esc(t(d.rule.labelKey as MessageKey))}${d.rule.confidence === "unconfirmed" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</span></p>
         <button id="go-${c}" class="plainbtn" data-act="enter" data-v="${c}">${esc(t("home.go", { country: t(`country.${c}`) }))}</button></li>`;
     }).join("")}</ul></section>
   <section class="refuses"><div class="intro"><h2>${esc(t("home.refuses"))}</h2></div>

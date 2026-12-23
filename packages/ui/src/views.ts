@@ -199,7 +199,7 @@ export function createViews(host: Host) {
     return `
   <div class="head"><h1>${esc(t("cal.title"))}</h1><p>${sub}</p></div>
   <ol class="dates">${deadlines.map((d) => {
-    const c = pack.citations[d.rule.citation]!, noted = pack.country === "EG";
+    const c = pack.citations[d.rule.citation]!, noted = d.rule.confidence === "unconfirmed";
     const next = reminderTimes(d, pack).filter((r) => r.at > now);
     return `<li><time datetime="${d.date}"><b>${esc(part(d.date, { day: "numeric" }))}</b><span>${esc(part(d.date, { month: "long" }))}<br>${esc(part(d.date, { year: "numeric" }))}</span></time>
       <div><h2>${esc(t(d.rule.labelKey as MessageKey))}</h2><p class="when">${esc(daysLeft(d, today))}${noted ? ` <span class="mode warnmode">${esc(t("cal.unconfirmed"))}</span>` : ""}</p>
@@ -207,7 +207,8 @@ export function createViews(host: Host) {
         ${d.movedFrom ? `<p class="soft">${t("cal.moved", { date: day(d.movedFrom) })}</p>` : ""}
         <p class="soft">${t("cal.year", { year: ltr(yearName(pack, d.taxYear)) })}. ${esc(t("cal.source"))}: <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></p></div>
       <div class="remind"><p>${esc(t("cal.remind"))}</p><ul>${next.map((r) => `<li>${esc(formatDate(host.locale(), addDays(d.date, -r.days)))}</li>`).join("")}</ul></div></li>`;
-  }).join("")}</ol><p class="soft">${esc(t("cal.remind.note"))}</p>`;
+  }).join("")}</ol><p class="soft">${esc(t("cal.remind.note"))}</p>
+  <section class="sources"><h2>${esc(t("cal.notes"))}</h2><ul class="dashes">${pack.notes.map((n) => { const c = pack.citations[n.citation]!; return `<li>${note(n.text)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></li>`; }).join("")}</ul><p class="soft">${esc(t("cal.notes.why"))}</p></section>`;
   }
 
   interface Overview { pack: RulePack; today: string; taxYear: number; setAside: SetAside; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; deadlines: readonly Deadline[]; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
@@ -229,7 +230,7 @@ export function createViews(host: Host) {
       ${o.unreadable ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: o.unreadable }))}</p>` : ""}
       ${o.unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: o.unread }))}</a>` : ""}</section>
     ${incomeView(o.income, pack.homeCurrency)}
-    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${o.deadlines.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(daysLeft(d, o.today))}${pack.country === "EG" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small><small>${note(d.rule.appliesWhen)}</small></span></li>`).join("")}</ol>
+    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${o.deadlines.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(daysLeft(d, o.today))}${d.rule.confidence === "unconfirmed" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small><small>${note(d.rule.appliesWhen)}</small></span></li>`).join("")}</ol>
       <a class="aside-link" href="#calendar">${esc(t("over.dates.all"))}</a></section>
     <section class="rates"><h2>${esc(t("over.fx"))}</h2><p class="soft">${esc(t(o.conversions.every((e) => e.fx.isSample) && o.conversions.length ? "over.fx.sub" : "over.fx.own"))}</p>
       <ul>${o.conversions.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><span class="n orig">${amount(signed(e.amount, e.direction))}</span><span class="n rate">${ltr(`x ${rateToString(e.fx)}`)}</span><strong class="n">${amount(signed(e.home, e.direction))}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul>

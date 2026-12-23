@@ -2,16 +2,35 @@
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-All pages were checked on 23 December 2026, through a tool that may return a stored copy up to a few weeks old. **No pack holds an official rate.** The rates and bands are round numbers made up for the demo and chosen to differ from the real ones.
+All pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **No pack holds an official rate.** The rates and bands are round numbers made up for the demo and chosen to differ from the real ones.
 
 ## Egypt
 
 | What the pack uses | Source |
 |---|---|
-| A natural person files the income tax return by 31 March | Egyptian Tax Authority notices for returns filed in [2025](https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024) and [2024](https://www.eta.gov.eg/ar/news/31-mars-akhr-mwd-ltqdym-alaqrarat-aldrybyt-alktrwnya-llmmwlyn-mn-alashkhas-altbyyyn) |
+| A natural person files the income tax return before 1 April | Article 31 of the Unified Tax Procedures Law 206 of 2020, read in [an English translation by Andersen](https://eg.andersen.com/wp-content/uploads/2025/09/Law-206-of-2020.pdf), and Egyptian Tax Authority notices for returns filed in [2025](https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024) and [2024](https://www.eta.gov.eg/ar/news/31-mars-akhr-mwd-ltqdym-alaqrarat-aldrybyt-alktrwnya-llmmwlyn-mn-alashkhas-altbyyyn) |
 | No separate tax law covers freelancing; laws 91 of 2005, 67 of 2016 and 6 of 2025 are the ones named | [Egyptian Tax Authority page on e-commerce, content creators and freelancers](https://eta.gov.eg/ar/node/1376) |
 
-**Not confirmed for Egypt:** the 31 March date for returns filed in 2027, the exchange rate the authority expects for foreign-currency income, registration steps, the VAT threshold, social insurance for freelancers, and current tax brackets. Egypt is the weakest pack. The demo marks its date as not confirmed.
+Shown beside the dates, and not part of any figure:
+
+| Note | Source |
+|---|---|
+| Ask for tax registration within 30 days of starting | Law 206 of 2020, article 25, same translation |
+| A simplified system for turnover up to 20 million EGP, taxed on turnover. Closed to professional advice when 90 percent or more comes from one or two clients. Whoever joins stays five years | [Law 6 of 2025 in the Official Gazette](https://fra.gov.eg/wp-content/uploads/2025/05/alamiria_2025_6.pdf), articles 1, 4, 5, 10 and 12 |
+| Services for a client outside Egypt at zero VAT, with conditions | [Tax Authority on instruction 45 of 2025](https://www.eta.gov.eg/ar/news/asdar-altlymat-altnfydhyt-rqm-45-lsnt-2025-bshan-alyt-taml-almklwafyn-m-alkhdmat-almsdwart) |
+| VAT registration from 500,000 EGP, and at any turnover for services in the table | [Law 67 of 2016 as amended](https://fra.gov.eg/wp-content/uploads/2025/01/قانون-رقم-67-لسنة-2016-وفقا-لاخر-تعديل.pdf), articles 3, 16 and 41 |
+
+### What is still open for Egypt
+
+| Question | What was tried | Who can answer |
+|---|---|---|
+| Which exchange rate the authority expects for foreign income | The executive regulations of the income tax law, in [a copy on a law firm's site](https://alberonsy.com/%d8%a7%d9%84%d9%84%d8%a7%d8%a6%d8%ad%d8%a9-%d8%a7%d9%84%d8%aa%d9%86%d9%81%d9%8a%d8%b0%d9%8a%d8%a9-%d9%84%d9%82%d8%a7%d9%86%d9%88%d9%86-%d8%a7%d9%84%d8%b6%d8%b1%d9%8a%d8%a8%d8%a9-%d8%b9%d9%84%d9%89/), give none | The authority, or an accountant |
+| Whether a freelance service is in the table of the VAT law. A press guide says most professional services are, at 10 percent | The copy of the law has no table | An accountant |
+| What law 150 of 2026 asks of professionals. The [same guide](https://enterpriseam.com/egypt/2026/10/11/your-guide-to-registering-as-a-freelancer-in-egypt/) says regular books | The law itself was not read | Read it at the Tax Authority |
+| Social insurance for people who work for themselves, law 148 of 2019 | The page with the law could not be opened | The National Organization for Social Insurance |
+| Current brackets | Left out on purpose. The pack holds invented ones | An accountant |
+
+Egypt is still the weakest pack.
 
 ## United Kingdom
 
@@ -20,7 +39,9 @@ All pages were checked on 23 December 2026, through a tool that may return a sto
 | Register by 5 October, file online and pay by 31 January, second payment 31 July | [GOV.UK, Self Assessment deadlines](https://www.gov.uk/self-assessment-tax-returns/deadlines) |
 | Payments on account do not apply when last year's bill was under 1,000 GBP | [GOV.UK, Payments on account](https://www.gov.uk/understand-self-assessment-bill/payments-on-account) |
 | Quarterly updates due 7 August, 7 November, 7 February, 7 May | [GOV.UK, Send quarterly updates](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates) |
-| Income over 50,000 GBP from April 2026, over 30,000 GBP from April 2027 | [GOV.UK, Before you use this guide](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/before-you-use-this-guide) |
+| Income over 50,000 GBP from April 2026, over 30,000 GBP from April 2027, over 20,000 GBP from April 2028. Income means turnover before expenses | [GOV.UK, Before you use this guide](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/before-you-use-this-guide) |
+
+**Making Tax Digital, beside the dates:** each update covers the tax year so far and is a summary, not a return. HMRC gives no penalty points for late updates in 2026 to 2027. After that four points cost 200 GBP. Both from [GOV.UK, Send quarterly updates](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates). Updates need compatible software, and Keepside is not. To become that, it would have to register with HMRC's developer programme, keep categories of income and expense that HMRC names, and send through its interface. None of it is started.
 
 An HMRC forum reply asks for a "just and reasonable" exchange rate and names no single one. **Not confirmed:** current bands, allowance and National Insurance rates.
 
@@ -33,4 +54,19 @@ An HMRC forum reply asks for a "just and reasonable" exchange rate and names no 
 | Schedule C, Schedule SE, and income without a 1099 | [IRS, Manage taxes for your gig work](https://www.irs.gov/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work) |
 | Spot rate on receipt; any posted rate used consistently | [IRS, Yearly average currency exchange rates](https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates) |
 
-**Not confirmed:** current brackets, the self-employment rate, state tax. Federal holidays are not handled, only weekends.
+### Holidays
+
+A date moves past weekends and past two holidays of the District of Columbia that can fall on one: the birthday of Martin Luther King, Jr. in January and Emancipation Day in April. The rule is in [IRS Revenue Ruling 2015-13](https://www.irs.gov/pub/irs-drop/rr-15-13.pdf). A test repeats the due dates of 2011, 2022, 2023 and 2024. [IRS Notice 2011-17](https://www.irs.gov/pub/irs-drop/n-11-17.pdf) confirms the first. The other three follow from the rule and were not looked up one by one.
+
+### State tax, and how to add it
+
+No state tax is in any figure. The [Tax Foundation](https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/) counts forty-one states that tax wage income, eight with no income tax on individuals, and Washington with capital gains only. It is a research group, not an authority.
+
+States differ in more than rates. [California](https://www.ftb.ca.gov/pay/estimated-tax-payments.html) asks for 30, 40, 0 and 30 percent on the four federal dates, from 500 USD of tax. So a state is a pack of its own and not a rate added to the federal one:
+
+1. A pack such as `us-ca-demo` with its own buckets, dates, shares, holidays and sources.
+2. A choice of state on the account, kept with the date it began, because people move.
+3. The set-aside of both packs side by side. They are never added into one rate.
+4. Days worked in another state, which can be taxed there. This needs an accountant before any code.
+
+**Not confirmed:** current brackets, the self-employment rate, city taxes, and dates that the IRS moves for one year after a disaster.

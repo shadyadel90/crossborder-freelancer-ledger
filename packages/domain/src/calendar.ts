@@ -1,4 +1,4 @@
-import type { DeadlineRule, RulePack } from "./rule-pack.ts";
+import type { DeadlineRule, HolidayRule, RulePack } from "./rule-pack.ts";
 
 /** A calendar date with no time and no zone: YYYY-MM-DD. */
 export type IsoDate = string;
@@ -58,15 +58,27 @@ export function taxYearRange(pack: RulePack, taxYear: number): { start: IsoDate;
   return { start: iso(taxYear, month, day), end: addDays(iso(taxYear + 1, month, day), -1) };
 }
 
+const weekdayOf = (date: IsoDate) => new Date(`${date}T00:00:00Z`).getUTCDay();
+/** The day a holiday is kept in a year. One on a Saturday is kept on Friday, one on a Sunday on Monday. */
+export function holidayIn(rule: HolidayRule, year: number): IsoDate {
+  if ("nth" in rule) { const first = iso(year, rule.month, 1); return addDays(first, ((rule.weekday - weekdayOf(first) + 7) % 7) + (rule.nth - 1) * 7); }
+  const date = iso(year, rule.month, rule.day), weekday = weekdayOf(date);
+  return addDays(date, weekday === 6 ? -1 : weekday === 0 ? 1 : 0);
+}
+/** The first day from this one on that is neither a weekend nor one of the pack's holidays. */
+function nextOpenDay(pack: RulePack, date: IsoDate): IsoDate {
+  const closed = (d: IsoDate) => [0, 6].includes(weekdayOf(d)) || (pack.holidays ?? []).some((h) => holidayIn(h, Number(d.slice(0, 4))) === d);
+  while (closed(date)) date = addDays(date, 1);
+  return date;
+}
+
 export function deadlinesFor(pack: RulePack, taxYear: number): Deadline[] {
   return pack.deadlines
     .map((rule): Deadline => {
       const nominal = iso(taxYear + rule.yearOffset, rule.month, rule.day);
-      const weekday = new Date(`${nominal}T00:00:00Z`).getUTCDay();
-      const shift = rule.weekend === "next-weekday" ? (weekday === 6 ? 2 : weekday === 0 ? 1 : 0) : 0;
-      const date = addDays(nominal, shift);
+      const date = rule.weekend === "next-weekday" ? nextOpenDay(pack, nominal) : nominal;
       return {
-        rule, taxYear, date, movedFrom: shift ? nominal : null,
+        rule, taxYear, date, movedFrom: date === nominal ? null : nominal,
         endsAt: zonedInstant(addDays(date, 1), "00:00:00", pack.timeZone).toISOString(),
       };
     })
