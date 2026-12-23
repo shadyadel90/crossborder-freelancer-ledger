@@ -28,8 +28,8 @@ const fieldsOf = (l: any) => ({ date: l.date, description: l.description, direct
 before(async () => {
   db = await createTestDatabase("api");
   storage = await mkdtemp(join(tmpdir(), "ledger-storage-"));
-  server = buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir: storage, now: () => new Date("2026-12-23T12:00:00Z"), limits: { callsPerDay: 12, microUsdPerDay: 10_000_000n } });
-  for (const [who, country] of [["eg", "EG"], ["eg2", "EG"], ["gb", "GB"]] as const) {
+  server = buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir: storage, now: () => new Date("2026-12-23T12:00:00Z"), limits: { callsPerDay: 20, microUsdPerDay: 10_000_000n } });
+  for (const [who, country] of [["eg", "EG"], ["eg2", "EG"], ["gb", "GB"], ["us", "US"]] as const) {
     const a = await seedAccount(db, country, `${who}@example.test`, PASSWORD);
     if (who === "eg") await seedAccount(db, "EG", "viewer@example.test", PASSWORD, "viewer", a.scope.tenantId);
     for (const [name, email] of who === "eg" ? [["eg", a.email], ["viewer", "viewer@example.test"]] : [[who, a.email]]) {
@@ -39,12 +39,15 @@ before(async () => {
 });
 after(async () => { await server.close(); await db.close(); await rm(storage, { recursive: true, force: true }); });
 
+const RATE = { rate: "50.125", source: "SAMPLE", asOf: "2026-11-02" };
+const lineUrl = (extractionId: string, line = 0) => `/v1/extractions/${extractionId}/lines/${line}/lock`;
+const read = async (who: string, documentId: string) => (await call("POST", `/v1/documents/${documentId}/extract`, who)).body;
 let extraction: any, documentId: string, entryId: string;
 
 test("passwords are stored as Argon2id, and a wrong one is refused", async () => {
   // The test owner is a superuser, so it sees past row security.
   const { rows } = await db.owner.query("SELECT password_hash FROM users");
-  assert.equal(rows.length, 4);
+  assert.equal(rows.length, 5);
   for (const r of rows) assert.match(r.password_hash, /^\$argon2id\$/);
   for (const email of ["eg@example.test", "nobody@example.test"]) {
     assert.equal((await call("POST", "/v1/sessions", null, { email, password: "wrong" })).status, 401);
@@ -96,59 +99,132 @@ test("extraction is a proposal that names its reader and marks its cost as simul
 test("another tenant or country cannot use these ids", async () => {
   for (const who of ["eg2", "gb"]) {
     assert.equal((await call("POST", `/v1/documents/${documentId}/extract`, who)).status, 404);
-    assert.equal((await call("POST", `/v1/extractions/${extraction.extractionId}/lines/0/confirm`, who, fieldsOf(extraction.extraction.lines[0]))).status, 404);
+    for (const path of ["", "/page"]) assert.equal((await call("GET", `/v1/documents/${documentId}${path}`, who)).status, 404);
+    assert.equal((await call("POST", lineUrl(extraction.extractionId), who, { ...fieldsOf(extraction.extraction.lines[0]), rate: RATE })).status, 404);
   }
 });
 test("a viewer can look and cannot write", async () => {
-  assert.equal((await call("GET", "/v1/entries", "viewer")).status, 200);
-  assert.equal((await call("POST", `/v1/extractions/${extraction.extractionId}/lines/0/confirm`, "viewer", fieldsOf(extraction.extraction.lines[0]))).status, 403);
+  for (const path of ["/v1/entries", "/v1/documents", `/v1/documents/${documentId}`, "/v1/overview"]) assert.equal((await call("GET", path, "viewer")).status, 200, path);
+  const fields = fieldsOf(extraction.extraction.lines[0]);
+  for (const path of [lineUrl(extraction.extractionId), "/v1/entries", `/v1/documents/${documentId}/extract`]) assert.equal((await call("POST", path, "viewer", path.endsWith("extract") ? undefined : { ...fields, rate: RATE })).status, 403, path);
 });
-test("locking straight from an extraction is not possible", async () => {
-  assert.equal((await call("POST", "/v1/entries", "eg", { confirmationId: extraction.extractionId })).status, 404);
-  assert.equal((await call("POST", "/v1/entries", "eg", { extractionId: extraction.extractionId })).status, 400);
+test("locking needs every field from the person, not a pointer to what was read", async () => {
+  for (const body of [{}, { approved: true }, { ...fieldsOf(extraction.extraction.lines[0]), approved: true }, { ...fieldsOf(extraction.extraction.lines[0]), home: "1.00" }]) {
+    assert.equal((await call("POST", lineUrl(extraction.extractionId), "eg", body)).status, 400, JSON.stringify(body));
+  }
 });
-test("extra fields such as a home amount or an approval are refused", async () => {
-  const r = await call("POST", `/v1/extractions/${extraction.extractionId}/lines/0/confirm`, "eg", { ...fieldsOf(extraction.extraction.lines[0]), approved: true });
-  assert.equal(r.status, 400);
+test("a preview shows the amount and the change to the set-aside, and stores nothing", async () => {
+  const p = await call("POST", "/v1/preview", "eg", { ...fieldsOf(extraction.extraction.lines[0]), amount: "1800.00", rate: RATE });
+  assert.deepEqual([p.status, p.body.home, p.body.taxYear], [200, { amount: "90225.00", currency: "EGP" }, 2026]);
+  assert.equal(p.body.change.amount, p.body.setAside.amount, "the first income of the year");
+  assert.equal((await call("GET", "/v1/entries", "eg")).body.entries.length, 0);
 });
-test("confirm, give a rate, lock: the engine sets the home amount", async () => {
-  const path = `/v1/extractions/${extraction.extractionId}/lines/0/confirm`;
-  assert.equal((await call("POST", path, "eg", { ...fieldsOf(extraction.extraction.lines[0]), amount: "1850.001" })).body.error.code, "BAD_AMOUNT");
-  const c = await call("POST", path, "eg", { ...fieldsOf(extraction.extraction.lines[0]), amount: "1800.00" });
-  assert.deepEqual([c.status, c.body.edited], [201, ["amount"]]);
-  assert.equal((await call("POST", path, "eg", fieldsOf(extraction.extraction.lines[0]))).status, 409);
-  assert.equal((await call("POST", "/v1/entries", "eg", { confirmationId: c.body.confirmationId })).body.error.code, "RATE_NEEDED");
-  const fx = await call("POST", "/v1/fx-snapshots", "eg", { base: "USD", rate: "50.125", source: "SAMPLE", isSample: true, asOf: "2026-11-02T00:00:00Z" });
-  const e = await call("POST", "/v1/entries", "eg", { confirmationId: c.body.confirmationId, fxId: fx.body.fxId });
-  assert.deepEqual([e.status, e.body.home], [201, { amount: "90225.00", currency: "EGP" }]);
+test("lock a line: the fields, the rate and the entry are stored together or not at all", async () => {
+  const url = lineUrl(extraction.extractionId), fields = { ...fieldsOf(extraction.extraction.lines[0]), amount: "1800.00" };
+  const stored = async () => (await db.owner.query("SELECT (SELECT count(*) FROM confirmations) + (SELECT count(*) FROM fx_snapshots) + (SELECT count(*) FROM ledger_entries) AS n")).rows[0].n;
+  const before = await stored();
+  const refusals: [object, string][] = [[{ ...fields, amount: "1850.001", rate: RATE }, "BAD_AMOUNT"], [{ ...fields, date: "2026-12-24", rate: RATE }, "FUTURE_DATE"], [fields, "RATE_NEEDED"],
+    [{ ...fields, rate: { ...RATE, rate: "0" } }, "BAD_RATE"], [{ ...fields, rate: { ...RATE, source: "  " } }, "RATE_SOURCE"], [{ ...fields, rate: { ...RATE, asOf: "2027-01-01" } }, "BAD_RATE_DATE"]];
+  for (const [body, code] of refusals) assert.deepEqual([(await call("POST", url, "eg", body)).body.error.code], [code]);
+  assert.equal(await stored(), before);
+  const e = await call("POST", url, "eg", { ...fields, rate: RATE });
+  assert.deepEqual([e.status, e.body.home, e.body.edited], [201, { amount: "90225.00", currency: "EGP" }, ["amount"]]);
   entryId = e.body.entryId;
-  assert.equal((await call("POST", "/v1/entries", "eg", { confirmationId: c.body.confirmationId, fxId: fx.body.fxId })).status, 409);
+  assert.equal((await call("POST", url, "eg", { ...fields, rate: RATE })).status, 409);
+});
+test("a page with a locked line is not read again, and an old reading cannot be used", async () => {
+  assert.deepEqual((await call("POST", `/v1/documents/${documentId}/extract`, "eg")).body.error.code, "PAGE_SETTLED");
+  const other = (await upload("gb", "twice.csv", Buffer.from("Date,Description,Amount,Currency\n2026-05-01,twice,5.00,GBP"))).body.documentId;
+  const first = await read("gb", other), second = await read("gb", other), fields = fieldsOf(second.extraction.lines[0]);
+  assert.equal((await call("POST", lineUrl(first.extractionId), "gb", fields)).body.error.code, "OLD_READING");
+  assert.equal((await call("POST", lineUrl(second.extractionId), "gb", fields)).status, 201);
+});
+test("reading a page and locking its line at the same moment never counts the money twice", async () => {
+  for (let i = 0; i < 8; i++) {
+    const d = (await upload("us", `race${i}.csv`, Buffer.from(`Date,Description,Amount,Currency\n2026-05-01,race ${i},5.00,USD`))).body.documentId;
+    const one = await read("us", d), fields = fieldsOf(one.extraction.lines[0]);
+    const [, again] = await Promise.all([call("POST", lineUrl(one.extractionId), "us", fields), read("us", d)]);
+    if (again.extractionId) await call("POST", lineUrl(again.extractionId), "us", fields);
+    const n = (await db.owner.query("SELECT count(*)::int n FROM confirmations JOIN extractions USING (extraction_id) WHERE document_id = $1", [d])).rows[0].n;
+    assert.equal(n, 1);
+  }
+});
+test("a page can be opened again later: its lines, what is done, its text and how it was read", async () => {
+  const { body } = await call("GET", `/v1/documents/${documentId}`, "eg");
+  assert.deepEqual([body.fileName, body.reading.extractionId, body.reading.lines[0].entryId, body.reading.lines[1].entryId], ["d04-arabic.csv", extraction.extractionId, entryId, null]);
+  assert.equal(body.reading.text, String(await fixture("d04-arabic.csv")).replace(/^\uFEFF/, ""));
+  assert.ok(body.reading.trace.some((s: any) => s.stage === "grounding"));
+  const list = (await call("GET", "/v1/documents", "eg")).body;
+  assert.deepEqual([list.documents[0].lines, list.documents[0].done, list.next], [3, 1, null]);
+});
+test("a page is shown as a picture or as text, never as the original PDF", async () => {
+  const pdf = (await upload("gb", "كشف.pdf", await fixture("d08-statement-gbp.pdf"))).body.documentId;
+  const get = (url: string) => server.inject({ url, headers: { authorization: `Bearer ${token.gb}` } });
+  const r = await get(`/v1/documents/${pdf}/page`);
+  assert.deepEqual([r.statusCode, r.headers["content-type"], r.rawPayload.subarray(1, 4).toString()], [200, "image/png", "PNG"]);
+  assert.match(String(r.headers["content-security-policy"]), /sandbox/);
+  assert.equal((await get(`/v1/documents/${pdf}/page?page=30`)).statusCode, 404);
+});
+test("an entry by hand, for a page nothing could be read from", async () => {
+  const e = await call("POST", "/v1/entries", "eg", { date: "2026-10-01", description: "typed in", direction: "out", amount: "250.00", currency: "EGP" });
+  assert.deepEqual([e.status, e.body.home.amount, e.body.rate], [201, "250.00", "1"]);
 });
 test("the set-aside counts locked entries, adds up, and carries the disclaimer", async () => {
   const { body } = await call("GET", "/v1/set-aside", "eg");
   assert.equal(body.disclaimer, DISCLAIMER);
   assert.equal(body.receipts, "90225.00");
+  assert.equal(body.expenses, "250.00");
   const cents = (s: string) => BigInt(s.replace(".", ""));
   assert.equal(body.buckets.reduce((t: bigint, b: any) => t + cents(b.amount), 0n), cents(body.setAside));
   assert.equal(cents(body.setAside) + cents(body.yours), cents(body.profit));
 });
-test("a correction adds an entry, and only the newest counts", async () => {
-  const c = await call("POST", "/v1/confirmations", "eg", { date: "2026-11-02", description: "corrected", direction: "in", amount: "100.00", currency: "EGP" });
-  const e = await call("POST", "/v1/entries", "eg", { confirmationId: c.body.confirmationId, correctsEntryId: entryId });
-  assert.equal(e.status, 201);
-  assert.equal((await call("GET", "/v1/entries", "eg")).body.entries.length, 2);
-  assert.equal((await call("GET", "/v1/set-aside", "eg")).body.receipts, "100.00");
+test("a correction adds an entry with the old rate, and only the newest counts", async () => {
+  const fix = (amount: string) => call("POST", `/v1/entries/${entryId}/correct`, "eg", { amount });
+  const e = await fix("100.00");
+  assert.deepEqual([e.status, e.body.home.amount, e.body.rate], [201, "5012.50", "50.125"]);
+  assert.equal((await fix("200.00")).body.error.code, "ALREADY_CORRECTED");
+  const { entries } = (await call("GET", "/v1/entries", "eg")).body;
+  assert.deepEqual(entries.map((x: any) => [x.home.amount, x.replaced, x.readBy]), [["5012.50", false, null], ["90225.00", true, "offline-mock"], ["250.00", false, null]]);
+  assert.equal((await call("GET", "/v1/set-aside", "eg")).body.receipts, "5012.50");
   assert.equal((await call("GET", "/v1/entries", "eg2")).body.entries.length, 0);
+});
+test("the overview agrees with the set-aside and counts what waits", async () => {
+  const { body: o } = await call("GET", "/v1/overview", "eg"), { body: s } = await call("GET", "/v1/set-aside", "eg");
+  assert.deepEqual(o.setAside, s);
+  assert.equal(o.waiting.count, 2);
+  assert.deepEqual(o.waiting.lines.map((l: any) => l.line), [1, 2]);
+  const usd = o.income.rows.find((r: any) => r.currency === "USD");
+  assert.deepEqual([usd.original, usd.home, o.income.months[10], usd.byMonth[10]], ["100.00", "5012.50", "2026-11-01", "5012.50"]);
+  assert.deepEqual(o.conversions.map((c: any) => c.home.amount), ["5012.50"]);
+});
+test("a long ledger comes a page at a time, with nothing lost or repeated", async () => {
+  for (let i = 0; i < 120; i++) await call("POST", "/v1/entries", "eg2", { date: `2026-0${1 + (i % 9)}-15`, description: `row ${i}`, direction: "in", amount: "1.00", currency: "EGP" });
+  const seen: string[] = [];
+  for (let next: string | null = ""; next !== null;) {
+    const { body } = await call("GET", `/v1/entries${next ? `?before=${next}` : ""}`, "eg2");
+    seen.push(...body.entries.map((e: any) => e.description)); next = body.next;
+  }
+  assert.deepEqual([seen.length, new Set(seen).size], [120, 120]);
+  assert.equal((await call("GET", "/v1/entries?before=nonsense", "eg2")).status, 400);
+});
+test("the CSV carries the disclaimer, and a description cannot become a formula", async () => {
+  await call("POST", "/v1/entries", "gb", { date: "2026-06-01", description: '=HYPERLINK("http://x","pay")', direction: "in", amount: "9.00", currency: "GBP" });
+  const r = await server.inject({ url: "/v1/entries.csv", headers: { authorization: `Bearer ${token.gb}` } });
+  assert.match(String(r.headers["content-disposition"]), /ledger-gb-2026-12-23\.csv/);
+  assert.ok(r.body.startsWith("\uFEFF") && r.body.includes(DISCLAIMER));
+  assert.ok(r.body.includes(`"'=HYPERLINK(""http://x"",""pay"")"`));
+  assert.ok(!/(^|,)"?[=+@]/m.test(r.body.slice(1)));
 });
 test("the audit names the person and the reader", async () => {
   const { events } = (await call("GET", "/v1/audit", "eg")).body;
   assert.deepEqual(events.map((e: any) => [e.action, e.actor_kind, e.assisted_by]).reverse(), [
-    ["fields.confirmed", "human", "offline-mock"], ["entry.locked", "human", "offline-mock"], ["fields.confirmed", "human", null], ["entry.corrected", "human", null]]);
+    ["fields.confirmed", "human", "offline-mock"], ["entry.locked", "human", "offline-mock"], ["fields.confirmed", "human", null], ["entry.locked", "human", null],
+    ["fields.confirmed", "human", null], ["entry.corrected", "human", null]]);
 });
 test("the daily limit is kept in the database and stops further calls", async () => {
-  for (let i = 0; i < 14; i++) await call("POST", `/v1/documents/${(await upload("gb", "a.csv", Buffer.from(`Date,Description,Amount,Currency\n2026-01-0${(i % 9) + 1},x${i},5.00,GBP`))).body.documentId}/extract`, "gb");
+  for (let i = 0; i < 24; i++) await call("POST", `/v1/documents/${(await upload("gb", "a.csv", Buffer.from(`Date,Description,Amount,Currency\n2026-01-0${(i % 9) + 1},limit ${i},5.00,GBP`))).body.documentId}/extract`, "gb");
   const usage = (await call("GET", "/v1/usage", "gb")).body;
-  assert.equal(usage.calls, 12);
+  assert.equal(usage.calls, 20);
   assert.equal(usage.microUsd, "0");
   assert.ok(BigInt(usage.simulatedMicroUsd) > 0n);
 });
@@ -161,5 +237,5 @@ test("deleting an account clears the person, ends the session and keeps the ledg
   assert.equal((await call("POST", "/v1/me/close", "eg", { password: "wrong" })).status, 401);
   assert.equal((await call("POST", "/v1/me/close", "eg", { password: PASSWORD })).status, 204);
   assert.equal((await call("GET", "/v1/entries", "eg")).status, 401);
-  assert.equal((await call("GET", "/v1/entries", "viewer")).body.entries.length, 2);
+  assert.equal((await call("GET", "/v1/entries", "viewer")).body.entries.length, 3);
 });

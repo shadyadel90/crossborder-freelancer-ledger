@@ -2,10 +2,10 @@
 
 The HTTP server. It takes the person from the session and never from the request.
 
-Sign in, upload, extract, confirm, give a rate, lock, correct, then read entries, set-aside, dates, usage and the audit log. No route turns a proposal into an entry.
+Every route is in [the API page](../../docs/api.md). No route turns a proposal into an entry: locking takes the fields a person sent.
 
 Runs locally only. People open their own account, sign in with their email, and get back in with a code shown at sign-up, because nothing here sends a message. Wrong passwords lead to a wait that doubles.
 
-`http.ts` holds refusals and request shapes, `context.ts` the session, `accounts.ts` everything about a person, `server.ts` the pages and the ledger.
+`http.ts` holds refusals and request shapes, `context.ts` the session, `accounts.ts` everything about a person, `documents.ts` uploads and readings, `entries.ts` every way into the ledger, `reports.ts` the figures, `quota.ts` the daily limit on model calls.
 
 **Check it:** `npm run db:local && npm run test:db`. To try it: `npm run api`
