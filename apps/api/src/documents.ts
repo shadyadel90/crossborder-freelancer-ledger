@@ -32,19 +32,21 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     try {
       const type = inspect(name, new Uint8Array(await readFile(held)));
       if (!type.ok) throw new Refused(422, type.refusal, "This file was refused. Send a PDF, PNG, JPEG or CSV whose name matches its content");
-      return await inScope(s, async (db) => {
+      // Answered after the transaction has ended. Before that, the next request would not find the page.
+      const done = await inScope(s, async (db) => {
         const made = (await db.query(
           `INSERT INTO documents (tenant_id, region_id, country_code, sha256, media_type, byte_size, storage_key, state, uploaded_by, delete_after, file_name)
            VALUES ($1,$2,$3,$4,$5,$6,$7,'accepted',$8,$9,$10) ON CONFLICT (tenant_id, region_id, country_code, sha256) DO NOTHING RETURNING document_id, delete_after`,
           [...keys(s), digest, type.mediaType, bytes.length, key, s.userId, deleteAfter(now().toISOString()), name])).rows[0];
         if (!made) {
           const first = (await db.query("SELECT document_id FROM documents WHERE sha256 = $1", [digest])).rows[0];
-          return reply.status(409).send({ error: { code: "DUPLICATE", message: "You already uploaded this file" }, documentId: first.document_id });
+          return [409, { error: { code: "DUPLICATE", message: "You already uploaded this file" }, documentId: first.document_id }] as const;
         }
         await mkdir(dirname(kept), { recursive: true });
         await rename(held, kept);
-        return reply.status(201).send({ documentId: made.document_id, mediaType: type.mediaType, deleteAfter: made.delete_after });
+        return [201, { documentId: made.document_id, mediaType: type.mediaType, deleteAfter: made.delete_after }] as const;
       });
+      return reply.status(done[0]).send(done[1]);
     } finally {
       await rm(held, { force: true });
     }
