@@ -52,6 +52,26 @@ export async function withScope<T>(
   }
 }
 
+/**
+ * Looks up which workspace an email belongs to. There is no scope yet, so the only row that row
+ * security shows is the one whose hash the caller sent.
+ */
+export async function findLogin(pool: pg.Pool, emailSha256: Buffer): Promise<{ scope: Scope; userId: string } | null> {
+  const db = await pool.connect();
+  try {
+    await db.query("BEGIN READ ONLY");
+    await db.query("SELECT set_config('app.email_sha256', $1, true)", [emailSha256.toString("hex")]);
+    const row = (await db.query("SELECT tenant_id, region_id, country_code, user_id FROM logins")).rows[0];
+    await db.query("COMMIT");
+    return row ? { scope: { tenantId: row.tenant_id, regionId: row.region_id, countryCode: row.country_code }, userId: row.user_id } : null;
+  } catch (error) {
+    await db.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    db.release();
+  }
+}
+
 export async function migrate(client: pg.Client | pg.PoolClient): Promise<string[]> {
   const dir = new URL("../migrations/", import.meta.url);
   await client.query("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
@@ -73,32 +93,41 @@ export async function migrate(client: pg.Client | pg.PoolClient): Promise<string
   return applied;
 }
 
-/** A fresh, migrated database for one test file. */
-export async function createTestDatabase(label: string) {
-  const name = `ledger_test_${label}_${process.pid}`;
+/** Connects to a database by name, making and migrating it first when needed. */
+export async function openDatabase(name: string) {
+  if (!/^[a-z][a-z0-9_]{0,62}$/.test(name)) throw new Error(`Not a plain database name: ${name}`);
   const admin = new pg.Client(OWNER_URL);
   await admin.connect();
-  await admin.query(`DROP DATABASE IF EXISTS ${name}`);
-  await admin.query(`CREATE DATABASE ${name}`);
+  try {
+    if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount) await admin.query(`CREATE DATABASE ${name}`);
+  } finally { await admin.end(); }
   const owner = new pg.Pool({ connectionString: urlFor(new URL(OWNER_URL).username, name), max: 2 });
   const c = await owner.connect();
   try { await migrate(c); } finally { c.release(); }
-  const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 4 });
+  const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 10 });
   const extractor = new pg.Pool({ connectionString: urlFor("ledger_extractor", name), max: 2 });
-  for (const p of [owner, app, extractor]) p.on("error", () => {}); // the forced drop below may cut an idle connection
-  return {
-    name, owner, app, extractor,
-    async close() {
-      await Promise.all([owner.end(), app.end(), extractor.end()]);
-      await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
-      await admin.end();
-    },
-  };
+  for (const p of [owner, app, extractor]) p.on("error", () => {}); // an idle connection may be cut from the other side
+  return { name, owner, app, extractor, async close() { await Promise.all([owner.end(), app.end(), extractor.end()]); } };
+}
+export type Database = Awaited<ReturnType<typeof openDatabase>>;
+
+async function drop(name: string) {
+  const admin = new pg.Client(OWNER_URL);
+  await admin.connect();
+  try { await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`); } finally { await admin.end(); }
+}
+/** A fresh, migrated database for one test file. */
+export async function createTestDatabase(label: string): Promise<Database> {
+  const name = `ledger_test_${label}_${process.pid}`;
+  await drop(name);
+  const db = await openDatabase(name);
+  return { ...db, async close() { await db.close(); await drop(name); } };
 }
 
-export async function createWorkspace(owner: pg.Pool, scope: Scope, name = "Synthetic tenant"): Promise<void> {
+/** Makes the tenant and its workspace, inside the scope that names them. */
+export async function createWorkspace(db: pg.Pool | pg.PoolClient, scope: Scope, name = "Synthetic tenant"): Promise<void> {
   const continent = { EG: "africa", GB: "europe", US: "north_america" }[scope.countryCode] ?? "other";
-  await owner.query("INSERT INTO tenants VALUES ($1, $2) ON CONFLICT DO NOTHING", [scope.tenantId, name]);
-  await owner.query("INSERT INTO workspaces VALUES ($1, $2, $3, $4)",
+  await db.query("INSERT INTO tenants VALUES ($1, $2) ON CONFLICT DO NOTHING", [scope.tenantId, name]);
+  await db.query("INSERT INTO workspaces VALUES ($1, $2, $3, $4)",
     [scope.tenantId, scope.regionId, scope.countryCode, `${continent}.${scope.countryCode.toLowerCase()}.main`]);
 }
