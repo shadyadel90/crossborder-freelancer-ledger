@@ -1,15 +1,17 @@
 import icons from "virtual:icons";
 import { type CountryCode, PACKS, type ProposedFields, isIsoDate, parseDecimal, upcomingDeadlines } from "@ledger/domain";
-import { type Lang, type MessageKey, localeFor } from "@ledger/i18n";
+import { type Lang, type MessageKey, hasMessage, localeFor } from "@ledger/i18n";
 import { type EntryModel, type LineModel, type RateDraft, createViews, esc, toLatinDigits } from "@ledger/ui";
 import { ApiError, api } from "./api.ts";
 import { changeIn, entryIn, fxIn, overviewIn, setAsideIn } from "./models.ts";
 
 const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar", "account"] as const;
-type View = (typeof VIEWS)[number];
+/** Opened from the account, so the bar at the bottom of a phone stays short. */
+const MORE = ["history"] as const;
+type View = (typeof VIEWS)[number] | (typeof MORE)[number];
 const DOORS = ["sign-in", "sign-up", "recover", "join"] as const;
 type Door = (typeof DOORS)[number];
-const NAV_ICON: Record<View, string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", account: "user" };
+const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", account: "user" };
 const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
 
 interface Me { email: string; name: string; role: "owner" | "viewer"; country: CountryCode; region: string; homeCurrency: string }
@@ -64,7 +66,7 @@ function doorView(): string {
 /* The frame, and what every screen shows while it waits or when it cannot */
 function shell(content: string): string {
   return `<header class="top"><a class="brand" id="brand" href="#overview">${esc(t("app.name"))}</a>${views.langPick()}</header>
-${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view, `${data(state.me!.name)}<br>${esc(t(`country.${country()}`))}`)}
+${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view === "history" ? "account" : state.view, `${data(state.me!.name)}<br>${esc(t(`country.${country()}`))}`)}
 <main id="main">${views.notice("app.local")}${content}</main>`;
 }
 const heading = () => `<div class="head"><h1>${esc(t(`nav.${state.view}`))}</h1></div>`;
@@ -151,7 +153,7 @@ function accountView(): string {
   const me = state.me!, d = state.data;
   return `<div class="head"><h1>${esc(t("acct.title"))}</h1><p>${t("ledger.named", { name: data(me.name), date: ltr(me.email) })}</p></div>
   <div class="account">
-    <section class="card wide"><p>${esc(t(`country.${me.country}`))}. ${t("acct.where", { region: ltr(me.region) })}. ${esc(t("acct.usage", { n: d.calls }))}.</p><button id="out" class="plainbtn" data-act="sign-out">${esc(t("acct.out"))}</button></section>
+    <section class="card wide"><p>${esc(t(`country.${me.country}`))}. ${t("acct.where", { region: ltr(me.region) })}. ${esc(t("acct.usage", { n: d.calls }))}.</p><button id="out" class="plainbtn" data-act="sign-out">${esc(t("acct.out"))}</button><a id="to-history" class="plainbtn" href="#history">${esc(t("hist.open"))}</a></section>
     ${canWrite() ? peopleView() : ""}
     <section class="card"><h2>${esc(t("acct.password"))}</h2><p class="soft">${esc(t("acct.password.why"))}</p>
       <form class="stack" data-send="password"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>${field("current", "acct.current", 'type="password" autocomplete="current-password" dir="ltr" maxlength="200"')}${field("fresh", "back.password", 'type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="200"', "up.password.hint")}
@@ -161,8 +163,29 @@ function accountView(): string {
   </div>`;
 }
 
+interface Event { seq: number; at: string; action: string; actorKind: string; by: string | null; assistedBy: string | null; detail: Record<string, any> }
+/** What changed, as was and is. The event holds ids and figures only, so the words come from here. */
+function eventDetail({ action, detail: d }: Event): string {
+  const step = (label: string, [was, is]: [unknown, unknown]) => `${label} ${was === null ? esc(t("hist.blank")) : ltr(String(was))} > ${ltr(String(is))}`;
+  if (action === "fields.confirmed") return Object.entries(d).map(([f, v]) => (Array.isArray(v) ? step(esc(t(`field.${f}` as MessageKey)), v as [unknown, unknown]) : `${esc(t(`field.${f}` as MessageKey))} ${esc(t("hist.changed"))}`)).join("<br>");
+  if (action === "entry.corrected") return step("", d.home);
+  if (action === "rate.kept") return `${ltr(`${d.pair} ${d.rate}`)}, ${day(d.day)}${d.reason ? `, ${esc(t("hist.reason"))}` : ""}`;
+  if (action === "rules.used") return ltr(d.is);
+  if (action === "person.joined") return esc(t(`people.role.${d.role as Me["role"]}`));
+  return "";
+}
+function historyView(): string {
+  const { events, next, check: c } = state.data as { events: Event[]; next: number | null; check: { events: number; intact: boolean; brokenAt: number | null; last: string } | null };
+  const words = (e: Event) => { const key = `ev.${e.action}`; return esc(t((hasMessage(key) ? key : "ev.other") as MessageKey)); };
+  const who = (e: Event) => (e.actorKind === "human" ? (e.by ? data(e.by) : esc(t("ledger.nobody"))) : esc(t(e.actorKind === "staff" ? "hist.staff" : "hist.system")));
+  return `<div class="head"><h1>${esc(t("nav.history"))}</h1><p>${esc(t("hist.sub"))}</p></div>
+  <section class="card proof"><button id="verify" class="plainbtn" data-act="verify">${esc(t("hist.check"))}</button>${c ? `<p class="${c.intact ? "checked" : "alert"}" role="status">${icon(c.intact ? "check" : "triangle-alert")}<span>${esc(c.intact ? t("hist.intact", { n: c.events }) : t("hist.broken", { n: c.brokenAt! }))}</span></p><p class="soft">${esc(t("hist.last"))}</p>${views.kit.code(c.last)}` : ""}</section>
+  <ol class="events">${events.map((e) => `<li><b>${ltr(String(e.seq))}</b><div><strong>${words(e)}</strong><small>${t("ledger.named", { name: who(e), date: day(e.at) })} ${ltr(`${e.at.slice(11, 16)} UTC`)}${e.assistedBy ? `<br>${t("hist.with", { name: ltr(e.assistedBy) })}` : ""}</small></div><p>${eventDetail(e)}</p></li>`).join("")}</ol>
+  ${next ? `<button id="older" class="plainbtn" data-act="older-events">${esc(t("hist.older"))}</button>` : ""}`;
+}
+
 const SCREENS: Record<View, () => string> = {
-  overview: () => views.overviewView(state.data, canWrite() ? `<a id="first" class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""), documents: documentsView, ledger: ledgerView, account: accountView,
+  overview: () => views.overviewView(state.data, canWrite() ? `<a id="first" class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
   setaside: () => views.setAsideView(state.data),
   calendar: () => views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") })),
 };
@@ -176,6 +199,7 @@ const LOADERS: Record<View, () => Promise<any>> = {
   async ledger() { const r = await api("GET", "/v1/entries"); return { entries: r.entries.map((e: any) => entryIn(e)), next: r.next }; },
   setaside: async () => setAsideIn(country(), await api("GET", "/v1/set-aside")),
   async calendar() { const { today } = await api("GET", "/v1/deadlines"), pack = PACKS[country()]; return { pack, today, now: new Date().toISOString(), deadlines: upcomingDeadlines(pack, today) }; },
+  async history() { const r = await api("GET", "/v1/audit"); return { ...r, check: null }; },
   async account() { const [{ calls }, { people }] = await Promise.all([api("GET", "/v1/usage"), api("GET", "/v1/people")]); return { calls, people }; },
 };
 /** The entries that came from this page, and its text when it is a CSV. */
@@ -305,6 +329,8 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   },
   async "older-docs"() { const r = await api("GET", `/v1/documents?before=${state.data.next}`); state.data.list.push(...r.documents); state.data.next = r.next; },
   async "older-entries"() { const r = await api("GET", `/v1/entries?before=${state.data.next}`); state.data.entries.push(...r.entries.map((e: any) => entryIn(e))); state.data.next = r.next; },
+  async "older-events"() { const r = await api("GET", `/v1/audit?before=${state.data.next}`); state.data.events.push(...r.events); state.data.next = r.next; },
+  async verify() { state.data.check = await api("GET", "/v1/audit/check"); },
   confirm: (v) => check(lineAt(v)),
   "confirm-hand": () => check(state.hand!),
   rate: (v) => check(lineAt(v)),
@@ -409,7 +435,7 @@ function route(): void {
     return render();
   }
   if (state.recoveryCode) return render();
-  state.view = VIEWS.includes(name as View) ? name as View : "overview";
+  state.view = [...VIEWS, ...MORE].includes(name as View) ? name as View : "overview";
   state.docId = state.view === "documents" && /^[0-9a-f-]{36}$/.test(id ?? "") ? id! : null;
   state.correcting = null; state.asking = null; state.invitation = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {};
   void load(); window.scrollTo(0, 0);
