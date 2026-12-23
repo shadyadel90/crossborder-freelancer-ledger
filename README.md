@@ -1,29 +1,33 @@
 # Keepside
 
-Keepside is a ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Demo rule packs cover Egypt, the UK and the US.
+Keepside is a ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Rule packs for Egypt, the UK and the US, in Arabic and English.
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. The repository and its packages keep the working name, `crossborder-freelancer-ledger`. This is a portfolio project. It has never been deployed and has no users.
+<img src="docs/design/screenshots/overview-desktop-en.webp" alt="The overview: 2,358.01 GBP to set aside, three lines that wait, and income by currency">
+
+| Check what was read | Lock it with its rate | The same in Arabic |
+|---|---|---|
+| <img src="docs/design/screenshots/page-phone-en.webp" alt="A statement and the lines read from it" width="250"> | <img src="docs/design/screenshots/confirm-phone-en.webp" alt="A line in euros with its rate, about to be locked" width="250"> | <img src="docs/design/screenshots/overview-phone-ar.webp" alt="The overview in Arabic, right to left" width="250"> |
+
+Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. This is a portfolio project. It has never been deployed and has no users. The repository and its packages keep the working name, `crossborder-freelancer-ledger`.
 
 ## Run it
 
-You need Node 22.18 or later. The database tests need PostgreSQL 16 on the machine. The evals need `tesseract` with English and Arabic, and building the demo also needs `pdftoppm` and ImageMagick.
+```sh
+docker compose up --build                                      # http://127.0.0.1:8787
+docker compose exec server node apps/api/src/seed-demo.ts      # sample people to sign in as
+```
+
+Without Docker you need Node 22.18 or later, PostgreSQL 16, and `tesseract` with English and Arabic:
 
 ```sh
 npm ci
-npm start             # database, server and web app on http://127.0.0.1:8787
-npm test              # engine, gateway, uploads, reminders, wording, demo state
-npm run demo:build && npm run demo    # http://127.0.0.1:4173
-npm run demo:walk     # every screen in three countries, Linux only
-npm run demo:audit    # contrast, sizes and labels, Linux only
-npm run test:e2e      # the web app in a browser, with server and database, Linux only
-npm run evals         # writes evals/reports/
-
-npm run db:local      # a throwaway PostgreSQL on port 54329
-npm run test:db       # row security and API tests
-npm run api           # local server on a database that stays
+npm run seed:demo     # starts a local database and prints who can sign in
+npm start             # http://127.0.0.1:8787, the admin panel on /admin
 ```
+
+No key is needed. To use real models, copy `.env.example` to `.env`, fill it in, and start commands with `node --env-file=.env`. Everything else, from tests to backups, is in the [runbook](docs/runbook.md).
 
 ### Sample data
 
@@ -37,21 +41,63 @@ npm run api           # local server on a database that stays
 
 About 40 entries are locked, and 13 lines wait for a person. One amount was corrected, and each accountant has checked two entries and asked about one. The data goes in through the same routes that people use, so the history and the rules are real.
 
-No key is needed. To use real models, copy `.env.example` to `.env`, fill it in, and start commands with `node --env-file=.env`.
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph people [People]
+    F[Freelancer]
+    A[Accountant]
+    S[Support team]
+  end
+  F --> W[Web app]
+  F --> P[iPhone app]
+  A --> W
+  S --> M[Admin panel]
+  W --> API
+  P --> API
+  M --> API
+  API[Server<br>TypeScript, Fastify] --> G[Gateway<br>limits, failover, checks]
+  G --> R[Reader<br>two model adapters<br>or the offline stand-in]
+  API --> E[Rules and arithmetic<br>whole numbers, no model]
+  API --> D[(PostgreSQL 16<br>row security, five roles)]
+  API --> K[Pages on disk<br>by region, deleted on time]
+```
+
+The one rule: **a model may copy text and may not decide anything.** It cannot confirm a field, lock an entry, store a rate or add two numbers, and the code, the server and the database each refuse it.
+
+```mermaid
+sequenceDiagram
+  actor F as Freelancer
+  participant S as Server
+  participant R as Reader
+  participant D as Database
+  actor A as Accountant
+  F->>S: Uploads a page
+  S->>S: Type, size, fingerprint, quarantine
+  S->>R: Text only, orders in it marked
+  R-->>S: Proposed lines
+  S-->>F: Lines in blue, gaps left open
+  F->>S: Confirms every field, gives the rate
+  S->>D: Confirmation, rate and entry in one transaction
+  D->>D: Checks the person, the arithmetic and the history chain
+  A->>S: Checks the entry, or asks about it
+```
 
 ## What was measured
 
-Measured on 23 December 2026, on one Linux machine. Run the commands above to repeat them.
+On 23 December 2026. GitHub repeats all of it on every pull request, except the timings.
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 100 of 100 pass | Node 22 |
-| Database and API tests | 77 of 77 pass | PostgreSQL 16, a real server, through two unprivileged roles |
+| Unit tests | 102 of 102 pass | Node 22 |
+| Server and database tests | 124 of 124 pass | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 15 of 15 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. **No screen has been compiled** |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
 | Development documents read fully right | 16 of 17 | **The offline mock, not a language model** |
-| Web app, end to end | 9 of 9 pass, with no axe-core violation on 20 screens and states in two languages | Headless Chromium on a computer and a phone size |
-| Demo walk-through | Passes for all three countries | Headless Chromium |
+| Overview with 15,000 entries | 1,164 ms before, 37 ms after | One machine, see [performance](docs/performance.md) |
 
 The offline mock is a small rule-based program behind the same interface as a real model. Its scores say nothing about how a model would do. The blind documents were written by a separate AI agent that was told not to open the reader's code, and the reader was not changed to fit them. Two later changes were prompted by development documents: Arabic text order in PDFs, and how a description is chosen. The blind score was the same before and after.
 
@@ -78,6 +124,20 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Exchange rates | **Samples**, marked as such on every entry |
 | Tax rates | **Illustrative**, not official |
 
+## More screens
+
+| | |
+|---|---|
+| <img src="docs/design/screenshots/website-desktop-en.webp" alt="The website: a page on the left and its copy on the right"> The website | <img src="docs/design/screenshots/overview-desktop-ar.webp" alt="The overview in Arabic, laid out from the right"> Overview in Arabic |
+| <img src="docs/design/screenshots/ledger-desktop-en.webp" alt="The ledger with one entry opened"> Ledger | <img src="docs/design/screenshots/dates-desktop-en.webp" alt="Dates with their sources"> Dates and their sources |
+| <img src="docs/design/screenshots/history-desktop-en.webp" alt="The history, checked: nothing was changed"> History | <img src="docs/design/screenshots/admin-people-desktop-en.webp" alt="The admin panel, with people and no amounts"> Admin panel |
+
+| Loading | Empty | Error | Offline |
+|---|---|---|---|
+| <img src="docs/design/screenshots/state-loading-phone-en.webp" alt="Loading" width="190"> | <img src="docs/design/screenshots/state-empty-phone-en.webp" alt="No pages yet" width="190"> | <img src="docs/design/screenshots/state-error-phone-en.webp" alt="The ledger could not be loaded" width="190"> | <img src="docs/design/screenshots/state-offline-phone-ar.webp" alt="No connection, in Arabic" width="190"> |
+
+All 56 pictures, and how to take them again: [design notes](docs/design/README.md).
+
 ## Where things are
 
 ```
@@ -97,6 +157,13 @@ mobile/ios        The iPhone app, in Swift 6 and SwiftUI. Its logic is a package
 docs              Design, decisions, sprints, test plan, runbook, handoffs, tax sources, competitors.
 ```
 
-The screens are on a [design canvas](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca), private to its owner.
 
-Read next: [how work gets in](CONTRIBUTING.md), [the API](docs/api.md), [handoff for a developer](docs/handoff/developer.md), [handoff for a designer](docs/handoff/design.md), [design](docs/design.md), [decisions](docs/adr/README.md), [test plan](docs/test-plan.md), [runbook](docs/runbook.md), [performance](docs/performance.md), [sprint 1](docs/sprints/sprint-1.md) and [backlog](docs/sprints/backlog.md), [merge records](docs/pull-requests/README.md), [screens and frames](docs/design/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [latest eval report](evals/reports/mock-latest.md).
+## Read next
+
+| For | Page |
+|---|---|
+| Working on it | [How work gets in](CONTRIBUTING.md), [handoff for a developer](docs/handoff/developer.md), [the API](docs/api.md), [test plan](docs/test-plan.md) |
+| Running it | [Runbook](docs/runbook.md), [performance](docs/performance.md), [releases](https://github.com/shadyadel90/crossborder-freelancer-ledger/releases) |
+| Why it is this way | [Design](docs/design.md), [22 decisions](docs/adr/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md) |
+| How it looks | [Design notes](docs/design/README.md), [handoff for a designer](docs/handoff/design.md), [handoff for the iPhone app](docs/handoff/iphone.md) |
+| What was done, what is next | [Sprint 1](docs/sprints/sprint-1.md), [sprint 2](docs/sprints/sprint-2.md), [backlog](docs/sprints/backlog.md), [checks](.github/workflows/checks.yml), [latest eval report](evals/reports/mock-latest.md) |
