@@ -51,3 +51,30 @@ test("a correction keeps the first rate and changes the total", () => {
   assert.equal(fixed.correctsEntryId, first.entryId);
   assert.equal(w.ledger.effective.length, HISTORY.GB.length);
 });
+test("income by currency adds up to the receipts the set-aside uses", () => {
+  for (const c of COUNTRIES) {
+    const w = new Workspace(c), { months, rows } = w.income();
+    assert.equal(months.length, 12);
+    const all = rows.reduce((t, r) => t + r.home.minor, 0n);
+    assert.equal(all, w.setAside().receipts.minor, c);
+    for (const r of rows) assert.equal(r.byMonth.reduce((t, m) => t + m.minor, 0n), r.home.minor);
+  }
+});
+test("a waiting line leaves a mark and no amount, and locking it moves the income", async () => {
+  const w = new Workspace("EG"), before = w.income();
+  const { lines } = await w.read("d01", csv("d01-wallet-usd.csv"));
+  assert.equal(w.waiting().length, lines.length);
+  const usd = () => w.income().rows.find((r) => r.currency === "USD")!, was = before.rows.find((r) => r.currency === "USD")!;
+  assert.equal(usd().home.minor, was.home.minor);
+  assert.ok(usd().waiting.some((n) => n > 0));
+  w.confirm(lines[0]!);
+  assert.equal(w.waiting().length, lines.length, "confirmed is not locked");
+  w.lock(lines[0]!);
+  assert.equal(w.waiting().length, lines.length - 1);
+  assert.equal(usd().home.minor - was.home.minor, lines[0]!.entry!.home.minor);
+});
+test("the UK year opens on 6 April, so early April belongs to the year before", () => {
+  const w = new Workspace("GB");
+  assert.equal(w.income().months[0], "2026-04-01");
+  assert.equal(w.income().months[11], "2027-03-01");
+});
