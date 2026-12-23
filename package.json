@@ -17,6 +17,7 @@
     "fixtures": "node evals/make-fixtures.ts",
     "evals": "node evals/run.ts",
     "demo:build": "node apps/demo/build.ts",
+    "demo:audit": "node apps/demo/test/audit.mjs",
     "demo:walk": "node apps/demo/test/walk.mjs",
     "demo": "node apps/demo/serve.ts",
     "design:frames": "node apps/demo/design/export-frames.ts",
