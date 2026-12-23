@@ -9,7 +9,7 @@ Stitch may invent names, figures or logos. Replace them with the ones here. Keep
 ## 1. Look
 
 ```
-Set the visual style for a web app called "Crossborder ledger", used by freelancers who are paid from abroad and taxed at home. The idea is a duplicate receipt book: white sheets, thin ruled lines, and one carbon-copy blue.
+Set the visual style for a web app called "Keepside", used by freelancers who are paid from abroad and taxed at home. The idea is a duplicate receipt book: white sheets, thin ruled lines, and one carbon-copy blue.
 Colours: page #ECEEEE, panels #FFFFFF, text #1B2022, quiet text #535C60, ruled lines #D3D8D9, control borders #87929A, blue #17598A, pale blue #E4EEF5, warning #A1342B on #F8EAE8.
 Blue is only for values a machine copied and nobody has checked, for links and for the single main button. Confirmed values are near-black.
 Font: IBM Plex Sans, weights 400 and 600. Body 16 px. No capitals for labels.
@@ -21,7 +21,7 @@ No gradients, no glow, no emoji, no cards inside cards.
 
 ```
 Design a desktop website page, 1360 px wide, in that style.
-Header: "Crossborder ledger", links How it works, Countries, Test results, and a switch between English and Arabic.
+Header: "Keepside", links How it works, Countries, Test results, and a switch between English and Arabic.
 Hero: large headline "Paid in dollars, taxed at home" on the left. On the right, one short paragraph, a main button "Open the dashboard" and a plain button "Read a document". Under them: "This is a working demo, not a service you can sign up for."
 Below, one wide panel in three parts divided by dotted tear lines. Top left: "The page you have", a small payout notice stamped SYNTHETIC SAMPLE. Top right, on pale blue: "The copy, for you to check", three lines in blue with date, description and amount, and a button "Confirm line". Along the bottom: "Your ledger", empty until the line is confirmed.
 Then the disclaimer in a bordered strip.

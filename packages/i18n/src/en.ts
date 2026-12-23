@@ -1,5 +1,5 @@
 export const en = {
-  "app.name": "Crossborder ledger",
+  "app.name": "Keepside",
   "app.sample": "Demo with invented people, companies and money. Do not enter your own data.",
   "nav.documents": "Documents", "nav.setaside": "Set aside", "nav.ledger": "Ledger", "nav.calendar": "Calendar", "nav.evals": "Checks",
   "country.EG": "Egypt", "country.GB": "United Kingdom", "country.US": "United States",

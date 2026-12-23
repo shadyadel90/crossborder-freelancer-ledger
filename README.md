@@ -1,10 +1,10 @@
-# Crossborder freelancer ledger
+# Keepside
 
-A ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Demo rule packs cover Egypt, the UK and the US.
+Keepside is a ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Demo rule packs cover Egypt, the UK and the US.
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. This is a portfolio project. It has never been deployed and has no users.
+Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. The repository and its packages keep the working name, `crossborder-freelancer-ledger`. This is a portfolio project. It has never been deployed and has no users.
 
 ## Run it
 

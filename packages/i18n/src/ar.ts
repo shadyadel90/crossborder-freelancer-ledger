@@ -1,7 +1,7 @@
 import type { MessageKey } from "./en.ts";
 
 export const ar: Readonly<Record<MessageKey, string>> = {
-  "app.name": "دفتر الدخل الخارجي",
+  "app.name": "Keepside",
   "app.sample": "عرض تجريبي بأشخاص وشركات ومبالغ غير حقيقية. يُرجى عدم إدخال بيانات شخصية.",
   "nav.documents": "المستندات", "nav.setaside": "المُجنَّب", "nav.ledger": "الدفتر", "nav.calendar": "المواعيد", "nav.evals": "الاختبارات",
   "country.EG": "مصر", "country.GB": "المملكة المتحدة", "country.US": "الولايات المتحدة",
