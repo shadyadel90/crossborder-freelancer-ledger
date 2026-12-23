@@ -59,7 +59,8 @@ export const ar: Readonly<Record<MessageKey, string>> = {
   "ledger.correct": "تصحيح القيد", "ledger.newamount": "المبلغ الصحيح بعملة {currency}", "ledger.save": "إضافة التصحيح", "ledger.cancel": "إلغاء", "ledger.replaced": "حل محله تصحيح", "ledger.correction": "تصحيح",
 
   "cal.title": "مواعيد مهمة", "cal.sub": "محسوبة من تاريخ العرض، {date}", "cal.days.one": "بعد يوم", "cal.days.two": "بعد يومين", "cal.days.few": "بعد {n} أيام", "cal.days.other": "بعد {n} يومًا", "cal.today": "اليوم",
-  "cal.moved": "منقول من {date} لأنه عطلة أسبوعية", "cal.remind": "التذكير الساعة 9:00 بالتوقيت المحلي", "cal.remind.note": "لا تُرسل هذه الصفحة أي تذكير.", "cal.source": "المصدر",
+  "cal.moved": "منقول من {date} لأنه يوم عطلة", "cal.remind": "التذكير الساعة 9:00 بالتوقيت المحلي", "cal.remind.note": "لا تُرسل هذه الصفحة أي تذكير.", "cal.source": "المصدر",
+  "cal.notes": "مما يفيد أيضًا", "cal.notes.why": "لا يدخل شيء من هذا في الأرقام. اسأل محاسبًا عما ينطبق عليك.",
   "cal.unconfirmed": "غير مؤكد لهذا العام", "cal.year": "السنة الضريبية {year}",
   "deadline.eg.return": "تقديم إقرار ضريبة الدخل السنوي", "deadline.gb.register": "التسجيل في التقييم الذاتي", "deadline.gb.return": "تقديم الإقرار إلكترونيًا والسداد", "deadline.gb.poa": "الدفعة الثانية تحت الحساب", "deadline.gb.mtd": "إرسال التحديث ربع السنوي",
   "deadline.us.estimated": "سداد الضريبة التقديرية", "deadline.us.1099": "إرسال العملاء نموذج 1099-NEC", "deadline.us.return": "تقديم نموذج 1040 مع Schedule C",

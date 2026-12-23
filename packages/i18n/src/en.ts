@@ -57,7 +57,8 @@ export const en = {
   "ledger.correct": "Correct this entry", "ledger.newamount": "Right amount in {currency}", "ledger.save": "Add correction", "ledger.cancel": "Cancel", "ledger.replaced": "Replaced by a correction", "ledger.correction": "Correction",
 
   "cal.title": "Dates to keep", "cal.sub": "Counted from the demo date, {date}", "cal.days.one": "in {n} day", "cal.days.two": "in {n} days", "cal.days.few": "in {n} days", "cal.days.other": "in {n} days", "cal.today": "today",
-  "cal.moved": "Moved from {date}, a weekend", "cal.remind": "Reminders at 9:00 local time", "cal.remind.note": "No reminder is sent from this page.", "cal.source": "Source",
+  "cal.moved": "Moved from {date}, a weekend or a holiday", "cal.remind": "Reminders at 9:00 local time", "cal.remind.note": "No reminder is sent from this page.", "cal.source": "Source",
+  "cal.notes": "Also worth knowing", "cal.notes.why": "None of this is in the figures. Ask an accountant what applies to you.",
   "cal.unconfirmed": "Not confirmed for this year", "cal.year": "Tax year {year}",
   "deadline.eg.return": "File the annual income tax return", "deadline.gb.register": "Register for Self Assessment", "deadline.gb.return": "File online and pay", "deadline.gb.poa": "Second payment on account", "deadline.gb.mtd": "Send the quarterly update",
   "deadline.us.estimated": "Pay estimated tax", "deadline.us.1099": "Clients send Form 1099-NEC", "deadline.us.return": "File Form 1040 with Schedule C",
