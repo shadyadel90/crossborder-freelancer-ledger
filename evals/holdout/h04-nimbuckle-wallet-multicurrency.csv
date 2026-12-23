@@ -1,0 +1,16 @@
+"SYNTHETIC SAMPLE";"Nimbuckle Wallet (invented)"
+"Profile";"Tansy Mockridge, London"
+"Number format";"1.234,56"
+
+"Timestamp";"Status";"Currency";"Signed amount";"Kind";"Counterparty / note"
+"2026-02-03 09:14:22";"COMPLETED";"EUR";"2.150,00";"INCOMING";"Tumblewick Studio; invoice 041"
+"2026-02-03 09:14:23";"COMPLETED";"EUR";"-4,30";"FEE";"Receiving fee"
+"2026-02-09 16:40:05";"COMPLETED";"KWD";"185,500";"INCOMING";"Dune Teapot Trading; invoice 042"
+"2026-02-12 07:55:48";"COMPLETED";"JPY";"-4.800";"CARD";"Paper Lantern Rail Pass"
+"2026-02-15 11:02:10";"COMPLETED";"EUR";"-500,00";"CONVERT";"EUR to GBP, sold"
+"2026-02-15 11:02:10";"COMPLETED";"GBP";"431,25";"CONVERT";"EUR to GBP, bought"
+"2026-02-20 18:21:37";"DECLINED";"GBP";"-64,99";"CARD";"Inkwell and Otter Software"
+"2026-02-21 08:03:59";"COMPLETED";"GBP";"-64,99";"CARD";"Inkwell and Otter Software"
+"2026-02-26 13:30:00";"COMPLETED";"JPY";"1.200";"REFUND";"Paper Lantern Rail Pass"
+
+"End of export";"9 rows";"declined rows never moved money"

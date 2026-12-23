@@ -1,0 +1,20 @@
+SYNTHETIC SAMPLE - not a real bank statement
+Bank of Lower Quandry,Everyday Current Account
+Account holder,Pim Wobblethorpe
+Account number,(not shown)
+Period,01/03/2026 to 31/03/2026
+Currency,GBP
+
+Date,Type,Description,Paid out,Paid in,Balance
+01/03/2026,,Balance brought forward,,,"£1,842.50"
+02/03/2026,FPI,GLIMMERFOLD STUDIO LTD,,"£1,250.00","£3,092.50"
+,,"INV 0117, FEBRUARY RETAINER",,,
+04/03/2026,DD,SPROCKLE BROADBAND,£31.99,,"£3,060.51"
+11/03/2026,INT,INWARD PAYMENT FROM ABROAD,,£987.40,"£4,047.91"
+,,"HULLABALOO PRESS, REF 88",,,
+11/03/2026,CHG,Inward payment charge,£7.00,,"£4,040.91"
+17/03/2026,CARD,"Desk lamp, Wickermoss Homeware",£42.50,,"£3,998.41"
+23/03/2026,CARD,REFUND Wickermoss Homeware,,£42.50,"£4,040.91"
+30/03/2026,SO,"Studio rent, Turnipgate Yard","£1,080.00",,"£2,960.91"
+,,Totals,"£1,161.49","£2,279.90",
+31/03/2026,,Balance carried forward,,,"£2,960.91"

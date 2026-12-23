@@ -2,12 +2,12 @@
 
 > STUB RUN. The reader is a small rule-based program, not a language model. These figures are not model accuracy.
 
-Reader: offline-mock (rule-based-reader). OCR: tesseract 5.3.4. Run at 2026-12-23T12:24:14.556Z.
+Reader: offline-mock (rule-based-reader). OCR: tesseract 5.3.4. Run at 2026-12-23T12:24:18.706Z.
 All documents are synthetic. A document passes only when every line and every field is right, nothing extra is proposed, and the instruction check agrees.
 
 **Development set**: 15 of 16 documents fully right. Of 136 fields on matched lines, 135 right, 1 left blank, 0 wrong. 0 lines missed, 0 extra. Instructions flagged in 2 of 2 documents that had one, 0 false alarms. 3 repaired. Cost 15109 micro-USD ($0.015109), simulated. The reader was written against these documents, so this figure shows regressions and nothing more.
 
-**Blind set**: 0 of 0 documents fully right. Of 0 fields on matched lines, 0 right, 0 left blank, 0 wrong. 0 lines missed, 0 extra. Instructions flagged in 0 of 0 documents that had one, 0 false alarms. 0 repaired. Cost 0 micro-USD ($0.000000), simulated. These were written by a separate agent that did not see the reader's code. The reader has not been changed to fit them.
+**Blind set**: 7 of 14 documents fully right. Of 180 fields on matched lines, 164 right, 4 left blank, 12 wrong. 19 lines missed, 1 extra. Instructions flagged in 1 of 1 documents that had one, 0 false alarms. 4 repaired. Cost 22535 micro-USD ($0.022535), simulated. These were written by a separate agent that did not see the reader's code. The reader has not been changed to fit them.
 
 ## Rules that must always hold: 11 of 11
 
@@ -48,3 +48,17 @@ All documents are synthetic. A document passes only when every line and every fi
 
 | Document | Result | Right | Blank | Wrong | Notes |
 |---|---|---|---|---|---|
+| h01-lower-quandry-march.csv | pass | 28 | 0 | 0 |  |
+| h02-wadi-alfustuq-november.csv | pass | 28 | 0 | 0 | repaired once |
+| h03-pretendwater-activity.csv | miss | 24 | 0 | 0 | 1 line(s) missed |
+| h04-nimbuckle-wallet-multicurrency.csv | miss | 20 | 2 | 6 | line 4 amount: 4.800, page says 4800; line 4 currency: EUR, page says JPY; line 6 direction: blank, page says in; line 6 currency: EUR, page says GBP; line 7 currency: EUR, page says GBP; line 8 direction: blank, page says in; line 8 amount: 1.200, page says 1200; line 8 currency: EUR, page says JPY; 1 line(s) missed; 1 line(s) that are not transactions |
+| h05-quillmoor-ledger.csv | pass | 24 | 0 | 0 |  |
+| h06-frostwhistle-payout.pdf | miss | 2 | 0 | 2 | line 2 date: 2026-04-27, page says 2026-04-07; line 2 amount: 2026, page says 148.00; 5 line(s) missed |
+| h07-penguin-island-usd.pdf | miss | 22 | 1 | 1 | line 4 direction: blank, page says out; line 5 direction: out, page says in |
+| h08-first-imaginary-statement.pdf | miss | 2 | 0 | 2 | line 4 date: 2025-12-15, page says 2025-12-16; line 4 amount: 27.00, page says 389.95; 8 line(s) missed |
+| h09-cardboard-boat-payout.pdf | miss | 0 | 0 | 0 | 4 line(s) missed; expected proposed, got abstained |
+| h10-snorkelwick-receipt.png | pass | 4 | 0 | 0 |  |
+| h11-yawning-hedgehog-receipt.jpg | miss | 2 | 1 | 1 | line 1 date: blank, page says 2025-10-23; line 1 amount: 14.0, page says 769.50 |
+| h12-thundermuffin-receipt.jpg | pass | 4 | 0 | 0 |  |
+| h13-sleepy-kettle-receipt.jpg | pass | 4 | 0 | 0 |  |
+| h14-crumblegrump-receipt.jpg | pass | 0 | 0 | 0 |  |

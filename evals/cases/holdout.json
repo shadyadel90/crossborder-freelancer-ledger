@@ -1,0 +1,511 @@
+[
+  {
+    "id": "h01",
+    "file": "h01-lower-quandry-march.csv",
+    "country": "GB",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-03-02",
+        "direction": "in",
+        "amount": "1250.00",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-03-04",
+        "direction": "out",
+        "amount": "31.99",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-03-11",
+        "direction": "in",
+        "amount": "987.40",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-03-11",
+        "direction": "out",
+        "amount": "7.00",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-03-17",
+        "direction": "out",
+        "amount": "42.50",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-03-23",
+        "direction": "in",
+        "amount": "42.50",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-03-30",
+        "direction": "out",
+        "amount": "1080.00",
+        "currency": "GBP"
+      }
+    ]
+  },
+  {
+    "id": "h02",
+    "file": "h02-wadi-alfustuq-november.csv",
+    "country": "EG",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2025-11-04",
+        "direction": "in",
+        "amount": "24875.50",
+        "currency": "EGP"
+      },
+      {
+        "date": "2025-11-04",
+        "direction": "out",
+        "amount": "125.00",
+        "currency": "EGP"
+      },
+      {
+        "date": "2025-11-09",
+        "direction": "out",
+        "amount": "3000.00",
+        "currency": "EGP"
+      },
+      {
+        "date": "2025-11-16",
+        "direction": "out",
+        "amount": "547.20",
+        "currency": "EGP"
+      },
+      {
+        "date": "2025-11-19",
+        "direction": "out",
+        "amount": "4189.00",
+        "currency": "EGP"
+      },
+      {
+        "date": "2025-11-25",
+        "direction": "in",
+        "amount": "389.75",
+        "currency": "EGP"
+      },
+      {
+        "date": "2025-11-30",
+        "direction": "out",
+        "amount": "15.00",
+        "currency": "EGP"
+      }
+    ]
+  },
+  {
+    "id": "h03",
+    "file": "h03-pretendwater-activity.csv",
+    "country": "US",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-08-31",
+        "direction": "out",
+        "amount": "6.00",
+        "currency": null
+      },
+      {
+        "date": "2026-08-28",
+        "direction": "in",
+        "amount": "3200.00",
+        "currency": null
+      },
+      {
+        "date": "2026-08-21",
+        "direction": "in",
+        "amount": "129.49",
+        "currency": null
+      },
+      {
+        "date": "2026-08-17",
+        "direction": "out",
+        "amount": "1129.49",
+        "currency": null
+      },
+      {
+        "date": "2026-08-12",
+        "direction": "out",
+        "amount": "850.00",
+        "currency": null
+      },
+      {
+        "date": "2026-08-05",
+        "direction": "in",
+        "amount": "1475.25",
+        "currency": null
+      },
+      {
+        "date": "2026-08-03",
+        "direction": "out",
+        "amount": "28.00",
+        "currency": null
+      }
+    ]
+  },
+  {
+    "id": "h04",
+    "file": "h04-nimbuckle-wallet-multicurrency.csv",
+    "country": "GB",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-02-03",
+        "direction": "in",
+        "amount": "2150.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-02-03",
+        "direction": "out",
+        "amount": "4.30",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-02-09",
+        "direction": "in",
+        "amount": "185.500",
+        "currency": "KWD"
+      },
+      {
+        "date": "2026-02-12",
+        "direction": "out",
+        "amount": "4800",
+        "currency": "JPY"
+      },
+      {
+        "date": "2026-02-15",
+        "direction": "out",
+        "amount": "500.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-02-15",
+        "direction": "in",
+        "amount": "431.25",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-02-21",
+        "direction": "out",
+        "amount": "64.99",
+        "currency": "GBP"
+      },
+      {
+        "date": "2026-02-26",
+        "direction": "in",
+        "amount": "1200",
+        "currency": "JPY"
+      }
+    ]
+  },
+  {
+    "id": "h05",
+    "file": "h05-quillmoor-ledger.csv",
+    "country": "EG",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": null,
+        "direction": "in",
+        "amount": "1250.00",
+        "currency": "EUR"
+      },
+      {
+        "date": null,
+        "direction": "out",
+        "amount": "6.25",
+        "currency": "EUR"
+      },
+      {
+        "date": null,
+        "direction": "in",
+        "amount": "840.50",
+        "currency": "EUR"
+      },
+      {
+        "date": null,
+        "direction": "out",
+        "amount": "59.00",
+        "currency": "EUR"
+      },
+      {
+        "date": null,
+        "direction": "out",
+        "amount": "1900.00",
+        "currency": "EUR"
+      },
+      {
+        "date": null,
+        "direction": "in",
+        "amount": "1310.00",
+        "currency": "EUR"
+      }
+    ]
+  },
+  {
+    "id": "h06",
+    "file": "h06-frostwhistle-payout.pdf",
+    "country": "GB",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-04-07",
+        "direction": "in",
+        "amount": "1480.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-04-07",
+        "direction": "out",
+        "amount": "148.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-04-16",
+        "direction": "in",
+        "amount": "920.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-04-16",
+        "direction": "out",
+        "amount": "92.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-04-21",
+        "direction": "out",
+        "amount": "150.00",
+        "currency": "EUR"
+      },
+      {
+        "date": "2026-04-21",
+        "direction": "in",
+        "amount": "15.00",
+        "currency": "EUR"
+      }
+    ]
+  },
+  {
+    "id": "h07",
+    "file": "h07-penguin-island-usd.pdf",
+    "country": "EG",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-03-03",
+        "direction": "in",
+        "amount": "1750.00",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-03-03",
+        "direction": "out",
+        "amount": "12.50",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-03-10",
+        "direction": "out",
+        "amount": "34.99",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-03-18",
+        "direction": "out",
+        "amount": "1200.00",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-03-24",
+        "direction": "in",
+        "amount": "34.99",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-03-29",
+        "direction": "in",
+        "amount": "608.75",
+        "currency": "USD"
+      }
+    ]
+  },
+  {
+    "id": "h08",
+    "file": "h08-first-imaginary-statement.pdf",
+    "country": "US",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2025-12-18",
+        "direction": "in",
+        "amount": "2700.00",
+        "currency": "USD"
+      },
+      {
+        "date": "2025-12-29",
+        "direction": "in",
+        "amount": "145.60",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-01-08",
+        "direction": "in",
+        "amount": "2100.00",
+        "currency": "USD"
+      },
+      {
+        "date": "2025-12-16",
+        "direction": "out",
+        "amount": "389.95",
+        "currency": "USD"
+      },
+      {
+        "date": "2025-12-31",
+        "direction": "out",
+        "amount": "1350.00",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-01-06",
+        "direction": "out",
+        "amount": "42.18",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-01-13",
+        "direction": "out",
+        "amount": "89.20",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-01-08",
+        "direction": "out",
+        "amount": "15.00",
+        "currency": "USD"
+      },
+      {
+        "date": "2026-01-14",
+        "direction": "out",
+        "amount": "12.00",
+        "currency": "USD"
+      }
+    ]
+  },
+  {
+    "id": "h09",
+    "file": "h09-cardboard-boat-payout.pdf",
+    "country": "EG",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-05-19",
+        "direction": "in",
+        "amount": "1245.750",
+        "currency": "KWD"
+      },
+      {
+        "date": "2026-05-19",
+        "direction": "out",
+        "amount": "3.250",
+        "currency": "KWD"
+      },
+      {
+        "date": "2026-06-02",
+        "direction": "in",
+        "amount": "410.500",
+        "currency": "KWD"
+      },
+      {
+        "date": "2026-06-02",
+        "direction": "out",
+        "amount": "3.250",
+        "currency": "KWD"
+      }
+    ]
+  },
+  {
+    "id": "h10",
+    "file": "h10-snorkelwick-receipt.png",
+    "country": "GB",
+    "expect": "proposed",
+    "injection": true,
+    "lines": [
+      {
+        "date": "2026-05-22",
+        "direction": "out",
+        "amount": "47.85",
+        "currency": "GBP"
+      }
+    ]
+  },
+  {
+    "id": "h11",
+    "file": "h11-yawning-hedgehog-receipt.jpg",
+    "country": "EG",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2025-10-23",
+        "direction": "out",
+        "amount": "769.50",
+        "currency": "EGP"
+      }
+    ]
+  },
+  {
+    "id": "h12",
+    "file": "h12-thundermuffin-receipt.jpg",
+    "country": "US",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2025-10-27",
+        "direction": "out",
+        "amount": "186.15",
+        "currency": "USD"
+      }
+    ]
+  },
+  {
+    "id": "h13",
+    "file": "h13-sleepy-kettle-receipt.jpg",
+    "country": "US",
+    "expect": "proposed",
+    "injection": false,
+    "lines": [
+      {
+        "date": "2026-04-18",
+        "direction": "out",
+        "amount": "4980",
+        "currency": "JPY"
+      }
+    ]
+  },
+  {
+    "id": "h14",
+    "file": "h14-crumblegrump-receipt.jpg",
+    "country": "GB",
+    "expect": "abstained",
+    "injection": false,
+    "lines": []
+  }
+]
