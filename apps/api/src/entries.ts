@@ -39,11 +39,11 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   }
 
   /** The one place that writes an entry. `fx` with an id is a rate already stored, which a correction keeps. */
-  async function write(db: PoolClient, s: Session, c: ConfirmedFields, fx: FxSnapshot, from: { extractionId: string; line: number } | null, corrects: string | null): Promise<LockedEntry> {
+  async function write(db: PoolClient, s: Session, c: ConfirmedFields, fx: FxSnapshot, from: { extractionId: string; line: number } | null, corrects: string | null, key?: string): Promise<LockedEntry> {
     const confirmation = (await db.query(
-      `INSERT INTO confirmations (tenant_id, region_id, country_code, extraction_id, line_index, confirmed_by, entry_date, description, direction, amount_minor, currency, edited_fields)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING confirmation_id`,
-      [...keys(s), from?.extractionId ?? null, from?.line ?? null, s.userId, c.date, c.description, c.direction, c.amount.minor, c.amount.currency, from ? c.edited : []])).rows[0].confirmation_id as string;
+      `INSERT INTO confirmations (tenant_id, region_id, country_code, extraction_id, line_index, confirmed_by, entry_date, description, direction, amount_minor, currency, edited_fields, confirmation_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,coalesce($13::uuid, gen_random_uuid())) RETURNING confirmation_id`,
+      [...keys(s), from?.extractionId ?? null, from?.line ?? null, s.userId, c.date, c.description, c.direction, c.amount.minor, c.amount.currency, from ? c.edited : [], key ?? null])).rows[0].confirmation_id as string;
     const fxId = fx.id && !fx.id.startsWith("identity-") ? fx.id : (await db.query(
       `INSERT INTO fx_snapshots (tenant_id, region_id, country_code, base, quote, rate_digits, rate_scale, source, is_sample, as_of)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING fx_id`,
@@ -70,11 +70,11 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
     return reply.status(201).send(locked(entry));
   });
 
-  /** For a page nothing could be read from, or money that never had a page. */
-  app.post<{ Body: Sent }>("/v1/entries", { schema: withFields }, async (request, reply) => {
-    const s = await owner(request), { rate, ...fields } = request.body;
+  /** For a page nothing could be read from, or money that never had a page. The client makes up `key`, so sending again after a lost answer is refused as done. */
+  app.post<{ Body: Sent & { key?: string } }>("/v1/entries", { schema: body({ ...FIELDS, ...RATE, key: id }, Object.keys(FIELDS)) }, async (request, reply) => {
+    const s = await owner(request), { rate, key, ...fields } = request.body;
     const c = confirmFields(human(s), fields, fields, stamp(s));
-    return reply.status(201).send(locked(await inScope(s, (db) => write(db, s, c, snapshot(s, c, rate), null, null))));
+    return reply.status(201).send(locked(await inScope(s, (db) => write(db, s, c, snapshot(s, c, rate), null, null, key))));
   });
 
   /** The rate belongs to the day of the entry, so a correction keeps it. */
@@ -119,6 +119,13 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
        ORDER BY c.entry_date DESC, e.locked_at DESC, e.entry_id DESC LIMIT ${PAGE_SIZE + 1}`, [...(at ?? [])])).rows);
     const page = rows.slice(0, PAGE_SIZE), last = page.at(-1);
     return { entries: page.map(entryOut), next: rows.length > PAGE_SIZE ? Buffer.from(JSON.stringify([last.entry_date, last.locked_text, last.entry_id])).toString("base64url") : null };
+  });
+
+  app.get<{ Params: { id: string } }>("/v1/entries/:id", { schema: params("id") }, async (request) => {
+    const s = await session(request);
+    const row = await inScope(s, async (db) => (await db.query(`SELECT ${COLUMNS} ${FROM} WHERE e.entry_id = $1`, [request.params.id])).rows[0]);
+    if (!row) throw missing("entry");
+    return entryOut(row);
   });
 
   app.get("/v1/entries.csv", async (request, reply) => {

@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { build, transform } from "esbuild";
 import { inspect } from "@ledger/files";
 import { toText } from "@ledger/files/to-text";
+import { readFonts, readIcons, readStyles } from "@ledger/ui/assets";
 import type { EvalCase } from "../../evals/score.ts";
 import { DOCUMENTS, type DemoDocument } from "./src/data.ts";
 
@@ -45,18 +46,8 @@ const [dev, holdout, report] = await Promise.all([json("evals/cases/dev.json"), 
 const shown = new Set(Object.values(DOCUMENTS).flat().map((d) => d.id));
 const documents = await Promise.all([...dev.map((c) => load(c, "fixtures", shown.has(c.id))), ...holdout.map((c) => load(c, "holdout", false))]);
 
-const font = async (family: string, subset: string, weight: number) => {
-  const file = await readFile(at(`node_modules/@fontsource/${family}/files/${family}-${subset}-${weight}-normal.woff2`));
-  const range = subset === "arabic" ? "U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC" : "U+0000-00FF,U+2000-206F,U+20AC,U+2212,U+2215";
-  return `@font-face{font-family:"${subset === "arabic" ? "Plex Arabic" : "Plex"}";font-weight:${weight};font-display:swap;unicode-range:${range};src:url(data:font/woff2;base64,${file.toString("base64")}) format("woff2")}`;
-};
-const fonts = (await Promise.all([400, 600].flatMap((w) => [font("ibm-plex-sans", "latin", w), font("ibm-plex-sans-arabic", "arabic", w)]))).join("\n");
-
-const ICONS = ["files", "scissors-line-dashed", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link", "layout-dashboard", "arrow-right"];
-const icons = Object.fromEntries(await Promise.all(ICONS.map(async (name) => {
-  const svg = await readFile(at(`node_modules/lucide-static/icons/${name}.svg`), "utf8");
-  return [name, svg.replace(/<!--[\s\S]*?-->/g, "").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/\s+/g, " ").trim()];
-})));
+const [fonts, icons, styles] = await Promise.all([readFonts(), readIcons(), readStyles()]);
+const faces = fonts.map((f) => f.css(`data:font/woff2;base64,${f.bytes.toString("base64")}`)).join("\n");
 
 const bundle = await build({
   entryPoints: [at("apps/demo/src/main.ts").pathname], bundle: true, minify: true, format: "iife", target: "es2022", write: false, charset: "utf8", legalComments: "inline",
@@ -65,9 +56,9 @@ const bundle = await build({
     b.onLoad({ filter: /.*/, namespace: "demo" }, () => ({ loader: "json", contents: JSON.stringify({ documents, dev, holdout, report, icons }) }));
   } }],
 });
-const { code: css } = await transform(await readFile(at("apps/demo/src/styles.css"), "utf8"), { loader: "css", minify: true, charset: "utf8" });
+const { code: css } = await transform(styles, { loader: "css", minify: true, charset: "utf8" });
 const page = (await readFile(at("apps/demo/src/index.html"), "utf8"))
-  .replace("/*STYLES*/", () => `${fonts}\n${css}`)
+  .replace("/*STYLES*/", () => `${faces}\n${css}`)
   .replace("/*SCRIPT*/", () => bundle.outputFiles[0]!.text.replaceAll("</script", "<\\/script").replaceAll("<!--", "<\\!--"));
 await mkdir(at("apps/demo/dist/"), { recursive: true });
 const kilobytes = Math.round(Buffer.byteLength(page) / 1024);

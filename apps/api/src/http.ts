@@ -30,6 +30,7 @@ export function answerInJson(app: FastifyInstance): void {
     if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
     if (error.validation) return send(400, "BAD_REQUEST", error.message);
     if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
+    if (error.statusCode === 413) return send(413, "TOO_LARGE", "The limit is 10 MB");
     if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);
     console.error("request failed:", error.name, error.code ?? "");
     return send(500, "INTERNAL", "Something failed on our side. Nothing was saved");

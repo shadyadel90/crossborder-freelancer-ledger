@@ -1,0 +1,55 @@
+/** The real server on a database and a folder of its own, and a browser in front of it. Run npm run web:build first. */
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MockProvider } from "@ledger/ai";
+import { createTestDatabase } from "@ledger/db";
+import chromium from "@sparticuz/chromium";
+import { chromium as playwright } from "playwright-core";
+import { buildServer } from "../../api/src/server.ts";
+import { siteRoutes } from "../../api/src/site.ts";
+
+export const PASSWORD = "synthetic pass phrase";
+export const sample = (name) => new URL(`../../../evals/fixtures/${name}`, import.meta.url).pathname;
+
+export async function openStage(label, now = () => new Date("2026-12-23T12:00:00Z")) {
+  const db = await createTestDatabase(label), storageDir = await mkdtemp(join(tmpdir(), "ledger-e2e-"));
+  const server = buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir, now });
+  await siteRoutes(server, { web: new URL("../dist/", import.meta.url) });
+  const url = await server.listen({ port: 0, host: "127.0.0.1" });
+  const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+  return {
+    db, server, url, storageDir,
+    /** A fresh person's browser. Anything the page logs as an error, or a policy it breaks, ends up in `errors`. */
+    async visit(options = {}) {
+      const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: "en-GB", reducedMotion: "reduce", ...options });
+      const page = await context.newPage(), errors = [];
+      page.setDefaultTimeout(10_000);
+      const trail = []; // what the server answered, so that a failed run on another machine explains itself
+      page.on("requestfailed", (r) => trail.push(`${r.method()} ${r.url()} ${r.failure()?.errorText}`));
+      page.on("response", (r) => { if (r.url().includes("/v1/")) trail.push(`${r.request().method()} ${r.url().split("/v1/")[1]} ${r.status()}`); });
+      page.trail = trail;
+      page.on("pageerror", (e) => errors.push(String(e)));
+      page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+      await page.goto(url);
+      return { page, context, errors };
+    },
+    async close() { await browser.close(); await server.close(); await db.close(); await rm(storageDir, { recursive: true, force: true }); },
+  };
+}
+/** Opens an account and leaves the person on the overview. Gives back the recovery code. */
+export async function signUp(page, { email, country, name = "Sample Person", onCode = () => {} }) {
+  if (!(await page.locator("#country").count())) await page.click('a[href="#sign-up"]');
+  await page.fill("#name", name); await page.fill("#email", email); await page.fill("#password", PASSWORD); await page.selectOption("#country", country);
+  await page.click("#go");
+  const code = (await page.textContent("#recovery-code")).trim();
+  await onCode(); await page.click("#saved"); await page.waitForSelector(".board");
+  return code;
+}
+export async function addPage(page, file) {
+  await go(page, "documents", "#add");
+  await page.setInputFiles("#file", sample(file));
+  await page.waitForFunction((name) => document.querySelector(".trace") && document.querySelector(".paper figcaption")?.textContent === name, file)
+    .catch(async () => { throw new Error(`${file} did not open. At ${page.url()}: ${(await page.textContent("main")).replace(/\s+/g, " ").slice(150, 600)}\n${page.trail.slice(-12).join("\n")}`); });
+}
+export const go = async (page, view, ready) => { await page.click(`#n-${view}`); await page.waitForSelector(ready); };

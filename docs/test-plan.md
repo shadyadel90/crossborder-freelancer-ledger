@@ -8,10 +8,11 @@
 | Unit | Rules, arithmetic, gateway, wording, demo state, that the tests named here exist, and that links between documents work | `npm test` | Node |
 | Database and server | Isolation, person-only locking and the routes, on a real PostgreSQL through unprivileged roles | `npm run db:local && npm run test:db` | PostgreSQL 16 |
 | Evals | How well documents are read, and eleven rules that must hold whatever a model answers | `npm run evals` | Tesseract |
+| End to end | Five journeys through the web app, the server and the database, then axe-core and our own measurements on every screen, in both languages, on a computer and a phone, in light and dark | `npm run db:local && npm run test:e2e` | PostgreSQL 16, Poppler, Tesseract, Linux |
 | Page walk | The website, the overview and every screen work in a browser in three countries | `npm run demo:build && npm run demo:walk` | Linux, Poppler, ImageMagick, Tesseract |
 | Page audit | Contrast at least 4.5 to 1, text at least 13, controls at least 44 high, every field labelled, on every screen in light and dark | `npm run demo:audit` | The built page, Linux |
 
-`npm run check` runs the first four, once `npm run db:local` has started the database. It rewrites the eval report. Run the last two after any change to `apps/demo`. They use a Chromium build that exists for Linux only.
+`npm run check` runs the first four, once `npm run db:local` has started the database. It rewrites the eval report. Run the last three after any change to `packages/ui`. They use a Chromium build that exists for Linux only.
 
 **Passing** means every test and every safety rule. The reading score has no pass mark yet: it is a measurement. A lower blind score needs an explanation in the pull request.
 
@@ -19,7 +20,7 @@
 
 **Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 555 KB.
 
-**On every pull request** GitHub runs all six levels from a clean install, as two jobs in `.github/workflows/checks.yml`. The offline reader is used, so the checks need no key.
+**On every pull request** GitHub runs all seven levels from a clean install, as three jobs in `.github/workflows/checks.yml`. The offline reader is used, so the checks need no key.
 
 ## From money rule to test
 
@@ -43,6 +44,8 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | Tenants, regions and countries stay apart | "with no scope set, every table reads as empty", "guessing another tenant's ids finds nothing", "writing a row into another scope is refused", "another tenant or country cannot use these ids" |
 | Every pack shows the disclaimer | "every pack carries the disclaimer word for word and says it is a demo", "the set-aside counts locked entries, adds up, and carries the disclaimer" |
 | Costs are counted in whole micro-USD and limited | "cost is integer micro-USD, rounded up", "the daily limit is kept in the database and stops further calls" |
+| Text from a page or a person never becomes markup | "text from a page or a person never becomes markup" |
+| What a person typed survives a lost connection | "without a connection nothing is lost, and nobody sees another person's page" |
 
 ## Known gaps
 

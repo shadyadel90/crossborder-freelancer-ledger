@@ -1,11 +1,9 @@
 import demo from "virtual:demo";
-import { ExtractionGateway, MockProvider, type TraceStep, microUsdToText } from "@ledger/ai";
-import {
-  type CountryCode, CURRENCIES, type Deadline, DISCLAIMER, type LockedEntry, type Money, addDays, isIsoDate, lockEntry, money, exponentOf,
-  rateToString, reminderTimes, upcomingDeadlines,
-} from "@ledger/domain";
+import { ExtractionGateway, MockProvider, microUsdToText } from "@ledger/ai";
+import { type CountryCode, type LockedEntry, isIsoDate, lockEntry, rateToString, upcomingDeadlines } from "@ledger/domain";
 import { REGION_OF, inspect } from "@ledger/files";
-import { DEFAULT_LANG, type Lang, type MessageKey, formatAmount, formatDate, localeFor, packNote, plural, translate } from "@ledger/i18n";
+import { DEFAULT_LANG, type Lang, type MessageKey, localeFor } from "@ledger/i18n";
+import { type EntryModel, type LineModel, createViews, esc, toLatinDigits } from "@ledger/ui";
 import { GATES } from "../../../evals/gates.ts";
 import { type CaseScore, scoreCase, total } from "../../../evals/score.ts";
 import { DEMO_NOW, DEMO_TODAY, DOCUMENTS, type DemoDocument } from "./data.ts";
@@ -29,32 +27,9 @@ const state = {
 };
 const ws = () => spaces[state.country];
 const locale = () => localeFor(state.lang, state.country);
-const t = (key: MessageKey, values?: Record<string, string | number>) => translate(locale(), key, values);
-
-/** Everything that did not come from this file goes through here before it meets markup. */
-const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const icon = (name: string, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${demo.icons[name]}</svg>`;
-/** Amounts are always read left to right, with their currency code, whatever surrounds them. */
-const amount = (m: Money, sign = false) => `<bdi dir="ltr" class="amt">${sign && m.minor > 0n ? "+" : ""}${formatAmount(m)} <span class="cur">${m.currency}</span></bdi>`;
-/** A copied figure is still text. Grouping its digits is for the eye and changes nothing. */
-const copied = (value: string, currency: string, minus = false) => `<bdi dir="ltr" class="amt">${minus ? "\u2212" : ""}${esc(value.replace(/^\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, ",")))} <span class="cur">${esc(currency)}</span></bdi>`;
-const plain = (m: Money) => `\u2066${formatAmount(m)} ${m.currency}\u2069`;
-const day = (d: string, style?: "full" | "short") => esc(formatDate(locale(), d, style));
-const data = (s: string) => `<bdi>${esc(s)}</bdi>`;
-/** Text that rule packs and rules carry in English, in the language on screen. */
-const note = (s: string) => esc(packNote(state.lang, s));
-const ltr = (s: string) => `<bdi dir="ltr">${esc(s)}</bdi>`;
-
-const langPick = () => `<div class="pick lang" role="group" aria-label="${esc(t("lang.pick"))}">
-    <button id="l-en" data-act="lang" data-v="en" lang="en" aria-pressed="${state.lang === "en"}">English</button>
-    <button id="l-ar" data-act="lang" data-v="ar" lang="ar" aria-pressed="${state.lang === "ar"}">العربية</button>
-  </div>`;
-/** The disclaimer in the exact words it was given, on every screen. Arabic adds a translation above it. */
-const notice = () => `<aside class="notice">
-    ${state.lang === "ar" ? `<p class="legal">تقديرات فقط. ليست استشارة ضريبية أو قانونية أو محاسبية مرخّصة. تلزم مراجعة كل حزمة قواعد مع محاسب مرخّص في بلدك.</p>` : ""}
-    <p class="${state.lang === "ar" ? "" : "legal"}" lang="en" dir="ltr">${esc(DISCLAIMER)}</p>
-    <p class="soft">${esc(t("app.sample"))}</p>
-  </aside>`;
+const views = createViews({ lang: () => state.lang, locale, icons: demo.icons, open: state.open });
+const { langPick, notice, pageStatus, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
+const { t, icon, amount, copied, day, data, note, ltr, list, fold, code } = views.kit;
 
 function shell(content: string): string {
   const w = ws();
@@ -66,22 +41,27 @@ function shell(content: string): string {
   </div>
   ${langPick()}
 </header>
-<nav class="nav" aria-label="${esc(t("app.name"))}">${VIEWS.map((v) => `
-  <a id="n-${v}" href="#${v}" ${v === state.view ? 'aria-current="page"' : ""}>${icon(NAV_ICON[v])}<span>${esc(t(`nav.${v}`))}</span></a>`).join("")}
-  <p class="where">${esc(t("workspace", { region: "" })).trim()} ${ltr(REGION_OF[w.country])}<br>${t("workspace.clock", { date: day(DEMO_TODAY) })}</p>
-</nav>
+${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view, `${esc(t("workspace", { region: "" })).trim()} ${ltr(REGION_OF[w.country])}<br>${t("workspace.clock", { date: day(DEMO_TODAY) })}`)}
 <main id="main">
   ${notice()}
   ${content}
 </main>`;
 }
 
-const status = (id: string): { key: MessageKey; cls: string } => {
+const status = (id: string) => {
   const r = ws().readings.get(id);
-  if (!r) return { key: "docs.toread", cls: "todo" };
-  if (!r.lines.length) return { key: "docs.nothing", cls: "warn" };
-  return r.lines.every((l) => l.entry) ? { key: "docs.locked", cls: "done" } : { key: "docs.waiting", cls: "wait" };
+  return pageStatus(r ? r.lines.length : null, r?.lines.filter((l) => l.entry).length ?? 0);
 };
+/** The shared screens draw plain models. These turn a line and an entry of the demo into them. */
+function lineModel(docId: string, l: Line, index: number): LineModel {
+  const seen = l.confirmed ? l.entry ? { entry: l.entry, effect: null } : ws().preview(l) : null;
+  return { key: `${docId}-${index}`, index, proposed: l.proposed, draft: l.draft, error: l.error, checked: l.confirmed, landing: seen && { fx: seen.entry.fx, home: seen.entry.home, effect: seen.effect }, locked: l.entry !== null };
+}
+const entryModel = (w: Workspace) => {
+  const replaced = new Set(w.ledger.history.map((e) => e.correctsEntryId));
+  return (e: LockedEntry): EntryModel => ({ ...e, replaced: replaced.has(e.entryId), readBy: w.readBy.get(e.entryId) ?? null });
+};
+const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
 
 function documentsView(): string {
   const id = state.doc[state.country];
@@ -117,71 +97,18 @@ function desk(d: DemoDocument): string {
     ${paper(d)}
     <div class="fields">
       <h2>${esc(t("fields.title"))}</h2>
-      ${r ? readingView(d, r) : `<p class="soft">${esc(t("docs.toread"))}</p><button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>`}
+      ${r ? readingView(reading(d.id, r)) : `<p class="soft">${esc(t("docs.toread"))}</p><button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>`}
     </div>
   </div>
   ${r ? traceView(d, r) : ""}
   ${r ? breakView() : ""}`;
 }
 
-function readingView(d: DemoDocument, r: Reading): string {
-  if (!r.lines.length) return `<p class="alert">${icon("triangle-alert")}${esc(t("fields.none"))}</p>`;
-  return `
-    ${r.result.flags.length ? `<p class="alert">${icon("triangle-alert")}${esc(t("fields.flag"))}</p>` : ""}
-    <p class="soft legend">${esc(t("fields.note"))}</p>
-    <ol class="lines">${r.lines.map((l, i) => lineView(d.id, l, i)).join("")}</ol>`;
-}
-
-const FIELD_ERROR: Record<string, string> = { BAD_DATE: "date", FUTURE_DATE: "date", BAD_CURRENCY: "currency", BAD_AMOUNT: "amount", BAD_DIRECTION: "direction" };
-
-function lineView(docId: string, l: Line, i: number): string {
-  const key = `${docId}-${i}`;
-  if (l.confirmed) {
-    const c = l.confirmed, { entry, effect } = l.entry ? { entry: l.entry, effect: null } : ws().preview(l);
-    const same = entry.fx.source === "IDENTITY";
-    return `<li class="line ink">
-      <div class="sum"><span>${day(c.date)}</span><span class="what-for">${data(c.description)}</span><span>${esc(t(c.direction === "in" ? "field.in" : "field.out"))}</span><strong>${amount(c.amount)}</strong></div>
-      <div class="convert"><span>${same ? esc(t("line.same")) : `${ltr(`1 ${entry.fx.base} = ${rateToString(entry.fx)} ${entry.fx.quote}`)}<br><small>${t("line.sample", { date: day(entry.fx.asOf) })}</small>`}</span>
-        <span class="lands">${esc(t("line.home"))} <strong>${amount(entry.home)}</strong>${effect ? `<br><small>${t("line.effect", { amount: amount(effect, true) })}</small>` : ""}</span>
-      ${l.entry ? `<p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p>` : `<div class="acts"><button id="k-${key}" class="main" data-act="lock" data-v="${i}">${icon("lock")}${esc(t("act.lock"))}</button><button id="u-${key}" class="quiet" data-act="unconfirm" data-v="${i}">${esc(t("act.edit"))}</button></div>`}</div>
-    </li>`;
-  }
-  const f = l.draft;
-  const wrap = (name: "date" | "description" | "direction" | "amount" | "currency", control: string, hint = "") => {
-    const blank = f[name] === null;
-    const bad = l.error && FIELD_ERROR[l.error] === name;
-    const note = bad ? t(`err.${l.error}` as MessageKey) : blank ? t(`blank.${name}` as MessageKey) : hint;
-    return `<div class="f f-${name} ${blank || bad ? "need" : f[name] !== l.proposed[name] ? "mine" : ""}"><label for="${name}-${key}">${esc(t(`field.${name}`))}</label>${control}${note ? `<small id="h-${name}-${key}">${esc(note)}</small>` : ""}</div>`;
-  };
-  const attrs = (name: string) => `id="${name}-${key}" data-field="${name}" data-v="${i}" ${l.error || f[name as "date"] === null ? `aria-describedby="h-${name}-${key}"` : ""} ${l.error && FIELD_ERROR[l.error] === name ? 'aria-invalid="true"' : ""}`;
-  return `<li class="line"><div class="grid">
-    ${wrap("date", `<input ${attrs("date")} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="YYYY-MM-DD" value="${esc(f.date ?? "")}">`)}
-    ${wrap("direction", `<select ${attrs("direction")}>${f.direction === null ? `<option value="">${esc(t("field.choose"))}</option>` : ""}<option value="in" ${f.direction === "in" ? "selected" : ""}>${esc(t("field.in"))}</option><option value="out" ${f.direction === "out" ? "selected" : ""}>${esc(t("field.out"))}</option></select>`)}
-    ${wrap("amount", `<input ${attrs("amount")} dir="ltr" inputmode="decimal" autocomplete="off" value="${esc(f.amount ?? "")}">`)}
-    ${wrap("currency", `<select ${attrs("currency")} dir="ltr">${f.currency === null ? `<option value=""></option>` : ""}${CURRENCIES.map((c) => `<option ${c === f.currency ? "selected" : ""}>${c}</option>`).join("")}</select>`)}
-    ${wrap("description", `<input ${attrs("description")} dir="auto" autocomplete="off" value="${esc(f.description)}">`)}
-    <div class="acts"><button id="ok-${key}" class="main" data-act="confirm" data-v="${i}">${icon("check")}${esc(t("act.confirm"))}</button></div></div></li>`;
-}
-
-function fold(id: string, cls: string, title: string, summary: string, body: string): string {
-  const mark = cls === "ok" ? "check" : cls === "warn" ? "triangle-alert" : cls === "fail" ? "x" : "circle-dashed";
-  return `<li class="${cls}"><details data-fold="${id}" ${state.open.has(id) ? "open" : ""}><summary>${icon(mark, "mark")}<span class="stage">${esc(title)}</span><span class="what">${summary}</span>${icon("chevron-right", "chev flip")}</summary><div class="body">${body}</div></details></li>`;
-}
-const code = (s: string) => `<pre class="code" dir="ltr" tabindex="0">${esc(s)}</pre>`;
-const list = (items: readonly string[]) => `<ul class="plain" dir="ltr">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-
 function traceView(d: DemoDocument, r: Reading): string {
-  const flagged = new Map<number, string>();
-  for (const f of r.result.flags) flagged.set(f.line, f.rule);
-  const lines = r.text.replace("\uFEFF", "").split(/\r?\n/);
-  const raw = `
-    <ol class="rawtext" dir="ltr">${lines.map((l, i) => `<li class="${flagged.has(i) ? "flag" : ""}"><i>${i}</i><span dir="auto">${esc(l) || "&nbsp;"}</span></li>`).join("")}</ol>
-    ${ws().isSettled(d.id) ? `<p class="soft">${esc(t("docs.settled"))}</p>` : state.editingText === null
-      ? `<button id="edit-text" class="quiet" data-act="edit-text">${esc(t("act.edit"))}</button>`
-      : `<label for="raw">${esc(t("trace.edit"))}</label><textarea id="raw" dir="auto" rows="9" spellcheck="false">${esc(state.editingText)}</textarea><div class="acts"><button id="again" class="main" data-act="again">${esc(t("trace.again"))}</button><button id="restore" class="quiet" data-act="restore">${esc(t("trace.reset"))}</button></div>`}`;
-  const n = { chars: r.text.length, lines: lines.length };
-  const out = [fold("trace-raw", "ok", t("trace.raw"), esc(t("trace.raw.sum", n)), raw)];
-  r.result.trace.forEach((s, i) => { const x = traceStep(s, `trace-${s.stage}-${i}`); if (x) out.push(x); });
+  const edit = ws().isSettled(d.id) ? `<p class="soft">${esc(t("docs.settled"))}</p>` : state.editingText === null
+    ? `<button id="edit-text" class="quiet" data-act="edit-text">${esc(t("act.edit"))}</button>`
+    : `<label for="raw">${esc(t("trace.edit"))}</label><textarea id="raw" dir="auto" rows="9" spellcheck="false">${esc(state.editingText)}</textarea><div class="acts"><button id="again" class="main" data-act="again">${esc(t("trace.again"))}</button><button id="restore" class="quiet" data-act="restore">${esc(t("trace.reset"))}</button></div>`;
+  const out = traceSteps(reading(d.id, r), edit, `<p>${esc(t("evals.spent"))}: ${ltr(microUsdToText(ws().spent))}</p>`);
   const done = r.lines.filter((l) => l.confirmed).length, locked = r.lines.filter((l) => l.entry);
   out.push(fold("trace-human", r.lines.length && done === r.lines.length ? "ok" : "todo", t("trace.human"), esc(r.lines.length ? t("trace.human.sum", { done, all: r.lines.length }) : t("trace.human.none")), `<p>${esc(t("trace.human.body"))}</p>`));
   out.push(fold("trace-rules", locked.length ? "ok" : "todo", t("trace.rules"), esc(locked.length ? t("trace.rules.sum", { n: locked.length }) : t("trace.rules.wait")),
@@ -190,123 +117,30 @@ function traceView(d: DemoDocument, r: Reading): string {
     <p class="soft">${esc(t("trace.mocknote"))}</p><ol class="steps">${out.join("")}</ol></section>`;
 }
 
-/** The conversion as the engine does it: whole numbers, one rounding at the end. */
-function arithmetic(e: LockedEntry): string {
-  const { fx } = e;
-  if (fx.source === "IDENTITY") return `${e.entryId}\n${e.home.minor} minor units of ${e.home.currency}, no conversion`;
-  const up = exponentOf(fx.quote), down = exponentOf(fx.base) + fx.rateScale;
-  return `${e.entryId}\n${e.amount.minor} x ${fx.rateDigits} x 10^${up} / 10^${down}, half away from zero\n= ${e.home.minor} minor units of ${e.home.currency}`;
-}
-
-function traceStep(s: TraceStep, id: string): string | null {
-  const d = (s.detail ?? {}) as Record<string, any>;
-  const pretty = (x: string) => { try { return JSON.stringify(JSON.parse(x), null, 2); } catch { return x; } };
-  switch (s.stage) {
-    case "injection": return s.status === "ok" ? fold(id, "ok", t("trace.injection"), esc(t("trace.injection.ok")), "")
-      : fold(id, "warn", t("trace.injection"), esc(t("trace.injection.warn", { n: new Set(d.flags.map((f: any) => f.line)).size })), `<ul class="plain">${d.flags.map((f: any) => `<li>${ltr(f.rule)} ${data(f.text)}</li>`).join("")}</ul>`);
-    case "cache": return fold(id, "ok", t("trace.cache"), esc(t(d.key && s.summary.startsWith("Same") ? "trace.cache.hit" : "trace.cache.miss")), code(`key ${d.key}...`));
-    case "quota": return fold(id, "fail", t("trace.quota"), esc(t("trace.quota.fail")), "");
-    case "provider": return s.status === "ok"
-      ? fold(id, "ok", t("trace.provider"), t("trace.provider.sum", { name: ltr("offline-mock"), in: d.inputTokens, out: d.outputTokens }), code(pretty(d.reply)))
-      : fold(id, "fail", t("trace.provider"), esc(t("trace.provider.fail", { name: "offline-mock" })), code(String(d.message ?? "")));
-    case "validation": return s.status === "ok" ? fold(id, "ok", t("trace.validation"), esc(t("trace.validation.ok")), "")
-      : fold(id, "warn", t("trace.validation"), esc(t("trace.validation.fail", { n: d.errors.length })), list(d.errors));
-    case "repair": return fold(id, s.status, t("trace.repair"), esc(t(s.status === "ok" ? "trace.repair.ok" : "trace.repair.fail")), d.errors ? list(d.errors) : "");
-    case "grounding": return s.status === "ok" ? fold(id, "ok", t("trace.grounding"), esc(t("trace.grounding.ok")), "")
-      : fold(id, "warn", t("trace.grounding"), esc(t("trace.grounding.warn", { n: d.blanked.length })), list(d.blanked));
-    case "cost": return fold(id, "ok", t("trace.cost"), t("trace.cost.sum", { micro: ltr(d.microUsd), usd: ltr(microUsdToText(BigInt(d.microUsd))) }), `<p>${esc(t("evals.spent"))}: ${ltr(microUsdToText(ws().spent))}</p>`);
-    default: return null;
-  }
-}
-
 function breakView(): string {
   return `<section class="break"><h2>${esc(t("break.title"))}</h2><p class="soft">${esc(t("break.note"))}</p>
     <div class="acts">${(["unconfirmed", "model", "duplicate", "program"] as const).map((k) => `<button id="b-${k}" class="plainbtn" data-act="break" data-v="${k}">${esc(t(`break.${k}`))}</button>`).join("")}</div>
     ${state.refused ? `<p class="alert" id="refused">${icon("x")}<span>${esc(t(`err.${state.refused}` as MessageKey))} ${ltr(`(${state.refused})`)}</span></p>` : ""}</section>`;
 }
 
-/** A tax year that crosses January is written with both years. */
-const yearName = (y: number) => (ws().pack.taxYearStart.month === 1 ? String(y) : `${y}/${String(y + 1).slice(2)}`);
-/** Share of a whole as a CSS percentage. Only for drawing: no amount is taken from it. */
-const share = (part: bigint, whole: bigint) => (whole <= 0n || part <= 0n ? 0 : Number((part * 10_000n) / whole) / 100);
-
-function stripOf(w: Workspace, s = w.setAside()): string {
-  const parts = [
-    ...s.buckets.map((b, i) => ({ cls: `tax${i}`, label: t(b.labelKey as MessageKey), m: b.amount })),
-    { cls: "yours", label: t("set.yours"), m: s.yours },
-    { cls: "spent", label: t("set.expenses"), m: s.expenses },
-  ];
-  return `<div class="strip" aria-hidden="true">${parts.map((p) => `<span class="${p.cls}" style="flex-basis:${share(p.m.minor, s.receipts.minor)}%"></span>`).join("")}</div>
-    <dl class="stubs">${parts.map((p) => `<div class="${p.cls}"><dt>${esc(p.label)}</dt><dd>${amount(p.m)}</dd></div>`).join("")}</dl>`;
-}
-
-function setAsideView(): string {
-  const w = ws(), s = w.setAside(), pack = w.pack, used = w.ledger.effective.length;
-  return `
-  <div class="head"><h1>${t("set.title", { amount: amount(s.total) })}</h1><p>${t("set.sub", { year: ltr(yearName(w.taxYear)), n: used })}</p></div>
-  <section class="slip" aria-label="${esc(t("set.receipts"))}">
-    <p class="slip-top"><span>${esc(t("set.receipts"))}</span><strong>${amount(s.receipts)}</strong></p>
-    ${stripOf(w, s)}
-  </section>
-  <section class="work"><div><h2>${esc(t("set.how"))}</h2><p class="mode warnmode">${esc(t("set.rates"))}</p></div>
-    ${s.buckets.map((b) => `<div class="bucket"><h3>${esc(t(b.labelKey as MessageKey))} <span>${amount(b.amount)}</span></h3><table><tbody>${b.bands.map((x) => `<tr><td>${x.to ? t("set.band", { from: amount(x.from), to: amount(x.to) }) : t("set.bandtop", { from: amount(x.from) })}</td><td class="n">${amount(x.inBand)}</td><td class="n">${ltr(`${x.basisPoints / 100n}%`)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
-    <p>${t("set.exact", { amount: amount(s.total) })}</p>
-  </section>
-  <section class="sources"><h2>${esc(t("set.sources"))}</h2><p class="soft">${t("set.pack", { id: ltr(pack.id), version: ltr(pack.version) })}</p>
-    <div class="cols"><ul>${pack.citations.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.title)}${icon("external-link")}</a><br>${data(c.publisher)}. ${note(c.supports)} ${t("set.checked", { date: day(c.checkedOn) })}</li>`).join("")}</ul>
-    <div><h3>${icon("triangle-alert")}${esc(t("set.unconfirmed"))}</h3><ul class="dashes">${pack.notConfirmed.map((x) => `<li>${note(x)}</li>`).join("")}</ul></div></div>
-  </section>`;
-}
-
 function ledgerView(): string {
-  const w = ws(), home = w.pack.homeCurrency;
-  const replaced = new Set(w.ledger.history.map((e) => e.correctsEntryId).filter(Boolean));
-  const rows = [...w.ledger.history].sort((a, b) => b.date.localeCompare(a.date) || b.entryId.localeCompare(a.entryId));
+  const w = ws(), model = entryModel(w);
+  const rows = [...w.ledger.history].sort((a, b) => b.date.localeCompare(a.date) || b.entryId.localeCompare(a.entryId)).map(model);
   return `
   <div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
-  <ul class="ledger"><li class="cols-head" aria-hidden="true"><span>${esc(t("ledger.date"))}</span><span>${esc(t("ledger.description"))}</span><span class="n">${esc(t("ledger.amount"))}</span><span class="n">${esc(t("ledger.rate"))}</span><span class="n">${t("ledger.home", { currency: ltr(home) })}</span><span></span></li>
-  ${rows.map((e) => entryView(e, replaced.has(e.entryId))).join("")}</ul>`;
+  ${ledgerList(w.pack.homeCurrency, rows, (e) => correction(e, state.correcting === e.entryId, state.correctError))}`;
 }
-
-function entryView(e: LockedEntry, old: boolean): string {
-  const same = e.fx.source === "IDENTITY", helper = ws().readBy.get(e.entryId), fixing = state.correcting === e.entryId;
-  const out = e.direction === "out";
-  const signed = (m: Money) => (out ? money(-m.minor, m.currency) : m);
-  const row = (k: MessageKey, v: string) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`;
-  return `<li class="entry ${old ? "old" : ""}"><details data-fold="${e.entryId}" ${state.open.has(e.entryId) ? "open" : ""}>
-    <summary><span class="date">${day(e.date)}</span><span class="desc">${data(e.description)}${old ? `<small>${esc(t("ledger.replaced"))}</small>` : e.correctsEntryId ? `<small>${esc(t("ledger.correction"))}</small>` : ""}</span>
-      <span class="n orig">${same ? "" : amount(signed(e.amount))}</span><span class="n rate">${same ? "" : ltr(rateToString(e.fx))}</span><span class="n home">${amount(signed(e.home))}</span>${icon("chevron-right", "chev flip")}</summary>
-    <div class="body"><dl class="trail">
-      ${row("ledger.source", esc(t(same ? "ledger.source.identity" : "ledger.source.sample")))}
-      ${same ? "" : row("ledger.asof", day(e.fx.asOf))}
-      ${row("ledger.captured", ltr(e.fx.capturedAt.replace("T", " ").slice(0, 16) + " UTC"))}
-      ${row("ledger.confirmed", t("ledger.person", { date: day(e.confirmedAt) }))}
-      ${row("ledger.assist", helper ? ltr(helper) : esc(t("ledger.assist.none")))}</dl>
-      ${code(arithmetic(e))}
-      ${old ? "" : fixing ? `<div class="fix"><label for="fix-${e.entryId}">${t("ledger.newamount", { currency: ltr(e.amount.currency) })}</label><input id="fix-${e.entryId}" dir="ltr" inputmode="decimal" autocomplete="off" ${state.correctError ? 'aria-invalid="true"' : ""}>
-        ${state.correctError ? `<small class="bad">${esc(t(`err.${state.correctError}` as MessageKey))}</small>` : ""}
-        <div class="acts"><button id="fs-${e.entryId}" class="main" data-act="save-fix" data-v="${e.entryId}">${esc(t("ledger.save"))}</button><button id="fc-${e.entryId}" class="quiet" data-act="cancel-fix">${esc(t("ledger.cancel"))}</button></div></div>`
-      : `<button id="fx-${e.entryId}" class="plainbtn" data-act="fix" data-v="${e.entryId}">${esc(t("ledger.correct"))}</button>`}</div></details></li>`;
-}
-
-const left = (d: Deadline) => Math.round((Date.parse(d.date) - Date.parse(DEMO_TODAY)) / 86_400_000);
-const days = (n: number) => (n === 0 ? t("cal.today") : t(`cal.days.${plural(locale(), n)}`, { n }));
-const part = (date: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale().tag, { timeZone: "UTC", ...o }).format(new Date(`${date}T00:00:00Z`));
-
-function calendarView(): string {
-  const pack = ws().pack;
-  return `
-  <div class="head"><h1>${esc(t("cal.title"))}</h1><p>${t("cal.sub", { date: day(DEMO_TODAY, "full") })}</p></div>
-  <ol class="dates">${upcomingDeadlines(pack, DEMO_TODAY).map((d) => {
-    const c = pack.citations[d.rule.citation]!, noted = pack.country === "EG";
-    const next = reminderTimes(d, pack).filter((r) => r.at > DEMO_NOW);
-    return `<li><time datetime="${d.date}"><b>${esc(part(d.date, { day: "numeric" }))}</b><span>${esc(part(d.date, { month: "long" }))}<br>${esc(part(d.date, { year: "numeric" }))}</span></time>
-      <div><h2>${esc(t(d.rule.labelKey as MessageKey))}</h2><p class="when">${esc(days(left(d)))}${noted ? ` <span class="mode warnmode">${esc(t("cal.unconfirmed"))}</span>` : ""}</p>
-        <p class="applies">${note(d.rule.appliesWhen)}</p>
-        ${d.movedFrom ? `<p class="soft">${t("cal.moved", { date: day(d.movedFrom) })}</p>` : ""}
-        <p class="soft">${t("cal.year", { year: ltr(yearName(d.taxYear)) })}. ${esc(t("cal.source"))}: <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></p></div>
-      <div class="remind"><p>${esc(t("cal.remind"))}</p><ul>${next.map((r) => `<li>${esc(formatDate(locale(), addDays(d.date, -r.days)))}</li>`).join("")}</ul></div></li>`;
-  }).join("")}</ol><p class="soft">${esc(t("cal.remind.note"))}</p>`;
+const deadlines = () => upcomingDeadlines(ws().pack, DEMO_TODAY);
+const calendar = () => calendarView({ pack: ws().pack, today: DEMO_TODAY, now: DEMO_NOW, deadlines: deadlines() }, t("cal.sub", { date: day(DEMO_TODAY, "full") }));
+const setAside = () => setAsideView({ pack: ws().pack, setAside: ws().setAside(), taxYear: ws().taxYear, used: ws().ledger.effective.length });
+function overview(): string {
+  const w = ws(), waiting = w.waiting(), model = entryModel(w);
+  return overviewView({
+    pack: w.pack, today: DEMO_TODAY, taxYear: w.taxYear, setAside: w.setAside(), waitingCount: waiting.length, deadlines: deadlines().slice(0, 3), income: w.income(),
+    waiting: waiting.map(({ docId, index, line }) => ({ docId, index, fields: line.draft, checked: line.confirmed })),
+    unreadable: [...w.readings.values()].filter((r) => !r.lines.length).length, unread: DOCUMENTS[state.country].filter((d) => !w.readings.has(d.id)).length,
+    conversions: [...w.ledger.effective].filter((e) => e.fx.source !== "IDENTITY").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(model),
+  });
 }
 
 function evalsView(): string {
@@ -333,57 +167,6 @@ function evalsView(): string {
     <section class="set"><p class="score"><b>${ltr(`${gates.filter((g) => g.pass).length}/${gates.length}`)}</b>${esc(t("evals.gates"))}</p><p class="soft">${esc(t("evals.gates.note"))}</p>
       <ul class="gates">${gates.map((g) => `<li>${icon(g.pass ? "check" : "x", g.pass ? "good" : "bad")}<span>${note(g.claim)}</span></li>`).join("")}</ul></section>
     ${set("evals.dev", "evals.dev.note", dev)}</div>`;
-}
-
-/** The freelancer's home screen. Every figure comes from the same ledger the other screens use. */
-function overviewView(): string {
-  const w = ws(), s = w.setAside(), wait = w.waiting(), home = w.pack.homeCurrency;
-  const illegible = [...w.readings.values()].filter((r) => !r.lines.length).length;
-  const unread = DOCUMENTS[state.country].filter((d) => !w.readings.has(d.id)).length;
-  const all = upcomingDeadlines(w.pack, DEMO_TODAY).slice(0, 3);
-  const fx = [...w.ledger.effective].filter((e) => e.fx.source !== "IDENTITY").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-  return `
-  <div class="head"><h1>${esc(wait.length ? t(wait.length === 1 ? "over.wait.one" : "over.wait.other", { n: wait.length }) : t("over.none"))}</h1><p>${t("over.sub", { year: ltr(yearName(w.taxYear)) })}</p></div>
-  <div class="board">
-    <section class="slip aside"><div class="slip-top"><h2>${esc(t("over.aside"))}</h2><a class="aside-link" href="#setaside">${esc(t("over.detail"))}</a></div>
-      <p class="figure">${amount(s.total)}</p><p class="soft">${t("over.of", { amount: amount(s.receipts) })}. ${esc(t("set.rates"))}.</p>
-      ${stripOf(w, s)}</section>
-    <section class="todo-list"><h2>${esc(t("over.waiting"))}</h2>
-      ${wait.length ? `<ul>${wait.slice(0, 4).map(({ docId, index, line: l }) => {
-        const c = l.confirmed, f = l.draft;
-        const m = c ? amount(c.direction === "out" ? money(-c.amount.minor, c.amount.currency) : c.amount) : f.amount && f.currency ? copied(f.amount, f.currency, f.direction === "out") : `<span class="need">${esc(f.amount ? t("blank.currency") : t("over.blank"))}</span>`;
-        return `<li><button id="w-${docId}-${index}" class="${c ? "ink" : "copy"}" data-act="open-doc" data-v="${docId}"><span>${data(f.description)}<small>${f.date && isIsoDate(f.date) ? day(f.date) : esc(t("blank.date"))}${state.lang === "ar" ? "،" : ","} ${esc(f.direction ? t(f.direction === "in" ? "field.in" : "field.out") : t("blank.direction"))}</small></span>${m}${icon("chevron-right", "chev flip")}</button></li>`;
-      }).join("")}</ul>${wait.length > 4 ? `<p class="soft">${esc(t("over.more", { n: wait.length - 4 }))}</p>` : ""}` : `<p class="soft">${esc(t("over.nowait"))}</p>`}
-      ${illegible ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: illegible }))}</p>` : ""}
-      ${unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: unread }))}</a>` : ""}</section>
-    ${incomeView(w)}
-    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${all.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(days(left(d)))}${w.pack.country === "EG" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small><small>${note(d.rule.appliesWhen)}</small></span></li>`).join("")}</ol>
-      <a class="aside-link" href="#calendar">${esc(t("over.dates.all"))}</a></section>
-    <section class="rates"><h2>${esc(t("over.fx"))}</h2><p class="soft">${esc(t("over.fx.sub"))}</p>
-      <ul>${fx.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><span class="n orig">${amount(e.direction === "out" ? money(-e.amount.minor, e.amount.currency) : e.amount)}</span><span class="n rate">${ltr(`x ${rateToString(e.fx)}`)}</span><strong class="n">${amount(e.direction === "out" ? money(-e.home.minor, home) : e.home)}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul>
-      <a class="aside-link" href="#ledger">${esc(t("over.fx.all"))}</a></section>
-  </div>`;
-}
-
-/** One row of months per currency on a shared scale, so rows compare without a colour each. */
-function incomeView(w: Workspace): string {
-  const { months, rows } = w.income(), home = w.pack.homeCurrency;
-  const top = rows.flatMap((r) => r.byMonth).reduce((m, x) => (x.minor > m ? x.minor : m), 0n);
-  const short = (m: Money) => new Intl.NumberFormat(locale().tag, { notation: "compact", maximumFractionDigits: 1 }).format(Number(m.minor) / 10 ** exponentOf(m.currency));
-  const name = (m: string) => esc(part(m, { month: "long", year: "numeric" }));
-  const used = months.map((m, i) => ({ m, i })).filter(({ i }) => rows.some((r) => r.byMonth[i]!.minor > 0n || r.waiting[i]));
-  const marks = rows.some((r) => r.waiting.some(Boolean));
-  return `<section class="income"><h2>${esc(t("over.income"))}</h2><p class="soft">${t("over.income.sub", { currency: ltr(home) })}</p>
-    <div class="rows">${rows.map((r) => {
-      const best = r.byMonth.reduce((b, x, i) => (x.minor > r.byMonth[b]!.minor ? i : b), 0);
-      return `<div class="cur-row"><div class="cur-name"><b>${ltr(r.currency)}</b>${r.original.minor > 0n ? `<span>${amount(r.original)}</span>${r.currency === home ? "" : `<small>${amount(r.home)}</small>`}` : `<small>${esc(t("over.nothing"))}</small>`}</div>
-      <div class="months" aria-hidden="true">${r.byMonth.map((m, i) => `<div class="${m.minor > 0n || r.waiting[i] ? "on" : ""}">${r.waiting[i] ? `<i class="dot"></i>` : ""}${m.minor > 0n ? `${i === best ? `<em>${data(short(m))}</em>` : ""}<i class="col" style="height:${Math.max(2, share(m.minor, top) * 0.72)}%"></i>` : ""}${m.minor > 0n || r.waiting[i] ? `<span class="tip">${name(months[i]!)}<br>${m.minor > 0n ? amount(m) : esc(t("over.dot"))}</span>` : ""}</div>`).join("")}</div></div>`;
-    }).join("")}
-    <div class="cur-row axis" aria-hidden="true"><div></div><div class="months">${months.map((m, i) => `<div>${i % 3 === 0 ? `<span>${esc(part(m, { month: "short" }))}</span>` : ""}</div>`).join("")}</div></div></div>
-    ${marks ? `<p class="key"><i class="dot"></i>${esc(t("over.dot"))}</p>` : ""}
-    <details class="figures" data-fold="income" ${state.open.has("income") ? "open" : ""}><summary>${icon("chevron-right", "chev flip")}${esc(t("over.figures"))}</summary>
-      <div class="pan" tabindex="0"><table><thead><tr><th>${esc(t("over.month"))}</th>${rows.map((r) => `<th class="n">${ltr(r.currency === home ? home : `${r.currency} > ${home}`)}</th>`).join("")}${marks ? `<th class="n">${esc(t("over.marks"))}</th>` : ""}</tr></thead><tbody>${used.map(({ m, i }) => `<tr><td>${name(m)}</td>${rows.map((r) => `<td class="n">${r.byMonth[i]!.minor > 0n ? ltr(formatAmount(r.byMonth[i]!)) : ""}</td>`).join("")}${marks ? `<td class="n">${rows.reduce((n, r) => n + r.waiting[i]!, 0) || ""}</td>` : ""}</tr>`).join("")}</tbody></table></div></details>
-  </section>`;
 }
 
 /** The website. Its middle is not a picture of the product: it is the product, on one line. */
@@ -443,9 +226,9 @@ function render(): void {
   const active = document.activeElement?.id;
   document.documentElement.lang = state.lang;
   document.documentElement.dir = locale().dir;
-  const views: Record<View, () => string> = { overview: overviewView, documents: documentsView, setaside: setAsideView, ledger: ledgerView, calendar: calendarView, evals: evalsView };
+  const screens: Record<View, () => string> = { overview, documents: documentsView, setaside: setAside, ledger: ledgerView, calendar, evals: evalsView };
   app.className = state.view === "home" ? "site" : "app";
-  app.innerHTML = state.view === "home" ? siteView() : shell(views[state.view]());
+  app.innerHTML = state.view === "home" ? siteView() : shell(screens[state.view]());
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
   window.claude?.hot?.snapshot?.(() => ({ country: state.country, lang: state.lang }));
 }
@@ -558,8 +341,7 @@ app.addEventListener("input", (event) => {
   const field = el.dataset.field as "date" | undefined;
   if (!field) return;
   const line = currentReading().lines[Number(el.dataset.v)]!;
-  // Eastern digits typed on an Arabic keyboard mean the same number.
-  const value = field === ("description" as string) ? el.value : el.value.trim().replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace("٫", ".");
+  const value = field === ("description" as string) ? el.value : toLatinDigits(el.value);
   line.draft = { ...line.draft, [field]: value === "" && field !== ("description" as string) ? null : value };
   el.closest(".f")!.classList.toggle("mine", line.draft[field] !== line.proposed[field] && value !== "");
   if (field !== "date" || isIsoDate(value)) el.closest(".f")!.classList.toggle("need", value === "" && field !== ("description" as string));

@@ -2,7 +2,7 @@
 
 - **See it:** the [canvas](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca), or the page itself with `npm run demo:build && npm run demo`. The canvas is a copy. The page is the truth.
 - **Idea and reasons:** [design notes](../design/README.md).
-- **Tokens:** the first block of `apps/demo/src/styles.css`. Each colour has a light and a dark value. Use the name, not the value.
+- **Tokens:** the first block of `packages/ui/src/styles.css`. Each colour has a light and a dark value. Use the name, not the value.
 
 ## Before you change something
 
