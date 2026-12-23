@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { PoolClient } from "@ledger/db";
-import { CLIENT_HEADER, type Context, fromBrowser } from "./context.ts";
-import { type AccountGate, FREE_TRIES, emailKey, newCode } from "./accounts.ts";
+import { CLIENT_HEADER, type Context, checkPerson, fromBrowser } from "./context.ts";
+import { type AccountGate, newCode } from "./accounts.ts";
 import { Refused, body, id, missing, params, sha256, text } from "./http.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
@@ -37,17 +37,17 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     const row = secret && (await asStaff(null, (db) => db.query(
       `SELECT s.staff_id AS id, s.email, s.name, s.role, s.must_change AS "mustChange" FROM staff_sessions x JOIN staff s USING (staff_id) WHERE x.token_sha256 = $1 AND x.expires_at > now() AND s.disabled_at IS NULL`, [token]))).rows[0];
     if (!row) throw new Refused(401, "SIGN_IN", "Sign in first");
+    checkPerson(request, row.id);
     if (row.mustChange && !early) throw new Refused(403, "NEW_PASSWORD", "Choose your own password first");
     return { ...row, token };
   }
 
   app.post<{ Body: { email: string; password: string } }>("/admin/v1/sessions", { schema: body({ email: gate.credentials.email, password: text(200) }, ["email", "password"]) }, async (request, reply) => {
     if (!fromBrowser(request)) throw new Refused(403, "CROSS_SITE", `Send ${CLIENT_HEADER}`);
-    const { email, password } = request.body, subjects = [`staff:${request.ip}`, `staff:${emailKey(email).toString("hex")}`];
-    for (const s of subjects) await gate.limit(s, FREE_TRIES.pair);
+    const { email, password } = request.body, done = await gate.limitSignIn(email, request, "staff:");
     const row = (await asStaff(null, (db) => db.query("SELECT staff_id, password_hash FROM staff WHERE lower(email) = lower($1) AND disabled_at IS NULL", [email.trim()]))).rows[0];
     if (!(await checkPassword(row?.password_hash ?? null, password)) || !row) throw new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
-    await gate.forget(...subjects);
+    await done();
     const secret = randomBytes(32).toString("base64url");
     await asStaff(null, async (db) => {
       await db.query("DELETE FROM staff_sessions WHERE expires_at < now()");
@@ -64,12 +64,11 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
   });
   app.get("/admin/v1/me", async (request) => { const { token: _, ...me } = await staff(request, true); return me; });
   app.post<{ Body: { current: string; password: string } }>("/admin/v1/me/password", { schema: body({ current: text(200), password: gate.newPassword }, ["current", "password"]) }, async (request, reply) => {
-    const s = await staff(request, true), subject = `staff:${emailKey(s.email).toString("hex")}`;
-    await gate.limit(subject, FREE_TRIES.pair);
+    const s = await staff(request, true), done = await gate.limitSignIn(s.email, request, "staff:");
     const { password_hash } = (await asStaff(s.id, (db) => db.query("SELECT password_hash FROM staff WHERE staff_id = $1", [s.id]))).rows[0];
     if (!(await checkPassword(password_hash, request.body.current))) throw new Refused(401, "WRONG_SIGN_IN", "The current password is wrong");
     if (request.body.current === request.body.password) throw new Refused(422, "SAME_PASSWORD", "Choose another password than the one you were given");
-    await gate.forget(subject);
+    await done();
     const hash = await hashPassword(request.body.password);
     await asStaff(s.id, async (db) => {
       await db.query("SELECT app.staff_password($1)", [hash]);
