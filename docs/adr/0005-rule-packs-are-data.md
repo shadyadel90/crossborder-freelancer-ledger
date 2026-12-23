@@ -8,7 +8,7 @@ Three countries differ in tax year, parts, bands and dates. Rates change every y
 
 ## Decision
 
-A rule pack is a versioned data file: bands, dates, sources and a list of what is not confirmed. A pack without the disclaimer or a source does not load. The rates in the demo are illustrations and marked so on screen. Dates come from pages of the tax authorities.
+A rule pack is a versioned data file: bands, dates, sources and a list of what is not confirmed. A pack without the disclaimer, or with a date that has no source, does not load. The rates in the demo are illustrations and marked so on screen. Dates come from pages of the tax authorities.
 
 ## Turned down
 

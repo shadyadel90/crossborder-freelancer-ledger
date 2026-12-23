@@ -17,6 +17,7 @@ In order. Each story is done when its conditions hold and a test or a recorded c
 |---|---|---|
 | A rule pack an accountant has checked | A licensed accountant in one country has signed off bands, dates and wording. The pack says who and when, and drops the illustration mark. The disclaimer stays | L |
 | A rate source | A person chooses the source for each entry from those the tax authority accepts. The entry stores the source and its date. With no source the entry waits | M |
+| A reason for a changed rate | A correction with another rate for the same currency and day is refused without a reason. The reason is stored and shown. Tested in the database | S |
 | Accounts | Sign-up, password reset and a limit on sign-in attempts. Tests cover guessing and reuse of a reset link | M |
 | Regions kept apart | A workspace's rows and files sit in a database and a bucket in its own region. A test proves that the other region cannot read them | L |
 | Edit a rule pack in the app | A proposal only. Needs a decision on who may change a rule and how an old year keeps the old pack | L |

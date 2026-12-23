@@ -8,7 +8,7 @@ A home amount depends on the rate of a day. If rates are looked up again later, 
 
 ## Decision
 
-A rate is copied into every entry with its digits, source, date and time of storage. Locked entries cannot be updated or deleted. A correction is a new entry that points at the old one and keeps its rate. Each entry can be corrected once, so a chain has one newest version.
+A rate is copied into every entry with its digits, source, date and time of storage. Locked entries cannot be updated or deleted. A correction is a new entry that points at the old one. In the demo it keeps the first rate. The server takes the rate it is given, because a correction may change the currency or the day, and does not yet ask why the rate differs. Each entry can be corrected once, so a chain has one newest version.
 
 ## Turned down
 

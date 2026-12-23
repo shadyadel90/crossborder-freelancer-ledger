@@ -8,7 +8,7 @@ A ledger holds other people's income. A forgotten `WHERE` clause or a guessed id
 
 ## Decision
 
-Every row carries tenant, region and country. Forced row security compares them with settings that last for one transaction. The app signs in with two roles that own nothing and cannot bypass the policies. Foreign keys include all three columns.
+Every row of a workspace carries tenant, region and country. Forced row security compares them with settings that last for one transaction. The app signs in with two roles that own nothing and cannot bypass the policies. Foreign keys include all three columns.
 
 ## Turned down
 

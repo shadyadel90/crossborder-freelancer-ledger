@@ -8,7 +8,7 @@ Statements are messy, and a language model reads them well but not always. A pag
 
 ## Decision
 
-A model may copy text into a proposal and nothing else. Confirming, storing a rate, locking and every sum are closed to it in four places: the schema of its reply, the domain code, the server and the database role.
+A model may copy text into a proposal and nothing else. Confirming and locking are closed to it in four places: the schema of its reply, the domain code, the server and the database. Storing a rate is closed by the server and the database role. Sums are plain code that a model is never asked to do.
 
 ## Turned down
 

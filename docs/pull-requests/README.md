@@ -8,3 +8,4 @@ Work before 23 December 2026, 12:50 UTC was committed straight to `main`. Those 
 |---|---|---|
 | [0001 Website and overview](0001-website-and-overview.md) | `feature/website-and-dashboard` | 23 December 2026 |
 | [0002 Design canvas](0002-design-canvas.md) | `feature/design-canvas` | 23 December 2026 |
+| [0003 Working practice](0003-working-practice.md) | `docs/working-practice` | 23 December 2026 |

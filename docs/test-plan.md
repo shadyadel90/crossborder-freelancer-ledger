@@ -5,12 +5,13 @@
 | Level | What it proves | Command | Needs |
 |---|---|---|---|
 | Types | The packages agree with each other | `npx tsc` | Node |
-| Unit | Rules, arithmetic, gateway, wording, demo state, and that this page and the docs are not out of date | `npm test` | Node |
+| Unit | Rules, arithmetic, gateway, wording, demo state, that the tests named here exist, and that links between documents work | `npm test` | Node |
 | Database and server | Isolation, person-only locking and the routes, on a real PostgreSQL through unprivileged roles | `npm run db:local && npm run test:db` | PostgreSQL 16 |
 | Evals | How well documents are read, and eleven rules that must hold whatever a model answers | `npm run evals` | Tesseract |
-| Page walk | The website, the overview and every screen work in a browser in three countries | `npm run demo:build && npm run demo:walk` | Poppler, ImageMagick |
+| Page walk | The website, the overview and every screen work in a browser in three countries | `npm run demo:build && npm run demo:walk` | Linux, Poppler, ImageMagick, Tesseract |
+| Page audit | Contrast at least 4.5 to 1, text at least 13, controls at least 44 high, every field labelled, on every screen in light and dark | `npm run demo:audit` | The built page, Linux |
 
-`npm run check` runs the first four. Run the page walk after any change to `apps/demo`.
+`npm run check` runs the first four, once `npm run db:local` has started the database. It rewrites the eval report. Run the last two after any change to `apps/demo`. They use a Chromium build that exists for Linux only.
 
 **Passing** means every test and every safety rule. The reading score has no pass mark yet: it is a measurement. A lower blind score needs an explanation in the pull request.
 
@@ -29,7 +30,7 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | Parts equal the total | "allocated parts always add up, 5,000 random splits", "buckets equal the total, and total plus yours equals profit, 6,000 random years" |
 | The set-aside follows the pack's bands | "UK demo pack, worked by hand", "Egypt demo pack, worked by hand", "US demo pack, worked by hand", "more profit never lowers the set-aside" |
 | A loss sets nothing aside | "a loss sets aside nothing" |
-| A rate stays with its entry | "a rate keeps the digits it was given", "a correction keeps the first rate and changes the total" |
+| A rate stays with its entry | "a rate keeps the digits it was given", "locked entries and their evidence are never changed, even by the owner", and in the demo "a correction keeps the first rate and changes the total" |
 | Only a person confirms and locks | "a model cannot confirm and cannot lock", "the model role cannot confirm, lock, store a rate or read people", "confirming and locking need a person, and the row must name that person", "locking straight from an extraction is not possible" |
 | Nothing counts before it is confirmed | "nothing locks before confirmation", "read, confirm, preview, lock: the preview is what happens", "a waiting line leaves a mark and no amount, and locking it moves the income" |
 | Locked entries never change, and a correction counts once | "locked entries and their evidence are never changed, even by the owner", "a correction is a new entry, once per entry, and only the newest counts", "a correction replaces the old amount in the income" |
@@ -41,6 +42,7 @@ The names are checked by a test, so a renamed test breaks the build until this t
 
 ## Known gaps
 
+- The server does not check that a correction keeps the first rate, or ask why it differs.
 - No live model has been called.
 - The iPhone code has not been compiled, so its tests have never run.
 - No screen reader has been tried. Contrast, text size and target size were measured on the built screens.

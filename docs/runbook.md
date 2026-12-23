@@ -12,7 +12,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Server | `npm run api`. Makes a throwaway database and prints three synthetic accounts. Listens on 127.0.0.1:8787, or `PORT` |
 | Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
 | Stop the server | Ctrl-C. It drops its database |
-| Stop the database | `pg_ctl -D .pgdata stop`. As root the folder is `/tmp/ledger-pgdata` |
+| Stop the database | `/usr/lib/postgresql/16/bin/pg_ctl -D .pgdata stop`, with the path of your PostgreSQL. As root: `su postgres -s /bin/sh -c '/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/ledger-pgdata stop'` |
 
 ## When something fails
 
@@ -22,8 +22,8 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | `Unknown file extension ".ts"` | Node is older than 22.18 | Update Node |
 | A provider does not start and asks for a price | Calls without a price cannot be metered | Set `..._PRICE_MICRO_USD` from the provider's price page |
 | Every extraction comes back empty | All providers failed, or the circuit is open | Read the trace in the reply. The circuit tries again by itself |
-| `QUOTA` in the trace | The workspace reached its limit for the day | Wait for the next day, or raise the limit in the server options on purpose |
-| `NOT_CONFIRMED` or `HUMAN_REQUIRED` | A caller tried to lock without a person's confirmation | Working as intended. Look at the caller |
+| A failed `quota` step in the trace, "the daily limit is reached" | The workspace used its calls or its budget for the day | Wait for the next day (UTC), or pass higher `limits` to `buildServer` in `apps/api/src/main.ts` on purpose |
+| 404 "No such confirmation" from the server, or `NOT_CONFIRMED` and `HUMAN_REQUIRED` from the engine or the database | Something tried to lock without a person's confirmation | Working as intended. Look at the caller |
 | `DUPLICATE` on an upload | The same bytes are already in this workspace | Working as intended |
 | Sign-in answers that it is busy | The password hashing queue is full | Expected under a flood. If it stays, look for an attack before raising the limit |
 | `demo:build` stops at an image | Poppler, ImageMagick or Tesseract is missing | Install them, with English and Arabic data for Tesseract |

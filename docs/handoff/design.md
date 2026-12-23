@@ -8,11 +8,11 @@
 
 | Rule | Because |
 |---|---|
-| Blue only for unchecked copies, links and the one main button | It is the signal for "nobody has checked this" |
+| A blue value in a field, a slip or a list means nobody has checked it | It is the signal of the whole design. Blue also marks links, the main button, the first tax part and a few labels, so add no more |
 | A state never by colour alone | Every state has a word or an icon as well |
 | The disclaimer stays on every screen, word for word | It is a condition of the project |
 | Labels such as "sample", "illustrative" and "offline mock" stay beside the figure | Without them the figure is a false claim |
-| Text at least 4.5 to 1, controls at least 44 high, text at least 13 | Measured on every screen. Keep it so |
+| Text at least 4.5 to 1, controls at least 44 high, text at least 13 | `npm run demo:audit` measures it on every screen |
 | Check Arabic with every change | Words are often longer, lines are taller, arrows turn, amounts do not |
 
 ## Screens

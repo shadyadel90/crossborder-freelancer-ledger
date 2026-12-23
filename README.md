@@ -14,6 +14,8 @@ You need Node 22.18 or later. The database tests need PostgreSQL 16 on the machi
 npm ci
 npm test              # engine, gateway, uploads, reminders, wording, demo state
 npm run demo:build && npm run demo    # http://127.0.0.1:4173
+npm run demo:walk     # every screen in three countries, Linux only
+npm run demo:audit    # contrast, sizes and labels, Linux only
 npm run evals         # writes evals/reports/
 
 npm run db:local      # a throwaway PostgreSQL on port 54329

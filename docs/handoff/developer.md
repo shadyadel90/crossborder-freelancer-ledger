@@ -10,18 +10,18 @@
 ## Three rules not to break
 
 - **No path from a model to the ledger.** If a change needs a model to confirm, lock, store a rate or add numbers, the change is wrong.
-- **No float for money.** `Number(...)` on an amount is allowed only to draw a bar.
+- **No float for money.** `Number(...)` on an amount is allowed only to draw a bar or its short label.
 - **Say what is not real.** A stub, a sample rate or a mock result carries its label wherever it is shown.
 
 ## Where to change what
 
 | To | Change | And also |
 |---|---|---|
-| Add a country | A pack in `packages/domain/src/packs`, `PACKS`, `REGION_OF`, a row in the `countries` table | Hand-worked tests, notes in Arabic, sample data in `apps/demo/src/data.ts` |
-| Add a currency | `EXPONENT` in `money.ts` | Sample rates for each home currency, or a test fails |
-| Add a language | A message file and a line in `localeFor` | The tests list every missing message |
+| Add a country | A pack in `packages/domain/src/packs`, `PACKS`, `CountryCode`, `REGION_OF`, a row in the `countries` table, the token pattern and sign-in list in `apps/api/src/server.ts`, the lists in `apps/api/src/main.ts` and `apps/demo/src/main.ts` | Hand-worked tests, notes in Arabic, sample data in `apps/demo/src/data.ts` |
+| Add a currency | `EXPONENT` in `money.ts` and a row in the `currencies` table, in a new migration | Sample rates for each home currency, or a test fails |
+| Add a language | A message file, `Lang` and a line in `localeFor` | The type checker lists every missing message. Extend the wording tests to the new language |
 | Add a provider | A class with one `complete` method in `packages/ai/src/live.ts` | A fake-HTTP test for its failures and its token counts |
-| Change a screen | `apps/demo/src/main.ts` and `styles.css` | Both languages, phone and desktop, then the page walk and new [frames](../design/README.md) |
+| Change a screen | `apps/demo/src/main.ts` and `styles.css` | Both languages, phone and desktop, then the page walk, the audit and new [frames](../design/README.md) |
 | Change a table | A new migration. Never edit an old one | An isolation test for any table with a tenant |
 
 ## Things that look odd and are on purpose
@@ -33,4 +33,4 @@
 
 ## State on 23 December 2026
 
-Works and is tested: everything in the README's first table. Written and never run: the iPhone package. Never called: a real model. The next work is in the [backlog](../sprints/backlog.md). There is no hosted repository yet, so [merge records are files](../pull-requests/README.md).
+Works and is tested: the rows marked built and tested in the README. Written and never run: the iPhone package. Never called: a real model. The next work is in the [backlog](../sprints/backlog.md). There is no hosted repository yet, so [merge records are files](../pull-requests/README.md).
