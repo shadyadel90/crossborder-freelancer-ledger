@@ -15,6 +15,7 @@
     "test:db": "node --test --test-concurrency=1 \"packages/db/test/*.test.ts\" \"apps/api/test/*.test.ts\"",
     "db:local": "sh packages/db/local-postgres.sh",
     "admin:add": "node apps/api/src/add-admin.ts",
+    "seed:demo": "npm run -s db:local && node apps/api/src/seed-demo.ts",
     "clean": "node apps/api/src/clean.ts",
     "bench": "node apps/api/bench/queries.ts",
     "audit:verify": "node packages/db/verify-audit.ts",

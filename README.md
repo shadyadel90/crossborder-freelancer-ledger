@@ -25,6 +25,18 @@ npm run test:db       # row security and API tests
 npm run api           # local server on a database that stays
 ```
 
+### Sample data
+
+`npm run seed:demo` fills the local database with three invented freelancers, an accountant for each and a team of two. It prints their addresses and the one password they share. Then `npm start` and sign in.
+
+| Country | Freelancer | Accountant | What is there |
+|---|---|---|---|
+| Egypt | Nour, in Arabic | Hala | Dollars and euros turned into Egyptian pounds. An Arabic statement, a receipt whose date could not be read, a page with dates that can be read two ways |
+| UK | Robin | Morgan | Pounds, dollars and euros. A receipt too blurred to read, a statement with an order hidden in it |
+| US | Casey | Avery | Euros, pounds, yen and Kuwaiti dinars beside dollars. A page with no currency, a receipt with an order hidden in it |
+
+About 40 entries are locked, and 13 lines wait for a person. One amount was corrected, and each accountant has checked two entries and asked about one. The data goes in through the same routes that people use, so the history and the rules are real.
+
 No key is needed. To use real models, copy `.env.example` to `.env`, fill it in, and start commands with `node --env-file=.env`.
 
 ## What was measured
