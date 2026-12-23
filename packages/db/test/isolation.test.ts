@@ -1,0 +1,222 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { after, before, test } from "node:test";
+import { type FxSnapshot, convert, money, parseRate, type Currency, CURRENCIES } from "@ledger/domain";
+import { type DbActor, type Scope, createTestDatabase, createWorkspace, withScope } from "../src/index.ts";
+
+import { random } from "../../domain/test/random.ts";
+
+let db: Awaited<ReturnType<typeof createTestDatabase>>;
+const T1 = randomUUID(), T2 = randomUUID();
+const eg: Scope = { tenantId: T1, regionId: "me-central", countryCode: "EG" };
+const gb: Scope = { tenantId: T1, regionId: "eu-central", countryCode: "GB" };
+const other: Scope = { tenantId: T2, regionId: "me-central", countryCode: "EG" };
+const scopes = [eg, gb, other];
+const system: DbActor = { kind: "system" };
+const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
+const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
+const TABLES = ["workspaces", "users", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage"];
+const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
+const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
+  const x = e as { code: string; message: string };
+  return x.code === code && (!text || text.test(x.message));
+};
+
+async function seed(s: Scope) {
+  const home = s.countryCode === "EG" ? "EGP" : "GBP";
+  const user = await withScope(db.app, s, system, async (c) => (await c.query(
+    "INSERT INTO users (tenant_id, region_id, country_code, email, display_name, phone_e164, role) VALUES ($1,$2,$3,'sample@example.test','Sample Person','+201000000000','owner') RETURNING user_id", cols(s))).rows[0].user_id as string);
+  const asUser: DbActor = { kind: "human", userId: user };
+  const doc = await withScope(db.app, s, asUser, async (c) => {
+    await c.query("INSERT INTO sessions VALUES ($1,$2,$3, sha256(convert_to($4,'UTF8')), $5, now() + interval '1 hour')", [...cols(s), randomUUID(), user]);
+    return (await c.query("INSERT INTO documents (tenant_id, region_id, country_code, sha256, media_type, byte_size, storage_key, uploaded_by, delete_after) VALUES ($1,$2,$3,sha256('same bytes'),'text/csv',10,'k',$4,'2033-01-01') RETURNING document_id", [...cols(s), user])).rows[0].document_id as string;
+  });
+  const extraction = await withScope(db.extractor, s, { kind: "ai" }, async (c) => {
+    await c.query("INSERT INTO ai_usage VALUES ($1,$2,$3,'2026-12-23',1,0,10)", cols(s));
+    return (await c.query("INSERT INTO extractions (tenant_id, region_id, country_code, document_id, provider, mode, status, proposal, attempts, cost_micro_usd, cost_simulated) VALUES ($1,$2,$3,$4,'mock','mock','proposed','{}',1,10,true) RETURNING extraction_id", [...cols(s), doc])).rows[0].extraction_id as string;
+  });
+  const { confirmation, fx, entry } = await withScope(db.app, s, asUser, async (c) => {
+    const confirmation = await confirm(c, s, user, extraction, 0, 100_000n);
+    const fx = (await c.query("INSERT INTO fx_snapshots (tenant_id, region_id, country_code, base, quote, rate_digits, rate_scale, source, is_sample, as_of) VALUES ($1,$2,$3,'USD',$4,5005,2,'SAMPLE',true,now()) RETURNING fx_id", [...cols(s), home])).rows[0].fx_id as string;
+    const entry = await lock(c, s, user, confirmation, fx, 5_005_000n, home);
+    return { confirmation, fx, entry };
+  });
+  return { user, doc, extraction, confirmation, fx, entry, home };
+}
+type Q = { query: (sql: string, v?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
+const confirm = async (c: Q, s: Scope, user: string, extraction: string | null, line: number, minor: bigint, currency = "USD") =>
+  (await c.query("INSERT INTO confirmations (tenant_id, region_id, country_code, extraction_id, line_index, confirmed_by, entry_date, description, direction, amount_minor, currency) VALUES ($1,$2,$3,$4,$5,$6,'2026-11-03','x','in',$7,$8) RETURNING confirmation_id",
+    [...cols(s), extraction, line, user, minor, currency])).rows[0].confirmation_id as string;
+const lock = async (c: Q, s: Scope, user: string, confirmation: string, fx: string, home: bigint, currency: string, corrects: string | null = null) =>
+  (await c.query("INSERT INTO ledger_entries (tenant_id, region_id, country_code, confirmation_id, fx_id, home_minor, home_currency, locked_by, corrects_entry_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING entry_id",
+    [...cols(s), confirmation, fx, home, currency, user, corrects])).rows[0].entry_id as string;
+
+before(async () => {
+  db = await createTestDatabase("iso");
+  for (const s of scopes) await createWorkspace(db.owner, s);
+  for (const s of scopes) seeded.set(s, await seed(s));
+});
+after(() => db.close());
+
+test("the app roles are ordinary: no superuser, no bypass, own nothing", async () => {
+  const roles = await db.owner.query("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname IN ('ledger_app','ledger_extractor')");
+  assert.equal(roles.rowCount, 2);
+  assert.ok(roles.rows.every((r) => !r.rolsuper && !r.rolbypassrls));
+  const owned = await db.owner.query("SELECT count(*)::int n FROM pg_tables WHERE tableowner IN ('ledger_app','ledger_extractor')");
+  assert.equal(owned.rows[0].n, 0);
+});
+test("every table with a tenant column has forced row security", async () => {
+  const r = await db.owner.query(`SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid
+    WHERE a.attname = 'tenant_id' AND c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace`);
+  assert.equal(r.rowCount, TABLES.length + 1);
+  for (const t of r.rows) assert.ok(t.relrowsecurity && t.relforcerowsecurity, t.relname);
+});
+for (const table of TABLES) {
+  test(`${table}: each scope reads its own rows and no others`, async () => {
+    for (const s of scopes) {
+      const rows = await withScope(db.app, s, human(s), async (c) => (await c.query(`SELECT tenant_id, region_id, country_code FROM ${table}`)).rows);
+      assert.ok(rows.length > 0, "own rows are visible");
+      for (const r of rows) assert.deepEqual([r.tenant_id, r.region_id, r.country_code], cols(s));
+    }
+  });
+}
+test("with no scope set, every table reads as empty", async () => {
+  for (const t of [...TABLES, "tenants", "effective_entries"]) assert.equal((await db.app.query(`SELECT 1 FROM ${t}`)).rowCount, 0, t);
+});
+test("a half-set scope reads as empty", async () => {
+  for (const drop of ["tenantId", "regionId", "countryCode"] as const) {
+    if (drop === "tenantId") continue; // covered by the no-scope case: an empty tenant is NULL
+    const n = await withScope(db.app, { ...eg, [drop]: "" }, human(eg), async (c) => (await c.query("SELECT 1 FROM ledger_entries")).rowCount);
+    assert.equal(n, 0, drop);
+  }
+});
+test("same tenant, wrong region or country: nothing", async () => {
+  for (const s of [{ ...eg, regionId: "eu-central" }, { ...eg, countryCode: "GB" }, { ...eg, regionId: "us-east", countryCode: "US" }]) {
+    assert.equal(await withScope(db.app, s, human(eg), async (c) => (await c.query("SELECT 1 FROM documents")).rowCount), 0);
+  }
+});
+test("guessing another tenant's ids finds nothing", async () => {
+  const theirs = seeded.get(other)!;
+  await withScope(db.app, eg, human(eg), async (c) => {
+    assert.equal((await c.query("SELECT 1 FROM ledger_entries WHERE entry_id = $1", [theirs.entry])).rowCount, 0);
+    assert.equal((await c.query("SELECT 1 FROM documents WHERE document_id = $1", [theirs.doc])).rowCount, 0);
+    assert.equal((await c.query("UPDATE documents SET state = 'deleted' WHERE document_id = $1", [theirs.doc])).rowCount, 0);
+    assert.equal((await c.query("DELETE FROM sessions WHERE user_id = $1", [theirs.user])).rowCount, 0);
+  });
+});
+test("writing a row into another scope is refused", async () => {
+  for (const target of [gb, other]) {
+    await assert.rejects(withScope(db.app, eg, system, (c) => c.query(
+      "INSERT INTO users (tenant_id, region_id, country_code, role) VALUES ($1,$2,$3,'owner')", cols(target))), pgCode("42501", /row-level security/));
+  }
+});
+test("an entry cannot point at another tenant's confirmation or rate", async () => {
+  const mine = seeded.get(eg)!, theirs = seeded.get(other)!;
+  await assert.rejects(withScope(db.app, eg, human(eg), (c) => lock(c, eg, mine.user, theirs.confirmation, mine.fx, 1n, "EGP")), /NOT_CONFIRMED/);
+  await assert.rejects(withScope(db.app, eg, human(eg), (c) => lock(c, eg, mine.user, mine.confirmation, theirs.fx, 1n, "EGP")), /NOT_CONFIRMED/);
+});
+test("the same bytes are a duplicate inside one scope, and not across scopes", async () => {
+  const me = seeded.get(eg)!;
+  const insert = (s: Scope, u: string) => withScope(db.app, s, human(s), (c) => c.query(
+    "INSERT INTO documents (tenant_id, region_id, country_code, sha256, media_type, byte_size, storage_key, uploaded_by, delete_after) VALUES ($1,$2,$3,sha256('same bytes'),'text/csv',10,'k2',$4,'2033-01-01')", [...cols(s), u]));
+  await assert.rejects(insert(eg, me.user), pgCode("23505"));
+});
+test("scope does not leak to the next user of a pooled connection", async () => {
+  for (let i = 0; i < 20; i++) {
+    await withScope(db.app, scopes[i % 3]!, human(scopes[i % 3]!), (c) => c.query("SELECT 1"));
+    assert.equal((await db.app.query("SELECT 1 FROM ledger_entries")).rowCount, 0);
+  }
+});
+test("concurrent work in three scopes stays separate", async () => {
+  await Promise.all(Array.from({ length: 60 }, (_, i) => {
+    const s = scopes[i % 3]!;
+    return withScope(db.app, s, human(s), async (c) => {
+      const r = await c.query("SELECT DISTINCT tenant_id, country_code FROM ledger_entries");
+      assert.deepEqual(r.rows, [{ tenant_id: s.tenantId, country_code: s.countryCode }]);
+    });
+  }));
+});
+test("a workspace cannot sit in a region its country is not assigned to", async () => {
+  await assert.rejects(db.owner.query("INSERT INTO workspaces VALUES ($1,'us-east','EG','africa.eg.x')", [T1]), pgCode("23503"));
+});
+
+test("the model role cannot confirm, lock, store a rate or read people", async () => {
+  const me = seeded.get(eg)!;
+  const attempts = [
+    (c: Q) => confirm(c, eg, me.user, me.extraction, 5, 1n),
+    (c: Q) => lock(c, eg, me.user, me.confirmation, me.fx, 1n, "EGP"),
+    (c: Q) => c.query("INSERT INTO fx_snapshots DEFAULT VALUES"),
+    (c: Q) => c.query("SELECT * FROM users"),
+    (c: Q) => c.query("SELECT * FROM ledger_entries"),
+    (c: Q) => c.query("UPDATE documents SET state = 'accepted'"),
+  ];
+  // Even claiming to be a person does not help: the role has no privilege.
+  for (const a of attempts) for (const actor of [{ kind: "ai" }, human(eg)] as DbActor[]) {
+    await assert.rejects(withScope(db.extractor, eg, actor, a as never), pgCode("42501", /permission denied/));
+  }
+});
+test("the app role cannot write model output", async () => {
+  await assert.rejects(withScope(db.app, eg, human(eg), (c) => c.query("INSERT INTO extractions (provider) VALUES ('x')")), pgCode("42501"));
+});
+test("confirming and locking need a person, and the row must name that person", async () => {
+  const me = seeded.get(eg)!;
+  for (const actor of [{ kind: "ai" }, system] as DbActor[]) {
+    await assert.rejects(withScope(db.app, eg, actor, (c) => confirm(c, eg, me.user, null, 0, 1n)), /HUMAN_REQUIRED/);
+    await assert.rejects(withScope(db.app, eg, actor, (c) => lock(c, eg, me.user, me.confirmation, me.fx, 1n, "EGP")), /HUMAN_REQUIRED/);
+  }
+  await assert.rejects(withScope(db.app, eg, { kind: "human", userId: randomUUID() }, (c) => confirm(c, eg, me.user, null, 0, 1n)), /names someone else/);
+});
+test("an entry without a confirmation is refused", async () => {
+  const me = seeded.get(eg)!;
+  await assert.rejects(withScope(db.app, eg, human(eg), (c) => lock(c, eg, me.user, randomUUID(), me.fx, 1n, "EGP")), /NOT_CONFIRMED/);
+});
+test("a home amount that is one unit off is refused", async () => {
+  const me = seeded.get(eg)!;
+  await assert.rejects(withScope(db.app, eg, human(eg), async (c) => lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 100_000n), me.fx, 5_005_001n, "EGP")), /AMOUNT_MISMATCH/);
+});
+test("a rate for another currency is refused", async () => {
+  const me = seeded.get(eg)!;
+  await assert.rejects(withScope(db.app, eg, human(eg), async (c) => lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 100n, "EUR"), me.fx, 5005n, "EGP")), /FX_MISMATCH/);
+});
+test("locked entries and their evidence are never changed, even by the owner", async () => {
+  for (const t of ["ledger_entries", "confirmations", "fx_snapshots", "extractions", "audit_log"]) {
+    await assert.rejects(db.owner.query(`DELETE FROM ${t}`), pgCode("55000", /APPEND_ONLY/), t);
+    await assert.rejects(db.owner.query(`TRUNCATE ${t} CASCADE`), pgCode("55000", /APPEND_ONLY/), t);
+  }
+  await assert.rejects(db.owner.query("UPDATE ledger_entries SET home_minor = 1"), /APPEND_ONLY/);
+});
+test("a correction is a new entry, once per entry, and only the newest counts", async () => {
+  const me = seeded.get(eg)!;
+  await withScope(db.app, eg, human(eg), async (c) => {
+    await lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 90_000n), me.fx, 4_504_500n, "EGP", me.entry);
+    const rows = (await c.query("SELECT home_minor FROM effective_entries")).rows;
+    assert.deepEqual(rows, [{ home_minor: 4_504_500n }]);
+    assert.equal((await c.query("SELECT 1 FROM ledger_entries")).rowCount, 2);
+  });
+  await assert.rejects(withScope(db.app, eg, human(eg), async (c) => lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 1n), me.fx, 50n, "EGP", me.entry)), pgCode("23505"));
+});
+test("the audit log names the person and the model that helped", async () => {
+  const rows = await withScope(db.app, gb, human(gb), async (c) => (await c.query("SELECT action, actor_kind, human_id, assisted_by FROM audit_log ORDER BY audit_id")).rows);
+  assert.deepEqual(rows, ["fields.confirmed", "entry.locked"].map((action) => ({ action, actor_kind: "human", human_id: seeded.get(gb)!.user, assisted_by: "mock" })));
+});
+test("anonymising clears personal fields and keeps the ledger", async () => {
+  const me = seeded.get(other)!;
+  await withScope(db.app, other, human(other), async (c) => {
+    await c.query("SELECT app.anonymize_user($1)", [me.user]);
+    const u = (await c.query("SELECT email, display_name, phone_e164, password_hash FROM users")).rows[0];
+    assert.deepEqual(Object.values(u), [null, null, null, null]);
+    assert.equal((await c.query("SELECT 1 FROM ledger_entries WHERE locked_by = $1", [me.user])).rowCount, 1);
+  });
+});
+test("the database and the domain engine convert to the same minor unit, 2,000 random cases", async () => {
+  const pick = random(2026);
+  const at = "2026-01-01";
+  for (let i = 0; i < 2000; i++) {
+    const base = CURRENCIES[pick(CURRENCIES.length)] as Currency, quote = CURRENCIES[pick(CURRENCIES.length)] as Currency;
+    const rate = `${pick(200)}.${String(1 + pick(9999)).padStart(4, "0")}`;
+    const fx: FxSnapshot = { id: "r", base, quote, ...parseRate(rate), source: "SAMPLE", isSample: true, asOf: at, capturedAt: at };
+    const minor = BigInt(pick(1e9));
+    const r = await db.owner.query(`SELECT round($1::numeric * $2::numeric * (10::numeric ^ (SELECT exponent FROM currencies WHERE code = $4)) / (10::numeric ^ ((SELECT exponent FROM currencies WHERE code = $3) + 4)))::bigint v`, [minor, fx.rateDigits, base, quote]);
+    assert.equal(r.rows[0].v, convert(money(minor, base), fx).minor, `${minor} ${base}->${quote} @${rate}`);
+  }
+});
