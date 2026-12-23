@@ -5,7 +5,9 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 - **Amounts** are text with a dot, such as `"1850.00"`, next to a currency code. Never a JSON number. Clients show them and do no arithmetic with them.
 - **Dates** are `YYYY-MM-DD`. Times are UTC in ISO form.
 - **Refusals** look like `{ "error": { "code": "RATE_NEEDED", "message": "..." } }`. Clients translate the code. The message is for a person reading the response by hand.
-- **Unknown fields** in a request are refused.
+- **Unknown fields** in a request are refused, and so is an empty body that claims to be JSON.
+- **Currencies:** AED, BHD, EGP, EUR, GBP, JOD, JPY, KWD, SAR, TND, USD.
+- **Any route** can answer `BAD_REQUEST` (400), `SIGN_IN` (401), `NOT_FOUND` (404) or `INTERNAL` (500). After the last one nothing was saved.
 - **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed.
 - **A viewer** can read everything in its workspace. Routes that change something answer 403 `READ_ONLY`.
 
@@ -48,9 +50,10 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 |---|---|---|
 | `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`. Stores nothing |
 | `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
-| `POST /v1/entries` | Fields, `rate` | The same, for money with no readable page |
+| `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
+| `GET /v1/entries/:id` | | One entry, as in the list |
 | `POST /v1/entries/:id/correct` | `amount` | The new entry. It keeps the first rate |
-| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`. `next` or null |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `lockedAt`, `edited`. `next` or null |
 | `GET /v1/entries.csv` | | The whole ledger, for an accountant |
 
 Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
@@ -60,8 +63,8 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | Route | Get |
 |---|---|
 | `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
-| `GET /v1/set-aside?taxYear=` | `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
-| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
+| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
 | `GET /v1/audit` | The newest 200 events |
 
