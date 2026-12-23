@@ -1,0 +1,9 @@
+# Demo page
+
+The website, the overview and the working screens in one HTML file. It runs the real engine and gateway in the browser with the offline mock.
+
+`store.ts` holds a workspace for each country and calls the same confirm and lock code as the server. `main.ts` draws. `data.ts` holds the invented history, documents and rates. `build.ts` extracts the documents' text and puts fonts, icons and code into the page.
+
+Nothing is stored, so a reload starts over. The clock is fixed at 23 December 2026. `design/` saves the screens as frames.
+
+**Check it:** `npm test`, `npm run demo:build && npm run demo:walk`
