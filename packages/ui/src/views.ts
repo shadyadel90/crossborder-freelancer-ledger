@@ -1,5 +1,5 @@
 import { type TraceStep, microUsdToText } from "@ledger/ai";
-import { CURRENCIES, type Deadline, DISCLAIMER, type LockedEntry, type Money, type RulePack, type SetAside, addDays, exponentOf, isIsoDate, money, rateToString, reminderTimes } from "@ledger/domain";
+import { CURRENCIES, type Deadline, DISCLAIMER, type LockedEntry, type Money, type RulePack, type SetAside, addDays, exponentOf, isIsoDate, money, rateToString, reminderTimes, toDecimal } from "@ledger/domain";
 import { type MessageKey, formatAmount, formatDate, plural } from "@ledger/i18n";
 import { type Host, createKit, esc, share } from "./kit.ts";
 import type { EntryModel, Income, LineModel, RateDraft, ReadingModel, WaitingModel } from "./models.ts";
@@ -131,9 +131,9 @@ export function createViews(host: Host) {
   /** The conversion as the engine does it: whole numbers, one rounding at the end. */
   function arithmetic(e: Pick<LockedEntry, "entryId" | "amount" | "home" | "fx">): string {
     const { fx } = e;
-    if (fx.source === "IDENTITY") return `${e.entryId}\n${e.home.minor} minor units of ${e.home.currency}, no conversion`;
+    if (fx.source === "IDENTITY") return `${toDecimal(e.home)} ${e.home.currency}\n${e.entryId}`;
     const up = exponentOf(fx.quote), down = exponentOf(fx.base) + fx.rateScale;
-    return `${e.entryId}\n${e.amount.minor} x ${fx.rateDigits} x 10^${up} / 10^${down}, half away from zero\n= ${e.home.minor} minor units of ${e.home.currency}`;
+    return `${toDecimal(e.amount)} ${e.amount.currency} x ${rateToString(fx)} = ${toDecimal(e.home)} ${e.home.currency}\n${e.amount.minor} x ${fx.rateDigits} x 10^${up} / 10^${down} = ${e.home.minor}, rounded once\n${e.entryId}`;
   }
 
   function stripOf(s: SetAside): string {
@@ -181,7 +181,7 @@ export function createViews(host: Host) {
       ${e.fxReason ? row("ledger.reason", data(e.fxReason)) : ""}
       ${row("ledger.captured", ltr(e.fx.capturedAt.replace("T", " ").slice(0, 16) + " UTC"))}
       ${row("ledger.confirmed", e.person !== undefined ? t("ledger.named", { name: name(e.person), date: day(e.confirmedAt) }) : t("ledger.person", { date: day(e.confirmedAt) }))}
-      ${row("ledger.assist", e.readBy ? ltr(e.readBy) : esc(t("ledger.assist.none")))}</dl>
+      ${row("ledger.assist", e.readBy === "offline-mock" ? esc(t("ledger.assist.mock")) : e.readBy ? ltr(e.readBy) : esc(t("ledger.assist.none")))}</dl>
       ${e.check ? `<p class="${e.check.state === "question" ? "alert" : "checked"}">${icon(e.check.state === "question" ? "circle-dashed" : "check")}<span>${t("ledger.named", { name: name(e.check.by), date: day(e.check.at) })}${e.check.note ? `<br>${data(e.check.note)}` : ""}</span></p>` : ""}
       ${code(arithmetic(e))}
       ${extra}</div></details></li>`;
@@ -196,17 +196,20 @@ export function createViews(host: Host) {
   }
 
   function calendarView({ pack, today, now, deadlines }: { pack: RulePack; today: string; now: string; deadlines: readonly Deadline[] }, sub: string): string {
+    const told = new Set<string>(); // four dates share one explanation, and reading it once is enough
     return `
   <div class="head"><h1>${esc(t("cal.title"))}</h1><p>${sub}</p></div>
   <ol class="dates">${deadlines.map((d) => {
     const c = pack.citations[d.rule.citation]!, noted = d.rule.confidence === "unconfirmed";
     const next = reminderTimes(d, pack).filter((r) => r.at > now);
-    return `<li><time datetime="${d.date}"><b>${esc(part(d.date, { day: "numeric" }))}</b><span>${esc(part(d.date, { month: "long" }))}<br>${esc(part(d.date, { year: "numeric" }))}</span></time>
+    const html = `<li><time datetime="${d.date}"><b>${esc(part(d.date, { day: "numeric" }))}</b><span>${esc(part(d.date, { month: "long" }))}<br>${esc(part(d.date, { year: "numeric" }))}</span></time>
       <div><h2>${esc(t(d.rule.labelKey as MessageKey))}</h2><p class="when">${esc(daysLeft(d, today))}${noted ? ` <span class="mode warnmode">${esc(t("cal.unconfirmed"))}</span>` : ""}</p>
-        <p class="applies">${note(d.rule.appliesWhen)}</p>
+        ${told.has(d.rule.appliesWhen) ? "" : `<p class="applies">${note(d.rule.appliesWhen)}</p>`}
         ${d.movedFrom ? `<p class="soft">${t("cal.moved", { date: day(d.movedFrom) })}</p>` : ""}
         <p class="soft">${t("cal.year", { year: ltr(yearName(pack, d.taxYear)) })}. ${esc(t("cal.source"))}: <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></p></div>
       <div class="remind"><p>${esc(t("cal.remind"))}</p><ul>${next.map((r) => `<li>${esc(formatDate(host.locale(), addDays(d.date, -r.days)))}</li>`).join("")}</ul></div></li>`;
+    told.add(d.rule.appliesWhen);
+    return html;
   }).join("")}</ol><p class="soft">${esc(t("cal.remind.note"))}</p>
   <section class="sources"><h2>${esc(t("cal.notes"))}</h2><ul class="dashes">${pack.notes.map((n) => { const c = pack.citations[n.citation]!; return `<li>${note(n.text)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></li>`; }).join("")}</ul><p class="soft">${esc(t("cal.notes.why"))}</p></section>`;
   }
@@ -226,7 +229,7 @@ export function createViews(host: Host) {
         const m = c ? amount(signed(c.amount, c.direction)) : f.amount && f.currency ? copied(f.amount, f.currency, f.direction === "out") : `<span class="need">${esc(f.amount ? t("blank.currency") : t("over.blank"))}</span>`;
         return `<li><button id="w-${docId}-${index}" class="${c ? "ink" : "copy"}" data-act="open-doc" data-v="${docId}"><span>${data(f.description)}<small>${f.date && isIsoDate(f.date) ? day(f.date) : esc(t("blank.date"))}${comma()} ${esc(f.direction ? t(f.direction === "in" ? "field.in" : "field.out") : t("blank.direction"))}</small></span>${m}${icon("chevron-right", "chev flip")}</button></li>`;
       }).join("")}</ul>${n > 4 ? `<p class="soft">${esc(t("over.more", { n: n - 4 }))}</p>` : ""}` : `<p class="soft">${esc(t(fresh ? "over.fresh" : "over.nowait"))}</p>${fresh ? start : ""}`}
-      ${o.questions ? `<p class="alert">${icon("circle-dashed")}<a href="#ledger">${esc(t("over.questions", { n: o.questions }))}</a></p>` : ""}
+      ${o.questions ? `<p class="ask">${icon("circle-dashed")}<a href="#ledger">${esc(t("over.questions", { n: o.questions }))}</a></p>` : ""}
       ${o.unreadable ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: o.unreadable }))}</p>` : ""}
       ${o.unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: o.unread }))}</a>` : ""}</section>
     ${incomeView(o.income, pack.homeCurrency)}

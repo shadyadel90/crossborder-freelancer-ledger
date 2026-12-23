@@ -14,10 +14,10 @@ export const PASSWORD = "synthetic pass phrase";
 export const FIRST = "AAAAA-BBBBB-CCCCC-DDDDD";
 export const sample = (name) => new URL(`../../../evals/fixtures/${name}`, import.meta.url).pathname;
 
-export async function openStage(label, now = () => new Date("2026-12-23T12:00:00Z")) {
+export async function openStage(label, now = () => new Date("2026-12-23T12:00:00Z"), { demo = false } = {}) {
   const db = await createTestDatabase(label), storageDir = await mkdtemp(join(tmpdir(), "ledger-e2e-"));
   const server = buildServer({ app: db.app, extractor: db.extractor, admin: db.admin, providers: [new MockProvider()], storageDir, now });
-  await siteRoutes(server, { web: new URL("../dist/", import.meta.url) });
+  await siteRoutes(server, { web: new URL("../dist/", import.meta.url), ...(demo ? { demo: new URL("../../demo/dist/", import.meta.url) } : {}) });
   const url = await server.listen({ port: 0, host: "127.0.0.1" });
   const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
   return {

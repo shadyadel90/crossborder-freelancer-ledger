@@ -67,10 +67,10 @@ function doorView(): string {
 function shell(content: string): string {
   return `<header class="top"><a class="brand" id="brand" href="#overview">${esc(t("app.name"))}</a>${views.langPick()}</header>
 ${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view === "history" ? "account" : state.view, `${data(state.me!.name)}<br>${esc(t(`country.${country()}`))}`)}
-<main id="main">${views.notice("app.local")}${content}</main>`;
+<main id="main"${state.view === "overview" ? "" : ' class="inner"'}>${views.notice("app.local")}${content}</main>`;
 }
 const heading = () => `<div class="head"><h1>${esc(t(`nav.${state.view}`))}</h1></div>`;
-const problemView = (e: ApiError) => `${heading()}<div class="state" role="alert"><p class="alert">${icon(e.code === "OFFLINE" ? "wifi-off" : "triangle-alert")}${esc(errorText(e))}</p><button id="retry" class="main" data-act="retry">${icon("rotate-cw")}${esc(t("state.retry"))}</button></div>`;
+const problemView = (e: ApiError) => `${heading()}<div class="state" role="alert"><p class="alert">${icon(e.code === "OFFLINE" ? "wifi-off" : "triangle-alert")}${esc(e.code === "OFFLINE" ? t("state.offline") : e.code === "INTERNAL" ? t("state.failed") : errorText(e))}</p><button id="retry" class="main" data-act="retry">${icon("rotate-cw")}${esc(t("state.retry"))}</button></div>`;
 const loadingView = (label: MessageKey = "state.loading") => `<div class="state" aria-busy="true"><p>${esc(t(label))}</p><span class="wait-line"></span></div>`;
 
 /* Pages */

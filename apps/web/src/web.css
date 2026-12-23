@@ -67,7 +67,10 @@ html[lang="ar"] .door .why h1 { line-height: 1.4; font-size: clamp(30px, 4vw, 48
 .rows-list small.question { color: var(--stop); }
 .plainbtn.stop { color: var(--stop); border-color: var(--stop); }
 .card.narrow { max-width: 520px; }
+/* On a phone the disclaimer stays on every screen, and the sentence after it is said once, on the overview. */
+@media (max-width: 640px) { .inner .notice .soft { display: none; } }
 .counts { width: 100%; border-collapse: collapse; }
+@media (max-width: 640px) { .counts { font-size: 14px; } .counts th, .counts td { padding: 10px 3px !important; white-space: normal; } }
 .counts th, .counts td { padding: 12px 8px; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: start; }
 .counts .n { text-align: end; font-variant-numeric: tabular-nums; }
 .daily { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 120px; align-items: end; border-bottom: 1px solid var(--edge); }
