@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { accountRoutes } from "./accounts.ts";
+import { adminRoutes } from "./admin.ts";
 import { type ServerOptions, createContext } from "./context.ts";
 import { documentRoutes } from "./documents.ts";
 import { entryRoutes } from "./entries.ts";
@@ -16,6 +17,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   answerInJson(app);
   const gate = accountRoutes(app, ctx);
   peopleRoutes(app, ctx, gate);
+  adminRoutes(app, ctx, gate);
   documentRoutes(app, ctx, quota);
   entryRoutes(app, ctx);
   reportRoutes(app, ctx, quota);

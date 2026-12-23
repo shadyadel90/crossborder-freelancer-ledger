@@ -13,8 +13,8 @@ export async function siteRoutes(app: FastifyInstance, folders: { web: URL; demo
   for (const name of await readdir(folders.web)) {
     const type = TYPES[name.split(".").at(-1)!];
     if (!type) continue;
-    const bytes = await readFile(new URL(name, folders.web)), page = name === "index.html";
-    app.get(page ? "/" : `/${name}`, (_request, reply) => reply.headers({ ...common, "content-type": type, "cache-control": page ? "no-cache" : "public, max-age=31536000, immutable", ...(page ? { "content-security-policy": POLICY } : {}) }).send(bytes));
+    const bytes = await readFile(new URL(name, folders.web)), page = name.endsWith(".html");
+    app.get(name === "index.html" ? "/" : name === "admin.html" ? "/admin" : `/${name}`, (_request, reply) => reply.headers({ ...common, "content-type": type, "cache-control": page ? "no-cache" : "public, max-age=31536000, immutable", ...(page ? { "content-security-policy": POLICY } : {}) }).send(bytes));
   }
   const demo = folders.demo && await readFile(new URL("index.html", folders.demo)).catch(() => null);
   if (demo) app.get("/demo", (_request, reply) => reply.headers({ ...common, "content-type": TYPES.html!, "content-security-policy": DEMO_POLICY }).send(demo));

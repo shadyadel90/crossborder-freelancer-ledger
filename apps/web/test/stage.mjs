@@ -7,21 +7,23 @@ import { createTestDatabase } from "@ledger/db";
 import chromium from "@sparticuz/chromium";
 import { chromium as playwright } from "playwright-core";
 import { buildServer } from "../../api/src/server.ts";
+import { hashPassword } from "../../api/src/password.ts";
 import { siteRoutes } from "../../api/src/site.ts";
 
 export const PASSWORD = "synthetic pass phrase";
+export const FIRST = "AAAAA-BBBBB-CCCCC-DDDDD";
 export const sample = (name) => new URL(`../../../evals/fixtures/${name}`, import.meta.url).pathname;
 
 export async function openStage(label, now = () => new Date("2026-12-23T12:00:00Z")) {
   const db = await createTestDatabase(label), storageDir = await mkdtemp(join(tmpdir(), "ledger-e2e-"));
-  const server = buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir, now });
+  const server = buildServer({ app: db.app, extractor: db.extractor, admin: db.admin, providers: [new MockProvider()], storageDir, now });
   await siteRoutes(server, { web: new URL("../dist/", import.meta.url) });
   const url = await server.listen({ port: 0, host: "127.0.0.1" });
   const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
   return {
     db, server, url, storageDir,
     /** A fresh person's browser. Anything the page logs as an error, or a policy it breaks, ends up in `errors`. */
-    async visit(options = {}) {
+    async visit({ path = "/", ...options } = {}) {
       const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: "en-GB", reducedMotion: "reduce", ...options });
       const page = await context.newPage(), errors = [];
       page.setDefaultTimeout(10_000);
@@ -31,9 +33,11 @@ export async function openStage(label, now = () => new Date("2026-12-23T12:00:00
       page.trail = trail;
       page.on("pageerror", (e) => errors.push(String(e)));
       page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-      await page.goto(url);
+      await page.goto(new URL(path, url).href);
       return { page, context, errors };
     },
+    /** Someone on the team who has not chosen a password yet. */
+    async addStaff(email, name, role = "admin") { await db.owner.query("SELECT app.staff_add($1, $2, $3, $4)", [email, name, role, await hashPassword(FIRST)]); },
     async close() { await browser.close(); await server.close(); await db.close(); await rm(storageDir, { recursive: true, force: true }); },
   };
 }

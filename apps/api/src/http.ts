@@ -25,6 +25,9 @@ const DATABASE_REFUSALS: Record<string, [status: number, message: string]> = {
   OLD_READING: [409, "This page was read again since. Open it again"],
   PAGE_SETTLED: [409, "A line of this page is already in the ledger, so the page is not read again"],
   RATE_REASON: [422, "Another rate was used for this currency and day. Say why this one differs"],
+  SUSPENDED: [403, "This account is on hold"],
+  ADMIN_ONLY: [403, "This needs an admin"],
+  NOT_YOURSELF: [409, "Another admin has to do this"],
   SECOND_PERSON: [403, "An entry is checked by someone who did not lock it"],
 };
 

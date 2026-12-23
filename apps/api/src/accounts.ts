@@ -161,7 +161,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     if (fromBrowser(request)) setCookie(reply, "", 0);
     return reply.status(204).send();
   });
-  return { credentials, newPassword, limitSignUp, startSession };
+  return { credentials, newPassword, limit, forget, limitSignUp, startSession };
 }
 /** What another way in, an invitation, needs from this one. */
 export type AccountGate = ReturnType<typeof accountRoutes>;

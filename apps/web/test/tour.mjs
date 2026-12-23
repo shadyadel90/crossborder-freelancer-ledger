@@ -1,5 +1,5 @@
 /** Every screen of the web app with sample data in it, one after another. The audit measures them and the screenshots picture them. */
-import { addPage, go, signUp } from "./stage.mjs";
+import { FIRST, PASSWORD, addPage, go, signUp } from "./stage.mjs";
 
 /** Fills an account the way a person would, through the page. */
 async function fill(page) {
@@ -38,4 +38,15 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await page.route("**/v1/entries", (r) => r.fulfill({ status: 500, json: { error: { code: "INTERNAL", message: "" } } }));
   await go(page, "ledger", "#retry"); await look("error"); await page.unroute("**/v1/entries");
   await context.setOffline(true); await go(page, "calendar", "#retry"); await look("offline"); await context.setOffline(false);
+}
+
+/** The admin panel, from the first password to the log of changes. */
+export async function adminTour({ page }, look, { email }) {
+  await page.waitForSelector("#go"); await look("admin-sign-in");
+  await page.fill("#email", email); await page.fill("#password", FIRST); await page.click("#go"); await page.waitForSelector("#change"); await look("admin-first-password");
+  await page.fill("#current", FIRST); await page.fill("#fresh", PASSWORD); await page.click("#change"); await page.waitForSelector(".counts"); await look("admin-numbers");
+  await go(page, "people", ".rows-list"); await page.locator("[data-act=suspend]").first().click(); await page.waitForSelector("[data-act=restore]"); await look("admin-people"); await page.locator("[data-act=restore]").first().click();
+  await go(page, "team", "#add"); await page.fill("#name", "Sam Sample"); await page.fill("#email", `new-${email}`); await page.click("#add"); await page.waitForSelector("#first-password"); await look("admin-team");
+  await go(page, "log", ".events"); await look("admin-log");
+  await go(page, "me", "#out"); await look("admin-you");
 }

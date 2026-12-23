@@ -60,6 +60,9 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
 | iOS capture | Written, **not compiled** |
 | StoreKit | **Stub.** No product, no price, no billing |
+| Accountant access, checks and questions | Built and tested |
+| Audit history, chained by hash | Built and tested. It cannot see events cut off its end without a copy of the last hash |
+| Admin panel | Built and tested. **No second factor yet** |
 | Exchange rates | **Samples**, marked as such on every entry |
 | Tax rates | **Illustrative**, not official |
 

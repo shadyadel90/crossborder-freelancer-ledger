@@ -7,7 +7,7 @@ import { siteRoutes } from "./site.ts";
 const db = await openDatabase(process.env.LEDGER_DATABASE ?? "ledger_local");
 const providers = providersFromEnv();
 const server = buildServer({
-  app: db.app, extractor: db.extractor, providers, secureCookies: process.env.LEDGER_HTTPS === "1",
+  app: db.app, extractor: db.extractor, admin: db.admin, providers, secureCookies: process.env.LEDGER_HTTPS === "1",
   storageDir: process.env.LEDGER_STORAGE ?? new URL("../../../.storage", import.meta.url).pathname,
 });
 const web = new URL("../../web/dist/", import.meta.url);

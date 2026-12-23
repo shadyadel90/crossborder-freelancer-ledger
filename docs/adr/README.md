@@ -20,3 +20,4 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0014](0014-the-product-is-called-keepside.md) | The product is called Keepside, the code keeps its names |
 | [0015](0015-a-second-person-checks.md) | A second person checks, and a second rate says why |
 | [0016](0016-the-history-is-a-chain.md) | The history of a workspace is a chain of hashes |
+| [0017](0017-an-admin-panel-without-a-way-in.md) | The admin panel has no way into a ledger |
