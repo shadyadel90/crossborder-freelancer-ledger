@@ -1,0 +1,30 @@
+name: Phone
+
+# Builds and tests the part of the iPhone app that does not need an iPhone. The screens need Xcode and
+# are not built here: a macOS runner costs money, and this project spends none.
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/phone.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: LedgerCore on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile/ios/Ledger
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift --version
+      - run: swift build
+      - run: swift test

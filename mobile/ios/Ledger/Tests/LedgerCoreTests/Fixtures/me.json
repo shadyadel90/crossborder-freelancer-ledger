@@ -1,0 +1,8 @@
+{
+ "email": "mona@example.test",
+ "name": "Mona Example",
+ "role": "owner",
+ "country": "GB",
+ "region": "eu-central",
+ "homeCurrency": "GBP"
+}

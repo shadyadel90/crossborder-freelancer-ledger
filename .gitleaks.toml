@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+# The trace of a reading names the cache entry by the first 16 characters of a hash. The saved answers of the
+# server hold two of them. Anything longer, or in another file, is still a finding.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "line"
+regexes = ['''"key": "[0-9a-f]{16}"''']
+paths = ['''^mobile/ios/Ledger/Tests/LedgerCoreTests/Fixtures/sample-[A-Z]{2}\.json$''']

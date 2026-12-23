@@ -1,0 +1,6 @@
+{
+ "error": {
+  "code": "RATE_NEEDED",
+  "message": "Give a rate from USD to GBP"
+ }
+}

@@ -9,6 +9,7 @@
 | Database and server | Isolation, person-only locking and the routes, on a real PostgreSQL through unprivileged roles | `npm run db:local && npm run test:db` | PostgreSQL 16 |
 | Evals | How well documents are read, and eleven rules that must hold whatever a model answers | `npm run evals` | Tesseract |
 | End to end | Five journeys through the web app, the server and the database, then axe-core and our own measurements on every screen, in both languages, on a computer and a phone, in light and dark | `npm run db:local && npm run test:e2e` | PostgreSQL 16, Poppler, Tesseract, Linux |
+| iPhone logic | Sessions, waiting pages, locking, wording and every answer of the server, without a phone | `swift test` in `mobile/ios/Ledger` | Swift 6 |
 | Page walk | The website, the overview and every screen work in a browser in three countries | `npm run demo:build && npm run demo:walk` | Linux, Poppler, ImageMagick, Tesseract |
 | Page audit | Contrast at least 4.5 to 1, text at least 13, controls at least 44 high, every field labelled, on every screen in light and dark | `npm run demo:audit` | The built page, Linux |
 
@@ -62,7 +63,7 @@ The names are checked by a test, so a renamed test breaks the build until this t
 ## Known gaps
 
 - No live model has been called.
-- The iPhone code has not been compiled, so its tests have never run.
+- The screens of the iPhone app have never been compiled. The logic behind them has, and is tested on Linux.
 - No screen reader has been tried. Contrast, text size and target size were measured on the built screens.
 - No load test, and no test of backups or of a restore.
 - The page walk runs in Chromium only.

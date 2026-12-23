@@ -34,4 +34,4 @@
 
 ## State on 23 December 2026
 
-Works and is tested: the rows marked built and tested in the README. Written and never run: the iPhone package. Never called: a real model. The next work is in the [backlog](../sprints/backlog.md). The first three merges have their [records in files](../pull-requests/README.md). Later ones are pull requests on GitHub.
+Works and is tested: the rows marked built and tested in the README. Written and never compiled: the screens of the iPhone app. Their logic is tested, see [its handoff](iphone.md). Never called: a real model. The next work is in the [backlog](../sprints/backlog.md). The first three merges have their [records in files](../pull-requests/README.md). Later ones are pull requests on GitHub.
