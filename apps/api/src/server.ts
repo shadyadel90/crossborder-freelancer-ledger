@@ -4,6 +4,7 @@ import { type ServerOptions, createContext } from "./context.ts";
 import { documentRoutes } from "./documents.ts";
 import { entryRoutes } from "./entries.ts";
 import { answerInJson } from "./http.ts";
+import { peopleRoutes } from "./people.ts";
 import { PgQuotaStore } from "./quota.ts";
 import { reportRoutes } from "./reports.ts";
 
@@ -13,7 +14,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   const app = Fastify({ bodyLimit: 11 * 1024 * 1024, ajv: { customOptions: { removeAdditional: false } } });
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_r, b, done) => done(null, b));
   answerInJson(app);
-  accountRoutes(app, ctx);
+  const gate = accountRoutes(app, ctx);
+  peopleRoutes(app, ctx, gate);
   documentRoutes(app, ctx, quota);
   entryRoutes(app, ctx);
   reportRoutes(app, ctx, quota);
