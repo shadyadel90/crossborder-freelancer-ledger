@@ -2,9 +2,11 @@
 import chromium from "@sparticuz/chromium";
 import { chromium as playwright } from "playwright-core";
 import assert from "node:assert/strict";
+// Unpacked once, before the browsers start together: on a clean machine they would write the same files at once.
+const executablePath = await chromium.executablePath();
 const DISCLAIMER = /Estimates only\. NOT licensed tax, legal, or accounting advice\. Verify every rule pack with a licensed accountant in your jurisdiction\./;
 const walk = async (c, inj, blankDoc) => {
-  const b = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+  const b = await playwright.launch({ executablePath, args: chromium.args, headless: true });
   const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e)));
