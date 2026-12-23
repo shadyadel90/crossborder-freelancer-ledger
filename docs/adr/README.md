@@ -1,0 +1,15 @@
+# Decision records
+
+One page for each decision that would be hard to reverse: what forced it, what was chosen, what was turned down and what it costs. A decision that changes gets a new record that names the old one. The old one stays.
+
+| | Decision |
+|---|---|
+| [0001](0001-money-as-whole-numbers.md) | Money is a whole number of the smallest unit |
+| [0002](0002-row-security-in-postgresql.md) | PostgreSQL row security separates tenants |
+| [0003](0003-a-model-only-proposes.md) | A model proposes and a person decides |
+| [0004](0004-rates-are-kept-and-entries-never-change.md) | Each entry keeps its rate, and entries never change |
+| [0005](0005-rule-packs-are-data.md) | Tax rules are data, and the demo rates are not official |
+| [0006](0006-a-small-gateway-of-our-own.md) | A small gateway of our own stands before the providers |
+| [0007](0007-node-runs-the-source.md) | Node runs the TypeScript source, in npm workspaces |
+| [0008](0008-the-demo-is-the-product-code.md) | The demo page runs the product's own code |
+| [0009](0009-a-blind-set-scores-the-reader.md) | Documents the author has not seen score the reader |
