@@ -68,8 +68,8 @@ private func rate(in request: HTTPRequest?) throws -> [String: String]? { try js
         guard case .locked = editor.phase else { Issue.record("not locked"); return }
     }
 
-    @Test(arguments: [(LineEditor.Target.byHand, "POST /v1/entries", true), (.line(2, extraction: "x"), "POST /v1/extractions/x/lines/2/lock", false)])
-    func aLostAnswerWarnsOnlyWhereASecondTryCouldDoubleTheEntry(target: LineEditor.Target, route: String, warns: Bool) async throws {
+    @Test(arguments: [(LineEditor.Target.byHand, "POST /v1/entries"), (.line(2, extraction: "x"), "POST /v1/extractions/x/lines/2/lock")])
+    func afterALostAnswerASecondTryFindsTheEntryThere(target: LineEditor.Target, route: String) async throws {
         let server = FakeServer()
         await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
         await server.on(route) { _ in throw TransportFailure.noReply }
@@ -79,8 +79,49 @@ private func rate(in request: HTTPRequest?) throws -> [String: String]? { try js
         await editor.lock()
         #expect(await server.sent(route).count == 1)
         #expect(editor.problem == .noReply)
-        #expect(editor.mayBeLocked == warns)
+        #expect(editor.mayBeLocked)
         guard case .confirmed = editor.phase else { Issue.record("lost the confirmation"); return }
+
+        await server.on(route) { _ in refusal(409, "ALREADY_DONE") }
+        await editor.lock()
+        let tries = await server.sent(route)
+        #expect(try NSDictionary(dictionary: jsonObject(tries[0])).isEqual(to: jsonObject(tries[1])))
+        #expect(!editor.mayBeLocked && editor.problem == nil)
+        guard case .locked(let entry) = editor.phase else { Issue.record("not locked"); return }
+        #expect(entry.home == Money("1896.00", "GBP") && entry.entryId == nil)
+    }
+
+    @Test func aChangeAfterALostAnswerIsNotShownAsSaved() async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on("POST /v1/entries") { _ in throw TransportFailure.noReply }
+        let editor = try await editor(server, .byHand)
+        editor.rate = "0.79"
+        await editor.confirm()
+        await editor.lock()
+        editor.change()
+        editor.amount = "2500.00"
+        await editor.confirm()
+        await server.on("POST /v1/entries") { _ in refusal(409, "ALREADY_DONE") }
+        await editor.lock()
+        #expect(editor.problem?.code == "FIRST_SAVED")
+        guard case .confirmed = editor.phase else { Issue.record("shown as saved"); return }
+    }
+
+    @Test func eachEntryByHandHasAKeyOfItsOwn() async throws {
+        let server = FakeServer()
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on("POST /v1/entries") { _ in HTTPResponse(status: 201, body: try fixture("locked")) }
+        for _ in 1...2 {
+            let editor = try await editor(server, .byHand)
+            editor.rate = "0.79"
+            await editor.confirm()
+            await editor.lock()
+        }
+        let keys = try await server.sent("POST /v1/entries").compactMap { try jsonObject($0)["key"] as? String }
+        #expect(Set(keys).count == 2)
+        #expect(keys.allSatisfy { $0 == $0.lowercased() && UUID(uuidString: $0) != nil })
+        #expect(try jsonObject(await server.sent("POST /v1/preview").first)["key"] == nil)
     }
 
     @Test func noConnectionAtAllIsNotAPossibleEntry() async throws {

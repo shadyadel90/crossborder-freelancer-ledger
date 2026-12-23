@@ -1,4 +1,4 @@
-# Ledger for iPhone
+# Keepside for iPhone
 
 The app for people who are paid from abroad: take a page, check what was read from it, lock it into the ledger, see what to set aside. Arabic and English. iOS 17 and later, Swift 6. It talks to [the API](../../../docs/api.md) and nothing else.
 
@@ -15,7 +15,7 @@ Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule
 | `EncryptedOutboxStore` | **Never compiled**, and the app does not use it |
 | Subscription | **A stub.** No product, no price, no StoreKit call, no screen |
 
-The answers of the server that the tests use are real ones, saved from `apps/api` with invented data and the offline reader. The rate reason, the check by an accountant and the invitation were not on the server then, so those three follow the written contract only.
+The answers of the server that the tests use are real ones, about the sample people of `npm run seed:demo` in all three countries. `npm run phone:answers` saves them again. A test of the server compares them with what it sends today, so a change there that the app does not know stops the build.
 
 ## Open it on a Mac
 

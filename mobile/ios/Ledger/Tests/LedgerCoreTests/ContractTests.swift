@@ -65,6 +65,41 @@ import Testing
         #expect(entry.check == Entry.Check(state: .question, note: nil, by: "Omar Example", at: "2026-12-23T12:00:00.000Z"))
     }
 
+    /// Everything the server sends about the sample people, saved by `npm run phone:answers`. A test over
+    /// there compares these files with what it sends today.
+    @Test(arguments: Country.allCases) func everyAnswerAboutTheSamplePeopleIsRead(country: Country) throws {
+        struct Answers: Decodable {
+            struct Documents: Decodable { let documents: [DocumentSummary]; let next: String? }
+            struct Entries: Decodable { let entries: [Entry]; let next: String? }
+            let me: Me, accountant: Me
+            let overview: Overview
+            let setAside: SetAside
+            let deadlines: DeadlineList
+            let documents: Documents
+            let pages: [DocumentDetail]
+            let entries: Entries, afterTheAccountantLeft: Entries
+            let preview: EntryPreview
+            let locked: LockedEntry
+            let invitation: Invitation
+            let refusals: [String: Refused]
+        }
+        struct Refused: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
+        let all = try fixture("sample-\(country.rawValue)", as: Answers.self)
+        #expect(all.me.country == country && all.me.role == .owner && all.accountant.role == .viewer)
+        #expect(all.overview.questions == 1 && !all.overview.waiting.lines.isEmpty)
+        #expect(all.pages.count == all.documents.documents.count)
+        #expect(Set(all.entries.entries.compactMap { $0.check?.state }) == [.checked, .question])
+        #expect(all.entries.entries.contains { $0.check?.by != nil })
+        #expect(all.afterTheAccountantLeft.entries.contains { $0.check != nil && $0.check?.by == nil })
+        #expect(all.entries.entries.contains { $0.fx.reason != nil })
+        #expect(all.locked.entryId != nil)
+        for (what, refused) in all.refusals {
+            #expect(Problem.refused(code: refused.error.code, retryAfter: nil).text(Wording(.arabic)) != Wording(.arabic)(.errFailed), "\(what)")
+        }
+        for deadline in all.deadlines.deadlines { #expect(Message(rawValue: deadline.labelKey) != nil, "\(deadline.labelKey)") }
+        for bucket in all.setAside.buckets { #expect(Message(rawValue: bucket.labelKey) != nil, "\(bucket.labelKey)") }
+    }
+
     @Test func aPageIsAPictureOrText() async throws {
         let server = FakeServer()
         await server.on("GET /v1/documents/d/page") { request in

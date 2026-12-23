@@ -124,7 +124,7 @@ private struct CheckPart: View {
             VStack(alignment: .leading, spacing: 4) {
                 CheckLabel(check: check)
                 if let words = check.note { Text(verbatim: Isolate.natural(words)) }
-                Text(t(.checkBy, ["name": Isolate.natural(check.by), "time": t.time(check.at)])).font(.footnote).foregroundStyle(Palette.soft)
+                Text(check.by.map { t(.checkBy, ["name": Isolate.natural($0), "time": t.time(check.at)]) } ?? t.time(check.at)).font(.footnote).foregroundStyle(Palette.soft)
             }
             .accessibilityElement(children: .combine)
         } else {

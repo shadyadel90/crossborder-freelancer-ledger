@@ -206,6 +206,7 @@ public enum Message: String, CaseIterable, Sendable {
     case overWaitOther = "over.wait.other"
     case overNone = "over.none"
     case overSub = "over.sub"
+    case overQuestions = "over.questions"
     case overUnread = "over.unread"
     case overUnreadable = "over.unreadable"
     case overNowait = "over.nowait"
@@ -256,7 +257,12 @@ public enum Message: String, CaseIterable, Sendable {
     case errRateReason = "err.RATE_REASON"
     case errOldReading = "err.OLD_READING"
     case errAlreadyDone = "err.ALREADY_DONE"
+    case errFirstSaved = "err.FIRST_SAVED"
     case errAlreadyCorrected = "err.ALREADY_CORRECTED"
+    case errSecondPerson = "err.SECOND_PERSON"
+    case errNoteNeeded = "err.NOTE_NEEDED"
+    case errTooManyInvitations = "err.TOO_MANY_INVITATIONS"
+    case errSuspended = "err.SUSPENDED"
     case errEmpty = "err.EMPTY"
     case errTooLarge = "err.TOO_LARGE"
     case errUnknownType = "err.UNKNOWN_TYPE"
@@ -279,8 +285,8 @@ public enum Message: String, CaseIterable, Sendable {
     /// A switch and not a dictionary, so a sentence without its Arabic does not compile.
     var words: (en: String, ar: String) {
         switch self {
-        case .appName: ("Crossborder ledger",
-            "دفتر الدخل الخارجي")
+        case .appName: ("Keepside",
+            "Keepside")
         case .appSample: ("Demo with invented people, companies and money. Do not enter your own data.",
             "عرض تجريبي بأشخاص وشركات ومبالغ غير حقيقية. يُرجى عدم إدخال بيانات شخصية.")
         case .homeSub: ("For freelancers with clients abroad. It copies the lines from a statement or receipt, you check them, and it works out how much to set aside for tax in Egypt, the United Kingdom or the United States.",
@@ -503,8 +509,8 @@ public enum Message: String, CaseIterable, Sendable {
             "سبب اختلاف السعر")
         case .lineSetaside: ("Set aside after this entry",
             "المُجنَّب بعد هذا القيد")
-        case .lineUnsure: ("No answer came, so this entry may already be saved. Look in the ledger before you lock it again.",
-            "لم يصل رد، وقد يكون القيد محفوظًا بالفعل. تلزم مراجعة الدفتر قبل القفل مرة أخرى.")
+        case .lineUnsure: ("No answer came, so this entry may already be saved. Lock it again: it cannot be saved twice.",
+            "لم يصل رد، وقد يكون القيد محفوظًا بالفعل. يمكن قفله مرة أخرى، ولن يُحفظ مرتين.")
         case .lineByhandNote: ("You typed these values. No page stands behind them.",
             "هذه القيم مُدخلة يدويًا، دون صفحة تؤيدها.")
         case .lineOwner: ("Only the owner of the ledger can confirm this line.",
@@ -685,6 +691,8 @@ public enum Message: String, CaseIterable, Sendable {
             "لا شيء بانتظار المراجعة")
         case .overSub: ("Tax year {year}. The figures count locked entries only.",
             "السنة الضريبية {year}. الأرقام من القيود المقفلة فقط.")
+        case .overQuestions: ("Questions from your accountant: {n}",
+            "أسئلة من المحاسب: {n}")
         case .overUnread: ("Files not read yet: {n}",
             "ملفات لم تُقرأ بعد: {n}")
         case .overUnreadable: ("Nothing readable in {n} files",
@@ -785,6 +793,16 @@ public enum Message: String, CaseIterable, Sendable {
             "قُرئت هذه الصفحة مرة أخرى بعد ذلك. يلزم الرجوع وفتحها من جديد.")
         case .errAlreadyDone: ("This is already in the ledger",
             "هذا موجود في الدفتر من قبل")
+        case .errFirstSaved: ("The entry was saved as you first sent it. Correct it in the ledger if it is wrong.",
+            "حُفظ القيد كما أُرسل أول مرة. يمكن تصحيحه في الدفتر إن كان فيه خطأ.")
+        case .errSecondPerson: ("Someone who did not lock the entry has to check it",
+            "يراجع القيد شخص غير الذي قفله")
+        case .errNoteNeeded: ("Say what the question is",
+            "يلزم كتابة السؤال")
+        case .errTooManyInvitations: ("Ten invitations are open already. Wait until one is used or a week has passed.",
+            "توجد عشر دعوات مفتوحة. يلزم الانتظار حتى تُستخدم إحداها أو يمر أسبوع.")
+        case .errSuspended: ("This account is on hold. Contact support.",
+            "هذا الحساب موقوف. يُرجى التواصل مع الدعم.")
         case .errAlreadyCorrected: ("This entry was already corrected. Correct the newest version of it.",
             "صُحِّح هذا القيد من قبل. يُصحَّح أحدث قيد فقط.")
         case .errEmpty: ("This file is empty",

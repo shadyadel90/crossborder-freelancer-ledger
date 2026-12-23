@@ -75,8 +75,11 @@ public struct LedgerAPI: Sendable {
         try await post("/v1/extractions/\(extraction)/lines/\(line)/lock", input)
     }
 
-    public func add(_ input: EntryInput) async throws -> LockedEntry {
-        try await post("/v1/entries", input)
+    /// `key` is made up once per entry. The server refuses it the second time, so an entry cannot be added twice.
+    public func add(_ input: EntryInput, key: String) async throws -> LockedEntry {
+        var input = input
+        input.key = key
+        return try await post("/v1/entries", input)
     }
 
     public func correct(_ entry: String, amount: String) async throws -> LockedEntry {

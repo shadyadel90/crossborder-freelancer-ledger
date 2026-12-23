@@ -1,0 +1,53 @@
+/** Saves what the real server answers about the sample people, for the tests of the iPhone app: npm run phone:answers */
+import { randomUUID } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { MockProvider } from "@ledger/ai";
+import { createTestDatabase } from "@ledger/db";
+import { SAMPLES, SAMPLE_PASSWORD, seedDemo } from "../../apps/api/src/seed-demo.ts";
+import { buildServer } from "../../apps/api/src/server.ts";
+
+export const answersFile = (country: string) => new URL(`Ledger/Tests/LedgerCoreTests/Fixtures/sample-${country}.json`, import.meta.url);
+const NOW = () => new Date("2026-12-23T12:00:00Z");
+
+/** One object for each country, with every answer the app reads. The names are the ones ContractTests.swift expects. */
+export async function collectAnswers(): Promise<Record<string, Record<string, unknown>>> {
+  const db = await createTestDatabase("answers"), storageDir = await mkdtemp(join(tmpdir(), "ledger-answers-"));
+  const server = buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir, now: NOW });
+  try {
+    await seedDemo(db, storageDir, () => {}, NOW);
+    const all: Record<string, Record<string, unknown>> = {};
+    for (const [country, s] of Object.entries(SAMPLES)) {
+      const signIn = async (email: string) => (await server.inject({ method: "POST", url: "/v1/sessions", payload: { email, password: SAMPLE_PASSWORD, device: "phone" } })).json().token as string;
+      const token = await signIn(s.owner[1]), viewer = await signIn(s.accountant[1]);
+      const get = async (url: string, as = token) => (await server.inject({ url, headers: { authorization: `Bearer ${as}` } })).json();
+      const post = async (url: string, payload?: object, as = token) => { const r = await server.inject({ method: "POST", url, ...(payload ? { payload } : {}), headers: { authorization: `Bearer ${as}` } }); return r.body ? r.json() : null; };
+      const typed = { date: "2026-12-10", description: "Sample entry", direction: "in", amount: "100.00", currency: country === "GB" ? "USD" : "GBP" };
+      const rate = { rate: "1.5", source: "SAMPLE", asOf: "2026-12-10" }, key = randomUUID();
+      const answers: Record<string, unknown> = { me: await get("/v1/me"), accountant: await get("/v1/me", viewer), overview: await get("/v1/overview"), setAside: await get("/v1/set-aside"), deadlines: await get("/v1/deadlines"), documents: await get("/v1/documents") };
+      answers.pages = await Promise.all((answers.documents as { documents: { documentId: string }[] }).documents.map((d) => get(`/v1/documents/${d.documentId}`)));
+      answers.preview = await post("/v1/preview", { ...typed, rate });
+      answers.locked = await post("/v1/entries", { ...typed, rate, key });
+      const other = { ...typed, rate: { ...rate, rate: "1.6" } };
+      answers.refusals = {
+        noDate: await post("/v1/preview", { ...typed, date: null }), noRate: await post("/v1/preview", typed), twice: await post("/v1/entries", { ...typed, rate, key }),
+        otherRate: await post("/v1/entries", other), notTheOwner: await post("/v1/entries", { ...typed, rate }, viewer), ownCheck: await post(`/v1/entries/${(answers.locked as { entryId: string }).entryId}/checks`, { state: "checked", note: null }),
+        wrongInvitation: await post("/v1/invitations/accept", { code: "AAAAA-AAAAA-AAAAA-AAAAA", email: "new@example.test", password: SAMPLE_PASSWORD, name: "New Person", device: "phone" }),
+      };
+      await post("/v1/entries", { ...other, rate: { ...other.rate, reason: "The bank used another rate" } });
+      answers.invitation = await post("/v1/invitations");
+      answers.entries = await get("/v1/entries");
+      const { people } = await get("/v1/people");
+      await post(`/v1/people/${people.find((p: { role: string }) => p.role === "viewer").userId}/remove`);
+      answers.afterTheAccountantLeft = await get("/v1/entries");
+      all[country] = answers;
+    }
+    return all;
+  } finally { await server.close(); await db.close(); await rm(storageDir, { recursive: true, force: true }); }
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) for (const [country, answers] of Object.entries(await collectAnswers())) {
+  await writeFile(answersFile(country), `${JSON.stringify(answers, null, 1)}\n`);
+  console.log(`${answersFile(country).pathname}: ${Object.keys(answers).length} answers`);
+}

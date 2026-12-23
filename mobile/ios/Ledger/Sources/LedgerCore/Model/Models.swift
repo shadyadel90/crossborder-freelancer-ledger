@@ -191,13 +191,15 @@ public struct EntryInput: Encodable, Equatable, Sendable {
     public var amount: String?
     public var currency: String?
     public var rate: Rate?
+    /// Only for an entry typed by hand. See `LedgerAPI.add`.
+    var key: String?
 
     public init(date: String?, description: String, direction: Direction?, amount: String?, currency: String?, rate: Rate? = nil) {
         (self.date, self.description, self.direction) = (date, description, direction)
         (self.amount, self.currency, self.rate) = (amount, currency, rate)
     }
 
-    private enum CodingKeys: String, CodingKey { case date, description, direction, amount, currency, rate }
+    private enum CodingKeys: String, CodingKey { case date, description, direction, amount, currency, rate, key }
 
     /// The server wants all five fields every time, so a blank one is sent as null and not left out.
     public func encode(to encoder: any Encoder) throws {
@@ -208,6 +210,7 @@ public struct EntryInput: Encodable, Equatable, Sendable {
         try fields.encode(amount, forKey: .amount)
         try fields.encode(currency, forKey: .currency)
         try fields.encodeIfPresent(rate, forKey: .rate)
+        try fields.encodeIfPresent(key, forKey: .key)
     }
 }
 
@@ -221,7 +224,8 @@ public struct EntryPreview: Codable, Equatable, Sendable {
 }
 
 public struct LockedEntry: Codable, Equatable, Sendable {
-    public let entryId: String
+    /// Unknown when the answer was lost and only a second try showed that the entry is there.
+    public let entryId: String?
     public let amount: Money
     public let home: Money
     public let rate: String
@@ -245,10 +249,11 @@ public struct Entry: Codable, Hashable, Identifiable, Sendable {
         }
         public let state: State
         public let note: String?
-        public let by: String
+        /// Missing once that person has left. The check stays.
+        public let by: String?
         public let at: String
 
-        public init(state: State, note: String?, by: String, at: String) {
+        public init(state: State, note: String?, by: String?, at: String) {
             (self.state, self.note, self.by, self.at) = (state, note, by, at)
         }
     }
@@ -372,6 +377,8 @@ public struct Overview: Codable, Equatable, Sendable {
     public let setAside: SetAside
     public let waiting: Waiting
     public let pages: Pages
+    /// Entries an accountant asked about.
+    public let questions: Int
     public let deadlines: [Deadline]
     public let income: Income
     public let conversions: [Conversion]

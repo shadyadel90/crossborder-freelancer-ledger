@@ -51,6 +51,9 @@ private struct WaitingPart: View {
         } else {
             Text(t(.overNowait)).foregroundStyle(Palette.soft)
         }
+        if overview.questions > 0 {
+            Label(t(.overQuestions, ["n": String(overview.questions)]), systemImage: "questionmark.circle").foregroundStyle(Palette.stop)
+        }
         if overview.pages.unreadable > 0 {
             ProblemText(t(.overUnreadable, ["n": String(overview.pages.unreadable)]))
         }

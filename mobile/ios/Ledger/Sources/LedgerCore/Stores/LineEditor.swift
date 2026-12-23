@@ -46,9 +46,13 @@ public final class LineEditor {
     public private(set) var problem: Problem?
     /// The server knows another rate for this currency and day and wants to hear why this one differs.
     public private(set) var needsReason = false
-    /// No answer came to a lock that has no key of its own, so a second try could make a second entry.
+    /// No answer came to a lock. Trying again is safe, because the server knows a line and a key.
     public private(set) var mayBeLocked = false
 
+    /// Stays the same for as long as this screen is open.
+    @ObservationIgnored private let key = UUID().uuidString.lowercased()
+    /// What was sent when no answer came. If the server has the entry, these are its figures.
+    @ObservationIgnored private var unanswered: (input: EntryInput, preview: EntryPreview)?
     @ObservationIgnored private let api: LedgerAPI
     @ObservationIgnored private let changed: @MainActor () async -> Void
 
@@ -91,15 +95,24 @@ public final class LineEditor {
     }
 
     public func lock() async {
-        guard !isBusy, case .confirmed(var input, _) = phase else { return }
+        guard !isBusy, case .confirmed(var input, let preview) = phase else { return }
         input.rate?.reason = writtenReason
-        let api = api, target = target
+        let api = api, target = target, key = key
         await work {
-            let entry = switch target {
-            case .line(let line, let extraction): try await api.lock(input, line: line, of: extraction)
-            case .byHand: try await api.add(input)
+            do {
+                let entry = switch target {
+                case .line(let line, let extraction): try await api.lock(input, line: line, of: extraction)
+                case .byHand: try await api.add(input, key: key)
+                }
+                self.phase = .locked(entry)
+            } catch APIFailure.refused(let refusal) where refusal.code == "ALREADY_DONE" && self.unanswered != nil {
+                // The first try arrived. Its figures are in the ledger, so nothing else may be shown as saved.
+                guard self.unanswered?.input == input else { throw Problem.refused(code: "FIRST_SAVED", retryAfter: nil) }
+                self.phase = .locked(LockedEntry(entryId: nil, amount: preview.amount, home: preview.home, rate: preview.rate))
+            } catch {
+                if self.unanswered == nil, (error as? APIFailure)?.mayHaveHappened == true { self.unanswered = (input, preview) }
+                throw error
             }
-            self.phase = .locked(entry)
             self.mayBeLocked = false
         }
         if case .locked = phase { await changed() }
@@ -133,9 +146,7 @@ public final class LineEditor {
         } catch {
             problem = Problem(error)
             if problem?.code == "RATE_REASON" { needsReason = true }
-            // A line of a page can be locked once, and the server says so on a second try. An entry
-            // typed by hand has nothing that would tell the server it is the same one.
-            if target == .byHand, case .confirmed = phase, (error as? APIFailure)?.mayHaveHappened == true { mayBeLocked = true }
+            if case .confirmed = phase { mayBeLocked = (error as? APIFailure)?.mayHaveHappened == true }
         }
         isBusy = false
     }
