@@ -1,6 +1,7 @@
 /// The line between the app and paid features. StoreKit would sit behind this protocol.
 ///
 /// STUB. There is no product, no price, no StoreKit call and no billing anywhere in this project.
+/// No screen uses it.
 public protocol SubscriptionGate: Sendable {
     func currentPlan() async -> Plan
 }
