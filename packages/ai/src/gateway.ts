@@ -117,7 +117,7 @@ export class ExtractionGateway {
       const price = costMicroUsd(provider.price, reply);
       cost += price;
       await this.#quota.settle(scope, price, provider.mode === "mock");
-      step({ stage: "provider", status: "ok", summary: `${provider.name} (${provider.mode}) replied`, detail: { model: provider.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, microUsd: String(price), simulated: provider.mode === "mock", reply: reply.text } });
+      step({ stage: "provider", status: "ok", summary: `${provider.name} (${provider.mode}) replied`, detail: { provider: provider.name, model: provider.model, inputTokens: reply.inputTokens, outputTokens: reply.outputTokens, microUsd: String(price), simulated: provider.mode === "mock", reply: reply.text } });
       return reply.text;
     };
 
@@ -160,7 +160,7 @@ export class ExtractionGateway {
           if (error instanceof QuotaExceeded) throw error;
           const e = error instanceof ProviderError ? error : new ProviderError("transient", (error as Error).name === "TimeoutError" ? "timed out" : (error as Error).message);
           if (e.kind === "transient" || e.kind === "auth") breaker.failure(); else breaker.success();
-          step({ stage: "provider", status: "fail", summary: `${provider.name} failed: ${e.kind}`, detail: { message: e.message } });
+          step({ stage: "provider", status: "fail", summary: `${provider.name} failed: ${e.kind}`, detail: { provider: provider.name, message: e.message } });
           lastReason = `${provider.name} failed (${e.kind})`;
           if (e.kind === "invalid-request") break;
         }

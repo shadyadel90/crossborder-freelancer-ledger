@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { LedgerRefusal, MoneyError } from "@ledger/domain";
+import type { Log } from "./log.ts";
 import { Busy } from "./password.ts";
 
 /** A refusal with a code the clients translate. The message is for whoever reads the response by hand. */
@@ -20,18 +21,32 @@ export const id = { type: "string", pattern: UUID };
 export const body = (properties: Record<string, object>, required: string[]) => ({ body: { type: "object", additionalProperties: false, properties, required } });
 export const params = (...names: string[]) => ({ params: { type: "object", properties: Object.fromEntries(names.map((n) => [n, n === "line" ? { type: "integer", minimum: 0, maximum: 5000 } : id])), required: names } });
 
-export function answerInJson(app: FastifyInstance): void {
+/** Rules the database keeps by itself. It names them in the hint. */
+const DATABASE_REFUSALS: Record<string, [status: number, message: string]> = {
+  OLD_READING: [409, "This page was read again since. Open it again"],
+  PAGE_SETTLED: [409, "A line of this page is already in the ledger, so the page is not read again"],
+  RATE_REASON: [422, "Another rate was used for this currency and day. Say why this one differs"],
+  SUSPENDED: [403, "This account is on hold"],
+  ADMIN_ONLY: [403, "This needs an admin"],
+  NOT_YOURSELF: [409, "Another admin has to do this"],
+  SECOND_PERSON: [403, "An entry is checked by someone who did not lock it"],
+};
+
+export function answerInJson(app: FastifyInstance, log: Log): void {
   app.setReplySerializer((payload) => JSON.stringify(payload, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
-  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; statusCode?: number }, _request, reply) => {
+  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; hint?: string; statusCode?: number }, _request, reply) => {
     const send = (status: number, code: string, message: string) => reply.status(status).send({ error: { code, message } });
     if (error instanceof Refused) { reply.headers(error.headers); return send(error.status, error.code, error.message); }
     if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
     if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
     if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
     if (error.validation) return send(400, "BAD_REQUEST", error.message);
+    const known = error.code === "P0001" && DATABASE_REFUSALS[error.hint ?? ""];
+    if (known) return send(known[0], error.hint!, known[1]);
     if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
+    if (error.statusCode === 413) return send(413, "TOO_LARGE", "The limit is 10 MB");
     if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);
-    console.error("request failed:", error.name, error.code ?? "");
+    log("error", "failed", { name: error.name, code: error.code, message: error.message, at: error.stack?.split("\n").slice(1, 4).map((l) => l.trim()) });
     return send(500, "INTERNAL", "Something failed on our side. Nothing was saved");
   });
 }

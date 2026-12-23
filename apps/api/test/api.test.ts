@@ -169,6 +169,36 @@ test("an entry by hand, for a page nothing could be read from", async () => {
   const e = await call("POST", "/v1/entries", "eg", { date: "2026-10-01", description: "typed in", direction: "out", amount: "250.00", currency: "EGP" });
   assert.deepEqual([e.status, e.body.home.amount, e.body.rate], [201, "250.00", "1"]);
 });
+test("an entry sent again after a lost answer is stored once", async () => {
+  const entry = { key: "7b0f6f0e-3c5b-4d8e-9a11-000000000001", date: "2026-10-02", description: "sent twice", direction: "out", amount: "9.00", currency: "GBP" };
+  const both = await Promise.all([call("POST", "/v1/entries", "gb", entry), call("POST", "/v1/entries", "gb", entry)]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [201, 409]);
+  assert.equal(both.find((r) => r.status === 409)!.body.error.code, "ALREADY_DONE");
+  const { entryId: id } = both.find((r) => r.status === 201)!.body;
+  assert.equal((await call("GET", `/v1/entries/${id}`, "gb")).body.description, "sent twice");
+  assert.equal((await call("GET", `/v1/entries/${id}`, "us")).status, 404, "nobody else's");
+});
+test("an upload is answered only once it is stored, so the next request finds it", async () => {
+  const pool = db.app, connect = pool.connect.bind(pool);
+  // Makes the commit of the upload slow, the way a busy disk does.
+  pool.connect = (async () => {
+    const c = await connect();
+    let stores = false;
+    return { release: () => c.release(), query: async (...a: [string]) => {
+      if (a[0].includes("INSERT INTO documents")) stores = true;
+      if (a[0] === "COMMIT" && stores) await new Promise((r) => setTimeout(r, 300));
+      return c.query(...a);
+    } };
+  }) as unknown as typeof pool.connect;
+  try {
+    const up = await upload("gb", "slow.csv", Buffer.from("Date,Description,Amount,Currency\n2026-10-02,slow disk,5.00,GBP\n"));
+    assert.equal((await call("POST", `/v1/documents/${up.body.documentId}/extract`, "gb")).status, 201);
+  } finally { pool.connect = connect as typeof pool.connect; }
+});
+test("a file over the limit is refused with a reason", async () => {
+  const r = await upload("gb", "big.pdf", Buffer.alloc(11 * 1024 * 1024 + 1));
+  assert.deepEqual([r.status, r.body.error.code], [413, "TOO_LARGE"]);
+});
 test("the set-aside counts locked entries, adds up, and carries the disclaimer", async () => {
   const { body } = await call("GET", "/v1/set-aside", "eg");
   assert.equal(body.disclaimer, DISCLAIMER);
@@ -216,10 +246,17 @@ test("the CSV carries the disclaimer, and a description cannot become a formula"
   assert.ok(!/(^|,)"?[=+@]/m.test(r.body.slice(1)));
 });
 test("the audit names the person and the reader", async () => {
-  const { events } = (await call("GET", "/v1/audit", "eg")).body;
-  assert.deepEqual(events.map((e: any) => [e.action, e.actor_kind, e.assisted_by]).reverse(), [
-    ["fields.confirmed", "human", "offline-mock"], ["entry.locked", "human", "offline-mock"], ["fields.confirmed", "human", null], ["entry.locked", "human", null],
-    ["fields.confirmed", "human", null], ["entry.corrected", "human", null]]);
+  const { events, next } = (await call("GET", "/v1/audit", "eg")).body, all = events.toReversed();
+  assert.equal(next, null);
+  const steps = all.filter((e: any) => /^(fields|entry)/.test(e.action));
+  assert.deepEqual(steps.map((e: any) => [e.action, e.by, e.assistedBy]), [
+    ["fields.confirmed", "Synthetic Person", "offline-mock"], ["entry.locked", "Synthetic Person", "offline-mock"], ["fields.confirmed", "Synthetic Person", null], ["entry.locked", "Synthetic Person", null],
+    ["fields.confirmed", "Synthetic Person", null], ["entry.corrected", "Synthetic Person", null]]);
+  assert.equal(steps.at(-1).detail.home[0], "90225.00", "a correction says what was there before");
+  assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: "eg-freelancer-demo 2026.12-demo.1" }], "the version of the rules is noted once");
+  assert.equal(all.filter((e: any) => e.action === "rate.kept").length, 1);
+  const check = (await call("GET", "/v1/audit/check", "viewer")).body;
+  assert.deepEqual([check.intact, check.events, check.last], [true, all.length, events[0].sha256]);
 });
 test("the daily limit is kept in the database and stops further calls", async () => {
   for (let i = 0; i < 24; i++) await call("POST", `/v1/documents/${(await upload("gb", "a.csv", Buffer.from(`Date,Description,Amount,Currency\n2026-01-0${(i % 9) + 1},limit ${i},5.00,GBP`))).body.documentId}/extract`, "gb");

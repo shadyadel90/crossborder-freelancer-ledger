@@ -5,7 +5,9 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 - **Amounts** are text with a dot, such as `"1850.00"`, next to a currency code. Never a JSON number. Clients show them and do no arithmetic with them.
 - **Dates** are `YYYY-MM-DD`. Times are UTC in ISO form.
 - **Refusals** look like `{ "error": { "code": "RATE_NEEDED", "message": "..." } }`. Clients translate the code. The message is for a person reading the response by hand.
-- **Unknown fields** in a request are refused.
+- **Unknown fields** in a request are refused, and so is an empty body that claims to be JSON.
+- **Currencies:** AED, BHD, EGP, EUR, GBP, JOD, JPY, KWD, SAR, TND, USD.
+- **Any route** can answer `BAD_REQUEST` (400), `SIGN_IN` (401), `NOT_FOUND` (404) or `INTERNAL` (500). After the last one nothing was saved.
 - **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed.
 - **A viewer** can read everything in its workspace. Routes that change something answer 403 `READ_ONLY`.
 
@@ -24,6 +26,20 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 
 Codes: `EMAIL_TAKEN`, `WRONG_SIGN_IN`, `WRONG_CODE`, `SIGN_IN`, `WAIT` (429, with `Retry-After` in seconds), `BUSY`.
 
+## The accountant
+
+An owner invites someone to look. That person reads the whole workspace, leaves checks on entries, and changes nothing else.
+
+| Route | Who | Send | Get |
+|---|---|---|---|
+| `POST /v1/invitations` | Owner | nothing | `code`, shown once, and `expiresAt`, a week later. The owner passes it on. Nothing is sent |
+| `POST /v1/invitations/accept` | Anyone with a code | `code`, `email`, `password`, `name`, `device` | `token`, `expiresAt`, `recoveryCode`, as at sign-up. The code works once |
+| `GET /v1/people` | Both | | `people`: `userId`, `name`, `email`, `role`, `joinedAt` |
+| `POST /v1/people/:id/remove` | Owner | nothing | 204. Signs the accountant out for good. Their checks stay without a name |
+| `POST /v1/entries/:id/checks` | Accountant | `state` (`checked` or `question`), `note`, needed for a question | `state`, `note`, `by`, `at`. The newest check of an entry counts |
+
+Codes: `WRONG_INVITATION`, `TOO_MANY_INVITATIONS`, `EMAIL_TAKEN`, `WAIT`, `SECOND_PERSON`, `NOTE_NEEDED`.
+
 ## Pages
 
 | Route | Send | Get |
@@ -38,31 +54,52 @@ A line has `date`, `description`, `direction` (`in` or `out`), `amount`, `curren
 
 `lines` is null for a page that has not been read, and 0 when nothing could be read.
 
+A page is deleted after `deleteAfter`, six years after the end of the year it arrived in. Its row and its entries stay, and its picture answers 410 `FILE_DELETED`.
+
 Codes: `EMPTY`, `TOO_LARGE`, `UNKNOWN_TYPE`, `TYPE_MISMATCH`, `DUPLICATE` (409, with the `documentId` of the first copy), `PAGE_SETTLED`, `FILE_DELETED`.
 
 ## The ledger
 
-Fields are `date`, `description`, `direction`, `amount`, `currency`, all five every time, as the person confirmed them. Another currency than the home one also needs `rate`: `{ "rate": "50.125", "source": "...", "asOf": "2026-11-02" }`.
+Fields are `date`, `description`, `direction`, `amount`, `currency`, all five every time, as the person confirmed them. Another currency than the home one also needs `rate`: `{ "rate": "50.125", "source": "...", "asOf": "2026-11-02" }`. When the newest rate kept for the same currency and day is another one, `reason` is needed too, up to 200 characters.
 
 | Route | Send | Get |
 |---|---|---|
 | `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`. Stores nothing |
 | `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
-| `POST /v1/entries` | Fields, `rate` | The same, for money with no readable page |
+| `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
+| `GET /v1/entries/:id` | | One entry, as in the list |
 | `POST /v1/entries/:id/correct` | `amount` | The new entry. It keeps the first rate |
-| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`. `next` or null |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. `next` or null |
 | `GET /v1/entries.csv` | | The whole ledger, for an accountant |
 
-Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
+Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
 
 ## Figures
 
 | Route | Get |
 |---|---|
-| `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
-| `GET /v1/set-aside?taxYear=` | `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
-| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `questions`, entries an accountant asked about, `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
+| `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
+| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
-| `GET /v1/audit` | The newest 200 events |
+| `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
+| `GET /v1/audit/check` | `events`, `intact`, `brokenAt`, and `last`, the newest hash. Every hash is computed again |
+
+## Admin
+
+For the people who run the service, on `/admin`, with a sign-in of its own. Only the web page uses it: the session is a cookie, and every change needs `x-ledger-client: web`. No route returns an amount, a page or a history.
+
+| Route | Who | Get |
+|---|---|---|
+| `POST /admin/v1/sessions`, `DELETE /admin/v1/sessions`, `GET /admin/v1/me`, `POST /admin/v1/me/password` | Staff | Sign in, sign out, who I am, a new password |
+| `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost |
+| `GET /admin/v1/people?search=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
+| `POST /admin/v1/people/:id/suspend`, `.../restore` | Admin | 204 |
+| `GET /admin/v1/staff` | Staff | The team |
+| `POST /admin/v1/staff`, with `email`, `name`, `role` | Admin | `staffId`, and `password`, shown once |
+| `POST /admin/v1/staff/:id`, with `role` or `disabled` | Admin | 204. They have to sign in again |
+| `GET /admin/v1/log?before=` | Staff | `events`, `next`, and `check`, which says whether the chain fits |
+
+Codes: `NEW_PASSWORD`, `SAME_PASSWORD`, `ADMIN_ONLY`, `NOT_YOURSELF`. A person on hold gets `SUSPENDED` (403) when they sign in.
 
 Every response with a tax figure carries the disclaimer. Clients show it in those words.

@@ -15,7 +15,7 @@ const scopes = [eg, gb, other];
 const system: DbActor = { kind: "system" };
 const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
 const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
-const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage"];
+const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks"];
 const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
 const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
   const x = e as { code: string; message: string };
@@ -42,6 +42,9 @@ async function seed(s: Scope) {
     const entry = await lock(c, s, user, confirmation, fx, 5_005_000n, home);
     return { confirmation, fx, entry };
   });
+  await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO invitations (tenant_id, region_id, country_code, code_sha256, invited_by, expires_at) VALUES ($1,$2,$3, sha256(convert_to($4,'UTF8')), $5, now() + interval '1 day')", [...cols(s), randomUUID(), user]));
+  const viewer = await withScope(db.app, s, system, async (c) => (await c.query("INSERT INTO users (tenant_id, region_id, country_code, display_name, role) VALUES ($1,$2,$3,'Sample Accountant','viewer') RETURNING user_id", cols(s))).rows[0].user_id as string);
+  await withScope(db.app, s, { kind: "human", userId: viewer }, (c) => c.query("INSERT INTO entry_checks (tenant_id, region_id, country_code, entry_id, state, checked_by) VALUES ($1,$2,$3,$4,'checked',$5)", [...cols(s), entry, viewer]));
   return { user, doc, extraction, confirmation, fx, entry, home };
 }
 type Q = { query: (sql: string, v?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
@@ -206,7 +209,7 @@ test("a rate for another currency is refused", async () => {
   await assert.rejects(withScope(db.app, eg, human(eg), async (c) => lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 100n, "EUR"), me.fx, 5005n, "EGP")), /FX_MISMATCH/);
 });
 test("locked entries and their evidence are never changed, even by the owner", async () => {
-  for (const t of ["ledger_entries", "confirmations", "fx_snapshots", "extractions", "audit_log"]) {
+  for (const t of ["ledger_entries", "confirmations", "fx_snapshots", "extractions", "audit_log", "entry_checks"]) {
     await assert.rejects(db.owner.query(`DELETE FROM ${t}`), pgCode("55000", /APPEND_ONLY/), t);
     await assert.rejects(db.owner.query(`TRUNCATE ${t} CASCADE`), pgCode("55000", /APPEND_ONLY/), t);
   }
@@ -223,14 +226,14 @@ test("a correction is a new entry, once per entry, and only the newest counts", 
   await assert.rejects(withScope(db.app, eg, human(eg), async (c) => lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 1n), me.fx, 50n, "EGP", me.entry)), pgCode("23505"));
 });
 test("the audit log names the person and the model that helped", async () => {
-  const rows = await withScope(db.app, gb, human(gb), async (c) => (await c.query("SELECT action, actor_kind, human_id, assisted_by FROM audit_log ORDER BY audit_id")).rows);
+  const rows = await withScope(db.app, gb, human(gb), async (c) => (await c.query("SELECT action, actor_kind, human_id, assisted_by FROM audit_log WHERE action IN ('fields.confirmed', 'entry.locked') ORDER BY audit_id")).rows);
   assert.deepEqual(rows, ["fields.confirmed", "entry.locked"].map((action) => ({ action, actor_kind: "human", human_id: seeded.get(gb)!.user, assisted_by: "mock" })));
 });
 test("anonymising clears personal fields and keeps the ledger", async () => {
   const me = seeded.get(other)!;
   await withScope(db.app, other, human(other), async (c) => {
     await c.query("SELECT app.anonymize_user($1)", [me.user]);
-    const u = (await c.query("SELECT email, display_name, phone_e164, password_hash FROM users")).rows[0];
+    const u = (await c.query("SELECT email, display_name, phone_e164, password_hash FROM users WHERE user_id = $1", [me.user])).rows[0];
     assert.deepEqual(Object.values(u), [null, null, null, null]);
     assert.equal((await c.query("SELECT 1 FROM ledger_entries WHERE locked_by = $1", [me.user])).rowCount, 1);
   });

@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { MockProvider } from "@ledger/ai";
+import { createTestDatabase } from "@ledger/db";
+import { type Level, createLog, scrub } from "../src/log.ts";
+import { seedAccount } from "../src/seed.ts";
+import { buildServer } from "../src/server.ts";
+
+const PASSWORD = "synthetic pass phrase", EMAIL = "log@example.test";
+let db: Awaited<ReturnType<typeof createTestDatabase>>, server: ReturnType<typeof buildServer>, storage: string;
+const lines: string[] = [], parsed = () => lines.map((l) => JSON.parse(l) as Record<string, unknown> & { level: Level });
+const build = (over: object = {}) => buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir: storage, log: createLog((l) => lines.push(l)), ...over });
+before(async () => { db = await createTestDatabase("health"); storage = await mkdtemp(join(tmpdir(), "ledger-health-")); server = build(); await seedAccount(db, "GB", EMAIL, PASSWORD); });
+after(async () => { await server.close(); await db.close(); await rm(storage, { recursive: true, force: true }); });
+
+test("healthy and ready are two questions, and the answer names the part that fails", async () => {
+  assert.deepEqual((await server.inject("/healthz")).json(), { ok: true });
+  assert.deepEqual((await server.inject("/readyz")).json(), { ok: true, parts: { database: true, reader: true, storage: true } });
+  const file = join(storage, "a-file"); await writeFile(file, "");
+  const broken = build({ storageDir: join(file, "below") });
+  const r = await broken.inject("/readyz");
+  assert.equal(r.statusCode, 503);
+  assert.deepEqual(r.json().parts, { database: true, reader: true, storage: false });
+  assert.equal((await broken.inject("/healthz")).statusCode, 200);
+  await broken.close();
+});
+test("every request leaves one line with its route and a trace id that the caller gets too", async () => {
+  lines.length = 0;
+  const id = "0af7651916cd43dd8448eb211c80319c";
+  const r = await server.inject({ method: "POST", url: "/v1/sessions?note=private-words", headers: { traceparent: `00-${id}-b7ad6b7169203331-01` }, payload: { email: EMAIL, password: "not the right one" } });
+  assert.equal(r.headers["x-trace-id"], id);
+  const [line] = parsed();
+  assert.equal(lines.length, 1);
+  assert.deepEqual([line!.event, line!.level, line!.route, line!.status, line!.trace_id], ["request", "info", "/v1/sessions", 401, id]);
+  assert.ok(!/private-words|log@|not the right/.test(lines.join("")));
+  const own = await server.inject({ url: "/v1/me", headers: { traceparent: "00-<script>-1-1" } });
+  assert.match(String(own.headers["x-trace-id"]), /^[0-9a-f]{32}$/);
+  lines.length = 0;
+  await server.inject("/healthz");
+  assert.equal(lines.length, 0, "a probe that passes is not worth a line");
+});
+test("a whole visit, from sign-in to a locked line, writes nothing private to the log", async () => {
+  lines.length = 0;
+  const token = (await server.inject({ method: "POST", url: "/v1/sessions", payload: { email: EMAIL, password: PASSWORD } })).json().token as string;
+  const auth = { authorization: `Bearer ${token}` };
+  const bytes = await readFile(new URL("../../../evals/fixtures/d08-statement-gbp.pdf", import.meta.url));
+  const id = (await server.inject({ method: "POST", url: "/v1/documents", payload: bytes, headers: { ...auth, "content-type": "application/octet-stream", "x-file-name": "Jane Doe statement.pdf" } })).json().documentId as string;
+  await server.inject({ method: "POST", url: `/v1/documents/${id}/extract`, headers: auth });
+  const { extractionId, lines: read } = (await server.inject({ url: `/v1/documents/${id}`, headers: auth })).json().reading;
+  const l = read[0];
+  await server.inject({ method: "POST", url: `/v1/extractions/${extractionId}/lines/0/lock`, headers: auth, payload: { date: l.date, description: l.description, direction: l.direction, amount: l.amount, currency: l.currency } });
+  await server.inject({ url: "/v1/export.csv", headers: auth });
+  const text = lines.join("");
+  for (const secret of [token, EMAIL, PASSWORD, "Jane", l.description, l.amount]) assert.ok(!text.includes(secret), secret);
+  const page = parsed().find((x) => x.event === "page.read")!;
+  assert.deepEqual([page.document, page.mode], [id, "mock"]);
+  assert.match(String(page.trace_id), /^[0-9a-f]{32}$/);
+});
+test("an unexpected error is logged with its trace, and the caller learns nothing from it", async () => {
+  lines.length = 0;
+  const closed = build({ app: { connect: async () => { throw new Error("no route to host for jane@example.test"); }, query: async () => { throw new Error("no route to host for jane@example.test"); } } });
+  const r = await closed.inject({ method: "POST", url: "/v1/sessions", payload: { email: EMAIL, password: PASSWORD } });
+  assert.equal(r.statusCode, 500);
+  assert.ok(!r.body.includes("route to host"));
+  const failed = parsed().find((x) => x.event === "failed")!;
+  assert.deepEqual([failed.level, failed.message, failed.trace_id], ["error", "no route to host for [email]", r.headers["x-trace-id"]]);
+  await closed.close();
+});
+test("what looks private is taken out of a line, and ids stay", () => {
+  const id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
+  assert.equal(scrub(`page ${id} failed`), `page ${id} failed`);
+  for (const [text, clean] of [
+    ["to amira@example.test now", "to [email] now"], ["Bearer abc.def", "[key]"], [`key ${["sk", "ant", "1234567890"].join("-")}`, "key [key]"], ["ABCDE-FGHJK-MNPQR-STVWX", "[code]"],
+    ["GB29 NWBK 6016 1331 9268 19", "[account]"], ["call +20 100 123 4567", "call [number]"], [`GB.${id}.${"a".repeat(43)}`, "[token]"], ["took 1250 ms", "took 1250 ms"], ["2026-12-23", "2026-12-23"],
+  ] as const) assert.equal(scrub(text), clean, text);
+});

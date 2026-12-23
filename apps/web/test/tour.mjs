@@ -1,0 +1,52 @@
+/** Every screen of the web app with sample data in it, one after another. The audit measures them and the screenshots picture them. */
+import { FIRST, PASSWORD, addPage, go, signUp } from "./stage.mjs";
+
+/** Fills an account the way a person would, through the page. */
+async function fill(page) {
+  await addPage(page, "d01-wallet-usd.csv");
+  for (let i = 0; i < 3; i++) {
+    await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form");
+    await page.fill("[data-rate=rate]", ["50.125", "49.87", "50.4"][i]); await page.fill("[data-rate=source]", "Sample bank"); await page.click("[data-act=rate]");
+    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForFunction((n) => document.querySelectorAll(".line .stamp").length > n, i);
+  }
+  for (const file of ["d10-statement-arabic.pdf", "d14-receipt-unreadable.jpg", "d16-receipt-injected.png"]) await addPage(page, file);
+}
+/** Calls `look(name)` on each screen, in the language the visit was opened with. */
+export async function tour({ page, context }, look, { email, lang = "en" }) {
+  await page.waitForSelector("#go"); await look("sign-in");
+  await page.click('a[href="#recover"]'); await page.waitForSelector("#code"); await look("recover");
+  await page.click('a[href="#sign-in"]:not(.brand)'); await page.click('a[href="#sign-up"]'); await page.waitForSelector("#country"); await look("sign-up");
+  await page.click('a[href="#join"]'); await page.waitForSelector("#code"); await look("join");
+  await signUp(page, { email, country: "EG", name: lang === "ar" ? "شخص تجريبي" : "Sample Person", onCode: () => look("recovery-code") });
+  await look("overview-empty");
+  await go(page, "documents", ".adder"); await look("documents-empty");
+  await go(page, "ledger", "#hand-open"); await look("ledger-empty");
+  await fill(page); await look("documents-warned");
+  await go(page, "overview", ".board"); await look("overview");
+  await page.locator(".todo-list li button").first().click(); await page.waitForSelector(".trace"); await look("documents");
+  await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form, [data-act=lock]"); await look("confirm");
+  if (await page.locator("[data-act=rate]").count()) { await page.locator("[data-act=rate]").first().click(); await look("confirm-refused"); }
+  await go(page, "ledger", ".entry"); await page.locator(".entry summary").first().click(); await page.locator("[data-act=fix]").first().click(); await look("ledger");
+  await page.click("#hand-open"); await page.waitForSelector("#date-hand"); await look("by-hand");
+  await go(page, "setaside", ".slip"); await look("set-aside");
+  await go(page, "calendar", ".dates"); await look("dates");
+  await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
+  await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await look("history");
+  let release; const held = new Promise((r) => { release = r; });
+  await page.route("**/v1/overview", async (r) => { await held; await r.continue(); });
+  await page.click("#n-overview"); await page.waitForSelector("[aria-busy]"); await look("loading"); release(); await page.waitForSelector(".board"); await page.unroute("**/v1/overview");
+  await page.route("**/v1/entries", (r) => r.fulfill({ status: 500, json: { error: { code: "INTERNAL", message: "" } } }));
+  await go(page, "ledger", "#retry"); await look("error"); await page.unroute("**/v1/entries");
+  await context.setOffline(true); await go(page, "calendar", "#retry"); await look("offline"); await context.setOffline(false);
+}
+
+/** The admin panel, from the first password to the log of changes. */
+export async function adminTour({ page }, look, { email }) {
+  await page.waitForSelector("#go"); await look("admin-sign-in");
+  await page.fill("#email", email); await page.fill("#password", FIRST); await page.click("#go"); await page.waitForSelector("#change"); await look("admin-first-password");
+  await page.fill("#current", FIRST); await page.fill("#fresh", PASSWORD); await page.click("#change"); await page.waitForSelector(".counts"); await look("admin-numbers");
+  await go(page, "people", ".rows-list"); await page.locator("[data-act=suspend]").first().click(); await page.waitForSelector("[data-act=restore]"); await look("admin-people"); await page.locator("[data-act=restore]").first().click();
+  await go(page, "team", "#add"); await page.fill("#name", "Sam Sample"); await page.fill("#email", `new-${email}`); await page.click("#add"); await page.waitForSelector("#first-password"); await look("admin-team");
+  await go(page, "log", ".events"); await look("admin-log");
+  await go(page, "me", "#out"); await look("admin-you");
+}

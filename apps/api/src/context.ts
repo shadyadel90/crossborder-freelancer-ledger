@@ -4,17 +4,23 @@ import type { Provider, QuotaLimits } from "@ledger/ai";
 import { type DbActor, type PoolClient, type Scope, withScope } from "@ledger/db";
 import type { CountryCode } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
+import type { Log } from "./log.ts";
 import { Refused, UUID, sha256 } from "./http.ts";
 
 export interface ServerOptions {
   readonly app: pg.Pool;
   readonly extractor: pg.Pool;
+  /** The role for the people who run the service. Without it the admin panel does not exist. */
+  readonly admin?: pg.Pool;
   readonly providers: readonly Provider[];
   readonly storageDir: string;
   readonly limits?: QuotaLimits;
   readonly now?: () => Date;
   /** Set when the site is served over https. Safari drops such a cookie on plain http, so it is off on a local machine. */
   readonly secureCookies?: boolean;
+  /** Set when a proxy of ours stands in front. The address of a caller then comes from the header it adds. */
+  readonly trustProxy?: boolean;
+  readonly log?: Log;
 }
 
 export interface Session { scope: Scope; country: CountryCode; userId: string; role: "owner" | "viewer"; actor: DbActor; tokenSha256: Buffer }
@@ -48,13 +54,14 @@ export function createContext(options: ServerOptions) {
     const tokenSha256 = sha256(match[3]!);
     const row = await withScope(options.app, scope, { kind: "system" }, async (db) => (await db.query(
       `SELECT u.user_id, u.role FROM sessions s JOIN users u USING (tenant_id, region_id, country_code, user_id)
-       WHERE s.token_sha256 = $1 AND s.expires_at > now() AND u.anonymized_at IS NULL`, [tokenSha256])).rows[0]);
+       WHERE s.token_sha256 = $1 AND s.expires_at > now() AND u.anonymized_at IS NULL AND u.suspended_at IS NULL`, [tokenSha256])).rows[0]);
     if (!row) throw denied();
     return { scope, country, userId: row.user_id, role: row.role, actor: { kind: "human", userId: row.user_id }, tokenSha256 };
   }
 
   return {
     options,
+    log: options.log ?? (() => {}),
     now: options.now ?? (() => new Date()),
     session,
     async owner(request: FastifyRequest): Promise<Session> {

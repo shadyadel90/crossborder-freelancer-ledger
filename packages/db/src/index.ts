@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import pg from "pg";
 
@@ -18,9 +19,14 @@ export type DbActor = { kind: "human"; userId: string } | { kind: "ai" } | { kin
 
 export const OWNER_URL = process.env.LEDGER_OWNER_URL ?? "postgres://ledger_owner@127.0.0.1:54329/postgres";
 
+/** The roles the server works as. None of them owns a table or can pass row security. */
+const ROLES = ["ledger_app", "ledger_extractor", "ledger_admin", "ledger_keeper"] as const;
+/** A password for each role from one secret, so that knowing the password of one opens none of the others. Hex, so it is safe inside a statement. */
+const passwordOf = (role: string) => createHmac("sha256", process.env.LEDGER_DB_SECRET!).update(role).digest("hex");
+
 export function urlFor(role: string, database: string): string {
   const url = new URL(OWNER_URL);
-  url.username = role;
+  if (role !== url.username) { url.username = role; url.password = process.env.LEDGER_DB_SECRET ? passwordOf(role) : ""; }
   url.pathname = `/${database}`;
   return url.toString();
 }
@@ -57,13 +63,23 @@ export async function withScope<T>(
  * security shows is the one whose hash the caller sent.
  */
 export async function findLogin(pool: pg.Pool, emailSha256: Buffer): Promise<{ scope: Scope; userId: string } | null> {
+  const row = await findByHash(pool, "app.email_sha256", emailSha256, "SELECT tenant_id, region_id, country_code, user_id FROM logins");
+  return row ? { scope: scopeOf(row), userId: row.user_id as string } : null;
+}
+/** The workspace an invitation leads to, found the same way. */
+export async function findInvitation(pool: pg.Pool, codeSha256: Buffer): Promise<Scope | null> {
+  const row = await findByHash(pool, "app.invitation_sha256", codeSha256, "SELECT tenant_id, region_id, country_code FROM invitations WHERE expires_at > now()");
+  return row ? scopeOf(row) : null;
+}
+const scopeOf = (row: Record<string, unknown>): Scope => ({ tenantId: row.tenant_id as string, regionId: row.region_id as string, countryCode: row.country_code as string });
+async function findByHash(pool: pg.Pool, setting: string, hash: Buffer, sql: string): Promise<Record<string, unknown> | undefined> {
   const db = await pool.connect();
   try {
     await db.query("BEGIN READ ONLY");
-    await db.query("SELECT set_config('app.email_sha256', $1, true)", [emailSha256.toString("hex")]);
-    const row = (await db.query("SELECT tenant_id, region_id, country_code, user_id FROM logins")).rows[0];
+    await db.query("SELECT set_config($1, $2, true)", [setting, hash.toString("hex")]);
+    const row = (await db.query(sql)).rows[0];
     await db.query("COMMIT");
-    return row ? { scope: { tenantId: row.tenant_id, regionId: row.region_id, countryCode: row.country_code }, userId: row.user_id } : null;
+    return row;
   } catch (error) {
     await db.query("ROLLBACK").catch(() => {});
     throw error;
@@ -96,18 +112,23 @@ export async function migrate(client: pg.Client | pg.PoolClient): Promise<string
 /** Connects to a database by name, making and migrating it first when needed. */
 export async function openDatabase(name: string) {
   if (!/^[a-z][a-z0-9_]{0,62}$/.test(name)) throw new Error(`Not a plain database name: ${name}`);
-  const admin = new pg.Client(OWNER_URL);
-  await admin.connect();
+  const server = new pg.Client(OWNER_URL);
+  await server.connect();
   try {
-    if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount) await admin.query(`CREATE DATABASE ${name}`);
-  } finally { await admin.end(); }
+    if (!(await server.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount) await server.query(`CREATE DATABASE ${name}`);
+  } finally { await server.end(); }
   const owner = new pg.Pool({ connectionString: urlFor(new URL(OWNER_URL).username, name), max: 2 });
   const c = await owner.connect();
-  try { await migrate(c); } finally { c.release(); }
+  try {
+    await migrate(c);
+    if (process.env.LEDGER_DB_SECRET) for (const role of ROLES) await c.query(`ALTER ROLE ${role} PASSWORD '${passwordOf(role)}'`);
+  } finally { c.release(); }
   const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 10 });
   const extractor = new pg.Pool({ connectionString: urlFor("ledger_extractor", name), max: 2 });
-  for (const p of [owner, app, extractor]) p.on("error", () => {}); // an idle connection may be cut from the other side
-  return { name, owner, app, extractor, async close() { await Promise.all([owner.end(), app.end(), extractor.end()]); } };
+  const admin = new pg.Pool({ connectionString: urlFor("ledger_admin", name), max: 3 });
+  const keeper = new pg.Pool({ connectionString: urlFor("ledger_keeper", name), max: 1 });
+  for (const p of [owner, app, extractor, admin, keeper]) p.on("error", () => {}); // an idle connection may be cut from the other side
+  return { name, owner, app, extractor, admin, keeper, async close() { await Promise.all([owner, app, extractor, admin, keeper].map((p) => p.end())); } };
 }
 export type Database = Awaited<ReturnType<typeof openDatabase>>;
 

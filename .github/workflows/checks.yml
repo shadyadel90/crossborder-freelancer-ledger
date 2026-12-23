@@ -5,7 +5,8 @@ on:
   push:
     branches: [main]
 
-# The checks only read the code. They hold no key and publish nothing.
+# The checks only read the code and hold no key. After a merge, and only when every check passed, the last job files a release
+# in this repository. Nothing is deployed.
 permissions:
   contents: read
 
@@ -21,6 +22,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the search for keys reads every commit
+      - name: No key in any commit
+        run: .github/scan-secrets.sh
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -29,6 +34,8 @@ jobs:
         timeout-minutes: 5
         run: .github/install.sh postgresql-16 tesseract-ocr tesseract-ocr-ara poppler-utils
       - run: npm ci
+      - name: No package with a known serious hole
+        run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm test
       - name: Database and server tests
@@ -48,6 +55,29 @@ jobs:
           diff <(git show HEAD:evals/reports/mock-latest.json | jq -S 'del(.ranAt)') <(jq -S 'del(.ranAt)' evals/reports/mock-latest.json) \
             || { echo "::error::The scores changed. Run npm run evals and commit the new report."; exit 1; }
 
+  web:
+    name: Web app, end to end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install PostgreSQL 16, Tesseract and Poppler
+        timeout-minutes: 5
+        run: .github/install.sh postgresql-16 tesseract-ocr tesseract-ocr-ara poppler-utils
+      - run: npm ci
+      - name: Browser, server and database
+        env:
+          PG_BIN: /usr/lib/postgresql/16/bin
+        run: npm run db:local && npm run test:e2e
+      - name: Keep the build that was tested
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/upload-artifact@v4
+        with: { name: web, path: apps/web/dist, retention-days: 1, if-no-files-found: error }
+
   page:
     name: Page walk and audit
     runs-on: ubuntu-24.04
@@ -65,3 +95,31 @@ jobs:
       - run: npm run demo:build
       - run: npm run demo:walk
       - run: npm run demo:audit
+      - name: Keep the page that was tested
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/upload-artifact@v4
+        with: { name: demo, path: apps/demo/dist/index.html, retention-days: 1, if-no-files-found: error }
+
+  release:
+    name: Release what was tested
+    needs: [code, web, page]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { path: built }
+      - name: File the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v0.2.${{ github.run_number }}
+        run: |
+          mkdir out
+          mv built/demo/index.html out/keepside-demo.html
+          tar -czf out/keepside-web.tar.gz -C built/web .
+          git archive --format=tar.gz --prefix=keepside/ -o out/keepside-source.tar.gz "$GITHUB_SHA"
+          (cd out && sha256sum * > SHA256SUMS)
+          gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Keepside ${TAG#v}" --generate-notes

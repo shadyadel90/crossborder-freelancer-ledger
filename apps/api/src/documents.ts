@@ -6,6 +6,7 @@ import { type Extraction, ExtractionGateway, type TenantScope, type TraceStep } 
 import { withScope } from "@ledger/db";
 import { type MediaType, RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
 import { pageCount, pageImage, toText } from "@ledger/files/to-text";
+import { placeOf as placeIn, removePage } from "./keep.ts";
 import type { Context, Session } from "./context.ts";
 import { Refused, id, missing, params, sha256 } from "./http.ts";
 import type { PgQuotaStore } from "./quota.ts";
@@ -15,7 +16,7 @@ const PAGE_SIZE = 50;
 export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaStore): void {
   const { options, now, session, owner, keys, inScope } = ctx;
   const gateway = new ExtractionGateway({ providers: options.providers, quota, ...(options.limits ? { limits: options.limits } : {}) });
-  const placeOf = (s: Session, key: string) => join(options.storageDir, RESIDENCY[s.scope.regionId as Region].bucket, key);
+  const placeOf = (s: Session, key: string) => placeIn(options.storageDir, s.scope.regionId, key);
   /** Beside the file, so they live in its region and go when it goes. */
   const textOf = (kept: string) => `${kept}.txt`, traceOf = (kept: string, extractionId: string) => `${kept}.${extractionId}.json`;
 
@@ -29,22 +30,29 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     const kept = placeOf(s, key);
     await mkdir(dirname(held), { recursive: true });
     await writeFile(held, bytes, { mode: 0o600 });
+    let moved = false;
     try {
       const type = inspect(name, new Uint8Array(await readFile(held)));
       if (!type.ok) throw new Refused(422, type.refusal, "This file was refused. Send a PDF, PNG, JPEG or CSV whose name matches its content");
-      return await inScope(s, async (db) => {
+      // Answered after the transaction has ended. Before that, the next request would not find the page.
+      const done = await inScope(s, async (db) => {
         const made = (await db.query(
           `INSERT INTO documents (tenant_id, region_id, country_code, sha256, media_type, byte_size, storage_key, state, uploaded_by, delete_after, file_name)
            VALUES ($1,$2,$3,$4,$5,$6,$7,'accepted',$8,$9,$10) ON CONFLICT (tenant_id, region_id, country_code, sha256) DO NOTHING RETURNING document_id, delete_after`,
           [...keys(s), digest, type.mediaType, bytes.length, key, s.userId, deleteAfter(now().toISOString()), name])).rows[0];
         if (!made) {
           const first = (await db.query("SELECT document_id FROM documents WHERE sha256 = $1", [digest])).rows[0];
-          return reply.status(409).send({ error: { code: "DUPLICATE", message: "You already uploaded this file" }, documentId: first.document_id });
+          return [409, { error: { code: "DUPLICATE", message: "You already uploaded this file" }, documentId: first.document_id }] as const;
         }
         await mkdir(dirname(kept), { recursive: true });
         await rename(held, kept);
-        return reply.status(201).send({ documentId: made.document_id, mediaType: type.mediaType, deleteAfter: made.delete_after });
+        moved = true;
+        return [201, { documentId: made.document_id, mediaType: type.mediaType, deleteAfter: made.delete_after }] as const;
       });
+      return reply.status(done[0]).send(done[1]);
+    } catch (error) {
+      if (moved) await removePage(kept); // it was not stored after all, so no row would ever lead to the file
+      throw error;
     } finally {
       await rm(held, { force: true });
     }
@@ -56,12 +64,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
   }, async (request) => {
     const s = await session(request);
     const rows = await inScope(s, async (db) => (await db.query(
-      `SELECT d.document_id, d.file_name, d.media_type, d.uploaded_at, d.state, e.lines, e.done
-       FROM documents d LEFT JOIN LATERAL (
-         SELECT jsonb_array_length(x.proposal->'lines') AS lines,
-           (SELECT count(*)::int FROM confirmations c WHERE (c.tenant_id, c.region_id, c.country_code, c.extraction_id) = (x.tenant_id, x.region_id, x.country_code, x.extraction_id)) AS done
-         FROM extractions x WHERE (x.tenant_id, x.region_id, x.country_code, x.document_id) = (d.tenant_id, d.region_id, d.country_code, d.document_id)
-         ORDER BY x.seq DESC LIMIT 1) e ON true
+      `SELECT d.document_id, d.file_name, d.media_type, d.uploaded_at, d.state, d.lines, CASE WHEN d.lines IS NOT NULL THEN d.lines_done END AS done FROM documents d
        WHERE $1::uuid IS NULL OR (d.uploaded_at, d.document_id) < (SELECT p.uploaded_at, p.document_id FROM documents p WHERE p.document_id = $1)
        ORDER BY d.uploaded_at DESC, d.document_id DESC LIMIT ${PAGE_SIZE + 1}`, [request.query.before ?? null])).rows);
     const page = rows.slice(0, PAGE_SIZE);
@@ -124,6 +127,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     const kept = placeOf(s, d.storage_key);
     const text = await toText(d.media_type, new Uint8Array(await readFile(kept)));
     const result = await gateway.extract({ ...s.scope, countryCode: s.country } as TenantScope, text);
+    ctx.log("info", "page.read", { document: d.document_id, provider: result.provider, mode: result.mode, status: result.status, attempts: result.attempts, micro_usd: result.costMicroUsd, simulated: result.costSimulated, flags: result.flags.length });
     const proposal = result.extraction ?? { kind: "receipt", issuer: null, lines: [], questions: [] };
     // Saved by the role that can write proposals and nothing else.
     const row = await withScope(options.extractor, s.scope, { kind: "ai" }, async (db) => (await db.query(

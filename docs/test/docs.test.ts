@@ -10,7 +10,7 @@ const files = walk(".");
 const read = (f: string) => readFileSync(join(root, f), "utf8");
 
 test("every test the plan names exists", () => {
-  const tests = files.filter((f) => f.endsWith(".test.ts")).map(read).join("\n");
+  const tests = files.filter((f) => /\.test\.m?ts$|\.test\.mjs$/.test(f)).map(read).join("\n");
   const plan = read("docs/test-plan.md");
   const table = plan.slice(plan.indexOf("## From money rule to test"), plan.indexOf("## Known gaps"));
   const named = [...table.matchAll(/"([^"]+)"/g)].map((m) => m[1]!);

@@ -1,0 +1,47 @@
+name: Container
+
+# Building the image takes minutes, so a pull request does it only when something that goes into the image's making changed.
+on:
+  pull_request:
+    paths: [Dockerfile, .dockerignore, docker-compose.yml, package-lock.json, "**/package.json", "packages/db/**", apps/api/src/main.ts, .github/workflows/container.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  up:
+    name: Build it, start it, use it
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and start, and wait until both say they are ready
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: It is ready, it serves the app, and an account can be opened
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8787/readyz | jq -e '.ok'
+          curl --fail --silent --show-error http://127.0.0.1:8787/ | grep -q '<html'
+          curl --fail --silent --show-error http://127.0.0.1:8787/demo | grep -q '<html'
+          curl --fail --silent --show-error -H 'content-type: application/json' \
+            -d '{"name":"Sample Person","email":"container@example.test","password":"synthetic pass phrase","country":"GB"}' \
+            http://127.0.0.1:8787/v1/accounts | jq -e '.token | length > 20'
+      - name: It is not root, and its own files cannot be written
+        run: |
+          test "$(docker compose exec -T server id -u)" = 1000
+          ! docker compose exec -T server sh -c 'echo x > /app/package.json' 2>/dev/null
+          docker compose exec -T server sh -c 'touch /data/ok && rm /data/ok'
+      - name: A role cannot come in without its password
+        run: |
+          ! docker compose exec -T -e PGPASSWORD=wrong database psql -h database -U ledger_app -d ledger_local -c 'SELECT 1' 2>/dev/null
+      - name: It stops by itself when it is asked to
+        run: |
+          docker compose stop server
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps --all --quiet server)")" = 0
+      - name: What the containers said
+        if: ${{ failure() }}
+        run: docker compose logs --tail 80

@@ -11,6 +11,11 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Database | `npm run db:local`. Listens on 127.0.0.1:54329 only |
 | Server | `npm run api`. Opens the database `ledger_local`, or `LEDGER_DATABASE`, and brings its tables up to date. Listens on 127.0.0.1:8787, or `PORT` |
 | Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
+| Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
+| Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean` |
+| Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
+| Everything in containers | `docker compose up --build`, then http://127.0.0.1:8787. `docker compose down` stops it and keeps the data, `down --volumes` deletes it |
+| Is it alive, can it work | `GET /healthz` and `GET /readyz`. The second names the part that fails |
 | Stop the server | Ctrl-C. The data stays |
 | Start with nothing | Stop the server, then `dropdb -h 127.0.0.1 -p 54329 -U ledger_owner ledger_local` and delete `.storage` |
 | Stop the database | `/usr/lib/postgresql/16/bin/pg_ctl -D .pgdata stop`, with the path of your PostgreSQL. As root: `su postgres -s /bin/sh -c '/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/ledger-pgdata stop'` |
@@ -30,6 +35,27 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Sign-in answers that it is busy | The password hashing queue is full | Expected under a flood. If it stays, look for an attack before raising the limit |
 | `demo:build` stops at an image | Poppler, ImageMagick or Tesseract is missing | Install them, with English and Arabic data for Tesseract |
 
+## Releases
+
+A merge to `main` files a release by itself, once every check has passed: https://github.com/shadyadel90/crossborder-freelancer-ledger/releases. To go back, run an older one: unpack `keepside-source.tar.gz` and start that. The tables only move forward, so an older server may refuse a newer database. Copy the database before you update.
+
+`.github/scan-secrets.sh` searches every commit for keys, here as well as on GitHub.
+
+## Reading the log
+
+The server writes one JSON object to a line. Each reply carries `x-trace-id`, and every line of that request has the same `trace_id`. A `traceparent` header from another service is carried on.
+
+| `event` | When | Worth knowing |
+|---|---|---|
+| `started`, `stopping`, `cleaned` | Around a run | The readers in use, what the daily run deleted |
+| `request` | Each request, except a health check that passed | The pattern of the route, never the address, with status and milliseconds |
+| `page.read` | A page was read | Which reader, attempts, cost in micro-USD |
+| `failed` | An unexpected error | Name, message and the first three places in the code |
+
+Find one request: `npm run -s api | grep 0af7651916cd43dd8448eb211c80319c`
+
+Emails, tokens, keys, codes, account numbers and long numbers are taken out of every line. Names cannot be recognised, so the code never passes one.
+
 ## A wrong tax rule
 
 1. Do not edit the pack in use. Copy it with a new version, correct it and add its source.
@@ -37,10 +63,18 @@ Nothing is deployed. This covers a local machine and what an operator would need
 3. Locked entries stay as they are. The set-aside is worked out from them again with the new pack.
 4. Tell the people who saw the wrong figure. There is no feature for this yet.
 
+## A history that does not fit
+
+`npm run audit:verify` names the workspace and the first event that does not fit. Something changed the table outside the app.
+
+1. Stop the server and copy the database before anything else touches it.
+2. Compare from that event on with the newest backup. No backup exists yet, see the end of this page.
+3. Do not repair the chain. A new hash over a changed event hides what happened.
+
 ## A key that leaked
 
 Keys are read from the environment and tests check that they never reach a trace. If one leaks anyway, revoke it at the provider first and replace it in `.env` second. There is nothing in the repository to clean, because `.env` is ignored.
 
 ## Before any real use
 
-Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, monitoring, a checked rule pack, and a real reminder channel.
+Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, someone who is told when `/readyz` fails, a checked rule pack, and a real reminder channel.

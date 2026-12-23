@@ -1,0 +1,78 @@
+/* Only what the demo page does not have: the way in, uploads, the rate, and the account. */
+.door { max-width: 1080px; margin-inline: auto; min-height: 100vh; padding: 16px clamp(16px, 4vw, 40px) 40px; display: grid; grid-template-rows: auto 1fr; gap: 24px; }
+.door-top { display: flex; align-items: center; gap: 16px; }
+.door main { padding: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px 72px; align-content: center; align-items: start; }
+.door .why { display: grid; gap: 16px; align-self: center; }
+.door .why h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.08; text-wrap: balance; }
+html[lang="ar"] .door .why h1 { line-height: 1.4; font-size: clamp(30px, 4vw, 48px); }
+.door .notice { grid-column: 1 / -1; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: clamp(20px, 3vw, 32px); display: grid; gap: 18px; }
+.card > .plainbtn, .card form > .plainbtn, .todo-list > .main { justify-self: start; }
+.card h2 { font-size: 24px; }
+.stack { display: grid; gap: 18px; }
+.stack .main { justify-self: start; }
+.stack .f :is(input, select) { color: var(--ink); }
+.stack .f small { color: var(--soft); }
+.stack .f.need small { color: var(--stop); }
+.links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.links a { min-height: 44px; display: inline-flex; align-items: center; }
+.code-slip { font-size: clamp(20px, 2.6vw, 26px); font-weight: 600; letter-spacing: .04em; padding: 18px; background: var(--carbon-wash); border: 1.5px dashed var(--carbon); border-radius: 6px; text-align: center; overflow-wrap: anywhere; }
+.adder { display: grid; gap: 10px; padding: 16px; border: 1.5px dashed var(--edge); border-radius: 8px; background: var(--sheet); justify-items: start; }
+.adder.over { border-color: var(--carbon); background: var(--carbon-wash); }
+.side { display: grid; gap: 16px; align-content: start; }
+.side .files .file strong { overflow-wrap: anywhere; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 8px; background: var(--sheet); color: var(--ink); border-top: 1px solid var(--rule); }
+.rate-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; padding: 14px; background: var(--desk); border-radius: 6px; }
+.rate-form .f-reason, .rate-form .acts { grid-column: 1 / -1; }
+.state { display: grid; gap: 12px; justify-items: start; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 28px; }
+.state p { max-width: 60ch; }
+.state .alert { background: none; padding: 0; }
+.banner { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; background: var(--stop-wash); padding: 8px 24px; }
+.grid > .alert { grid-column: 1 / -1; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hand { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 20px; display: grid; gap: 14px; container-type: inline-size; }
+.account { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.account .wide { grid-column: 1 / -1; }
+.account .stop { color: var(--stop); border-color: var(--stop); }
+.wait-line { display: inline-block; width: 120px; height: 2px; background: linear-gradient(90deg, var(--carbon) 40%, var(--rule) 40%); background-size: 200% 100%; animation: ink 1.4s linear infinite; }
+@keyframes ink { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .wait-line { animation: none; } }
+@media (max-width: 1240px) { .docs .side { display: none; } .docs.listing .side { display: grid; } }
+@media (max-width: 820px) {
+  .door main { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .rate-form { grid-template-columns: minmax(0, 1fr); }
+  .account { grid-template-columns: minmax(0, 1fr); }
+  .banner { padding-inline: 16px; }
+}
+
+.people { display: grid; }
+.people li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 12px; border-top: 1px solid var(--rule); }
+.people small { display: block; color: var(--soft); }
+.entry .ask input { width: min(100%, 420px); }
+
+.events { display: grid; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.events li { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 14px 20px; }
+.events li + li { border-top: 1px solid var(--rule); }
+.events b { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
+.events small { display: block; color: var(--soft); }
+.proof { justify-items: start; }
+.proof .code { max-width: 100%; overflow: auto; }
+@media (max-width: 820px) { .events li { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 16px; } .events li > p { grid-column: 2; } .events li > p:empty { display: none; } }
+
+/* The admin panel */
+.rows-list { display: grid; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.rows-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 16px 20px; }
+.rows-list li + li { border-top: 1px solid var(--rule); }
+.rows-list small { display: block; color: var(--soft); }
+.rows-list small.question { color: var(--stop); }
+.plainbtn.stop { color: var(--stop); border-color: var(--stop); }
+.card.narrow { max-width: 520px; }
+.counts { width: 100%; border-collapse: collapse; }
+.counts th, .counts td { padding: 12px 8px; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: start; }
+.counts .n { text-align: end; font-variant-numeric: tabular-nums; }
+.daily { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 120px; align-items: end; border-bottom: 1px solid var(--edge); }
+.daily li { height: 100%; display: flex; align-items: end; }
+.daily i { width: 100%; background: var(--ink); border-radius: 2px 2px 0 0; }
+.ends { display: flex; justify-content: space-between; }
+.tools form, form.tools { align-items: end; }
+form.tools .f { flex: 0 1 340px; }
