@@ -84,3 +84,12 @@ test("an upload that could not be stored leaves no file behind", async () => {
   assert.equal(r.status, 500);
   assert.equal((await files()).length, before);
 });
+test("a run on the wrong folder deletes nothing and says so, and the right one still finds the page", async () => {
+  const id = await add("d06-no-currency.csv", true), wrong = await mkdtemp(join(tmpdir(), "ledger-wrong-"));
+  const s = await sweep(db.keeper, wrong);
+  assert.deepEqual([s.pages, s.missing], [0, 1]);
+  assert.equal((await call("GET", `/v1/documents/${id}/page`)).status, 200);
+  const right = await sweep(db.keeper, storage);
+  assert.deepEqual([right.pages, right.missing], [1, 0]);
+  await rm(wrong, { recursive: true });
+});
