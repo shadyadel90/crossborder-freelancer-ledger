@@ -5,7 +5,8 @@ import {
 } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
 import type { Income, IncomeRow } from "@ledger/ui";
-import { DEMO_NOW, DEMO_TODAY, HISTORY, sampleRate } from "./data.ts";
+import { HISTORY, sampleRate } from "../../../evals/story.ts";
+import { DEMO_NOW, DEMO_TODAY } from "./data.ts";
 
 export interface Line { draft: ProposedFields; proposed: ProposedFields; confirmed: ConfirmedFields | null; entry: LockedEntry | null; error: string | null }
 export interface Reading { result: GatewayResult; lines: Line[]; text: string }
