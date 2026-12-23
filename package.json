@@ -19,6 +19,7 @@
     "demo:build": "node apps/demo/build.ts",
     "demo:walk": "node apps/demo/test/walk.mjs",
     "demo": "node apps/demo/serve.ts",
+    "design:frames": "node apps/demo/design/export-frames.ts",
     "api": "node apps/api/src/main.ts",
     "check": "npm run typecheck && npm test && npm run test:db && npm run evals"
   },
