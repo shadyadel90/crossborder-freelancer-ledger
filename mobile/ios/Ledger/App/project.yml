@@ -1,0 +1,60 @@
+# XcodeGen makes Ledger.xcodeproj and Info.plist from this file. Neither is checked in.
+name: Ledger
+options:
+  bundleIdPrefix: test.example
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+packages:
+  LedgerPackage:
+    path: ..
+targets:
+  Ledger:
+    type: application
+    platform: iOS
+    sources:
+      - path: LedgerApp.swift
+      - path: en.lproj
+      - path: ar.lproj
+    dependencies:
+      - package: LedgerPackage
+        product: LedgerCore
+      - package: LedgerPackage
+        product: LedgerUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: test.example.ledger
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        # The server of `npm run api`. A simulator reaches the Mac under this address.
+        LEDGER_SERVER: http://127.0.0.1:8787
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Keepside
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ar]
+        LedgerServer: $(LEDGER_SERVER)
+        NSCameraUsageDescription: To take a photo of a statement or a receipt.
+        # Lets a debug build reach a server on this machine without https, and nothing else.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+schemes:
+  Ledger:
+    build:
+      targets:
+        Ledger: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - package: LedgerPackage/LedgerCoreTests

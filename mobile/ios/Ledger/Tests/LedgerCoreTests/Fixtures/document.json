@@ -1,0 +1,121 @@
+{
+ "documentId": "c692e981-e7f5-4a54-813e-7773077425af",
+ "fileName": "wallet.csv",
+ "mediaType": "text/csv",
+ "uploadedAt": "2026-12-23T19:14:45.167Z",
+ "deleteAfter": "2032-12-31",
+ "deleted": false,
+ "pages": 1,
+ "reading": {
+  "extractionId": "79d63fec-9a0a-4988-b3f3-8aca09fde741",
+  "provider": "offline-mock",
+  "mode": "mock",
+  "status": "proposed",
+  "flags": [],
+  "attempts": 1,
+  "costMicroUsd": "1053",
+  "costSimulated": true,
+  "lines": [
+   {
+    "date": "2026-09-04",
+    "amount": "2400.00",
+    "currency": "USD",
+    "direction": "in",
+    "sourceLine": 2,
+    "description": "Invoice 114 from Larkfield Robotics",
+    "entryId": "25f48f8a-d0a1-472d-b84e-c08b49b2e41a"
+   },
+   {
+    "date": "2026-09-11",
+    "amount": "4.80",
+    "currency": "USD",
+    "direction": "out",
+    "sourceLine": 3,
+    "description": "Wallet fee",
+    "entryId": null
+   },
+   {
+    "date": "2026-09-28",
+    "amount": "2400.00",
+    "currency": "USD",
+    "direction": "in",
+    "sourceLine": 4,
+    "description": "Invoice 115 from Larkfield Robotics",
+    "entryId": null
+   },
+   {
+    "date": "2026-10-06",
+    "amount": "860.50",
+    "currency": "USD",
+    "direction": "in",
+    "sourceLine": 5,
+    "description": "Invoice 9 from Quillmoor Studio",
+    "entryId": null
+   }
+  ],
+  "questions": [],
+  "text": "SYNTHETIC SAMPLE,,,,\nDate,Description,Type,Amount,Currency\n2026-09-04,Invoice 114 from Larkfield Robotics,Received,2400.00,USD\n2026-09-11,Wallet fee,Sent,4.80,USD\n2026-09-28,Invoice 115 from Larkfield Robotics,Received,2400.00,USD\n2026-10-06,Invoice 9 from Quillmoor Studio,Received,860.50,USD\n",
+  "trace": [
+   {
+    "stage": "input",
+    "status": "ok",
+    "summary": "294 characters, 7 lines",
+    "detail": {
+     "tenant": "93da6819-32e8-4131-9fff-66fe458fe4b1",
+     "region": "eu-central",
+     "country": "GB"
+    }
+   },
+   {
+    "stage": "injection",
+    "status": "ok",
+    "summary": "No known instruction pattern found"
+   },
+   {
+    "stage": "cache",
+    "status": "ok",
+    "summary": "Not read before for this tenant",
+    "detail": {
+     "key": "585f79e06d9fecbe"
+    }
+   },
+   {
+    "stage": "provider",
+    "status": "ok",
+    "summary": "offline-mock (mock) replied",
+    "detail": {
+     "model": "rule-based-reader",
+     "inputTokens": 308,
+     "outputTokens": 149,
+     "microUsd": "1053",
+     "simulated": true,
+     "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-09-04\",\"description\":\"Invoice 114 from Larkfield Robotics\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-09-11\",\"description\":\"Wallet fee\",\"amount\":\"4.80\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-09-28\",\"description\":\"Invoice 115 from Larkfield Robotics\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":4,\"direction\":\"in\"},{\"date\":\"2026-10-06\",\"description\":\"Invoice 9 from Quillmoor Studio\",\"amount\":\"860.50\",\"currency\":\"USD\",\"sourceLine\":5,\"direction\":\"in\"}],\"questions\":[]}"
+    }
+   },
+   {
+    "stage": "validation",
+    "status": "ok",
+    "summary": "Fits the schema"
+   },
+   {
+    "stage": "grounding",
+    "status": "ok",
+    "summary": "Every amount is printed on the line it cites"
+   },
+   {
+    "stage": "cost",
+    "status": "ok",
+    "summary": "1053 micro-USD ($0.001053), simulated",
+    "detail": {
+     "microUsd": "1053",
+     "simulated": true
+    }
+   },
+   {
+    "stage": "result",
+    "status": "ok",
+    "summary": "4 line(s) proposed, waiting for a person"
+   }
+  ]
+ }
+}
