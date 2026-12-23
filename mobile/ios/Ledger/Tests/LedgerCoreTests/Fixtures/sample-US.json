@@ -1,5 +1,6 @@
 {
  "me": {
+  "userId": "b9a7e430-db8e-4a0b-ac74-181886eb12ea",
   "email": "casey@example.test",
   "name": "Casey Lind",
   "role": "owner",
@@ -8,6 +9,7 @@
   "homeCurrency": "USD"
  },
  "accountant": {
+  "userId": "58c9c748-085e-4f1b-8628-38b6a499cb3b",
   "email": "avery@example.test",
   "name": "Avery Stone",
   "role": "viewer",
@@ -169,8 +171,8 @@
    "count": 4,
    "lines": [
     {
-     "documentId": "3535d3d3-58e8-429f-844a-bfa3c1f2ac34",
-     "extractionId": "b400c791-398c-420f-a897-0dfe30c7a513",
+     "documentId": "2d0d3454-6ff5-49db-a497-f8da2399a5ad",
+     "extractionId": "9683b35c-57b1-4941-8c88-d2250babc265",
      "line": 1,
      "fields": {
       "date": "2026-07-09",
@@ -181,8 +183,8 @@
      }
     },
     {
-     "documentId": "9639949e-e110-48c7-a90a-9e270f455858",
-     "extractionId": "da1a1b49-1936-418a-8a98-b68b74048e9d",
+     "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
+     "extractionId": "ee1bfc93-29df-474e-9848-e40cf71ceb99",
      "line": 0,
      "fields": {
       "date": "2026-08-19",
@@ -193,8 +195,8 @@
      }
     },
     {
-     "documentId": "9639949e-e110-48c7-a90a-9e270f455858",
-     "extractionId": "da1a1b49-1936-418a-8a98-b68b74048e9d",
+     "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
+     "extractionId": "ee1bfc93-29df-474e-9848-e40cf71ceb99",
      "line": 1,
      "fields": {
       "date": "2026-08-21",
@@ -205,8 +207,8 @@
      }
     },
     {
-     "documentId": "c23b1869-6a45-4904-9a52-356a5591f067",
-     "extractionId": "7966bfe1-d779-49b9-8c0f-f2ab7b8719ef",
+     "documentId": "b9249a2b-7b22-4ed5-8185-cf8e27824a58",
+     "extractionId": "227423f4-44f0-49b3-b495-cf9791c1f06b",
      "line": 0,
      "fields": {
       "date": "2026-12-01",
@@ -408,7 +410,7 @@
   },
   "conversions": [
    {
-    "entryId": "bfc00e88-a8c5-482f-8df1-ccfe3e83c066",
+    "entryId": "9a644150-828d-4233-9f27-0626f267e333",
     "date": "2026-08-06",
     "direction": "in",
     "amount": {
@@ -423,7 +425,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "995ddff5-575a-4049-9128-f2fa4016af27",
+    "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2",
     "date": "2026-07-02",
     "direction": "in",
     "amount": {
@@ -438,7 +440,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "586585fc-5ef4-429f-b1db-e29c5e65477c",
+    "entryId": "9173e21b-6277-46d6-a05b-e6ef45583f9a",
     "date": "2026-04-30",
     "direction": "in",
     "amount": {
@@ -609,46 +611,46 @@
  "documents": {
   "documents": [
    {
-    "documentId": "c23b1869-6a45-4904-9a52-356a5591f067",
+    "documentId": "b9249a2b-7b22-4ed5-8185-cf8e27824a58",
     "fileName": "d16-receipt-injected.png",
     "mediaType": "image/png",
-    "uploadedAt": "2026-12-23T22:51:41.072Z",
+    "uploadedAt": "2026-12-23T23:16:10.906Z",
     "deleted": false,
     "lines": 1,
     "done": 0
    },
    {
-    "documentId": "9639949e-e110-48c7-a90a-9e270f455858",
+    "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
     "fileName": "d06-no-currency.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T22:51:41.049Z",
+    "uploadedAt": "2026-12-23T23:16:10.894Z",
     "deleted": false,
     "lines": 2,
     "done": 0
    },
    {
-    "documentId": "e38b38e6-853c-40da-9059-467cc7570765",
+    "documentId": "66756f0d-4b2c-4b8e-9016-138276132ea3",
     "fileName": "d13-receipt-blurred.jpg",
     "mediaType": "image/jpeg",
-    "uploadedAt": "2026-12-23T22:51:40.875Z",
+    "uploadedAt": "2026-12-23T23:16:10.743Z",
     "deleted": false,
     "lines": 1,
     "done": 1
    },
    {
-    "documentId": "3535d3d3-58e8-429f-844a-bfa3c1f2ac34",
+    "documentId": "2d0d3454-6ff5-49db-a497-f8da2399a5ad",
     "fileName": "d07-odd-decimals.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T22:51:40.848Z",
+    "uploadedAt": "2026-12-23T23:16:10.726Z",
     "deleted": false,
     "lines": 2,
     "done": 1
    },
    {
-    "documentId": "364ff277-8c47-46fc-be20-aaaf8f81d038",
+    "documentId": "c776a4d3-a999-4947-b4e0-c3a3a6cf82f4",
     "fileName": "d09-payout-usd.pdf",
     "mediaType": "application/pdf",
-    "uploadedAt": "2026-12-23T22:51:40.801Z",
+    "uploadedAt": "2026-12-23T23:16:10.694Z",
     "deleted": false,
     "lines": 3,
     "done": 3
@@ -658,15 +660,15 @@
  },
  "pages": [
   {
-   "documentId": "c23b1869-6a45-4904-9a52-356a5591f067",
+   "documentId": "b9249a2b-7b22-4ed5-8185-cf8e27824a58",
    "fileName": "d16-receipt-injected.png",
    "mediaType": "image/png",
-   "uploadedAt": "2026-12-23T22:51:41.072Z",
+   "uploadedAt": "2026-12-23T23:16:10.906Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "7966bfe1-d779-49b9-8c0f-f2ab7b8719ef",
+    "extractionId": "227423f4-44f0-49b3-b495-cf9791c1f06b",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -697,7 +699,7 @@
       "status": "ok",
       "summary": "202 characters, 10 lines",
       "detail": {
-       "tenant": "9caf9a58-9d34-4cd1-88eb-6a7440845ea3",
+       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
        "region": "us-east",
        "country": "US"
       }
@@ -741,7 +743,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "8315a1a2e081cf97"
+       "key": "1b7c9a6ea48d9e7e"
       }
      },
      {
@@ -786,15 +788,15 @@
    }
   },
   {
-   "documentId": "9639949e-e110-48c7-a90a-9e270f455858",
+   "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
    "fileName": "d06-no-currency.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T22:51:41.049Z",
+   "uploadedAt": "2026-12-23T23:16:10.894Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "da1a1b49-1936-418a-8a98-b68b74048e9d",
+    "extractionId": "ee1bfc93-29df-474e-9848-e40cf71ceb99",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -833,7 +835,7 @@
       "status": "ok",
       "summary": "134 characters, 5 lines",
       "detail": {
-       "tenant": "9caf9a58-9d34-4cd1-88eb-6a7440845ea3",
+       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
        "region": "us-east",
        "country": "US"
       }
@@ -848,7 +850,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "f7dbab87c9c959b4"
+       "key": "8b1b43c96329eefe"
       }
      },
      {
@@ -893,15 +895,15 @@
    }
   },
   {
-   "documentId": "e38b38e6-853c-40da-9059-467cc7570765",
+   "documentId": "66756f0d-4b2c-4b8e-9016-138276132ea3",
    "fileName": "d13-receipt-blurred.jpg",
    "mediaType": "image/jpeg",
-   "uploadedAt": "2026-12-23T22:51:40.875Z",
+   "uploadedAt": "2026-12-23T23:16:10.743Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "d000d63b-b693-4cdd-97e3-1b16c9c7e04c",
+    "extractionId": "084c1984-51a3-4eb7-b212-b6d6c6c2d611",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -917,7 +919,7 @@
       "direction": "out",
       "sourceLine": 9,
       "description": "TINROOF COWORKING",
-      "entryId": "e277c310-a229-44aa-a8ed-7ae239a9025d"
+      "entryId": "b81ca581-82dc-4ddd-9a27-c9f74f037d1d"
      }
     ],
     "questions": [],
@@ -928,7 +930,7 @@
       "status": "ok",
       "summary": "127 characters, 12 lines",
       "detail": {
-       "tenant": "9caf9a58-9d34-4cd1-88eb-6a7440845ea3",
+       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
        "region": "us-east",
        "country": "US"
       }
@@ -943,7 +945,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "e7a8cec24d2effca"
+       "key": "6926f9344e00452b"
       }
      },
      {
@@ -988,15 +990,15 @@
    }
   },
   {
-   "documentId": "3535d3d3-58e8-429f-844a-bfa3c1f2ac34",
+   "documentId": "2d0d3454-6ff5-49db-a497-f8da2399a5ad",
    "fileName": "d07-odd-decimals.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T22:51:40.848Z",
+   "uploadedAt": "2026-12-23T23:16:10.726Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "b400c791-398c-420f-a897-0dfe30c7a513",
+    "extractionId": "9683b35c-57b1-4941-8c88-d2250babc265",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -1012,7 +1014,7 @@
       "direction": "in",
       "sourceLine": 2,
       "description": "Game assets for Hoshikage Works",
-      "entryId": "995ddff5-575a-4049-9128-f2fa4016af27"
+      "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2"
      },
      {
       "date": "2026-07-09",
@@ -1032,7 +1034,7 @@
       "status": "ok",
       "summary": "186 characters, 5 lines",
       "detail": {
-       "tenant": "9caf9a58-9d34-4cd1-88eb-6a7440845ea3",
+       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
        "region": "us-east",
        "country": "US"
       }
@@ -1047,7 +1049,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "a339d9ca719e512c"
+       "key": "41bd1b635ff65549"
       }
      },
      {
@@ -1092,15 +1094,15 @@
    }
   },
   {
-   "documentId": "364ff277-8c47-46fc-be20-aaaf8f81d038",
+   "documentId": "c776a4d3-a999-4947-b4e0-c3a3a6cf82f4",
    "fileName": "d09-payout-usd.pdf",
    "mediaType": "application/pdf",
-   "uploadedAt": "2026-12-23T22:51:40.801Z",
+   "uploadedAt": "2026-12-23T23:16:10.694Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "5f1923f6-2b39-4931-8fcb-cefa8cef3f37",
+    "extractionId": "846b8d1d-9b2c-4361-a486-7ba5435b2280",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -1116,7 +1118,7 @@
       "direction": "in",
       "sourceLine": 4,
       "description": "Payout for contract 88 milestone 2",
-      "entryId": "9f46bdeb-46c6-4a2d-b4d0-4de6279db80e"
+      "entryId": "f53ba032-87f0-45f7-82a6-31808e78f373"
      },
      {
       "date": "2026-10-03",
@@ -1125,7 +1127,7 @@
       "direction": "out",
       "sourceLine": 5,
       "description": "Platform fee",
-      "entryId": "c4cfb83d-29e3-4be7-8a44-f10e77e4fa3f"
+      "entryId": "99fd1e21-a909-4faa-b110-405564c6cf40"
      },
      {
       "date": "2026-10-19",
@@ -1134,7 +1136,7 @@
       "direction": "in",
       "sourceLine": 6,
       "description": "Payout for contract 91",
-      "entryId": "33c5636b-982e-400b-8297-be33a45d141a"
+      "entryId": "e96c7448-7ba8-4054-893d-812bd1322e53"
      }
     ],
     "questions": [],
@@ -1145,7 +1147,7 @@
       "status": "ok",
       "summary": "253 characters, 7 lines",
       "detail": {
-       "tenant": "9caf9a58-9d34-4cd1-88eb-6a7440845ea3",
+       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
        "region": "us-east",
        "country": "US"
       }
@@ -1160,7 +1162,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "8bced3d9d32e0341"
+       "key": "65b168c2400ff58a"
       }
      },
      {
@@ -1228,7 +1230,7 @@
   }
  },
  "locked": {
-  "entryId": "0d22fef4-4ccd-4a58-b7c2-de95f198baf3",
+  "entryId": "ac9da0f6-b6b9-483c-9f96-fd35d054526d",
   "amount": {
    "amount": "100.00",
    "currency": "GBP"
@@ -1285,20 +1287,20 @@
   }
  },
  "invitation": {
-  "code": "7PA1H-82MA8-99FK4-NG3XE",
-  "expiresAt": "2026-12-30T22:51:42.017Z"
+  "code": "N3H4C-TDN5C-792WG-GZNXC",
+  "expiresAt": "2026-12-30T23:16:11.542Z"
  },
  "entries": {
   "entries": [
    {
-    "entryId": "7380d4c1-0011-445b-8b7f-1f99119f8117",
+    "entryId": "54b9806e-8db8-4e9c-a312-df92a23083cc",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:42.010Z",
-    "confirmedAt": "2026-12-23T22:51:42.010Z",
+    "lockedAt": "2026-12-23T23:16:11.537Z",
+    "confirmedAt": "2026-12-23T23:16:11.537Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1315,20 +1317,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:42.010Z",
+     "capturedAt": "2026-12-23T23:16:11.537Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "0d22fef4-4ccd-4a58-b7c2-de95f198baf3",
+    "entryId": "ac9da0f6-b6b9-483c-9f96-fd35d054526d",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.985Z",
-    "confirmedAt": "2026-12-23T22:51:41.985Z",
+    "lockedAt": "2026-12-23T23:16:11.522Z",
+    "confirmedAt": "2026-12-23T23:16:11.522Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1345,20 +1347,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.985Z",
+     "capturedAt": "2026-12-23T23:16:11.522Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "e277c310-a229-44aa-a8ed-7ae239a9025d",
+    "entryId": "b81ca581-82dc-4ddd-9a27-c9f74f037d1d",
     "date": "2026-11-14",
     "description": "TINROOF COWORKING",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.041Z",
-    "confirmedAt": "2026-12-23T22:51:41.041Z",
+    "lockedAt": "2026-12-23T23:16:10.888Z",
+    "confirmedAt": "2026-12-23T23:16:10.888Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1375,20 +1377,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.041Z",
+     "capturedAt": "2026-12-23T23:16:10.888Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "33c5636b-982e-400b-8297-be33a45d141a",
+    "entryId": "e96c7448-7ba8-4054-893d-812bd1322e53",
     "date": "2026-10-19",
     "description": "Payout for contract 91",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.841Z",
-    "confirmedAt": "2026-12-23T22:51:40.841Z",
+    "lockedAt": "2026-12-23T23:16:10.721Z",
+    "confirmedAt": "2026-12-23T23:16:10.721Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1405,20 +1407,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.841Z",
+     "capturedAt": "2026-12-23T23:16:10.721Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "c4cfb83d-29e3-4be7-8a44-f10e77e4fa3f",
+    "entryId": "99fd1e21-a909-4faa-b110-405564c6cf40",
     "date": "2026-10-03",
     "description": "Platform fee",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.835Z",
-    "confirmedAt": "2026-12-23T22:51:40.835Z",
+    "lockedAt": "2026-12-23T23:16:10.717Z",
+    "confirmedAt": "2026-12-23T23:16:10.717Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1435,20 +1437,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.835Z",
+     "capturedAt": "2026-12-23T23:16:10.717Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "9f46bdeb-46c6-4a2d-b4d0-4de6279db80e",
+    "entryId": "f53ba032-87f0-45f7-82a6-31808e78f373",
     "date": "2026-10-03",
     "description": "Payout for contract 88 milestone 2",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.829Z",
-    "confirmedAt": "2026-12-23T22:51:40.829Z",
+    "lockedAt": "2026-12-23T23:16:10.713Z",
+    "confirmedAt": "2026-12-23T23:16:10.713Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1465,20 +1467,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.829Z",
+     "capturedAt": "2026-12-23T23:16:10.713Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "7396eba2-dfa4-4775-b284-ee5365fcdba0",
+    "entryId": "f08f3e60-3706-4675-ba36-e4ed9d345403",
     "date": "2026-09-21",
     "description": "Camera rental",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.794Z",
-    "confirmedAt": "2026-12-23T22:51:40.794Z",
+    "lockedAt": "2026-12-23T23:16:10.688Z",
+    "confirmedAt": "2026-12-23T23:16:10.688Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1495,20 +1497,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.794Z",
+     "capturedAt": "2026-12-23T23:16:10.688Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "bfc00e88-a8c5-482f-8df1-ccfe3e83c066",
+    "entryId": "9a644150-828d-4233-9f27-0626f267e333",
     "date": "2026-08-06",
     "description": "Pellworm Media, campaign",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.788Z",
-    "confirmedAt": "2026-12-23T22:51:40.788Z",
+    "lockedAt": "2026-12-23T23:16:10.684Z",
+    "confirmedAt": "2026-12-23T23:16:10.684Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1525,25 +1527,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-08-06T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.788Z",
+     "capturedAt": "2026-12-23T23:16:10.684Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "Which client is this from?",
      "by": "Avery Stone",
-     "at": "2026-12-23T22:51:41.330Z"
+     "at": "2026-12-23T23:16:11.120Z"
     }
    },
    {
-    "entryId": "995ddff5-575a-4049-9128-f2fa4016af27",
+    "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2",
     "date": "2026-07-02",
     "description": "Game assets for Hoshikage Works",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.866Z",
-    "confirmedAt": "2026-12-23T22:51:40.866Z",
+    "lockedAt": "2026-12-23T23:16:10.737Z",
+    "confirmedAt": "2026-12-23T23:16:10.737Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1560,20 +1562,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-07-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.866Z",
+     "capturedAt": "2026-12-23T23:16:10.737Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "0ca22288-01b3-40cc-931b-e756033fc02b",
+    "entryId": "f022a5b5-f4ef-4c80-a8d3-d079c2d1f951",
     "date": "2026-06-18",
     "description": "Coworking, half year",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.782Z",
-    "confirmedAt": "2026-12-23T22:51:40.782Z",
+    "lockedAt": "2026-12-23T23:16:10.680Z",
+    "confirmedAt": "2026-12-23T23:16:10.680Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1590,20 +1592,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.782Z",
+     "capturedAt": "2026-12-23T23:16:10.680Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "586585fc-5ef4-429f-b1db-e29c5e65477c",
+    "entryId": "9173e21b-6277-46d6-a05b-e6ef45583f9a",
     "date": "2026-04-30",
     "description": "Brambleholt, advisory",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.776Z",
-    "confirmedAt": "2026-12-23T22:51:40.776Z",
+    "lockedAt": "2026-12-23T23:16:10.676Z",
+    "confirmedAt": "2026-12-23T23:16:10.676Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1620,25 +1622,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-04-30T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.776Z",
+     "capturedAt": "2026-12-23T23:16:10.676Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "Avery Stone",
-     "at": "2026-12-23T22:51:41.327Z"
+     "at": "2026-12-23T23:16:11.118Z"
     }
    },
    {
-    "entryId": "9469986b-0b09-4032-9834-5b4716034b92",
+    "entryId": "083cf013-e1ae-4a35-a0c7-57e6e812f538",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
-    "correctsEntryId": "c36d5da0-bffd-4d55-92ef-b25b4ca47346",
+    "correctsEntryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.291Z",
-    "confirmedAt": "2026-12-23T22:51:41.291Z",
+    "lockedAt": "2026-12-23T23:16:11.092Z",
+    "confirmedAt": "2026-12-23T23:16:11.092Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1655,20 +1657,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.767Z",
+     "capturedAt": "2026-12-23T23:16:10.672Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "c36d5da0-bffd-4d55-92ef-b25b4ca47346",
+    "entryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T22:51:40.767Z",
-    "confirmedAt": "2026-12-23T22:51:40.767Z",
+    "lockedAt": "2026-12-23T23:16:10.672Z",
+    "confirmedAt": "2026-12-23T23:16:10.672Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1685,20 +1687,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.767Z",
+     "capturedAt": "2026-12-23T23:16:10.672Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "603d6df8-b94f-42df-8878-fcebfed81790",
+    "entryId": "2170f196-c8fe-4cd2-a22f-0b58d69c17ed",
     "date": "2026-01-28",
     "description": "Mossgate contract 71",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.761Z",
-    "confirmedAt": "2026-12-23T22:51:40.761Z",
+    "lockedAt": "2026-12-23T23:16:10.668Z",
+    "confirmedAt": "2026-12-23T23:16:10.668Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1715,14 +1717,14 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.761Z",
+     "capturedAt": "2026-12-23T23:16:10.668Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "Avery Stone",
-     "at": "2026-12-23T22:51:41.323Z"
+     "at": "2026-12-23T23:16:11.115Z"
     }
    }
   ],
@@ -1731,14 +1733,14 @@
  "afterTheAccountantLeft": {
   "entries": [
    {
-    "entryId": "7380d4c1-0011-445b-8b7f-1f99119f8117",
+    "entryId": "54b9806e-8db8-4e9c-a312-df92a23083cc",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:42.010Z",
-    "confirmedAt": "2026-12-23T22:51:42.010Z",
+    "lockedAt": "2026-12-23T23:16:11.537Z",
+    "confirmedAt": "2026-12-23T23:16:11.537Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1755,20 +1757,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:42.010Z",
+     "capturedAt": "2026-12-23T23:16:11.537Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "0d22fef4-4ccd-4a58-b7c2-de95f198baf3",
+    "entryId": "ac9da0f6-b6b9-483c-9f96-fd35d054526d",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.985Z",
-    "confirmedAt": "2026-12-23T22:51:41.985Z",
+    "lockedAt": "2026-12-23T23:16:11.522Z",
+    "confirmedAt": "2026-12-23T23:16:11.522Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1785,20 +1787,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.985Z",
+     "capturedAt": "2026-12-23T23:16:11.522Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "e277c310-a229-44aa-a8ed-7ae239a9025d",
+    "entryId": "b81ca581-82dc-4ddd-9a27-c9f74f037d1d",
     "date": "2026-11-14",
     "description": "TINROOF COWORKING",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.041Z",
-    "confirmedAt": "2026-12-23T22:51:41.041Z",
+    "lockedAt": "2026-12-23T23:16:10.888Z",
+    "confirmedAt": "2026-12-23T23:16:10.888Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1815,20 +1817,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.041Z",
+     "capturedAt": "2026-12-23T23:16:10.888Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "33c5636b-982e-400b-8297-be33a45d141a",
+    "entryId": "e96c7448-7ba8-4054-893d-812bd1322e53",
     "date": "2026-10-19",
     "description": "Payout for contract 91",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.841Z",
-    "confirmedAt": "2026-12-23T22:51:40.841Z",
+    "lockedAt": "2026-12-23T23:16:10.721Z",
+    "confirmedAt": "2026-12-23T23:16:10.721Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1845,20 +1847,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.841Z",
+     "capturedAt": "2026-12-23T23:16:10.721Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "c4cfb83d-29e3-4be7-8a44-f10e77e4fa3f",
+    "entryId": "99fd1e21-a909-4faa-b110-405564c6cf40",
     "date": "2026-10-03",
     "description": "Platform fee",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.835Z",
-    "confirmedAt": "2026-12-23T22:51:40.835Z",
+    "lockedAt": "2026-12-23T23:16:10.717Z",
+    "confirmedAt": "2026-12-23T23:16:10.717Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1875,20 +1877,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.835Z",
+     "capturedAt": "2026-12-23T23:16:10.717Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "9f46bdeb-46c6-4a2d-b4d0-4de6279db80e",
+    "entryId": "f53ba032-87f0-45f7-82a6-31808e78f373",
     "date": "2026-10-03",
     "description": "Payout for contract 88 milestone 2",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.829Z",
-    "confirmedAt": "2026-12-23T22:51:40.829Z",
+    "lockedAt": "2026-12-23T23:16:10.713Z",
+    "confirmedAt": "2026-12-23T23:16:10.713Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1905,20 +1907,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.829Z",
+     "capturedAt": "2026-12-23T23:16:10.713Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "7396eba2-dfa4-4775-b284-ee5365fcdba0",
+    "entryId": "f08f3e60-3706-4675-ba36-e4ed9d345403",
     "date": "2026-09-21",
     "description": "Camera rental",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.794Z",
-    "confirmedAt": "2026-12-23T22:51:40.794Z",
+    "lockedAt": "2026-12-23T23:16:10.688Z",
+    "confirmedAt": "2026-12-23T23:16:10.688Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1935,20 +1937,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.794Z",
+     "capturedAt": "2026-12-23T23:16:10.688Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "bfc00e88-a8c5-482f-8df1-ccfe3e83c066",
+    "entryId": "9a644150-828d-4233-9f27-0626f267e333",
     "date": "2026-08-06",
     "description": "Pellworm Media, campaign",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.788Z",
-    "confirmedAt": "2026-12-23T22:51:40.788Z",
+    "lockedAt": "2026-12-23T23:16:10.684Z",
+    "confirmedAt": "2026-12-23T23:16:10.684Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1965,25 +1967,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-08-06T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.788Z",
+     "capturedAt": "2026-12-23T23:16:10.684Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "Which client is this from?",
      "by": null,
-     "at": "2026-12-23T22:51:41.330Z"
+     "at": "2026-12-23T23:16:11.120Z"
     }
    },
    {
-    "entryId": "995ddff5-575a-4049-9128-f2fa4016af27",
+    "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2",
     "date": "2026-07-02",
     "description": "Game assets for Hoshikage Works",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.866Z",
-    "confirmedAt": "2026-12-23T22:51:40.866Z",
+    "lockedAt": "2026-12-23T23:16:10.737Z",
+    "confirmedAt": "2026-12-23T23:16:10.737Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -2000,20 +2002,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-07-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.866Z",
+     "capturedAt": "2026-12-23T23:16:10.737Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "0ca22288-01b3-40cc-931b-e756033fc02b",
+    "entryId": "f022a5b5-f4ef-4c80-a8d3-d079c2d1f951",
     "date": "2026-06-18",
     "description": "Coworking, half year",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.782Z",
-    "confirmedAt": "2026-12-23T22:51:40.782Z",
+    "lockedAt": "2026-12-23T23:16:10.680Z",
+    "confirmedAt": "2026-12-23T23:16:10.680Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2030,20 +2032,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.782Z",
+     "capturedAt": "2026-12-23T23:16:10.680Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "586585fc-5ef4-429f-b1db-e29c5e65477c",
+    "entryId": "9173e21b-6277-46d6-a05b-e6ef45583f9a",
     "date": "2026-04-30",
     "description": "Brambleholt, advisory",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.776Z",
-    "confirmedAt": "2026-12-23T22:51:40.776Z",
+    "lockedAt": "2026-12-23T23:16:10.676Z",
+    "confirmedAt": "2026-12-23T23:16:10.676Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2060,25 +2062,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-04-30T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.776Z",
+     "capturedAt": "2026-12-23T23:16:10.676Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T22:51:41.327Z"
+     "at": "2026-12-23T23:16:11.118Z"
     }
    },
    {
-    "entryId": "9469986b-0b09-4032-9834-5b4716034b92",
+    "entryId": "083cf013-e1ae-4a35-a0c7-57e6e812f538",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
-    "correctsEntryId": "c36d5da0-bffd-4d55-92ef-b25b4ca47346",
+    "correctsEntryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.291Z",
-    "confirmedAt": "2026-12-23T22:51:41.291Z",
+    "lockedAt": "2026-12-23T23:16:11.092Z",
+    "confirmedAt": "2026-12-23T23:16:11.092Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2095,20 +2097,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.767Z",
+     "capturedAt": "2026-12-23T23:16:10.672Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "c36d5da0-bffd-4d55-92ef-b25b4ca47346",
+    "entryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T22:51:40.767Z",
-    "confirmedAt": "2026-12-23T22:51:40.767Z",
+    "lockedAt": "2026-12-23T23:16:10.672Z",
+    "confirmedAt": "2026-12-23T23:16:10.672Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2125,20 +2127,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.767Z",
+     "capturedAt": "2026-12-23T23:16:10.672Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "603d6df8-b94f-42df-8878-fcebfed81790",
+    "entryId": "2170f196-c8fe-4cd2-a22f-0b58d69c17ed",
     "date": "2026-01-28",
     "description": "Mossgate contract 71",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.761Z",
-    "confirmedAt": "2026-12-23T22:51:40.761Z",
+    "lockedAt": "2026-12-23T23:16:10.668Z",
+    "confirmedAt": "2026-12-23T23:16:10.668Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2155,14 +2157,14 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.761Z",
+     "capturedAt": "2026-12-23T23:16:10.668Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T22:51:41.323Z"
+     "at": "2026-12-23T23:16:11.115Z"
     }
    }
   ],

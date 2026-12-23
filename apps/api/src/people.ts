@@ -39,6 +39,8 @@ export function peopleRoutes(app: FastifyInstance, ctx: Context, gate: AccountGa
     if (!scope) throw wrong();
     const { userId, recoveryCode } = await createAccount(options.app, { ...person, country: scope.countryCode as CountryCode, role: "viewer", tenantId: scope.tenantId }, async (db) => {
       // Used in the same transaction that adds the person, so two people cannot come in with one code.
+      // The owner's row is held, so an account that closes at this moment lets nobody in after it.
+      if (!(await db.query("SELECT 1 FROM users WHERE role = 'owner' AND anonymized_at IS NULL FOR SHARE")).rowCount) throw wrong();
       if (!(await db.query("DELETE FROM invitations WHERE code_sha256 = $1 AND expires_at > now()", [key])).rowCount) throw wrong();
     });
     return reply.status(201).send({ ...(await gate.startSession(request, reply, scope, userId, person.device)), recoveryCode });

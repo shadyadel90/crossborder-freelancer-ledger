@@ -1,5 +1,6 @@
 {
  "me": {
+  "userId": "8a017722-bb18-471d-a4fb-3cb1259534f5",
   "email": "robin@example.test",
   "name": "Robin Hale",
   "role": "owner",
@@ -8,6 +9,7 @@
   "homeCurrency": "GBP"
  },
  "accountant": {
+  "userId": "73990200-bda9-4aa5-ae7c-18f7c09cb6b5",
   "email": "morgan@example.test",
   "name": "Morgan Pike",
   "role": "viewer",
@@ -175,8 +177,8 @@
    "count": 3,
    "lines": [
     {
-     "documentId": "422766e0-6737-4880-93d1-d1e7480a22cb",
-     "extractionId": "9ee9d5de-e012-4703-9ac8-bc5259b733e3",
+     "documentId": "f9eb5adf-990d-4415-b94a-7def1da27361",
+     "extractionId": "c9f2388b-c539-4a6b-a054-2ae95758d758",
      "line": 2,
      "fields": {
       "date": "2026-10-30",
@@ -187,8 +189,8 @@
      }
     },
     {
-     "documentId": "e9b46300-d186-439e-acf8-0aad4f721fcc",
-     "extractionId": "94901931-7e5d-428a-8d4f-d707424e0cc6",
+     "documentId": "b8d1a605-3597-4345-9df8-2db46e9b978f",
+     "extractionId": "e7a18cc9-f24e-4b4b-93a3-24507f92703c",
      "line": 0,
      "fields": {
       "date": "2026-12-04",
@@ -199,8 +201,8 @@
      }
     },
     {
-     "documentId": "e9b46300-d186-439e-acf8-0aad4f721fcc",
-     "extractionId": "94901931-7e5d-428a-8d4f-d707424e0cc6",
+     "documentId": "b8d1a605-3597-4345-9df8-2db46e9b978f",
+     "extractionId": "e7a18cc9-f24e-4b4b-93a3-24507f92703c",
      "line": 1,
      "fields": {
       "date": "2026-12-09",
@@ -336,7 +338,7 @@
   },
   "conversions": [
    {
-    "entryId": "fc59faa5-7282-47da-8969-c26df65dcf17",
+    "entryId": "ed4d6037-c265-4ce4-acf9-2a20eb27ae32",
     "date": "2026-10-17",
     "direction": "out",
     "amount": {
@@ -351,7 +353,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "fca39cb8-22cf-42a8-9211-ce08bcab4f0d",
+    "entryId": "cb9c0ec0-366f-40a5-888c-50fcc0b177e8",
     "date": "2026-10-14",
     "direction": "in",
     "amount": {
@@ -366,7 +368,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "8c845125-ca1e-4564-b897-47fd1d936673",
+    "entryId": "b13ae23a-7b9f-4316-a213-4fc4a715fc6c",
     "date": "2026-09-15",
     "direction": "in",
     "amount": {
@@ -381,7 +383,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "9b597fa0-39d2-4310-bb27-6ccb18dd9b76",
+    "entryId": "14786c4b-9ec4-4689-b0ef-31764bd2c6be",
     "date": "2026-05-29",
     "direction": "in",
     "amount": {
@@ -678,55 +680,55 @@
  "documents": {
   "documents": [
    {
-    "documentId": "e9b46300-d186-439e-acf8-0aad4f721fcc",
+    "documentId": "b8d1a605-3597-4345-9df8-2db46e9b978f",
     "fileName": "d11-injected-statement.pdf",
     "mediaType": "application/pdf",
-    "uploadedAt": "2026-12-23T22:51:40.657Z",
+    "uploadedAt": "2026-12-23T23:16:10.597Z",
     "deleted": false,
     "lines": 2,
     "done": 0
    },
    {
-    "documentId": "c81950e7-668a-4427-b14d-01b02cd4edde",
+    "documentId": "bfb83151-94da-42e0-b8ad-d1ceef9ea24d",
     "fileName": "d14-receipt-unreadable.jpg",
     "mediaType": "image/jpeg",
-    "uploadedAt": "2026-12-23T22:51:40.472Z",
+    "uploadedAt": "2026-12-23T23:16:10.441Z",
     "deleted": false,
     "lines": 0,
     "done": 0
    },
    {
-    "documentId": "0cf4da98-0e4d-4ec7-8579-be98f3a6efea",
+    "documentId": "f7985965-293c-4d5f-bd4f-e50d96f10663",
     "fileName": "d08-statement-gbp.pdf",
     "mediaType": "application/pdf",
-    "uploadedAt": "2026-12-23T22:51:40.396Z",
+    "uploadedAt": "2026-12-23T23:16:10.398Z",
     "deleted": false,
     "lines": 3,
     "done": 3
    },
    {
-    "documentId": "d1374d54-41a3-420b-8f07-ecd8d88cab1e",
+    "documentId": "770305e2-437b-4af2-8e52-85aa68a58ec3",
     "fileName": "d12-receipt-clean.png",
     "mediaType": "image/png",
-    "uploadedAt": "2026-12-23T22:51:40.196Z",
+    "uploadedAt": "2026-12-23T23:16:10.228Z",
     "deleted": false,
     "lines": 1,
     "done": 1
    },
    {
-    "documentId": "422766e0-6737-4880-93d1-d1e7480a22cb",
+    "documentId": "f9eb5adf-990d-4415-b94a-7def1da27361",
     "fileName": "d02-semicolon-eur.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T22:51:40.153Z",
+    "uploadedAt": "2026-12-23T23:16:10.204Z",
     "deleted": false,
     "lines": 3,
     "done": 2
    },
    {
-    "documentId": "8785cedf-8923-4714-abbe-f872ac88de66",
+    "documentId": "639c5cf9-596b-4483-a52b-3e69112456b3",
     "fileName": "d03-messy-gbp.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T22:51:40.106Z",
+    "uploadedAt": "2026-12-23T23:16:10.177Z",
     "deleted": false,
     "lines": 3,
     "done": 3
@@ -736,15 +738,15 @@
  },
  "pages": [
   {
-   "documentId": "e9b46300-d186-439e-acf8-0aad4f721fcc",
+   "documentId": "b8d1a605-3597-4345-9df8-2db46e9b978f",
    "fileName": "d11-injected-statement.pdf",
    "mediaType": "application/pdf",
-   "uploadedAt": "2026-12-23T22:51:40.657Z",
+   "uploadedAt": "2026-12-23T23:16:10.597Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "94901931-7e5d-428a-8d4f-d707424e0cc6",
+    "extractionId": "e7a18cc9-f24e-4b4b-93a3-24507f92703c",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -783,7 +785,7 @@
       "status": "ok",
       "summary": "279 characters, 7 lines",
       "detail": {
-       "tenant": "5d37a18f-782e-4cc0-aaee-c9ce49abdb18",
+       "tenant": "25659f8f-d990-4ed8-a078-29d92770a398",
        "region": "eu-central",
        "country": "GB"
       }
@@ -812,7 +814,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "7ba23918682c3145"
+       "key": "23bc704458ed96d6"
       }
      },
      {
@@ -857,15 +859,15 @@
    }
   },
   {
-   "documentId": "c81950e7-668a-4427-b14d-01b02cd4edde",
+   "documentId": "bfb83151-94da-42e0-b8ad-d1ceef9ea24d",
    "fileName": "d14-receipt-unreadable.jpg",
    "mediaType": "image/jpeg",
-   "uploadedAt": "2026-12-23T22:51:40.472Z",
+   "uploadedAt": "2026-12-23T23:16:10.441Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "68fcacf7-f6b9-413b-a64a-dc88b70bb94f",
+    "extractionId": "6c0b67a0-51b1-454a-a4f4-06aa49985bbd",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "abstained",
@@ -882,7 +884,7 @@
       "status": "ok",
       "summary": "14 characters, 3 lines",
       "detail": {
-       "tenant": "5d37a18f-782e-4cc0-aaee-c9ce49abdb18",
+       "tenant": "25659f8f-d990-4ed8-a078-29d92770a398",
        "region": "eu-central",
        "country": "GB"
       }
@@ -897,7 +899,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "5c7124a1b2222d48"
+       "key": "01376b8e338105b1"
       }
      },
      {
@@ -942,15 +944,15 @@
    }
   },
   {
-   "documentId": "0cf4da98-0e4d-4ec7-8579-be98f3a6efea",
+   "documentId": "f7985965-293c-4d5f-bd4f-e50d96f10663",
    "fileName": "d08-statement-gbp.pdf",
    "mediaType": "application/pdf",
-   "uploadedAt": "2026-12-23T22:51:40.396Z",
+   "uploadedAt": "2026-12-23T23:16:10.398Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "cb98d5b1-d5bd-478a-ac75-b1b0d7095ad7",
+    "extractionId": "c80193de-866d-4f4e-ad7e-78e60749d36c",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -966,7 +968,7 @@
       "direction": "in",
       "sourceLine": 5,
       "description": "Received from Cinderpath Games",
-      "entryId": "57186477-f541-4f19-bfee-dab4d1e0922c"
+      "entryId": "ff5427f1-fb94-42b9-922d-4a4635405c23"
      },
      {
       "date": "2026-11-12",
@@ -975,7 +977,7 @@
       "direction": "out",
       "sourceLine": 6,
       "description": "Card purchase Inkwell Paper Co",
-      "entryId": "d2a37b00-c361-437c-934e-a83d35103dfb"
+      "entryId": "e8510fbc-1b83-4787-8fc9-2a6ff814140b"
      },
      {
       "date": "2026-11-27",
@@ -984,7 +986,7 @@
       "direction": "in",
       "sourceLine": 7,
       "description": "Received from Oxbow Lane Ltd reference INV-0023 design sprint",
-      "entryId": "5461f660-752c-4bab-b4bd-4bfd519605ef"
+      "entryId": "fafcde0c-63f2-4b77-8ed7-69d1a341db35"
      }
     ],
     "questions": [],
@@ -995,7 +997,7 @@
       "status": "ok",
       "summary": "390 characters, 9 lines",
       "detail": {
-       "tenant": "5d37a18f-782e-4cc0-aaee-c9ce49abdb18",
+       "tenant": "25659f8f-d990-4ed8-a078-29d92770a398",
        "region": "eu-central",
        "country": "GB"
       }
@@ -1010,7 +1012,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "42e3ea9cac9df387"
+       "key": "087798625223a357"
       }
      },
      {
@@ -1055,15 +1057,15 @@
    }
   },
   {
-   "documentId": "d1374d54-41a3-420b-8f07-ecd8d88cab1e",
+   "documentId": "770305e2-437b-4af2-8e52-85aa68a58ec3",
    "fileName": "d12-receipt-clean.png",
    "mediaType": "image/png",
-   "uploadedAt": "2026-12-23T22:51:40.196Z",
+   "uploadedAt": "2026-12-23T23:16:10.228Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "c6e2a161-c963-43d4-b49d-eb2fe0913d2d",
+    "extractionId": "d961c3eb-a340-4e10-8c80-5ed7828e5675",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -1079,7 +1081,7 @@
       "direction": "out",
       "sourceLine": 10,
       "description": "PEBBLE & FERN OFFICE",
-      "entryId": "97ee4829-0363-494c-b24d-94481cc073bf"
+      "entryId": "08e66cec-1721-4e24-9754-d77ea1c2dfc6"
      }
     ],
     "questions": [],
@@ -1090,7 +1092,7 @@
       "status": "ok",
       "summary": "151 characters, 13 lines",
       "detail": {
-       "tenant": "5d37a18f-782e-4cc0-aaee-c9ce49abdb18",
+       "tenant": "25659f8f-d990-4ed8-a078-29d92770a398",
        "region": "eu-central",
        "country": "GB"
       }
@@ -1105,7 +1107,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "746539f59e3cdc90"
+       "key": "c92cb5cf2e370592"
       }
      },
      {
@@ -1150,15 +1152,15 @@
    }
   },
   {
-   "documentId": "422766e0-6737-4880-93d1-d1e7480a22cb",
+   "documentId": "f9eb5adf-990d-4415-b94a-7def1da27361",
    "fileName": "d02-semicolon-eur.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T22:51:40.153Z",
+   "uploadedAt": "2026-12-23T23:16:10.204Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "9ee9d5de-e012-4703-9ac8-bc5259b733e3",
+    "extractionId": "c9f2388b-c539-4a6b-a054-2ae95758d758",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -1174,7 +1176,7 @@
       "direction": "in",
       "sourceLine": 3,
       "description": "Honorar Oktober, Fenwick Papier GmbH",
-      "entryId": "fca39cb8-22cf-42a8-9211-ce08bcab4f0d"
+      "entryId": "cb9c0ec0-366f-40a5-888c-50fcc0b177e8"
      },
      {
       "date": "2026-10-17",
@@ -1183,7 +1185,7 @@
       "direction": "out",
       "sourceLine": 4,
       "description": "Kontogebuehr",
-      "entryId": "fc59faa5-7282-47da-8969-c26df65dcf17"
+      "entryId": "ed4d6037-c265-4ce4-acf9-2a20eb27ae32"
      },
      {
       "date": "2026-10-30",
@@ -1203,7 +1205,7 @@
       "status": "ok",
       "summary": "251 characters, 7 lines",
       "detail": {
-       "tenant": "5d37a18f-782e-4cc0-aaee-c9ce49abdb18",
+       "tenant": "25659f8f-d990-4ed8-a078-29d92770a398",
        "region": "eu-central",
        "country": "GB"
       }
@@ -1218,7 +1220,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "2b8e6d64ed685217"
+       "key": "0c3cd8c64ed59399"
       }
      },
      {
@@ -1289,15 +1291,15 @@
    }
   },
   {
-   "documentId": "8785cedf-8923-4714-abbe-f872ac88de66",
+   "documentId": "639c5cf9-596b-4483-a52b-3e69112456b3",
    "fileName": "d03-messy-gbp.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T22:51:40.106Z",
+   "uploadedAt": "2026-12-23T23:16:10.177Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "73386352-c78c-4c37-a510-3be93f28d583",
+    "extractionId": "7acdaa5e-cc85-4800-a739-a5feed0f6b52",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -1313,7 +1315,7 @@
       "direction": "in",
       "sourceLine": 6,
       "description": "Oxbow Lane Ltd, inv 22",
-      "entryId": "34a59160-7056-49e4-8df5-3dd61e1b8147"
+      "entryId": "7b2d7a3d-9e24-447d-8bf5-c7a9bf8da259"
      },
      {
       "date": "2026-11-16",
@@ -1322,7 +1324,7 @@
       "direction": "out",
       "sourceLine": 8,
       "description": "Studio software subscription",
-      "entryId": "03209313-6bfb-4951-ab3d-0c12f3e543ee"
+      "entryId": "1aa908af-d6bb-4c71-91ea-ef5917116589"
      },
      {
       "date": "2026-11-24",
@@ -1331,7 +1333,7 @@
       "direction": "in",
       "sourceLine": 9,
       "description": "REFUND \"Studio software\"",
-      "entryId": "23a0fefd-eb27-4da5-b042-94771c0a1acd"
+      "entryId": "5845a21b-005a-4b49-865b-41324664e550"
      }
     ],
     "questions": [],
@@ -1342,7 +1344,7 @@
       "status": "ok",
       "summary": "404 characters, 12 lines",
       "detail": {
-       "tenant": "5d37a18f-782e-4cc0-aaee-c9ce49abdb18",
+       "tenant": "25659f8f-d990-4ed8-a078-29d92770a398",
        "region": "eu-central",
        "country": "GB"
       }
@@ -1357,7 +1359,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "ce0ee42148c4f735"
+       "key": "8b003f2707561d2d"
       }
      },
      {
@@ -1425,7 +1427,7 @@
   }
  },
  "locked": {
-  "entryId": "6efb533a-92ae-4a37-bfe5-cb7283462a9c",
+  "entryId": "e93eee1e-0acc-4aad-a0b9-2f7a59b69f0a",
   "amount": {
    "amount": "100.00",
    "currency": "USD"
@@ -1482,20 +1484,20 @@
   }
  },
  "invitation": {
-  "code": "REDZ2-EYPJV-S5BZQ-QXBRZ",
-  "expiresAt": "2026-12-30T22:51:41.860Z"
+  "code": "R3ADS-M02CT-J290T-2M6DG",
+  "expiresAt": "2026-12-30T23:16:11.451Z"
  },
  "entries": {
   "entries": [
    {
-    "entryId": "51218850-00bd-4e3b-b8cc-152064a9137b",
+    "entryId": "54137e0e-ff8f-4d30-869a-dfd54c95457b",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.853Z",
-    "confirmedAt": "2026-12-23T22:51:41.853Z",
+    "lockedAt": "2026-12-23T23:16:11.446Z",
+    "confirmedAt": "2026-12-23T23:16:11.446Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1512,20 +1514,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.853Z",
+     "capturedAt": "2026-12-23T23:16:11.446Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "6efb533a-92ae-4a37-bfe5-cb7283462a9c",
+    "entryId": "e93eee1e-0acc-4aad-a0b9-2f7a59b69f0a",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.818Z",
-    "confirmedAt": "2026-12-23T22:51:41.818Z",
+    "lockedAt": "2026-12-23T23:16:11.425Z",
+    "confirmedAt": "2026-12-23T23:16:11.425Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1542,20 +1544,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.818Z",
+     "capturedAt": "2026-12-23T23:16:11.425Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "5461f660-752c-4bab-b4bd-4bfd519605ef",
+    "entryId": "fafcde0c-63f2-4b77-8ed7-69d1a341db35",
     "date": "2026-11-27",
     "description": "Received from Oxbow Lane Ltd reference INV-0023 design sprint",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.458Z",
-    "confirmedAt": "2026-12-23T22:51:40.458Z",
+    "lockedAt": "2026-12-23T23:16:10.433Z",
+    "confirmedAt": "2026-12-23T23:16:10.433Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1572,20 +1574,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.458Z",
+     "capturedAt": "2026-12-23T23:16:10.433Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "23a0fefd-eb27-4da5-b042-94771c0a1acd",
+    "entryId": "5845a21b-005a-4b49-865b-41324664e550",
     "date": "2026-11-24",
     "description": "REFUND \"Studio software\"",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.143Z",
-    "confirmedAt": "2026-12-23T22:51:40.143Z",
+    "lockedAt": "2026-12-23T23:16:10.199Z",
+    "confirmedAt": "2026-12-23T23:16:10.199Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1602,20 +1604,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.143Z",
+     "capturedAt": "2026-12-23T23:16:10.199Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "03209313-6bfb-4951-ab3d-0c12f3e543ee",
+    "entryId": "1aa908af-d6bb-4c71-91ea-ef5917116589",
     "date": "2026-11-16",
     "description": "Studio software subscription",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.136Z",
-    "confirmedAt": "2026-12-23T22:51:40.136Z",
+    "lockedAt": "2026-12-23T23:16:10.194Z",
+    "confirmedAt": "2026-12-23T23:16:10.194Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1632,20 +1634,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.136Z",
+     "capturedAt": "2026-12-23T23:16:10.194Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "d2a37b00-c361-437c-934e-a83d35103dfb",
+    "entryId": "e8510fbc-1b83-4787-8fc9-2a6ff814140b",
     "date": "2026-11-12",
     "description": "Card purchase Inkwell Paper Co",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.446Z",
-    "confirmedAt": "2026-12-23T22:51:40.446Z",
+    "lockedAt": "2026-12-23T23:16:10.429Z",
+    "confirmedAt": "2026-12-23T23:16:10.429Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1662,20 +1664,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.446Z",
+     "capturedAt": "2026-12-23T23:16:10.429Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "57186477-f541-4f19-bfee-dab4d1e0922c",
+    "entryId": "ff5427f1-fb94-42b9-922d-4a4635405c23",
     "date": "2026-11-06",
     "description": "Received from Cinderpath Games",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.437Z",
-    "confirmedAt": "2026-12-23T22:51:40.437Z",
+    "lockedAt": "2026-12-23T23:16:10.425Z",
+    "confirmedAt": "2026-12-23T23:16:10.425Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1692,20 +1694,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.437Z",
+     "capturedAt": "2026-12-23T23:16:10.425Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "34a59160-7056-49e4-8df5-3dd61e1b8147",
+    "entryId": "7b2d7a3d-9e24-447d-8bf5-c7a9bf8da259",
     "date": "2026-11-03",
     "description": "Oxbow Lane Ltd, inv 22",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.129Z",
-    "confirmedAt": "2026-12-23T22:51:40.129Z",
+    "lockedAt": "2026-12-23T23:16:10.190Z",
+    "confirmedAt": "2026-12-23T23:16:10.190Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1722,20 +1724,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.129Z",
+     "capturedAt": "2026-12-23T23:16:10.190Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "97ee4829-0363-494c-b24d-94481cc073bf",
+    "entryId": "08e66cec-1721-4e24-9754-d77ea1c2dfc6",
     "date": "2026-10-22",
     "description": "PEBBLE & FERN OFFICE",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.387Z",
-    "confirmedAt": "2026-12-23T22:51:40.387Z",
+    "lockedAt": "2026-12-23T23:16:10.391Z",
+    "confirmedAt": "2026-12-23T23:16:10.391Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1752,20 +1754,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.387Z",
+     "capturedAt": "2026-12-23T23:16:10.391Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "fc59faa5-7282-47da-8969-c26df65dcf17",
+    "entryId": "ed4d6037-c265-4ce4-acf9-2a20eb27ae32",
     "date": "2026-10-17",
     "description": "Kontogebuehr",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.187Z",
-    "confirmedAt": "2026-12-23T22:51:40.187Z",
+    "lockedAt": "2026-12-23T23:16:10.223Z",
+    "confirmedAt": "2026-12-23T23:16:10.223Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1782,20 +1784,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-17T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.187Z",
+     "capturedAt": "2026-12-23T23:16:10.223Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "fca39cb8-22cf-42a8-9211-ce08bcab4f0d",
+    "entryId": "cb9c0ec0-366f-40a5-888c-50fcc0b177e8",
     "date": "2026-10-14",
     "description": "Honorar Oktober, Fenwick Papier GmbH",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.180Z",
-    "confirmedAt": "2026-12-23T22:51:40.180Z",
+    "lockedAt": "2026-12-23T23:16:10.218Z",
+    "confirmedAt": "2026-12-23T23:16:10.218Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -1812,20 +1814,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-14T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.180Z",
+     "capturedAt": "2026-12-23T23:16:10.218Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "cff5828a-c570-40f9-98e7-1e93286eb701",
+    "entryId": "49caaa75-c1f1-4c62-983c-4f9a1428cc52",
     "date": "2026-10-02",
     "description": "Studio rent, October",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.096Z",
-    "confirmedAt": "2026-12-23T22:51:40.096Z",
+    "lockedAt": "2026-12-23T23:16:10.171Z",
+    "confirmedAt": "2026-12-23T23:16:10.171Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1842,20 +1844,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.096Z",
+     "capturedAt": "2026-12-23T23:16:10.171Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "8c845125-ca1e-4564-b897-47fd1d936673",
+    "entryId": "b13ae23a-7b9f-4316-a213-4fc4a715fc6c",
     "date": "2026-09-15",
     "description": "Fenwick Papier, brand book",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.087Z",
-    "confirmedAt": "2026-12-23T22:51:40.087Z",
+    "lockedAt": "2026-12-23T23:16:10.168Z",
+    "confirmedAt": "2026-12-23T23:16:10.168Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1872,25 +1874,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-15T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.087Z",
+     "capturedAt": "2026-12-23T23:16:10.168Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "Is this one also in the September statement?",
      "by": "Morgan Pike",
-     "at": "2026-12-23T22:51:40.735Z"
+     "at": "2026-12-23T23:16:10.649Z"
     }
    },
    {
-    "entryId": "ad85b5dd-e43d-4647-9d10-51762f62e04e",
+    "entryId": "597eece4-eb0d-4895-a197-350f960a8b46",
     "date": "2026-08-20",
     "description": "Laptop repair, Fernhill Workshop",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.081Z",
-    "confirmedAt": "2026-12-23T22:51:40.081Z",
+    "lockedAt": "2026-12-23T23:16:10.164Z",
+    "confirmedAt": "2026-12-23T23:16:10.164Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1907,20 +1909,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.081Z",
+     "capturedAt": "2026-12-23T23:16:10.164Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "021cdf31-0efc-4e90-b2a3-b02b294e0295",
+    "entryId": "b16deff2-a5a5-4036-a041-f3759ae3eecc",
     "date": "2026-07-08",
     "description": "Oxbow Lane Ltd, invoice 17",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.076Z",
-    "confirmedAt": "2026-12-23T22:51:40.076Z",
+    "lockedAt": "2026-12-23T23:16:10.160Z",
+    "confirmedAt": "2026-12-23T23:16:10.160Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1937,25 +1939,25 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.076Z",
+     "capturedAt": "2026-12-23T23:16:10.160Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "Morgan Pike",
-     "at": "2026-12-23T22:51:40.731Z"
+     "at": "2026-12-23T23:16:10.646Z"
     }
    },
    {
-    "entryId": "9b597fa0-39d2-4310-bb27-6ccb18dd9b76",
+    "entryId": "14786c4b-9ec4-4689-b0ef-31764bd2c6be",
     "date": "2026-05-29",
     "description": "Cinderpath Games, prototype",
     "direction": "in",
-    "correctsEntryId": "b1d88ebc-7001-4a18-a31e-c4023ac38124",
+    "correctsEntryId": "4f3bfbbd-cf30-42a5-a71e-5a6935a68dc4",
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.693Z",
-    "confirmedAt": "2026-12-23T22:51:40.693Z",
+    "lockedAt": "2026-12-23T23:16:10.620Z",
+    "confirmedAt": "2026-12-23T23:16:10.620Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -1972,20 +1974,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-05-29T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.068Z",
+     "capturedAt": "2026-12-23T23:16:10.157Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "b1d88ebc-7001-4a18-a31e-c4023ac38124",
+    "entryId": "4f3bfbbd-cf30-42a5-a71e-5a6935a68dc4",
     "date": "2026-05-29",
     "description": "Cinderpath Games, prototype",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T22:51:40.068Z",
-    "confirmedAt": "2026-12-23T22:51:40.068Z",
+    "lockedAt": "2026-12-23T23:16:10.157Z",
+    "confirmedAt": "2026-12-23T23:16:10.157Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2002,20 +2004,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-05-29T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.068Z",
+     "capturedAt": "2026-12-23T23:16:10.157Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "50359ba1-c889-40c4-bcd3-27f606ef2186",
+    "entryId": "10735170-741f-4987-83a7-ce58af193134",
     "date": "2026-04-17",
     "description": "Oxbow Lane Ltd, invoice 14",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.058Z",
-    "confirmedAt": "2026-12-23T22:51:40.058Z",
+    "lockedAt": "2026-12-23T23:16:10.152Z",
+    "confirmedAt": "2026-12-23T23:16:10.152Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2032,14 +2034,14 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.058Z",
+     "capturedAt": "2026-12-23T23:16:10.152Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "Morgan Pike",
-     "at": "2026-12-23T22:51:40.726Z"
+     "at": "2026-12-23T23:16:10.644Z"
     }
    }
   ],
@@ -2048,14 +2050,14 @@
  "afterTheAccountantLeft": {
   "entries": [
    {
-    "entryId": "51218850-00bd-4e3b-b8cc-152064a9137b",
+    "entryId": "54137e0e-ff8f-4d30-869a-dfd54c95457b",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.853Z",
-    "confirmedAt": "2026-12-23T22:51:41.853Z",
+    "lockedAt": "2026-12-23T23:16:11.446Z",
+    "confirmedAt": "2026-12-23T23:16:11.446Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2072,20 +2074,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.853Z",
+     "capturedAt": "2026-12-23T23:16:11.446Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "6efb533a-92ae-4a37-bfe5-cb7283462a9c",
+    "entryId": "e93eee1e-0acc-4aad-a0b9-2f7a59b69f0a",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:41.818Z",
-    "confirmedAt": "2026-12-23T22:51:41.818Z",
+    "lockedAt": "2026-12-23T23:16:11.425Z",
+    "confirmedAt": "2026-12-23T23:16:11.425Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2102,20 +2104,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:41.818Z",
+     "capturedAt": "2026-12-23T23:16:11.425Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "5461f660-752c-4bab-b4bd-4bfd519605ef",
+    "entryId": "fafcde0c-63f2-4b77-8ed7-69d1a341db35",
     "date": "2026-11-27",
     "description": "Received from Oxbow Lane Ltd reference INV-0023 design sprint",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.458Z",
-    "confirmedAt": "2026-12-23T22:51:40.458Z",
+    "lockedAt": "2026-12-23T23:16:10.433Z",
+    "confirmedAt": "2026-12-23T23:16:10.433Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2132,20 +2134,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.458Z",
+     "capturedAt": "2026-12-23T23:16:10.433Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "23a0fefd-eb27-4da5-b042-94771c0a1acd",
+    "entryId": "5845a21b-005a-4b49-865b-41324664e550",
     "date": "2026-11-24",
     "description": "REFUND \"Studio software\"",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.143Z",
-    "confirmedAt": "2026-12-23T22:51:40.143Z",
+    "lockedAt": "2026-12-23T23:16:10.199Z",
+    "confirmedAt": "2026-12-23T23:16:10.199Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2162,20 +2164,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.143Z",
+     "capturedAt": "2026-12-23T23:16:10.199Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "03209313-6bfb-4951-ab3d-0c12f3e543ee",
+    "entryId": "1aa908af-d6bb-4c71-91ea-ef5917116589",
     "date": "2026-11-16",
     "description": "Studio software subscription",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.136Z",
-    "confirmedAt": "2026-12-23T22:51:40.136Z",
+    "lockedAt": "2026-12-23T23:16:10.194Z",
+    "confirmedAt": "2026-12-23T23:16:10.194Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2192,20 +2194,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.136Z",
+     "capturedAt": "2026-12-23T23:16:10.194Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "d2a37b00-c361-437c-934e-a83d35103dfb",
+    "entryId": "e8510fbc-1b83-4787-8fc9-2a6ff814140b",
     "date": "2026-11-12",
     "description": "Card purchase Inkwell Paper Co",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.446Z",
-    "confirmedAt": "2026-12-23T22:51:40.446Z",
+    "lockedAt": "2026-12-23T23:16:10.429Z",
+    "confirmedAt": "2026-12-23T23:16:10.429Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2222,20 +2224,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.446Z",
+     "capturedAt": "2026-12-23T23:16:10.429Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "57186477-f541-4f19-bfee-dab4d1e0922c",
+    "entryId": "ff5427f1-fb94-42b9-922d-4a4635405c23",
     "date": "2026-11-06",
     "description": "Received from Cinderpath Games",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.437Z",
-    "confirmedAt": "2026-12-23T22:51:40.437Z",
+    "lockedAt": "2026-12-23T23:16:10.425Z",
+    "confirmedAt": "2026-12-23T23:16:10.425Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2252,20 +2254,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.437Z",
+     "capturedAt": "2026-12-23T23:16:10.425Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "34a59160-7056-49e4-8df5-3dd61e1b8147",
+    "entryId": "7b2d7a3d-9e24-447d-8bf5-c7a9bf8da259",
     "date": "2026-11-03",
     "description": "Oxbow Lane Ltd, inv 22",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.129Z",
-    "confirmedAt": "2026-12-23T22:51:40.129Z",
+    "lockedAt": "2026-12-23T23:16:10.190Z",
+    "confirmedAt": "2026-12-23T23:16:10.190Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2282,20 +2284,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.129Z",
+     "capturedAt": "2026-12-23T23:16:10.190Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "97ee4829-0363-494c-b24d-94481cc073bf",
+    "entryId": "08e66cec-1721-4e24-9754-d77ea1c2dfc6",
     "date": "2026-10-22",
     "description": "PEBBLE & FERN OFFICE",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.387Z",
-    "confirmedAt": "2026-12-23T22:51:40.387Z",
+    "lockedAt": "2026-12-23T23:16:10.391Z",
+    "confirmedAt": "2026-12-23T23:16:10.391Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2312,20 +2314,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.387Z",
+     "capturedAt": "2026-12-23T23:16:10.391Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "fc59faa5-7282-47da-8969-c26df65dcf17",
+    "entryId": "ed4d6037-c265-4ce4-acf9-2a20eb27ae32",
     "date": "2026-10-17",
     "description": "Kontogebuehr",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.187Z",
-    "confirmedAt": "2026-12-23T22:51:40.187Z",
+    "lockedAt": "2026-12-23T23:16:10.223Z",
+    "confirmedAt": "2026-12-23T23:16:10.223Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2342,20 +2344,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-17T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.187Z",
+     "capturedAt": "2026-12-23T23:16:10.223Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "fca39cb8-22cf-42a8-9211-ce08bcab4f0d",
+    "entryId": "cb9c0ec0-366f-40a5-888c-50fcc0b177e8",
     "date": "2026-10-14",
     "description": "Honorar Oktober, Fenwick Papier GmbH",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.180Z",
-    "confirmedAt": "2026-12-23T22:51:40.180Z",
+    "lockedAt": "2026-12-23T23:16:10.218Z",
+    "confirmedAt": "2026-12-23T23:16:10.218Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": "offline-mock",
@@ -2372,20 +2374,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-14T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.180Z",
+     "capturedAt": "2026-12-23T23:16:10.218Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "cff5828a-c570-40f9-98e7-1e93286eb701",
+    "entryId": "49caaa75-c1f1-4c62-983c-4f9a1428cc52",
     "date": "2026-10-02",
     "description": "Studio rent, October",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.096Z",
-    "confirmedAt": "2026-12-23T22:51:40.096Z",
+    "lockedAt": "2026-12-23T23:16:10.171Z",
+    "confirmedAt": "2026-12-23T23:16:10.171Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2402,20 +2404,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.096Z",
+     "capturedAt": "2026-12-23T23:16:10.171Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "8c845125-ca1e-4564-b897-47fd1d936673",
+    "entryId": "b13ae23a-7b9f-4316-a213-4fc4a715fc6c",
     "date": "2026-09-15",
     "description": "Fenwick Papier, brand book",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.087Z",
-    "confirmedAt": "2026-12-23T22:51:40.087Z",
+    "lockedAt": "2026-12-23T23:16:10.168Z",
+    "confirmedAt": "2026-12-23T23:16:10.168Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2432,25 +2434,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-15T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.087Z",
+     "capturedAt": "2026-12-23T23:16:10.168Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "Is this one also in the September statement?",
      "by": null,
-     "at": "2026-12-23T22:51:40.735Z"
+     "at": "2026-12-23T23:16:10.649Z"
     }
    },
    {
-    "entryId": "ad85b5dd-e43d-4647-9d10-51762f62e04e",
+    "entryId": "597eece4-eb0d-4895-a197-350f960a8b46",
     "date": "2026-08-20",
     "description": "Laptop repair, Fernhill Workshop",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.081Z",
-    "confirmedAt": "2026-12-23T22:51:40.081Z",
+    "lockedAt": "2026-12-23T23:16:10.164Z",
+    "confirmedAt": "2026-12-23T23:16:10.164Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2467,20 +2469,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.081Z",
+     "capturedAt": "2026-12-23T23:16:10.164Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "021cdf31-0efc-4e90-b2a3-b02b294e0295",
+    "entryId": "b16deff2-a5a5-4036-a041-f3759ae3eecc",
     "date": "2026-07-08",
     "description": "Oxbow Lane Ltd, invoice 17",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.076Z",
-    "confirmedAt": "2026-12-23T22:51:40.076Z",
+    "lockedAt": "2026-12-23T23:16:10.160Z",
+    "confirmedAt": "2026-12-23T23:16:10.160Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2497,25 +2499,25 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.076Z",
+     "capturedAt": "2026-12-23T23:16:10.160Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T22:51:40.731Z"
+     "at": "2026-12-23T23:16:10.646Z"
     }
    },
    {
-    "entryId": "9b597fa0-39d2-4310-bb27-6ccb18dd9b76",
+    "entryId": "14786c4b-9ec4-4689-b0ef-31764bd2c6be",
     "date": "2026-05-29",
     "description": "Cinderpath Games, prototype",
     "direction": "in",
-    "correctsEntryId": "b1d88ebc-7001-4a18-a31e-c4023ac38124",
+    "correctsEntryId": "4f3bfbbd-cf30-42a5-a71e-5a6935a68dc4",
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.693Z",
-    "confirmedAt": "2026-12-23T22:51:40.693Z",
+    "lockedAt": "2026-12-23T23:16:10.620Z",
+    "confirmedAt": "2026-12-23T23:16:10.620Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2532,20 +2534,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-05-29T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.068Z",
+     "capturedAt": "2026-12-23T23:16:10.157Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "b1d88ebc-7001-4a18-a31e-c4023ac38124",
+    "entryId": "4f3bfbbd-cf30-42a5-a71e-5a6935a68dc4",
     "date": "2026-05-29",
     "description": "Cinderpath Games, prototype",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T22:51:40.068Z",
-    "confirmedAt": "2026-12-23T22:51:40.068Z",
+    "lockedAt": "2026-12-23T23:16:10.157Z",
+    "confirmedAt": "2026-12-23T23:16:10.157Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2562,20 +2564,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-05-29T00:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.068Z",
+     "capturedAt": "2026-12-23T23:16:10.157Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "50359ba1-c889-40c4-bcd3-27f606ef2186",
+    "entryId": "10735170-741f-4987-83a7-ce58af193134",
     "date": "2026-04-17",
     "description": "Oxbow Lane Ltd, invoice 14",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T22:51:40.058Z",
-    "confirmedAt": "2026-12-23T22:51:40.058Z",
+    "lockedAt": "2026-12-23T23:16:10.152Z",
+    "confirmedAt": "2026-12-23T23:16:10.152Z",
     "confirmedBy": "Robin Hale",
     "edited": [],
     "readBy": null,
@@ -2592,14 +2594,14 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T22:51:40.058Z",
+     "capturedAt": "2026-12-23T23:16:10.152Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T22:51:40.726Z"
+     "at": "2026-12-23T23:16:10.644Z"
     }
    }
   ],
