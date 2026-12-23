@@ -57,7 +57,8 @@ private struct CapturePart: View {
             }
             .ignoresSafeArea()
         }
-        .photosPicker(isPresented: $showsPhotos, selection: $picked, maxSelectionCount: 10, matching: .images)
+        // The photo as it was taken. A converted copy could differ each time, and then so would its key.
+        .photosPicker(isPresented: $showsPhotos, selection: $picked, maxSelectionCount: 10, matching: .images, preferredItemEncoding: .current)
         .onChange(of: picked) { _, chosen in
             guard !chosen.isEmpty else { return }
             picked = []
