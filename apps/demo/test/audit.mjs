@@ -1,6 +1,8 @@
 /** Measures contrast, text size, target size and labels on every screen, in light and dark. Run npm run demo:build first. */
 import chromium from "@sparticuz/chromium";
 import { chromium as playwright } from "playwright-core";
+// Unpacked once, before the browsers start together: on a clean machine they would write the same files at once.
+const executablePath = await chromium.executablePath();
 
 const measure = () => {
   const dot = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -29,7 +31,7 @@ const measure = () => {
   return out;
 };
 const found = (await Promise.all(["light", "dark"].flatMap((colorScheme) => [1360, 390].map(async (width) => {
-  const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+  const browser = await playwright.launch({ executablePath, args: chromium.args, headless: true });
   const p = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: "reduce" });
   const out = [], look = async (name) => { await p.mouse.move(0, 0); out.push(...(await p.evaluate(measure)).map((x) => `${colorScheme} ${width} ${name}: ${x}`)); };
   await p.goto(new URL("../dist/index.html", import.meta.url).href); await p.waitForSelector(".hero");

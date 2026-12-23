@@ -1,6 +1,6 @@
 # Pull request records
 
-There is no hosted repository yet, so each merge has a file here with what a pull request would say: what changed, why, how it was tested, the risk, and the review. Reviews marked "AI review" were done by a separate AI agent that had not written the code. No person has reviewed this code.
+The three merges below came before the hosted repository, so each has a file here with what a pull request would say: what changed, why, how it was tested, the risk, and the review. Reviews marked "AI review" were done by a separate AI agent that had not written the code. No person has reviewed this code. Later merges are pull requests on GitHub and have no file here.
 
 Work before 23 December 2026, 12:50 UTC was committed straight to `main`. Those commits had no review, and no record has been made up for them.
 

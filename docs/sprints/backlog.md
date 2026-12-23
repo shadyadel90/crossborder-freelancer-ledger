@@ -8,7 +8,7 @@ In order. Each story is done when its conditions hold and a test or a recorded c
 |---|---|---|
 | Call a real model | Both adapters read all 31 documents with a key from the environment. The report names model, date, cost and latency, next to the mock's scores. All eleven safety rules still hold | M |
 | Compile the iPhone capture | The package builds and its tests pass with Swift 6 on a Mac. A photo taken with no network is uploaded once the network returns, and only once | M |
-| Run the checks for every pull request | Type check, unit tests, database tests, evals and the page walk run on the hosted repository, and a failure blocks the merge. Stays within a free plan | S |
+| Run the checks for every pull request | Type check, unit tests, database tests, evals and the page walk run on the hosted repository, and a failure shows on the pull request. Blocking the merge is not part of it, because a free plan may not enforce that. Stays within a free plan. Written on `ci/checks-on-pull-requests`: done once a run on GitHub is green | S |
 | Try a screen reader | Reading, confirming and locking a line works in VoiceOver in both languages, from the keyboard. Problems found are listed and fixed | S |
 
 ## Later
