@@ -83,4 +83,21 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
 | `GET /v1/audit/check` | `events`, `intact`, `brokenAt`, and `last`, the newest hash. Every hash is computed again |
 
+## Admin
+
+For the people who run the service, on `/admin`, with a sign-in of its own. Only the web page uses it: the session is a cookie, and every change needs `x-ledger-client: web`. No route returns an amount, a page or a history.
+
+| Route | Who | Get |
+|---|---|---|
+| `POST /admin/v1/sessions`, `DELETE /admin/v1/sessions`, `GET /admin/v1/me`, `POST /admin/v1/me/password` | Staff | Sign in, sign out, who I am, a new password |
+| `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost |
+| `GET /admin/v1/people?search=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
+| `POST /admin/v1/people/:id/suspend`, `.../restore` | Admin | 204 |
+| `GET /admin/v1/staff` | Staff | The team |
+| `POST /admin/v1/staff`, with `email`, `name`, `role` | Admin | `staffId`, and `password`, shown once |
+| `POST /admin/v1/staff/:id`, with `role` or `disabled` | Admin | 204. They have to sign in again |
+| `GET /admin/v1/log?before=` | Staff | `events`, `next`, and `check`, which says whether the chain fits |
+
+Codes: `NEW_PASSWORD`, `SAME_PASSWORD`, `ADMIN_ONLY`, `NOT_YOURSELF`. A person on hold gets `SUSPENDED` (403) when they sign in.
+
 Every response with a tax figure carries the disclaimer. Clients show it in those words.
