@@ -31,9 +31,9 @@ npm run api           # local server on a database that stays
 
 | Country | Freelancer | Accountant | What is there |
 |---|---|---|---|
-| Egypt | Nour, in Arabic | Hala | Dollars, euros and dinars into pounds. Arabic statement and receipt, a page with dates that can be read two ways |
+| Egypt | Nour, in Arabic | Hala | Dollars and euros turned into Egyptian pounds. An Arabic statement, a receipt whose date could not be read, a page with dates that can be read two ways |
 | UK | Robin | Morgan | Pounds, dollars and euros. A receipt too blurred to read, a statement with an order hidden in it |
-| US | Casey | Avery | Yen and dinars beside dollars. A page with no currency, a receipt with an order hidden in it |
+| US | Casey | Avery | Euros, pounds, yen and Kuwaiti dinars beside dollars. A page with no currency, a receipt with an order hidden in it |
 
 About 40 entries are locked, and 13 lines wait for a person. One amount was corrected, and each accountant has checked two entries and asked about one. The data goes in through the same routes that people use, so the history and the rules are real.
 

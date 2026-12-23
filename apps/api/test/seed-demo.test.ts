@@ -23,7 +23,7 @@ test("the sample people can sign in, and each country has something to do", asyn
     const get = async (url: string) => (await server.inject({ url, headers: { authorization: `Bearer ${token}` } })).json();
     const me = await get("/v1/me"), o = await get("/v1/overview");
     assert.deepEqual([me.name, me.country], [name, country]);
-    assert.ok(o.waiting.count > 0 && o.questions.length === 1 && o.deadlines.length > 0 && o.income.rows.length > 1, country);
+    assert.ok(o.waiting.count > 0 && o.questions === 1 && o.deadlines.length > 0 && o.income.rows.length > 1, country);
     assert.equal((await get("/v1/audit/check")).intact, true);
   }
 });
