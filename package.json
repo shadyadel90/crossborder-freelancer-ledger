@@ -29,6 +29,7 @@
     "demo:walk": "node apps/demo/test/walk.mjs",
     "demo": "node apps/demo/serve.ts",
     "design:frames": "node apps/demo/design/export-frames.ts",
+    "design:screenshots": "npm run demo:build && npm run web:build && node apps/web/design/screenshots.mjs",
     "web:build": "node apps/web/build.ts",
     "test:e2e": "npm run web:build && node --test --test-concurrency=1 \"apps/web/test/*.test.mjs\"",
     "api": "node apps/api/src/main.ts",

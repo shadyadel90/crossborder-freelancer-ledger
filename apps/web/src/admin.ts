@@ -1,4 +1,5 @@
 import icons from "virtual:icons";
+import { microUsdToText } from "@ledger/ai";
 import type { CountryCode } from "@ledger/domain";
 import { type Lang, type MessageKey, formatDate, hasMessage, localeFor } from "@ledger/i18n";
 import { createViews, esc, share } from "@ledger/ui";
@@ -41,7 +42,7 @@ const SCREENS: Record<View, () => string> = {
     const columns = [["adm.owners", "owners"], ["adm.viewers", "viewers"], ["adm.suspended", "suspended"], ["adm.closed", "closed"]] as const;
     return `${head("adm.n.numbers", "adm.numbers.sub")}
     <section class="card"><div class="pan" tabindex="0"><table class="counts"><thead><tr><th>${esc(t("adm.country"))}</th>${columns.map(([k]) => `<th class="n">${esc(t(k))}</th>`).join("")}</tr></thead><tbody>${countries.map((c) => `<tr><th scope="row">${esc(t(`country.${c.country}`))}</th>${columns.map(([, k]) => `<td class="n">${c[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
-    <section class="card"><h2>${esc(t("adm.calls"))}</h2><p class="soft">${esc(t("adm.calls.sum", { n: calls, micro: simulated.toString() }))}</p>
+    <section class="card"><h2>${esc(t("adm.calls"))}</h2><p class="soft">${t("adm.calls.sum", { n: calls, usd: ltr(microUsdToText(simulated)) })}</p>
       <ol class="daily">${days.map((d) => `<li title="${esc(formatDate(localeFor(state.lang, "GB"), d.day))}: ${d.calls}"><i style="height:${share(BigInt(d.calls), BigInt(most))}%"></i><span class="sr">${day(d.day)}: ${d.calls}</span></li>`).join("")}</ol>
       <p class="soft ends"><span>${day(days[0]!.day)}</span><span>${day(days.at(-1)!.day)}</span></p></section>`;
   },
@@ -81,7 +82,7 @@ function render(): void {
   document.documentElement.lang = state.lang; document.documentElement.dir = locale.dir;
   document.title = inside ? `${t(`adm.n.${state.view}`)}, ${t("adm.title")}` : t("adm.title");
   app.className = inside ? "app" : "door";
-  const content = () => (state.problem ? `<div class="head"><h1>${esc(t(`adm.n.${state.view}`))}</h1></div><div class="state" role="alert"><p class="alert">${icon("triangle-alert")}${esc(errorText(state.problem))}</p><button id="retry" class="main" data-act="retry">${esc(t("state.retry"))}</button></div>`
+  const content = () => (state.problem ? `<div class="head"><h1>${esc(t(`adm.n.${state.view}`))}</h1></div><div class="state" role="alert"><p class="alert">${icon("triangle-alert")}${esc(state.problem.code === "OFFLINE" ? t("state.offline") : state.problem.code === "INTERNAL" ? t("state.failed") : errorText(state.problem))}</p><button id="retry" class="main" data-act="retry">${esc(t("state.retry"))}</button></div>`
     : state.loading ? `<div class="head"><h1>${esc(t(`adm.n.${state.view}`))}</h1></div><div class="state" aria-busy="true"><p>${esc(t("state.loading"))}</p><span class="wait-line"></span></div>` : SCREENS[state.view]());
   app.innerHTML = inside ? `<header class="top"><a class="brand" id="brand" href="#numbers">${esc(t("adm.title"))}</a>${views.langPick()}</header>${views.nav(VIEWS.map((v) => ({ view: v, label: `adm.n.${v}` as const, icon: NAV_ICON[v] })), state.view, `${data(state.me!.name)}<br>${role(state.me!.role)}`)}<main id="main">${content()}</main>` : door();
   for (const el of app.querySelectorAll<HTMLInputElement>("[data-form]")) if (state.form[el.dataset.form!] !== undefined) el.value = state.form[el.dataset.form!]!;
@@ -145,4 +146,5 @@ app.addEventListener("submit", async (event) => {
 });
 app.addEventListener("input", (event) => { const el = event.target as HTMLInputElement; if (el.dataset.form) state.form[el.dataset.form] = el.value; });
 window.addEventListener("hashchange", route);
+window.addEventListener("online", () => { if (state.problem?.code === "OFFLINE") void load(); });
 enter().catch((e) => { if (e instanceof ApiError && e.code !== "SIGN_IN") state.formError = e; render(); });
