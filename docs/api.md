@@ -1,0 +1,68 @@
+# The API
+
+What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:8787` on a local machine.
+
+- **Amounts** are text with a dot, such as `"1850.00"`, next to a currency code. Never a JSON number. Clients show them and do no arithmetic with them.
+- **Dates** are `YYYY-MM-DD`. Times are UTC in ISO form.
+- **Refusals** look like `{ "error": { "code": "RATE_NEEDED", "message": "..." } }`. Clients translate the code. The message is for a person reading the response by hand.
+- **Unknown fields** in a request are refused.
+- **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed.
+- **A viewer** can read everything in its workspace. Routes that change something answer 403 `READ_ONLY`.
+
+## People
+
+| Route | Send | Get |
+|---|---|---|
+| `POST /v1/accounts` | `email`, `password` (10 to 200), `name`, `country` (`EG`, `GB`, `US`), `device` (`browser` or `phone`) | `token`, `expiresAt`, `recoveryCode`, shown once |
+| `POST /v1/sessions` | `email`, `password`, `device` | `token`, `expiresAt` |
+| `POST /v1/sessions/renew` | nothing | A new `token`. The old one stops working |
+| `DELETE /v1/sessions` | nothing | 204. Ends this session |
+| `POST /v1/recovery` | `email`, `code`, `password`, `device` | `token`, `expiresAt`, the next `recoveryCode`. Every other session ends |
+| `GET /v1/me` | | `email`, `name`, `role`, `country`, `region`, `homeCurrency` |
+| `POST /v1/me/password` | `current`, `password` | 204. Other sessions end |
+| `POST /v1/me/close` | `password` | 204. The person is cleared and the ledger stays |
+
+Codes: `EMAIL_TAKEN`, `WRONG_SIGN_IN`, `WRONG_CODE`, `SIGN_IN`, `WAIT` (429, with `Retry-After` in seconds), `BUSY`.
+
+## Pages
+
+| Route | Send | Get |
+|---|---|---|
+| `POST /v1/documents` | The bytes, as `application/octet-stream`, up to 10 MB, with the percent-encoded name in `x-file-name` | `documentId`, `mediaType`, `deleteAfter` |
+| `GET /v1/documents?before=<id>` | | `documents`, newest first: `documentId`, `fileName`, `mediaType`, `uploadedAt`, `deleted`, `lines`, `done`. `next` is the id for the next page of the list, or null |
+| `GET /v1/documents/:id` | | The same, `pages`, `deleteAfter`, and `reading`: `extractionId`, `provider`, `mode`, `flags`, `lines`, `text`, `trace`. Null before the first reading |
+| `GET /v1/documents/:id/page?page=1` | | A picture, or plain text for a CSV |
+| `POST /v1/documents/:id/extract` | nothing | A new reading. It proposes and stores nothing in the ledger |
+
+A line has `date`, `description`, `direction` (`in` or `out`), `amount`, `currency`, any of which can be null, and `entryId` once it is in the ledger.
+
+`lines` is null for a page that has not been read, and 0 when nothing could be read.
+
+Codes: `EMPTY`, `TOO_LARGE`, `UNKNOWN_TYPE`, `TYPE_MISMATCH`, `DUPLICATE` (409, with the `documentId` of the first copy), `PAGE_SETTLED`, `FILE_DELETED`.
+
+## The ledger
+
+Fields are `date`, `description`, `direction`, `amount`, `currency`, all five every time, as the person confirmed them. Another currency than the home one also needs `rate`: `{ "rate": "50.125", "source": "...", "asOf": "2026-11-02" }`.
+
+| Route | Send | Get |
+|---|---|---|
+| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`. Stores nothing |
+| `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
+| `POST /v1/entries` | Fields, `rate` | The same, for money with no readable page |
+| `POST /v1/entries/:id/correct` | `amount` | The new entry. It keeps the first rate |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`. `next` or null |
+| `GET /v1/entries.csv` | | The whole ledger, for an accountant |
+
+Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
+
+## Figures
+
+| Route | Get |
+|---|---|
+| `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
+| `GET /v1/set-aside?taxYear=` | `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
+| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
+| `GET /v1/audit` | The newest 200 events |
+
+Every response with a tax figure carries the disclaimer. Clients show it in those words.

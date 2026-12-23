@@ -15,3 +15,4 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0009](0009-a-blind-set-scores-the-reader.md) | Documents the author has not seen score the reader |
 | [0010](0010-an-email-finds-its-workspace-by-hash.md) | An email finds its workspace by its hash |
 | [0011](0011-sessions-and-getting-back-in.md) | A cookie for the browser, a token for the phone, a code to get back in |
+| [0012](0012-one-step-into-the-ledger.md) | Confirming and locking are one transaction |
