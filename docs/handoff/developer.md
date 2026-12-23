@@ -1,0 +1,36 @@
+# Handoff for a developer
+
+## The first hour
+
+1. `npm ci && npm test`. Everything should pass with nothing else installed.
+2. `npm run demo:build && npm run demo` and walk one document from page to ledger. Open "How it was read" and press the four buttons under "Try to break it".
+3. Read `packages/domain/src/ledger.ts`, about 130 lines. The rest of the system protects what it says.
+4. Read [the design](../design.md), then the [decision records](../adr/README.md) that surprise you.
+
+## Three rules not to break
+
+- **No path from a model to the ledger.** If a change needs a model to confirm, lock, store a rate or add numbers, the change is wrong.
+- **No float for money.** `Number(...)` on an amount is allowed only to draw a bar.
+- **Say what is not real.** A stub, a sample rate or a mock result carries its label wherever it is shown.
+
+## Where to change what
+
+| To | Change | And also |
+|---|---|---|
+| Add a country | A pack in `packages/domain/src/packs`, `PACKS`, `REGION_OF`, a row in the `countries` table | Hand-worked tests, notes in Arabic, sample data in `apps/demo/src/data.ts` |
+| Add a currency | `EXPONENT` in `money.ts` | Sample rates for each home currency, or a test fails |
+| Add a language | A message file and a line in `localeFor` | The tests list every missing message |
+| Add a provider | A class with one `complete` method in `packages/ai/src/live.ts` | A fake-HTTP test for its failures and its token counts |
+| Change a screen | `apps/demo/src/main.ts` and `styles.css` | Both languages, phone and desktop, then the page walk and new [frames](../design/README.md) |
+| Change a table | A new migration. Never edit an old one | An isolation test for any table with a tenant |
+
+## Things that look odd and are on purpose
+
+- Triggers have names in alphabetical order, because PostgreSQL runs them in that order. The person check must come before the amount check.
+- Digits are Western in Arabic. See [the design notes](../design/README.md).
+- The waiting ring on the income chart has no height. Its amount is not confirmed.
+- `apps/demo` puts together strings of HTML. Everything that did not come from the source goes through `esc`, `data` or `ltr` first.
+
+## State on 23 December 2026
+
+Works and is tested: everything in the README's first table. Written and never run: the iPhone package. Never called: a real model. The next work is in the [backlog](../sprints/backlog.md). There is no hosted repository yet, so [merge records are files](../pull-requests/README.md).
