@@ -12,10 +12,12 @@ You need Node 22.18 or later. The database tests need PostgreSQL 16 on the machi
 
 ```sh
 npm ci
+npm start             # database, server and web app on http://127.0.0.1:8787
 npm test              # engine, gateway, uploads, reminders, wording, demo state
 npm run demo:build && npm run demo    # http://127.0.0.1:4173
 npm run demo:walk     # every screen in three countries, Linux only
 npm run demo:audit    # contrast, sizes and labels, Linux only
+npm run test:e2e      # the web app in a browser, with server and database, Linux only
 npm run evals         # writes evals/reports/
 
 npm run db:local      # a throwaway PostgreSQL on port 54329
@@ -31,11 +33,12 @@ Measured on 23 December 2026, on one Linux machine. Run the commands above to re
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 94 of 94 pass | Node 22 |
-| Database and API tests | 50 of 50 pass | PostgreSQL 16, a real server, through two unprivileged roles |
+| Unit tests | 100 of 100 pass | Node 22 |
+| Database and API tests | 77 of 77 pass | PostgreSQL 16, a real server, through two unprivileged roles |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
 | Development documents read fully right | 16 of 17 | **The offline mock, not a language model** |
+| Web app, end to end | 9 of 9 pass, with no axe-core violation on 20 screens and states in two languages | Headless Chromium on a computer and a phone size |
 | Demo walk-through | Passes for all three countries | Headless Chromium |
 
 The offline mock is a small rule-based program behind the same interface as a real model. Its scores say nothing about how a model would do. The blind documents were written by a separate AI agent that was told not to open the reader's code, and the reader was not changed to fit them. Two later changes were prompted by development documents: Arabic text order in PDFs, and how a description is chosen. The blind score was the same before and after.
@@ -46,6 +49,7 @@ The offline mock is a small rule-based program behind the same interface as a re
 |---|---|
 | Money, FX, set-aside, calendar, ledger rules | Built and tested |
 | PostgreSQL schema, row security, person-only locking | Built and tested on a real PostgreSQL |
+| Web app: sign-up to locked entry, corrections, CSV, recovery | Built and tested in a browser. Runs locally only |
 | HTTP API | Built and tested. Runs locally only |
 | Accounts: sign-up, sign-in with a limit on tries, recovery code | Built and tested. **No email is sent or checked**, so nothing proves who owns an address |
 | Gateway: schema check, one repair, failover, limits, cost | Built and tested |
@@ -68,7 +72,9 @@ packages/db       Migrations, row security, scoped transactions.
 packages/files    Upload checks, text extraction, region paths.
 packages/notify   Reminder failover, spending cap, code limits.
 packages/i18n     English and right-to-left Arabic.
-apps/api          The server.
+apps/api          The server. It also serves the web app.
+apps/web          The web app: accounts, uploads, checking, ledger, set-aside, dates.
+packages/ui       The screens and styles that the web app and the demo share.
 apps/demo         The product website, the dashboard and the working screens, built into one page.
                   It bundles packages/domain and packages/ai minified from the same source.
 evals             Documents, truth, scoring, rules that must hold, reports.

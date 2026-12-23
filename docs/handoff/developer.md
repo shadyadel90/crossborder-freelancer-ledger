@@ -3,9 +3,10 @@
 ## The first hour
 
 1. `npm ci && npm test`. Everything should pass with nothing else installed.
-2. `npm run demo:build && npm run demo` and walk one document from page to ledger. Open "How it was read" and press the four buttons under "Try to break it".
-3. Read `packages/domain/src/ledger.ts`, about 130 lines. The rest of the system protects what it says.
-4. Read [the design](../design.md), then the [decision records](../adr/README.md) that surprise you.
+2. `npm start`, open an account at http://127.0.0.1:8787 and take one file from `evals/fixtures` to the ledger.
+3. `npm run demo:build && npm run demo`. Open "How it was read" and press the four buttons under "Try to break it".
+4. Read `packages/domain/src/ledger.ts`, about 130 lines. The rest of the system protects what it says.
+5. Read [the design](../design.md), then the [decision records](../adr/README.md) that surprise you.
 
 ## Three rules not to break
 
@@ -21,7 +22,7 @@
 | Add a currency | `EXPONENT` in `money.ts` and a row in the `currencies` table, in a new migration | Sample rates for each home currency, or a test fails |
 | Add a language | A message file, `Lang` and a line in `localeFor` | The type checker lists every missing message. Extend the wording tests to the new language |
 | Add a provider | A class with one `complete` method in `packages/ai/src/live.ts` | A fake-HTTP test for its failures and its token counts |
-| Change a screen | `apps/demo/src/main.ts` and `styles.css` | Both languages, phone and desktop, then the page walk, the audit and new [frames](../design/README.md) |
+| Change a screen | `packages/ui/src/views.ts` and `styles.css`. What a button does is in `apps/web/src/main.ts` and `apps/demo/src/main.ts` | Both languages, phone and desktop, then `npm run test:e2e`, the page walk, the audit and new [frames](../design/README.md) |
 | Change a table | A new migration. Never edit an old one | An isolation test for any table with a tenant |
 
 ## Things that look odd and are on purpose
@@ -29,7 +30,7 @@
 - Triggers have names in alphabetical order, because PostgreSQL runs them in that order. The person check must come before the amount check.
 - Digits are Western in Arabic. See [the design notes](../design/README.md).
 - The waiting ring on the income chart has no height. Its amount is not confirmed.
-- `apps/demo` puts together strings of HTML. Everything that did not come from the source goes through `esc`, `data` or `ltr` first.
+- The screens put together strings of HTML. Everything that did not come from the source goes through `esc`, `data` or `ltr` first.
 
 ## State on 23 December 2026
 
