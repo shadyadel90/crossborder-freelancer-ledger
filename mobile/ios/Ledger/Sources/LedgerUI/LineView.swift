@@ -207,6 +207,7 @@ private struct Inked: ViewModifier {
                 .tint(isCopied ? Palette.carbon : Palette.ink)
             if isCopied { Text(t(.lineCopied)).font(.caption).foregroundStyle(Palette.soft) }
         }
+        .listRowSeparator(.hidden)
     }
 }
 

@@ -695,8 +695,8 @@ public enum Message: String, CaseIterable, Sendable {
             "أسئلة من المحاسب: {n}")
         case .overUnread: ("Files not read yet: {n}",
             "ملفات لم تُقرأ بعد: {n}")
-        case .overUnreadable: ("Nothing readable in {n} files",
-            "ملفات لا شيء مقروء فيها: {n}")
+        case .overUnreadable: ("Files that could not be read: {n}",
+            "ملفات تعذرت قراءتها: {n}")
         case .overNowait: ("Every line read so far is in the ledger.",
             "كل سطر قُرئ حتى الآن موجود في الدفتر.")
         case .overBlank: ("No amount read",
@@ -765,8 +765,8 @@ public enum Message: String, CaseIterable, Sendable {
             "ملفات لم تُرسل بعد: {n}. تبقى على هذا الهاتف وتُرسل بعد تسجيل الدخول هنا مرة أخرى.")
         case .accountClose: ("Close account",
             "إغلاق الحساب")
-        case .accountCloseNote: ("This clears your name, email and password and cannot be undone. The ledger stays on the server. Files still waiting on this phone are deleted.",
-            "يمسح هذا الاسم والبريد وكلمة المرور، ولا يمكن التراجع عنه. يبقى الدفتر على الخادم. تُحذف الملفات التي ما زالت على هذا الهاتف.")
+        case .accountCloseNote: ("This clears your name, email and password and cannot be undone. The ledger stays on the server and nobody can open it, your accountant included. Files still waiting on this phone are deleted.",
+            "يمسح هذا الاسم والبريد وكلمة المرور، ولا يمكن التراجع عنه. يبقى الدفتر على الخادم ولا يستطيع أحد فتحه، ولا محاسبك. تُحذف الملفات التي ما زالت على هذا الهاتف.")
         case .notice: ("Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
             "تقديرات فقط. ليست استشارة ضريبية أو قانونية أو محاسبية مرخّصة. تلزم مراجعة كل حزمة قواعد مع محاسب مرخّص في بلدك.")
         case .errBadDate: ("Enter a real date as year-month-day, for example 2026-11-03",
