@@ -125,6 +125,9 @@ private let photo = Data([0xFF, 0xD8, 0xFF, 1, 2, 3])
         await gate.open()
         await run.value
         #expect(try await store.items().isEmpty)
+        // Not even its notes come back with the failure.
+        let inside = try #require(try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil).first)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: inside.path).isEmpty)
     }
 
     @Test func aRefusedFileStaysInTheListAndIsNotSentAgain() async throws {
