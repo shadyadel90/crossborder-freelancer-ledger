@@ -91,8 +91,8 @@ On 23 December 2026. GitHub repeats all of it on every pull request, except the 
 | What | Result | Measured on |
 |---|---|---|
 | Unit tests | 102 of 102 pass | Node 22 |
-| Server and database tests | 124 of 124 pass | A real PostgreSQL 16, through the unprivileged roles |
-| Web app, end to end | 15 of 15 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| Server and database tests | 136 of 136 pass | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 19 of 19 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
 | iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. **No screen has been compiled** |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -166,4 +166,4 @@ docs              Design, decisions, sprints, test plan, runbook, handoffs, tax 
 | Running it | [Runbook](docs/runbook.md), [performance](docs/performance.md), [releases](https://github.com/shadyadel90/crossborder-freelancer-ledger/releases) |
 | Why it is this way | [Design](docs/design.md), [23 decisions](docs/adr/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md) |
 | How it looks | [Design notes](docs/design/README.md), [handoff for a designer](docs/handoff/design.md), [handoff for the iPhone app](docs/handoff/iphone.md) |
-| What was done, what is next | [Sprint 1](docs/sprints/sprint-1.md), [backlog](docs/sprints/backlog.md), [checks](.github/workflows/checks.yml), [latest eval report](evals/reports/mock-latest.md) |
+| What was done, what is next | [Sprint 1](docs/sprints/sprint-1.md), [sprint 2](docs/sprints/sprint-2.md), [backlog](docs/sprints/backlog.md), [checks](.github/workflows/checks.yml), [latest eval report](evals/reports/mock-latest.md) |

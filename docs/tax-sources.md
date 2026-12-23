@@ -41,7 +41,7 @@ Egypt is still the weakest pack.
 | Quarterly updates due 7 August, 7 November, 7 February, 7 May | [GOV.UK, Send quarterly updates](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates) |
 | Income over 50,000 GBP from April 2026, over 30,000 GBP from April 2027, over 20,000 GBP from April 2028. Income means turnover before expenses | [GOV.UK, Before you use this guide](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/before-you-use-this-guide) |
 
-**Making Tax Digital, beside the dates:** each update covers the tax year so far and is a summary, not a return. HMRC gives no penalty points for late updates in 2026 to 2027. After that four points cost 200 GBP. Both from [GOV.UK, Send quarterly updates](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates). Updates need compatible software, and Keepside is not. To become that, it would have to register with HMRC's developer programme, keep categories of income and expense that HMRC names, and send through its interface. None of it is started.
+**Making Tax Digital, beside the dates:** each update covers the tax year so far and is a summary, not a return. HMRC gives no penalty points for late updates in 2026 to 2027. After that four points cost 200 GBP. Both from [GOV.UK, Send quarterly updates](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates). Updates need compatible software, and Keepside is not. Becoming that is not started.
 
 An HMRC forum reply asks for a "just and reasonable" exchange rate and names no single one. **Not confirmed:** current bands, allowance and National Insurance rates.
 
