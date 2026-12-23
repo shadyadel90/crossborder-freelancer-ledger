@@ -1,0 +1,6 @@
+﻿SYNTHETIC SAMPLE;;;;
+Konto;Muster Nordwind;;;
+Buchungstag;Reference;Betrag;Currency;Saldo
+14.10.2026;Honorar Oktober, Fenwick Papier GmbH;1.250,00;EUR;3.410,20
+17.10.2026;Kontogebuehr;-3,90;EUR;3.406,30
+30.10.2026;Honorar Nachtrag;312,75;EUR;3.719,05

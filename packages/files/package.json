@@ -1,1 +1,13 @@
-{ "name": "@ledger/files", "version": "0.1.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts" } }
+{
+  "name": "@ledger/files",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./to-text": "./src/to-text.ts"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
+  }
+}

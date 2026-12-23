@@ -1,1 +1,14 @@
-{"name":"@ledger/ai","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.ts"},"dependencies":{"@cfworker/json-schema":"^4.1.9"}}
+{
+  "name": "@ledger/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./live": "./src/live.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@cfworker/json-schema": "^4.1.9"
+  }
+}
