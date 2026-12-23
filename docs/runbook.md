@@ -13,7 +13,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
 | Sample people | `npm run seed:demo`, once. Prints who can sign in and how. In containers: `docker compose exec server node apps/api/src/seed-demo.ts` |
 | Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
-| Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean` |
+| Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean`, with the same `LEDGER_STORAGE` as the server. Pages whose folder is not there are left and counted as `missing` |
 | Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
 | Everything in containers | `docker compose up --build`, then http://127.0.0.1:8787. `docker compose down` stops it and keeps the data, `down --volumes` deletes it |
 | Is it alive, can it work | `GET /healthz` and `GET /readyz`. The second names the part that fails |

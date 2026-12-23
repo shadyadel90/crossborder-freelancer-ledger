@@ -104,3 +104,13 @@ test("the owner ends the accountant's access, and their checks stay without a na
   const { check } = (await call("GET", `/v1/entries/${first}`, "owner")).body;
   assert.deepEqual([check.state, check.by], ["checked", null]);
 });
+test("when the owner closes the account, everyone they let in leaves and open invitations end", async () => {
+  const code = async () => (await call("POST", "/v1/invitations", "owner")).body.code as string;
+  const join = (c: string, email: string) => call("POST", "/v1/invitations/accept", null, { code: c, email, password: PASSWORD, name: "Synthetic Reader" });
+  const used = await join(await code(), "reader@example.test"), open = await code();
+  token.reader = used.body.token; assert.equal((await call("GET", "/v1/entries", "reader")).status, 200);
+  assert.equal((await call("POST", "/v1/me/close", "owner", { password: PASSWORD })).status, 204);
+  assert.equal((await call("GET", "/v1/entries", "reader")).status, 401);
+  assert.equal((await join(open, "late-reader@example.test")).body.error.code, "WRONG_INVITATION");
+  assert.ok((await db.owner.query("SELECT 1 FROM ledger_entries WHERE tenant_id = $1", [owner.scope.tenantId])).rowCount, "the ledger stays");
+});

@@ -115,3 +115,10 @@ test("every change staff make is in a log that cannot be edited", async () => {
   await assert.rejects(db.admin.query("INSERT INTO staff_log (action) VALUES ('x')"), /permission denied/);
   assert.doesNotMatch(JSON.stringify((await db.owner.query("SELECT detail FROM staff_log")).rows), /@|synthetic/i);
 });
+test("guessing a team member's password from elsewhere does not lock them out", async () => {
+  const guess = (from: string, password: string) => server.inject({ method: "POST", url: "/admin/v1/sessions", remoteAddress: from, headers: { "x-ledger-client": "web" }, payload: { email: "sam@staff.test", password } });
+  for (let i = 0; i < 12; i++) assert.equal((await guess(`198.51.100.${i}`, "wrong")).statusCode, 401);
+  assert.equal((await guess("192.0.2.90", PASSWORD)).statusCode, 201);
+  for (let i = 0; i < 5; i++) await guess("198.51.100.200", "wrong");
+  assert.equal((await guess("198.51.100.200", PASSWORD)).statusCode, 429, "the one who guesses still waits");
+});

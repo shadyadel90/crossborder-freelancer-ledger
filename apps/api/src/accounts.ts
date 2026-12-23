@@ -4,7 +4,7 @@ import type pg from "pg";
 import { type PoolClient, type Scope, createWorkspace, findLogin, withScope } from "@ledger/db";
 import { type CountryCode, PACKS } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
-import { COOKIE, type Context, fromBrowser } from "./context.ts";
+import { COOKIE, type Context, type Session, fromBrowser } from "./context.ts";
 import { COUNTRIES, Refused, body, sha256, text } from "./http.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
@@ -51,24 +51,38 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     if (wait > 0) throw new Refused(429, "WAIT", `Too many tries. Wait ${wait} seconds`, { "retry-after": String(wait) });
   }
   const forget = (...subjects: string[]) => options.app.query("DELETE FROM sign_in_attempts WHERE subject_sha256 = ANY($1)", [subjects.map(sha256)]);
-  const subjects = (email: string, request: FastifyRequest) => ({ pair: `pair:${tidy(email)}:${request.ip}`, address: `address:${request.ip}`, account: `account:${tidy(email)}` });
   const limitSignUp = (request: FastifyRequest) => limit(`sign-up:${request.ip}`, FREE_TRIES.signUp);
-  async function limitSignIn(email: string, request: FastifyRequest) {
-    const s = subjects(email, request);
+  /** `door` keeps the counts of the team apart from those of the people they serve. The answer is called once the password was right. */
+  async function limitSignIn(email: string, request: FastifyRequest, door: "" | "staff:" = "") {
+    const s = { pair: `${door}pair:${tidy(email)}:${request.ip}`, address: `${door}address:${request.ip}`, account: `${door}account:${tidy(email)}` };
     await limit(s.address, FREE_TRIES.address);
     await limit(s.pair, FREE_TRIES.pair);
     await limit(s.account, FREE_TRIES.account);
-    return () => forget(s.pair, s.account);
+    return async () => { await forget(s.pair, s.account); await options.app.query("SELECT app.take_back_try($1, $2)", [sha256(s.address), FREE_TRIES.address]); };
   }
 
-  async function startSession(request: FastifyRequest, reply: FastifyReply, scope: Scope, userId: string, device: Device = "browser") {
+  /**
+   * `first` runs in the same transaction, after the person's row is held. A new password waits for that row,
+   * so it ends every session begun before it, also one that begins at the same moment.
+   */
+  async function startSession(request: FastifyRequest, reply: FastifyReply, scope: Scope, userId: string, device: Device = "browser", first: (db: PoolClient, passwordHash: string | null) => Promise<void> = async () => {}) {
     const secret = randomBytes(32).toString("base64url");
-    const { expires_at: expiresAt } = await withScope(options.app, scope, { kind: "system" }, async (db) => (await db.query(
-      "INSERT INTO sessions VALUES ($1,$2,$3,$4,$5, now() + $6 * interval '1 day') RETURNING expires_at", [scope.tenantId, scope.regionId, scope.countryCode, sha256(secret), userId, DAYS[device]])).rows[0]);
+    const { expires_at: expiresAt } = await withScope(options.app, scope, { kind: "system" }, async (db) => {
+      const person = (await db.query("SELECT password_hash FROM users WHERE user_id = $1 FOR NO KEY UPDATE", [userId])).rows[0];
+      await first(db, person?.password_hash ?? null);
+      return (await db.query("INSERT INTO sessions VALUES ($1,$2,$3,$4,$5, now() + $6 * interval '1 day') RETURNING expires_at", [scope.tenantId, scope.regionId, scope.countryCode, sha256(secret), userId, DAYS[device]])).rows[0];
+    });
     const token = `${scope.countryCode}.${scope.tenantId}.${secret}`;
     if (!fromBrowser(request)) return { token, expiresAt };
     setCookie(reply, token, DAYS[device] * 86_400);
     return { expiresAt };
+  }
+  /** Asks for the password again before something that a borrowed, open browser must not do. */
+  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<void> {
+    const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
+    const done = await limitSignIn(u.email, request);
+    if (!(await checkPassword(u.password_hash, password))) throw new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
+    await done();
   }
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
@@ -89,18 +103,18 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     const login = await findLogin(options.app, emailKey(email));
     const stored = login && await withScope(options.app, login.scope, { kind: "system" }, async (db) =>
       (await db.query("SELECT password_hash FROM users WHERE user_id = $1", [login.userId])).rows[0]?.password_hash as string | null);
-    if (!(await checkPassword(stored ?? null, password)) || !login) throw new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
+    const wrong = () => new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
+    if (!(await checkPassword(stored ?? null, password)) || !login) throw wrong();
     await done();
-    return reply.status(201).send(await startSession(request, reply, login.scope, login.userId, device));
+    return reply.status(201).send(await startSession(request, reply, login.scope, login.userId, device, async (_, now) => { if (now !== stored) throw wrong(); }));
   });
 
   /** Swaps a token that still works for a new one, so a phone in use stays signed in and a copied token dies. */
   app.post("/v1/sessions/renew", async (request, reply) => {
     const s = await session(request);
-    const next = await startSession(request, reply, s.scope, s.userId, fromBrowser(request) ? "browser" : "phone");
-    const gone = await inScope(s, (db) => db.query("DELETE FROM sessions WHERE token_sha256 = $1", [s.tokenSha256]));
-    if (!gone.rowCount) throw new Refused(401, "SIGN_IN", "This session was already renewed");
-    return reply.status(201).send(next);
+    return reply.status(201).send(await startSession(request, reply, s.scope, s.userId, fromBrowser(request) ? "browser" : "phone", async (db) => {
+      if (!(await db.query("DELETE FROM sessions WHERE token_sha256 = $1", [s.tokenSha256])).rowCount) throw new Refused(401, "SIGN_IN", "This session was already renewed");
+    }));
   });
 
   app.delete("/v1/sessions", async (request, reply) => {
@@ -118,30 +132,37 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     const done = await limitSignIn(email, request);
     const login = await findLogin(options.app, emailKey(email));
     const recoveryCode = newCode(), hash = await hashPassword(password);
-    const changed = login && await withScope(options.app, login.scope, { kind: "system" }, async (db) => {
+    const wrong = () => new Refused(401, "WRONG_CODE", "Email or recovery code is wrong");
+    if (!login) throw wrong();
+    // The code is used up only if the session begins. Someone whose account is on hold still has theirs afterwards.
+    const session = await startSession(request, reply, login.scope, login.userId, device, async (db) => {
       const r = await db.query("UPDATE users SET password_hash = $1, recovery_sha256 = $2 WHERE user_id = $3 AND recovery_sha256 = $4 AND anonymized_at IS NULL", [hash, codeKey("recovery", recoveryCode), login.userId, codeKey("recovery", code)]);
-      if (r.rowCount) await db.query("DELETE FROM sessions WHERE user_id = $1", [login.userId]);
-      return r.rowCount === 1;
+      if (!r.rowCount) throw wrong();
+      await db.query("DELETE FROM sessions WHERE user_id = $1", [login.userId]);
     });
-    if (!changed) throw new Refused(401, "WRONG_CODE", "Email or recovery code is wrong");
     await done();
-    return reply.status(201).send({ ...(await startSession(request, reply, login.scope, login.userId, device)), recoveryCode });
+    return reply.status(201).send({ ...session, recoveryCode });
+  });
+
+  /** For someone who is signed in and no longer has their code. The one before stops working. */
+  app.post<{ Body: { password: string } }>("/v1/me/recovery-code", { schema: body({ password: text(200) }, ["password"]) }, async (request, reply) => {
+    const s = await session(request), recoveryCode = newCode();
+    await samePerson(s, request, request.body.password);
+    await inScope(s, (db) => db.query("UPDATE users SET recovery_sha256 = $1 WHERE user_id = $2 AND anonymized_at IS NULL", [codeKey("recovery", recoveryCode), s.userId]));
+    return reply.status(201).send({ recoveryCode });
   });
 
   app.get("/v1/me", async (request) => {
     const s = await session(request);
     const u = await inScope(s, async (db) => (await db.query("SELECT email, display_name FROM users WHERE user_id = $1", [s.userId])).rows[0]);
-    return { email: u.email, name: u.display_name, role: s.role, country: s.country, region: s.scope.regionId, homeCurrency: PACKS[s.country].homeCurrency };
+    return { userId: s.userId, email: u.email, name: u.display_name, role: s.role, country: s.country, region: s.scope.regionId, homeCurrency: PACKS[s.country].homeCurrency };
   });
 
   app.post<{ Body: { current: string; password: string } }>("/v1/me/password", {
     schema: body({ current: text(200), password: newPassword }, ["current", "password"]),
   }, async (request, reply) => {
     const s = await session(request);
-    const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
-    const done = await limitSignIn(u.email, request);
-    if (!(await checkPassword(u.password_hash, request.body.current))) throw new Refused(401, "WRONG_SIGN_IN", "The current password is wrong");
-    await done();
+    await samePerson(s, request, request.body.current);
     const hash = await hashPassword(request.body.password);
     await inScope(s, async (db) => {
       await db.query("UPDATE users SET password_hash = $1 WHERE user_id = $2", [hash, s.userId]);
@@ -150,18 +171,23 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     return reply.status(204).send();
   });
 
-  /** Closing clears the person and keeps the ledger. The password is asked again because it cannot be undone. */
+  /**
+   * Closing clears the person and keeps the ledger. The password is asked again because it cannot be undone.
+   * When the owner leaves, everyone they let in leaves too, because nobody would be left who could end it.
+   */
   app.post<{ Body: { password: string } }>("/v1/me/close", { schema: body({ password: text(200) }, ["password"]) }, async (request, reply) => {
     const s = await session(request);
-    const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
-    const done = await limitSignIn(u.email, request);
-    if (!(await checkPassword(u.password_hash, request.body.password))) throw new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
-    await done();
-    await inScope(s, (db) => db.query("SELECT app.anonymize_user($1)", [s.userId]));
+    await samePerson(s, request, request.body.password);
+    await inScope(s, async (db) => {
+      await db.query("SELECT app.anonymize_user($1)", [s.userId]);
+      if (s.role !== "owner") return;
+      await db.query("DELETE FROM invitations");
+      for (const { user_id } of (await db.query("SELECT user_id FROM users WHERE role = 'viewer' AND anonymized_at IS NULL")).rows) await db.query("SELECT app.anonymize_user($1)", [user_id]);
+    });
     if (fromBrowser(request)) setCookie(reply, "", 0);
     return reply.status(204).send();
   });
-  return { credentials, newPassword, limit, forget, limitSignUp, startSession };
+  return { credentials, newPassword, limitSignIn, limitSignUp, startSession };
 }
 /** What another way in, an invitation, needs from this one. */
 export type AccountGate = ReturnType<typeof accountRoutes>;

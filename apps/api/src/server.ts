@@ -16,6 +16,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   // Unknown fields are refused, not dropped: a client that sends one has the wrong idea of what it does.
   const app = Fastify({ bodyLimit: 11 * 1024 * 1024, trustProxy: options.trustProxy ?? false, ajv: { customOptions: { removeAdditional: false } } });
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_r, b, done) => done(null, b));
+  // What these answer belongs to one person, so no browser or proxy keeps a copy that outlives the session.
+  app.addHook("onRequest", async (request, reply) => { if (/^\/(admin\/)?v1\//.test(request.url)) reply.header("cache-control", "no-store"); });
   logRequests(app, ctx.log);
   answerInJson(app, ctx.log);
   healthRoutes(app, options);

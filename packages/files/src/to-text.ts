@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { MediaType } from "./index.ts";
+import { type MediaType, Unreadable } from "./index.ts";
 
 /**
  * Arabic drawn with ready-shaped glyphs can come back in the order it is painted, last letter
@@ -16,10 +16,15 @@ export function paintedToReading(text: string, direction: string): string {
   return [...text].reverse().join("").replace(/[0-9\u0660-\u0669A-Za-z][0-9\u0660-\u0669A-Za-z.,\u066B\u066C/:-]*/g, (run) => [...run].reverse().join(""));
 }
 
+const unreadable = () => new Unreadable("This file cannot be opened. It may be broken or locked with a password");
+const opened = <T>(pdf: Promise<T>): Promise<T> => pdf.catch(() => { throw unreadable(); });
+/** The program ran and gave up on the file. When it could not be started at all, that is our problem and not the file's. */
+const gaveUp = (error: unknown) => typeof (error as { code?: unknown }).code === "number";
+
 /** Rebuilds printed lines from positioned text. Right-to-left lines are read from the right. */
 export async function pdfToText(bytes: Uint8Array): Promise<string> {
   const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0, isEvalSupported: false } as never);
-  const pdf = await task.promise;
+  const pdf = await opened(task.promise);
   const out: string[] = [];
   for (let p = 1; p <= Math.min(pdf.numPages, 30); p++) {
     const page = await pdf.getPage(p);
@@ -52,7 +57,7 @@ export async function pdfToText(bytes: Uint8Array): Promise<string> {
 
 export async function pageCount(bytes: Uint8Array): Promise<number> {
   const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0, isEvalSupported: false } as never);
-  try { return Math.min((await task.promise).numPages, 30); } finally { await task.destroy(); }
+  try { return Math.min((await opened(task.promise)).numPages, 30); } finally { await task.destroy(); }
 }
 
 /** One page of a PDF as a PNG, drawn by Poppler in a process of its own. Null when there is no such page. */
@@ -66,7 +71,7 @@ export async function pageImage(bytes: Uint8Array, page: number): Promise<Buffer
   } catch (error) {
     if ((error as { code?: unknown }).code === "ENOENT" && String((error as { path?: string }).path).endsWith("out.png")) return null;
     if (page > (await pageCount(bytes))) return null;
-    throw error;
+    throw gaveUp(error) ? unreadable() : error;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -80,12 +85,14 @@ export async function imageToText(bytes: Uint8Array): Promise<string> {
     await writeFile(file, bytes);
     const { stdout } = await promisify(execFile)("tesseract", [file, "stdout", "-l", "eng+ara", "--psm", "6"], { timeout: 60_000, env: { ...process.env, OMP_THREAD_LIMIT: "1" } });
     return stdout.trimEnd();
+  } catch (error) {
+    throw gaveUp(error) ? unreadable() : error;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
 
 export async function toText(mediaType: MediaType, bytes: Uint8Array): Promise<string> {
-  if (mediaType === "text/csv") return new TextDecoder("utf-8").decode(bytes);
-  return mediaType === "application/pdf" ? pdfToText(bytes) : imageToText(bytes);
+  const text = mediaType === "text/csv" ? new TextDecoder("utf-8").decode(bytes) : await (mediaType === "application/pdf" ? pdfToText(bytes) : imageToText(bytes));
+  return text.replaceAll("\0", ""); // the database cannot store it, and it says nothing
 }

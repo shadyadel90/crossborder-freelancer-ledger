@@ -18,8 +18,8 @@ export interface ServerOptions {
   readonly now?: () => Date;
   /** Set when the site is served over https. Safari drops such a cookie on plain http, so it is off on a local machine. */
   readonly secureCookies?: boolean;
-  /** Set when a proxy of ours stands in front. The address of a caller then comes from the header it adds. */
-  readonly trustProxy?: boolean;
+  /** The addresses of our own proxies, such as "loopback" or "10.0.0.0/8". Only what they added to the header is believed: the rest of it was written by the caller. */
+  readonly trustProxy?: string;
   readonly log?: Log;
 }
 
@@ -29,6 +29,13 @@ export const COOKIE = "ledger_session";
 /** Sent by our own web page. Another site cannot add it to a request without permission this server never gives. */
 export const CLIENT_HEADER = "x-ledger-client";
 export const fromBrowser = (request: FastifyRequest) => request.headers[CLIENT_HEADER] === "web";
+
+/** The page says who it thinks is signed in. Two windows share one cookie, so after a change of person in one, the other would write into the wrong ledger. */
+export const PERSON_HEADER = "x-ledger-person";
+export function checkPerson(request: FastifyRequest, id: string): void {
+  const expected = request.headers[PERSON_HEADER];
+  if (expected !== undefined && expected !== id) throw new Refused(409, "OTHER_PERSON", "Someone else is signed in here now");
+}
 
 export function createContext(options: ServerOptions) {
   const denied = () => new Refused(401, "SIGN_IN", "Sign in first");
@@ -56,6 +63,7 @@ export function createContext(options: ServerOptions) {
       `SELECT u.user_id, u.role FROM sessions s JOIN users u USING (tenant_id, region_id, country_code, user_id)
        WHERE s.token_sha256 = $1 AND s.expires_at > now() AND u.anonymized_at IS NULL AND u.suspended_at IS NULL`, [tokenSha256])).rows[0]);
     if (!row) throw denied();
+    checkPerson(request, row.user_id);
     return { scope, country, userId: row.user_id, role: row.role, actor: { kind: "human", userId: row.user_id }, tokenSha256 };
   }
 

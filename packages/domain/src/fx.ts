@@ -34,6 +34,8 @@ export function rateToString(rate: Pick<FxSnapshot, "rateDigits" | "rateScale">)
   return `${digits.slice(0, -rate.rateScale)}.${digits.slice(-rate.rateScale)}`;
 }
 
+/** What a bigint column holds. */
+const LARGEST = 2n ** 63n - 1n;
 /** One multiplication and one rounding, at the end. */
 export function convert(amount: Money, fx: FxSnapshot): Money {
   if (amount.currency !== fx.base) {
@@ -42,7 +44,9 @@ export function convert(amount: Money, fx: FxSnapshot): Money {
   if (fx.rateDigits <= 0n) throw new MoneyError("A rate must be above zero");
   const numerator = amount.minor * fx.rateDigits * 10n ** BigInt(exponentOf(fx.quote));
   const denominator = 10n ** BigInt(exponentOf(fx.base) + fx.rateScale);
-  return money(divideRounded(numerator, denominator), fx.quote);
+  const minor = divideRounded(numerator, denominator);
+  if (minor > LARGEST) throw new MoneyError("The amount is larger than the ledger can hold");
+  return money(minor, fx.quote);
 }
 
 /** Same-currency amounts still get a snapshot, so every entry has a uniform audit trail. */
