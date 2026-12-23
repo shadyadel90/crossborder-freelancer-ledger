@@ -1,11 +1,62 @@
-# OfflineCapture
+# Ledger for iPhone
 
-**Not compiled and not run.** No Swift toolchain was available where this was written. The files were parsed for syntax only, with tree-sitter, which does not check types or concurrency rules. Its grammar has no support for the `#expect` macro, so the test file was not even checked that far. Open the package in Xcode 16 or later and run its tests before relying on any of it.
+The app for people who are paid from abroad: take a page, check what was read from it, lock it into the ledger, see what to set aside. Arabic and English. iOS 17 and later, Swift 6. It talks to [the API](../../../docs/api.md) and nothing else.
 
-What is here:
+Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-- `TokenManager`: an actor that refreshes once however many callers are waiting.
-- `Outbox`: receipts kept on the phone and sent when there is a connection. The key is the SHA-256 of the bytes, which the server also uses to refuse duplicates.
-- `EncryptedOutboxStore`: the outbox on disk through GRDB and SQLCipher. It is left out of the build until GRDB is added in a build that includes SQLCipher. Follow GRDB's own instructions for that.
-- `CaptureView`: a SwiftUI screen for choosing a photo and sending it.
-- `SubscriptionGate`: **a stub**. There is no product, no price and no billing.
+## What has been checked, and what has not
+
+| Part | State |
+|---|---|
+| `LedgerCore`: models, calls, session, outbox, state behind the screens, wording | Builds and passes its tests with Swift 6 on Linux, on every push. See `.github/workflows/phone.yml` |
+| `LedgerUI`: every screen | **Never compiled.** Linux has no SwiftUI, and macOS runners cost money. It was read by hand for mistakes |
+| `App/`: the app target and `project.yml` | **Never generated, built or run** |
+| Keychain, file protection, camera, network watching | **Never run.** The Linux tests use stand-ins in memory and ordinary files |
+| `EncryptedOutboxStore` | **Never compiled**, and the app does not use it |
+| Subscription | **A stub.** No product, no price, no StoreKit call, no screen |
+
+The answers of the server that the tests use are real ones, saved from `apps/api` with invented data and the offline reader. The rate reason, the check by an accountant and the invitation were not on the server then, so those three follow the written contract only.
+
+## Open it on a Mac
+
+You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The project file is made from `App/project.yml` and is not checked in.
+
+```sh
+brew install xcodegen
+cd mobile/ios/Ledger/App
+xcodegen generate
+
+# One Debug build of the app and the core, then the tests, on a simulator.
+xcodebuild test -project Ledger.xcodeproj -scheme Ledger -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 16'
+```
+
+Use a simulator name from `xcrun simctl list devices available`. To use the app, run `npm run db:local` and `npm run api` in the repository's root, then open `Ledger.xcodeproj` and press Run. The simulator reaches the server on the Mac at `http://127.0.0.1:8787`. The server listens only there, so a real phone cannot reach it without changes to the server.
+
+The core alone needs no Xcode: `swift build && swift test` in this folder.
+
+## What is encrypted, and what is not
+
+| What | Where | Protection |
+|---|---|---|
+| The token, its end date, email, name and role, and a recovery code nobody has confirmed saving yet | Keychain | Encrypted by iOS. Readable while the phone is unlocked. Not in any backup |
+| Pages that wait to be sent | Files in `Application Support/Outbox` | iOS complete file protection: encrypted with a key that needs the passcode, and unreadable while the phone is locked. **On a phone with no passcode this protects nothing.** Not in backups, so a lost phone loses unsent pages |
+| Language | UserDefaults | Not encrypted. It is not private |
+| Ledger, figures and pages from the server | Memory only | Nothing is written to disk, so they are not there without a connection |
+| The picture iOS takes for the app switcher | Kept by iOS | **Not hidden.** It can show the last screen |
+| A shared CSV file | Wherever it was sent | **Not encrypted.** The screen says so |
+
+There is no extra encryption by the app itself. `EncryptedOutboxStore` keeps the outbox in a database encrypted with SQLCipher. It is skipped until GRDB is added in a build that includes SQLCipher.
+
+The connection is as safe as the address: `http` works only for a server on the local network, for development. Anything else must be `https`, which iOS enforces.
+
+## Things that are on purpose
+
+- **No arithmetic with money.** Amounts are text from the server. The app groups their digits and adds nothing. That is why income is a list of figures here and has no bars: a bar to scale means dividing amounts.
+- **A page arrives once.** Its key is the SHA-256 of its bytes. It leaves the phone after the server says that it has it, and `DUPLICATE` says exactly that. Sending happens while the app is open. There is no upload in the background, because the files cannot be read while the phone is locked.
+- **A photo from the library goes as it is** when it is a JPEG or PNG, with whatever the camera wrote into it, which can include a place. The system's photo picker has a switch for that under Options. HEIC becomes a JPEG without it.
+- **Blue means copied and not checked.** It turns to ink when a person changes or confirms it. The words beside it say the same.
+- **System fonts.** The web page uses IBM Plex. The phone uses the fonts of iOS, which follow the reader's text size and cover Arabic.
+- **Western digits in Arabic**, as on the web page.
+
+What each file is for, and what to check by hand, is in [the handoff](../../../docs/handoff/iphone.md).
