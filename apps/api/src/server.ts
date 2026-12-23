@@ -1,34 +1,19 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import type pg from "pg";
-import { ExtractionGateway, type Extraction, type Provider, type QuotaLimits, type QuotaStore, type TenantScope, type Usage, NO_USAGE } from "@ledger/ai";
-import { type DbActor, type PoolClient, type Scope, withScope } from "@ledger/db";
+import { ExtractionGateway, type Extraction, type QuotaLimits, type QuotaStore, type TenantScope, type Usage, NO_USAGE } from "@ledger/ai";
+import { type PoolClient, withScope } from "@ledger/db";
 import {
-  type CountryCode, type Currency, DISCLAIMER, type FxSnapshot, LedgerRefusal, MoneyError, PACKS, calculateSetAside, confirmFields,
+  type Currency, DISCLAIMER, type FxSnapshot, LedgerRefusal, MoneyError, PACKS, calculateSetAside, confirmFields,
   identitySnapshot, isCurrency, lockEntry, money, parseRate, sum, taxYearOf, toDecimal, upcomingDeadlines, reminderTimes, rateToString,
 } from "@ledger/domain";
-import { REGION_OF, RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
+import { RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
 import { toText } from "@ledger/files/to-text";
-import { Busy, checkPassword } from "./password.ts";
-
-export interface ServerOptions {
-  readonly app: pg.Pool;
-  readonly extractor: pg.Pool;
-  readonly providers: readonly Provider[];
-  readonly storageDir: string;
-  readonly limits?: QuotaLimits;
-  readonly now?: () => Date;
-}
-
-class Refused extends Error {
-  readonly status: number;
-  readonly code: string;
-  constructor(status: number, code: string, message: string) { super(message); this.status = status; this.code = code; }
-}
-
-interface Session { scope: Scope; country: CountryCode; userId: string; role: "owner" | "viewer"; actor: DbActor }
+import { accountRoutes } from "./accounts.ts";
+import { type ServerOptions, type Session, createContext } from "./context.ts";
+import { Refused, answerInJson, body, id, missing, params, sha256, text } from "./http.ts";
 
 /** Counts calls in PostgreSQL, in one statement, so parallel requests cannot pass the limit. */
 class PgQuotaStore implements QuotaStore {
@@ -54,95 +39,23 @@ class PgQuotaStore implements QuotaStore {
   }
 }
 
-const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-const text = (maxLength: number) => ({ type: "string", minLength: 1, maxLength });
-const id = { type: "string", pattern: UUID };
-const body = (properties: Record<string, object>, required: string[]) => ({ body: { type: "object", additionalProperties: false, properties, required } });
-const params = (...names: string[]) => ({ params: { type: "object", properties: Object.fromEntries(names.map((n) => [n, n === "line" ? { type: "integer", minimum: 0, maximum: 5000 } : id])), required: names } });
-
 export function buildServer(options: ServerOptions): FastifyInstance {
-  const now = options.now ?? (() => new Date());
+  const ctx = createContext(options), { now, session, owner, keys, inScope, human } = ctx;
   const quota = new PgQuotaStore(options.extractor);
   const gateway = new ExtractionGateway({ providers: options.providers, quota, ...(options.limits ? { limits: options.limits } : {}) });
   // Unknown fields are refused, not dropped: a client that sends one has the wrong idea of what it does.
   const app = Fastify({ bodyLimit: 11 * 1024 * 1024, ajv: { customOptions: { removeAdditional: false } } });
 
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_r, b, done) => done(null, b));
-  app.setReplySerializer((payload) => JSON.stringify(payload, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
-  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; statusCode?: number }, _request, reply) => {
-    const send = (status: number, code: string, message: string) => reply.status(status).send({ error: { code, message } });
-    if (error instanceof Refused) return send(error.status, error.code, error.message);
-    if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
-    if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
-    if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
-    if (error.validation) return send(400, "BAD_REQUEST", error.message);
-    if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
-    if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);
-    console.error("request failed:", error.name, error.code ?? "");
-    return send(500, "INTERNAL", "Something failed on our side. Nothing was saved");
-  });
-
-  /**
-   * The token carries its scope so the row can be looked up under row security. The scope is only
-   * a claim: a forged one points at rows that do not hold this token, and finds nothing.
-   */
-  async function session(request: FastifyRequest): Promise<Session> {
-    const match = /^Bearer (EG|GB|US)\.([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/.exec(request.headers.authorization ?? "");
-    const denied = new Refused(401, "SIGN_IN", "Sign in first");
-    if (!match || !new RegExp(UUID).test(match[2]!)) throw denied;
-    const country = match[1] as CountryCode;
-    const scope: Scope = { tenantId: match[2]!, regionId: REGION_OF[country], countryCode: country };
-    const row = await withScope(options.app, scope, { kind: "system" }, async (db) => (await db.query(
-      `SELECT u.user_id, u.role FROM sessions s JOIN users u USING (tenant_id, region_id, country_code, user_id)
-       WHERE s.token_sha256 = $1 AND s.expires_at > now() AND u.anonymized_at IS NULL`, [sha256(match[3]!)])).rows[0]);
-    if (!row) throw denied;
-    return { scope, country, userId: row.user_id, role: row.role, actor: { kind: "human", userId: row.user_id } };
-  }
-  const owner = async (request: FastifyRequest): Promise<Session> => {
-    const s = await session(request);
-    if (s.role !== "owner") throw new Refused(403, "READ_ONLY", "This account can look but not change anything");
-    return s;
-  };
-  const keys = (s: Session) => [s.scope.tenantId, s.scope.regionId, s.scope.countryCode];
-  const inScope = <T>(s: Session, work: (db: PoolClient) => Promise<T>) => withScope(options.app, s.scope, s.actor, work);
-  const missing = (what: string) => new Refused(404, "NOT_FOUND", `No such ${what}`);
-  const human = (s: Session) => ({ kind: "human", userId: s.userId }) as const;
-
-  app.post<{ Body: { tenantId: string; country: CountryCode; email: string; password: string } }>("/v1/sessions", {
-    schema: body({ tenantId: id, country: { enum: ["EG", "GB", "US"] }, email: text(254), password: text(200) }, ["tenantId", "country", "email", "password"]),
-  }, async (request, reply) => {
-    const { tenantId, country, email, password } = request.body;
-    const scope: Scope = { tenantId, regionId: REGION_OF[country], countryCode: country };
-    const user = await withScope(options.app, scope, { kind: "system" }, async (db) =>
-      (await db.query("SELECT user_id, password_hash FROM users WHERE lower(email) = lower($1)", [email])).rows[0]);
-    if (!(await checkPassword(user?.password_hash ?? null, password))) throw new Refused(401, "SIGN_IN", "Email or password is wrong");
-    const secret = randomBytes(32).toString("base64url");
-    await withScope(options.app, scope, { kind: "system" }, (db) => db.query(
-      "INSERT INTO sessions VALUES ($1,$2,$3,$4,$5, now() + interval '12 hours')", [tenantId, scope.regionId, country, sha256(secret), user.user_id]));
-    return reply.status(201).send({ token: `${country}.${tenantId}.${secret}` });
-  });
-
-  app.delete("/v1/sessions", async (request, reply) => {
-    const s = await session(request);
-    await inScope(s, (db) => db.query("DELETE FROM sessions WHERE user_id = $1", [s.userId]));
-    return reply.status(204).send();
-  });
-
-  app.delete("/v1/me", async (request, reply) => {
-    const s = await session(request);
-    await inScope(s, async (db) => {
-      await db.query("SELECT app.anonymize_user($1)", [s.userId]);
-      await db.query("DELETE FROM sessions WHERE user_id = $1", [s.userId]);
-    });
-    return reply.status(204).send();
-  });
+  answerInJson(app);
+  accountRoutes(app, ctx);
 
   app.post("/v1/documents", async (request, reply) => {
     const s = await owner(request);
     if (!Buffer.isBuffer(request.body)) throw new Refused(415, "BAD_REQUEST", "Send the file as application/octet-stream");
     const bytes = request.body;
     const name = String(request.headers["x-file-name"] ?? "");
-    const digest = createHash("sha256").update(bytes).digest();
+    const digest = sha256(bytes);
     const key = storageKey(s.scope, digest.toString("hex"));
     const places = RESIDENCY[s.scope.regionId as Region];
     // Written to quarantine first. Nothing reads it from there except the type check.
@@ -315,5 +228,3 @@ export function buildServer(options: ServerOptions): FastifyInstance {
 
   return app;
 }
-
-const sha256 = (value: string) => createHash("sha256").update(value).digest();
