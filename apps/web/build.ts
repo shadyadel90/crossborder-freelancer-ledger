@@ -9,9 +9,9 @@ const named = (name: string, ext: string, bytes: Uint8Array | string) => `${name
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 
-const icons = await readIcons(["user", "plus", "download", "wifi-off", "log-out", "rotate-cw"]);
-const script = (await build({
-  entryPoints: [new URL("src/main.ts", here).pathname], bundle: true, minify: true, format: "iife", target: "es2022", write: false, charset: "utf8",
+const icons = await readIcons(["user", "users", "shield", "plus", "download", "wifi-off", "log-out", "rotate-cw"]);
+const bundle = async (entry: string) => (await build({
+  entryPoints: [new URL(`src/${entry}.ts`, here).pathname], bundle: true, minify: true, format: "iife", target: "es2022", write: false, charset: "utf8",
   plugins: [{ name: "icons", setup(b) {
     b.onResolve({ filter: /^virtual:icons$/ }, () => ({ path: "icons", namespace: "icons" }));
     b.onLoad({ filter: /.*/, namespace: "icons" }, () => ({ loader: "json", contents: JSON.stringify(icons) }));
@@ -20,8 +20,12 @@ const script = (await build({
 const faces = [];
 for (const f of await readFonts()) { const file = named(f.file.replace(/\.woff2$/, ""), "woff2", f.bytes); await writeFile(new URL(file, out), f.bytes); faces.push(f.css(`/${file}`)); }
 const { code: styles } = await transform(`${faces.join("\n")}\n${await readStyles()}\n${await readFile(new URL("src/web.css", here), "utf8")}`, { loader: "css", minify: true, charset: "utf8" });
-const scriptName = named("app", "js", script), styleName = named("app", "css", styles);
-await writeFile(new URL(scriptName, out), script);
+const styleName = named("app", "css", styles), page = await readFile(new URL("src/index.html", here), "utf8");
 await writeFile(new URL(styleName, out), styles);
-await writeFile(new URL("index.html", out), (await readFile(new URL("src/index.html", here), "utf8")).replace("{{STYLES}}", `/${styleName}`).replace("{{SCRIPT}}", `/${scriptName}`));
-console.log(`apps/web/dist, script ${Math.round(script.length / 1024)} KB, styles ${Math.round(styles.length / 1024)} KB`);
+// Two pages with a script each. Nothing of the admin panel is sent to a freelancer.
+for (const [entry, file] of [["main", "index.html"], ["admin", "admin.html"]] as const) {
+  const script = await bundle(entry), name = named(entry, "js", script);
+  await writeFile(new URL(name, out), script);
+  await writeFile(new URL(file, out), page.replace("{{STYLES}}", `/${styleName}`).replace("{{SCRIPT}}", `/${name}`));
+  console.log(`apps/web/dist/${file}, script ${Math.round(script.length / 1024)} KB, styles ${Math.round(styles.length / 1024)} KB`);
+}

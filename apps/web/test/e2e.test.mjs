@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { DISCLAIMER } from "@ledger/domain";
-import { PASSWORD, addPage, go, openStage, sample, signUp } from "./stage.mjs";
+import { FIRST, PASSWORD, addPage, go, openStage, sample, signUp } from "./stage.mjs";
 
 let stage;
 before(async () => { stage = await openStage("e2e"); });
@@ -102,6 +102,29 @@ test("an accountant is invited, asks about an entry, and cannot change it", asyn
   await go(owner.page, "account", ".people"); await owner.page.locator("[data-act=end-access]").click(); await owner.page.waitForSelector("#invite");
   await p.click("#n-overview"); await p.waitForSelector("#go");
   assert.deepEqual([...owner.errors, ...books.errors], []);
+});
+
+test("an admin puts a person on hold and lets them back in, and support can only look", async () => {
+  await stage.addStaff("ada@staff.test", "Ada Sample");
+  const { page: person, errors } = await stage.visit(), a = await stage.visit({ path: "/admin" }), s = await stage.visit({ path: "/admin", locale: "ar-EG" });
+  await signUp(person, { email: "held@example.test", country: "GB", name: "Held Person" });
+  const signIn = async (p, email, password) => { await p.fill("#email", email); await p.fill("#password", password); await p.click("#go"); };
+  const choose = async (p, given) => { await p.fill("#current", given); await p.fill("#fresh", PASSWORD); await p.click("#change"); await p.waitForSelector(".counts"); };
+  await signIn(a.page, "ada@staff.test", FIRST); await choose(a.page, FIRST);
+  await go(a.page, "people", "#search"); await a.page.fill("#search", "held@"); await a.page.click("#find");
+  await a.page.waitForFunction(() => document.querySelectorAll(".rows-list li").length === 1);
+  await a.page.click("[data-act=suspend]"); await a.page.waitForSelector("[data-act=restore]");
+  await person.click("#n-ledger"); await person.waitForSelector("#go");
+  await person.fill("#email", "held@example.test"); await person.fill("#password", PASSWORD); await person.click("#go"); await person.waitForFunction(() => /on hold/.test(document.querySelector(".card .alert")?.textContent ?? ""));
+  await a.page.click("[data-act=restore]"); await a.page.waitForSelector("[data-act=suspend]"); await person.click("#go"); await person.waitForSelector(".entry, main .state, .board");
+  await person.click("#n-account"); await person.click("#to-history"); await person.waitForSelector(".events"); assert.match(await person.textContent(".events"), /Put the account on hold[\s\S]*Keepside support/);
+
+  await go(a.page, "team", "#add"); await a.page.fill("#name", "Sam Sample"); await a.page.fill("#email", "sam@staff.test"); await a.page.click("#add");
+  const first = (await a.page.textContent("#first-password")).trim();
+  await signIn(s.page, "sam@staff.test", first); await choose(s.page, first);
+  await go(s.page, "people", ".rows-list"); assert.equal(await s.page.locator("[data-act=suspend]").count(), 0);
+  await go(a.page, "log", ".events"); assert.match(await a.page.textContent(".events"), /Put Held Person on hold/);
+  assert.deepEqual([...errors, ...a.errors, ...s.errors], []);
 });
 
 test("the way back in, a new password, and closing the account", async () => {
