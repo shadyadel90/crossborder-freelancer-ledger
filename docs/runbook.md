@@ -12,6 +12,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Server | `npm run api`. Opens the database `ledger_local`, or `LEDGER_DATABASE`, and brings its tables up to date. Listens on 127.0.0.1:8787, or `PORT` |
 | Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
 | Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
+| Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean` |
 | Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
 | Stop the server | Ctrl-C. The data stays |
 | Start with nothing | Stop the server, then `dropdb -h 127.0.0.1 -p 54329 -U ledger_owner ledger_local` and delete `.storage` |

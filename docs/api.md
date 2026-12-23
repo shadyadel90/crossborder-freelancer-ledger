@@ -54,6 +54,8 @@ A line has `date`, `description`, `direction` (`in` or `out`), `amount`, `curren
 
 `lines` is null for a page that has not been read, and 0 when nothing could be read.
 
+A page is deleted after `deleteAfter`, six years after the end of the year it arrived in. Its row and its entries stay, and its picture answers 410 `FILE_DELETED`.
+
 Codes: `EMPTY`, `TOO_LARGE`, `UNKNOWN_TYPE`, `TYPE_MISMATCH`, `DUPLICATE` (409, with the `documentId` of the first copy), `PAGE_SETTLED`, `FILE_DELETED`.
 
 ## The ledger
