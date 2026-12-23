@@ -31,6 +31,7 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await go(page, "setaside", ".slip"); await look("set-aside");
   await go(page, "calendar", ".dates"); await look("dates");
   await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
+  await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await look("history");
   let release; const held = new Promise((r) => { release = r; });
   await page.route("**/v1/overview", async (r) => { await held; await r.continue(); });
   await page.click("#n-overview"); await page.waitForSelector("[aria-busy]"); await look("loading"); release(); await page.waitForSelector(".board"); await page.unroute("**/v1/overview");

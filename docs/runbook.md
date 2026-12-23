@@ -11,6 +11,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Database | `npm run db:local`. Listens on 127.0.0.1:54329 only |
 | Server | `npm run api`. Opens the database `ledger_local`, or `LEDGER_DATABASE`, and brings its tables up to date. Listens on 127.0.0.1:8787, or `PORT` |
 | Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
+| Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
 | Stop the server | Ctrl-C. The data stays |
 | Start with nothing | Stop the server, then `dropdb -h 127.0.0.1 -p 54329 -U ledger_owner ledger_local` and delete `.storage` |
 | Stop the database | `/usr/lib/postgresql/16/bin/pg_ctl -D .pgdata stop`, with the path of your PostgreSQL. As root: `su postgres -s /bin/sh -c '/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/ledger-pgdata stop'` |
@@ -36,6 +37,14 @@ Nothing is deployed. This covers a local machine and what an operator would need
 2. Add a test worked out by hand for the case that was wrong.
 3. Locked entries stay as they are. The set-aside is worked out from them again with the new pack.
 4. Tell the people who saw the wrong figure. There is no feature for this yet.
+
+## A history that does not fit
+
+`npm run audit:verify` names the workspace and the first event that does not fit. Something changed the table outside the app.
+
+1. Stop the server and copy the database before anything else touches it.
+2. Compare from that event on with the newest backup. No backup exists yet, see the end of this page.
+3. Do not repair the chain. A new hash over a changed event hides what happened.
 
 ## A key that leaked
 

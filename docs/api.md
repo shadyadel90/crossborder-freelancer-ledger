@@ -80,6 +80,7 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
 | `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
-| `GET /v1/audit` | The newest 200 events |
+| `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
+| `GET /v1/audit/check` | `events`, `intact`, `brokenAt`, and `last`, the newest hash. Every hash is computed again |
 
 Every response with a tax figure carries the disclaimer. Clients show it in those words.

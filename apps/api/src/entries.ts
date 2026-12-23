@@ -54,6 +54,7 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
       `INSERT INTO ledger_entries (tenant_id, region_id, country_code, confirmation_id, fx_id, home_minor, home_currency, corrects_entry_id, locked_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING entry_id`,
       [...keys(s), confirmation, fxId, entry.home.minor, entry.home.currency, corrects, s.userId])).rows[0].entry_id as string;
+    await db.query("SELECT app.note_rules($1)", [`${PACKS[s.country].id} ${PACKS[s.country].version}`]);
     return { ...entry, entryId };
   }
   const locked = (e: LockedEntry) => ({ entryId: e.entryId, amount: moneyOut(e.amount), home: moneyOut(e.home), rate: rateToString(e.fx), edited: e.edited });

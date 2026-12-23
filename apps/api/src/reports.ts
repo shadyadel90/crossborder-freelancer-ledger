@@ -93,9 +93,19 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
     return { day: now().toISOString().slice(0, 10), ...(await quota.read({ ...s.scope, countryCode: s.country } as TenantScope)) };
   });
 
-  app.get("/v1/audit", async (request) => {
+  /** The history of the workspace, newest first. Names are looked up now, because the events only hold ids. */
+  app.get<{ Querystring: { before?: number } }>("/v1/audit", { schema: { querystring: { type: "object", additionalProperties: false, properties: { before: { type: "integer", minimum: 1 } } } } }, async (request) => {
     const s = await session(request);
-    return { events: await inScope(s, async (db) => (await db.query("SELECT at, action, subject_id, actor_kind, human_id, assisted_by, detail FROM audit_log ORDER BY audit_id DESC LIMIT 200")).rows) };
+    const rows = await inScope(s, async (db) => (await db.query(
+      `SELECT a.seq::int AS seq, a.at, a.action, a.subject_id AS "subjectId", a.actor_kind AS "actorKind", u.display_name AS by, a.assisted_by AS "assistedBy", a.detail, encode(a.sha256, 'hex') AS sha256
+       FROM audit_log a LEFT JOIN users u ON (u.tenant_id, u.region_id, u.country_code, u.user_id) = (a.tenant_id, a.region_id, a.country_code, a.human_id)
+       WHERE a.seq < $1 ORDER BY a.seq DESC LIMIT 51`, [request.query.before ?? 2 ** 31 - 1])).rows);
+    return { events: rows.slice(0, 50), next: rows.length > 50 ? rows[49].seq as number : null };
+  });
+  /** Recomputes every hash. The last one is worth keeping elsewhere: with it, a history cut short can be recognised. */
+  app.get("/v1/audit/check", async (request) => {
+    const s = await session(request), r = await inScope(s, async (db) => (await db.query("SELECT events::int AS events, broken_at::int AS broken, encode(head, 'hex') AS head FROM app.verify_audit()")).rows[0]);
+    return { events: r.events as number, intact: r.broken === null, brokenAt: r.broken as number | null, last: r.head as string | null };
   });
 }
 const pickFields = ({ date, description, direction, amount, currency }: Record<string, unknown>) => ({ date, description, direction, amount, currency });

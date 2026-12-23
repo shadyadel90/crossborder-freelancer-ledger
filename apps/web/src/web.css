@@ -49,3 +49,12 @@ html[lang="ar"] .door .why h1 { line-height: 1.4; font-size: clamp(30px, 4vw, 48
 .people li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 12px; border-top: 1px solid var(--rule); }
 .people small { display: block; color: var(--soft); }
 .entry .ask input { width: min(100%, 420px); }
+
+.events { display: grid; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.events li { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 14px 20px; }
+.events li + li { border-top: 1px solid var(--rule); }
+.events b { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
+.events small { display: block; color: var(--soft); }
+.proof { justify-items: start; }
+.proof .code { max-width: 100%; overflow: auto; }
+@media (max-width: 820px) { .events li { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 16px; } .events li > p { grid-column: 2; } .events li > p:empty { display: none; } }
