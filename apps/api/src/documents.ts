@@ -58,12 +58,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
   }, async (request) => {
     const s = await session(request);
     const rows = await inScope(s, async (db) => (await db.query(
-      `SELECT d.document_id, d.file_name, d.media_type, d.uploaded_at, d.state, e.lines, e.done
-       FROM documents d LEFT JOIN LATERAL (
-         SELECT jsonb_array_length(x.proposal->'lines') AS lines,
-           (SELECT count(*)::int FROM confirmations c WHERE (c.tenant_id, c.region_id, c.country_code, c.extraction_id) = (x.tenant_id, x.region_id, x.country_code, x.extraction_id)) AS done
-         FROM extractions x WHERE (x.tenant_id, x.region_id, x.country_code, x.document_id) = (d.tenant_id, d.region_id, d.country_code, d.document_id)
-         ORDER BY x.seq DESC LIMIT 1) e ON true
+      `SELECT d.document_id, d.file_name, d.media_type, d.uploaded_at, d.state, d.lines, CASE WHEN d.lines IS NOT NULL THEN d.lines_done END AS done FROM documents d
        WHERE $1::uuid IS NULL OR (d.uploaded_at, d.document_id) < (SELECT p.uploaded_at, p.document_id FROM documents p WHERE p.document_id = $1)
        ORDER BY d.uploaded_at DESC, d.document_id DESC LIMIT ${PAGE_SIZE + 1}`, [request.query.before ?? null])).rows);
     const page = rows.slice(0, PAGE_SIZE);

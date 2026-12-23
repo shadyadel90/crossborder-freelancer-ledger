@@ -16,11 +16,11 @@ export async function yearTotals(db: PoolClient, pack: RulePack, taxYear: number
   return { receipts: of("in"), expenses: of("out"), used: rows.reduce((n, r) => n + r.n, 0) };
 }
 
-/** Lines of the newest reading of each page that nobody has confirmed. */
-const WAITING = `WITH newest AS (SELECT DISTINCT ON (document_id) * FROM extractions ORDER BY document_id, seq DESC),
-  waiting AS (SELECT n.document_id, n.extraction_id, (l.place - 1)::int AS line, l.fields, d.uploaded_at FROM newest n JOIN documents d USING (tenant_id, region_id, country_code, document_id)
-    CROSS JOIN LATERAL jsonb_array_elements(n.proposal->'lines') WITH ORDINALITY AS l(fields, place)
-    WHERE NOT EXISTS (SELECT 1 FROM confirmations c WHERE (c.tenant_id, c.region_id, c.country_code, c.extraction_id, c.line_index) = (n.tenant_id, n.region_id, n.country_code, n.extraction_id, l.place - 1)))`;
+/** Lines of the newest reading of each page that nobody has confirmed. Pages with nothing left to do are not opened. */
+const WAITING = `WITH waiting AS (SELECT d.document_id, x.extraction_id, (l.place - 1)::int AS line, l.fields, d.uploaded_at FROM documents d
+    JOIN extractions x ON (x.tenant_id, x.region_id, x.country_code, x.extraction_id) = (d.tenant_id, d.region_id, d.country_code, d.reading_id)
+    CROSS JOIN LATERAL jsonb_array_elements(x.proposal->'lines') WITH ORDINALITY AS l(fields, place)
+    WHERE d.lines_done < d.lines AND (d.lines_done = 0 OR NOT EXISTS (SELECT 1 FROM confirmations c WHERE (c.tenant_id, c.region_id, c.country_code, c.extraction_id, c.line_index) = (x.tenant_id, x.region_id, x.country_code, x.extraction_id, l.place - 1))))`;
 
 export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaStore): void {
   const { now, session, inScope } = ctx;
@@ -61,7 +61,6 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
       marks: (await db.query(`${WAITING} SELECT fields->>'currency' AS currency, fields->>'date' AS date, count(*)::int AS n FROM waiting WHERE fields->>'direction' = 'in' AND fields->>'date' BETWEEN $1 AND $2 GROUP BY 1, 2`, [start, today])).rows,
       pages: (await db.query(
         `SELECT count(*) FILTER (WHERE lines IS NULL)::int AS unread, count(*) FILTER (WHERE lines = 0)::int AS unreadable FROM documents d
-         LEFT JOIN LATERAL (SELECT jsonb_array_length(x.proposal->'lines') AS lines FROM extractions x WHERE (x.tenant_id, x.region_id, x.country_code, x.document_id) = (d.tenant_id, d.region_id, d.country_code, d.document_id) ORDER BY x.seq DESC LIMIT 1) e ON true
          WHERE d.state = 'accepted'`)).rows[0],
       latest: (await db.query(
         `SELECT e.entry_id, e.entry_date, e.direction, e.amount_minor, e.currency, e.home_minor, f.rate_digits, f.rate_scale, f.source FROM effective_entries e JOIN fx_snapshots f USING (tenant_id, region_id, country_code, fx_id)
