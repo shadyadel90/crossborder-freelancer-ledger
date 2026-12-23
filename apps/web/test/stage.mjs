@@ -20,8 +20,14 @@ export async function openStage(label, now = () => new Date("2026-12-23T12:00:00
   await siteRoutes(server, { web: new URL("../dist/", import.meta.url), ...(demo ? { demo: new URL("../../demo/dist/", import.meta.url) } : {}) });
   const url = await server.listen({ port: 0, host: "127.0.0.1" });
   const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+  const pages = [];
   return {
     db, server, url, storageDir,
+    /** What each open page shows and what the server last told it. A test that fails on another machine says it all in its message. */
+    async explain() {
+      const said = await Promise.all(pages.splice(0).filter((p) => !p.isClosed()).map(async (p) => `\n${p.url()}\n  ${(await p.innerText("#app").catch(() => "")).replace(/\s+/g, " ").slice(0, 400)}\n  ${p.trail.slice(-8).join(" | ")}`));
+      return said.join("");
+    },
     /** A fresh person's browser. Anything the page logs as an error, or a policy it breaks, ends up in `errors`. */
     async visit({ path = "/", ...options } = {}) {
       const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: "en-GB", reducedMotion: "reduce", ...options });
@@ -30,7 +36,7 @@ export async function openStage(label, now = () => new Date("2026-12-23T12:00:00
       const trail = []; // what the server answered, so that a failed run on another machine explains itself
       page.on("requestfailed", (r) => trail.push(`${r.method()} ${r.url()} ${r.failure()?.errorText}`));
       page.on("response", (r) => { if (r.url().includes("/v1/")) trail.push(`${r.request().method()} ${r.url().split("/v1/")[1]} ${r.status()}`); });
-      page.trail = trail;
+      page.trail = trail; pages.push(page);
       page.on("pageerror", (e) => errors.push(String(e)));
       page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
       await page.goto(new URL(path, url).href);

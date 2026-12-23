@@ -1,6 +1,6 @@
 /** The product as a person uses it: browser, server and database, with nothing replaced but the reader. */
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { after, before, test as run } from "node:test";
 import { DISCLAIMER } from "@ledger/domain";
 import { FIRST, PASSWORD, addPage, go, openStage, sample, signUp } from "./stage.mjs";
 
@@ -8,6 +8,9 @@ let stage;
 before(async () => { stage = await openStage("e2e"); });
 after(() => stage.close());
 const texts = (page, selector) => page.locator(selector).allTextContents();
+
+/** A failed test says what every page showed. */
+const test = (name, body) => run(name, async () => { try { await body(); } catch (e) { e.message += await stage.explain(); throw e; } });
 
 test("a page goes from upload to a locked entry, and every screen agrees", async () => {
   const { page, errors } = await stage.visit();
@@ -152,7 +155,7 @@ test("the way back in, a new password, and closing the account", async () => {
   const signIn = async (password) => { await page.fill("#email", email); await page.fill("#password", password); await page.click("#go"); };
   await signIn("not the password"); await page.waitForSelector(".card .alert");
   assert.equal(await page.inputValue("#email"), email, "what was typed stays");
-  await page.click('a[href="#recover"]'); await page.fill("#email", email); await page.fill("#code", code.toLowerCase()); await page.fill("#password", "another pass phrase"); await page.click("#go");
+  await page.click("a[href=\"#recover\"]"); await page.waitForSelector("#code"); await page.fill("#email", email); await page.fill("#code", code.toLowerCase()); await page.fill("#password", "another pass phrase"); await page.click("#go");
   const next = (await page.textContent("#recovery-code")).trim(); assert.notEqual(next, code);
   await page.click("#saved"); await page.waitForSelector(".board");
   await go(page, "account", "#out");
