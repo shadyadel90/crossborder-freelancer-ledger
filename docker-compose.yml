@@ -1,0 +1,41 @@
+# The whole product on one machine: docker compose up --build, then http://127.0.0.1:8787
+# The two passwords are for this machine only, and nothing outside it can reach either service. Set your own anywhere else.
+services:
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: ledger_owner
+      POSTGRES_PASSWORD: ${LEDGER_OWNER_PASSWORD:-only-on-this-machine}
+      POSTGRES_DB: postgres
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, ledger_owner, -d, postgres]
+      interval: 3s
+      retries: 20
+
+  server:
+    build: .
+    depends_on:
+      database: { condition: service_healthy }
+    environment:
+      LEDGER_OWNER_URL: postgres://ledger_owner:${LEDGER_OWNER_PASSWORD:-only-on-this-machine}@database:5432/postgres
+      LEDGER_DB_SECRET: ${LEDGER_DB_SECRET:-only-on-this-machine}
+      # Empty means the offline reader. See .env.example.
+      ANTHROPIC_API_KEY:
+      ANTHROPIC_MODEL:
+      ANTHROPIC_PRICE_MICRO_USD:
+      FALLBACK_API_KEY:
+      FALLBACK_BASE_URL:
+      FALLBACK_MODEL:
+      FALLBACK_PRICE_MICRO_USD:
+    ports: ["127.0.0.1:8787:8787"]
+    volumes: [pages:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
+
+volumes:
+  database:
+  pages:
