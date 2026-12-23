@@ -4,11 +4,10 @@ import {
   add, calculateSetAside, confirmFields, identitySnapshot, isCurrency, isIsoDate, lockEntry, parseRate, subtract, taxYearOf, taxYearRange, zero,
 } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
+import type { Income, IncomeRow } from "@ledger/ui";
 import { DEMO_NOW, DEMO_TODAY, HISTORY, sampleRate } from "./data.ts";
 
 export interface Line { draft: ProposedFields; proposed: ProposedFields; confirmed: ConfirmedFields | null; entry: LockedEntry | null; error: string | null }
-export interface IncomeRow { currency: Currency; original: Money; home: Money; byMonth: Money[]; waiting: number[] }
-export interface Income { months: string[]; rows: IncomeRow[] }
 export interface Reading { result: GatewayResult; lines: Line[]; text: string }
 
 export const PERSON = { kind: "human", userId: "demo-person" } as const;

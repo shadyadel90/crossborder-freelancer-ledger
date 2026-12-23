@@ -24,6 +24,8 @@ export function localeFor(lang: Lang, country: CountryCode): LocalePack {
 
 export const DEFAULT_LANG: Readonly<Record<CountryCode, Lang>> = { EG: "ar", GB: "en", US: "en" };
 
+export const hasMessage = (key: string): key is MessageKey => Object.hasOwn(en, key);
+
 export function translate(locale: LocalePack, key: MessageKey, values: Readonly<Record<string, string | number>> = {}): string {
   return locale.messages[key].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`));
 }
