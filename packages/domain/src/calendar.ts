@@ -42,6 +42,11 @@ export function zonedInstant(date: IsoDate, time: string, timeZone: string): Dat
   return new Date(guess);
 }
 
+/** The date on the calendar in the pack's country. Just after midnight in Cairo it is still yesterday in UTC. */
+export function todayIn(pack: RulePack, instant: Date): IsoDate {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: pack.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(instant);
+}
+
 /** The year in which the tax year holding this date began. */
 export function taxYearOf(pack: RulePack, date: IsoDate): number {
   const year = Number(date.slice(0, 4));

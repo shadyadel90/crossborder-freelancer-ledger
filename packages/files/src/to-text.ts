@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -48,6 +48,28 @@ export async function pdfToText(bytes: Uint8Array): Promise<string> {
   }
   await task.destroy();
   return out.join("\n");
+}
+
+export async function pageCount(bytes: Uint8Array): Promise<number> {
+  const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0, isEvalSupported: false } as never);
+  try { return Math.min((await task.promise).numPages, 30); } finally { await task.destroy(); }
+}
+
+/** One page of a PDF as a PNG, drawn by Poppler in a process of its own. Null when there is no such page. */
+export async function pageImage(bytes: Uint8Array, page: number): Promise<Buffer | null> {
+  const dir = await mkdtemp(join(tmpdir(), "ledger-page-"));
+  try {
+    const file = join(dir, "page.pdf");
+    await writeFile(file, bytes, { mode: 0o600 });
+    await promisify(execFile)("pdftoppm", ["-r", "110", "-png", "-singlefile", "-f", String(page), "-l", String(page), file, join(dir, "out")], { timeout: 30_000 });
+    return await readFile(join(dir, "out.png"));
+  } catch (error) {
+    if ((error as { code?: unknown }).code === "ENOENT" && String((error as { path?: string }).path).endsWith("out.png")) return null;
+    if (page > (await pageCount(bytes))) return null;
+    throw error;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 /** OCR with the Tesseract command line tool, in English and Arabic. */
