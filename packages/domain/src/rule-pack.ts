@@ -42,12 +42,18 @@ export interface DeadlineRule {
   readonly day: number;
   /** Years after the calendar year in which the tax year starts. */
   readonly yearOffset: 0 | 1 | 2;
-  /** Only the US pack moves weekend dates; holidays are not modelled in any pack. */
+  /** Only the US pack moves dates, past weekends and past the holidays it names. */
   readonly weekend: "keep" | "next-weekday";
   readonly appliesWhen: string;
   readonly confidence: "confirmed" | "unconfirmed";
   readonly citation: number;
 }
+
+/** A holiday that can move a date: the nth weekday of a month, or a fixed day that is kept on the nearest weekday. */
+export type HolidayRule = { readonly name: string; readonly month: number; readonly citation: number } & ({ readonly day: number } | { readonly weekday: number; readonly nth: number });
+
+/** Something worth knowing that the arithmetic does not use. */
+export interface PackNote { readonly text: string; readonly citation: number }
 
 export interface RulePack {
   readonly id: string;
@@ -61,6 +67,8 @@ export interface RulePack {
   readonly taxYearStart: { readonly month: number; readonly day: number };
   readonly buckets: readonly BucketRule[];
   readonly deadlines: readonly DeadlineRule[];
+  readonly holidays?: readonly HolidayRule[];
+  readonly notes: readonly PackNote[];
   readonly citations: readonly Citation[];
   readonly notConfirmed: readonly string[];
 }
@@ -93,5 +101,6 @@ export function validatePack(pack: RulePack): RulePack {
   for (const d of pack.deadlines) {
     if (!pack.citations[d.citation]) fail(`${d.id}: no citation`);
   }
+  for (const n of [...pack.notes, ...(pack.holidays ?? [])]) if (!pack.citations[n.citation]) fail("a note or a holiday has no citation");
   return pack;
 }

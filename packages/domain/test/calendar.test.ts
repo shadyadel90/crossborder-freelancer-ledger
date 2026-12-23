@@ -10,6 +10,17 @@ test("US 2026 dates match IRS Publication 509 for 2027, weekend move included", 
   assert.equal(d["1099-nec"], "2027-02-01");
   assert.equal(d["annual-return"], "2027-04-15");
 });
+test("US dates move past holidays, as they did in years that are over", () => {
+  // Emancipation Day kept on Friday 15 April. IRS Notice 2011-17 gives 18 April 2011, and 2022 fell the same way.
+  assert.equal(dates("US", 2010)["annual-return"], "2011-04-18");
+  assert.equal(dates("US", 2021)["annual-return"], "2022-04-18");
+  // A Saturday, then the holiday kept on Monday 17 April 2023.
+  assert.equal(dates("US", 2022)["annual-return"], "2023-04-18");
+  // 15 January 2024 was the birthday of Martin Luther King, Jr.
+  assert.equal(dates("US", 2023)["estimate-q4"], "2024-01-16");
+  assert.equal(deadlinesFor(PACKS.US, 2023).find((d) => d.rule.id === "estimate-q4")!.movedFrom, "2024-01-15");
+  assert.equal(dates("US", 2023)["annual-return"], "2024-04-15");
+});
 test("UK tax year 2025 to 2026 matches the dates on GOV.UK", () => {
   const d = dates("GB", 2025);
   assert.equal(d["online-return"], "2027-01-31");
