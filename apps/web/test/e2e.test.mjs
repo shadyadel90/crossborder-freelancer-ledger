@@ -104,6 +104,24 @@ test("an accountant is invited, asks about an entry, and cannot change it", asyn
   assert.deepEqual([...owner.errors, ...books.errors], []);
 });
 
+test("an entry whose answer was lost is saved once, with the amount that was sent first", async () => {
+  const { page, errors } = await stage.visit();
+  await signUp(page, { email: "lost@example.test", country: "GB" });
+  await go(page, "ledger", "#hand-open"); await page.click("#hand-open");
+  await page.fill("#date-hand", "2026-05-06"); await page.fill("#amount-hand", "100"); await page.selectOption("#direction-hand", "in"); await page.fill("#description-hand", "Retainer");
+  await page.click("#ok-hand");
+  // The server gets the entry and saves it. The browser never hears back.
+  await page.route("**/v1/entries", async (route) => { if (route.request().method() !== "POST") return route.continue(); await route.fetch(); await route.abort(); });
+  await page.click("#k-hand"); await page.waitForSelector(".line .alert");
+  await page.unroute("**/v1/entries");
+  await page.click("[data-act=unconfirm]"); await page.fill("#amount-hand", "250"); await page.click("#ok-hand"); await page.click("#k-hand");
+  await page.waitForFunction(() => /as you first sent it/.test(document.querySelector(".line .alert")?.textContent ?? ""));
+  await page.click("[data-act=unconfirm]"); await page.fill("#amount-hand", "100"); await page.click("#ok-hand"); await page.click("#k-hand");
+  await page.waitForSelector(".entry"); assert.equal(await page.locator(".entry").count(), 1);
+  assert.match(await page.textContent(".entry"), /100\.00/);
+  assert.deepEqual(errors, []);
+});
+
 test("an admin puts a person on hold and lets them back in, and support can only look", async () => {
   await stage.addStaff("ada@staff.test", "Ada Sample");
   const { page: person, errors } = await stage.visit(), a = await stage.visit({ path: "/admin" }), s = await stage.visit({ path: "/admin", locale: "ar-EG" });

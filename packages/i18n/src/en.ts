@@ -229,6 +229,7 @@ export const en = {
   "err.RATE_REASON": "Give a short reason",
   "err.OLD_READING": "This page was read again on another device. Open it again.",
   "err.ALREADY_DONE": "This line is already in the ledger",
+  "err.FIRST_SAVED": "The entry was saved as you first sent it. Correct it in the ledger if it is wrong.",
   "err.ALREADY_CORRECTED": "This entry was corrected already. Correct the newest one.",
   "err.PAGE_SETTLED": "A line of this page is in the ledger, so it is not read again",
   "err.TOO_LARGE": "This file is over 10 MB",

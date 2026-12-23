@@ -231,6 +231,7 @@ export const ar: Readonly<Record<MessageKey, string>> = {
   "err.RATE_REASON": "اكتب سببًا قصيرًا",
   "err.OLD_READING": "قُرئ هذا المستند مرة أخرى على جهاز آخر. افتحه من جديد.",
   "err.ALREADY_DONE": "هذا السطر موجود في الدفتر بالفعل",
+  "err.FIRST_SAVED": "حُفظ القيد كما أرسلته أول مرة. صحّحه في الدفتر إن كان فيه خطأ.",
   "err.ALREADY_CORRECTED": "صُحح هذا القيد من قبل. صحّح أحدث نسخة.",
   "err.PAGE_SETTLED": "سطر من هذا المستند في الدفتر، لذلك لا يُقرأ مرة أخرى",
   "err.TOO_LARGE": "حجم الملف أكبر من 10 ميجابايت",

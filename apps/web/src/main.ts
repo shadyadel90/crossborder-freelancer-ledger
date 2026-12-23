@@ -16,7 +16,7 @@ const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
 
 interface Me { email: string; name: string; role: "owner" | "viewer"; country: CountryCode; region: string; homeCurrency: string }
 /** A line on its way into the ledger. It lives here until it is locked, so moving between screens loses nothing. */
-interface Work extends LineModel { url: string; entryKey?: string; rateUsed?: RateDraft | null }
+interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; rateUsed?: RateDraft | null }
 interface Page { documentId: string; fileName: string; mediaType: string; pages: number; deleted: boolean; reading: any | null }
 
 const saved = localStorage.getItem("lang");
@@ -280,12 +280,15 @@ async function check(w: Work): Promise<void> {
 }
 const rateOut = (r: RateDraft) => ({ rate: r.rate.trim(), source: r.source.trim(), asOf: r.asOf.trim(), ...(r.reason ? { reason: r.reason.trim() } : {}) });
 async function lock(w: Work): Promise<boolean> {
+  const sent = { ...w.draft, ...(w.rateUsed ? { rate: rateOut(w.rateUsed) } : {}), ...(w.entryKey ? { key: w.entryKey } : {}) }, now = JSON.stringify(sent);
   try {
-    await api("POST", w.url, { ...w.draft, ...(w.rateUsed ? { rate: rateOut(w.rateUsed) } : {}), ...(w.entryKey ? { key: w.entryKey } : {}) });
+    await api("POST", w.url, sent);
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
-    // The first try got through and its answer was lost.
-    if (!(e.code === "ALREADY_DONE" && w.entryKey)) { w.error = e.code; await signedOut(e); return false; }
+    if (e.code === "OFFLINE") w.unanswered ??= now;
+    // The first try got through and its answer was lost. What it said is in the ledger, and nothing else may be shown as saved.
+    const arrived = e.code === "ALREADY_DONE" && w.unanswered !== undefined;
+    if (!arrived || w.unanswered !== now) { w.error = arrived ? "FIRST_SAVED" : e.code; await signedOut(e); return false; }
   }
   w.locked = true; w.error = null; if (w.landing) w.landing = { ...w.landing, effect: null };
   say(t("act.locked"));
