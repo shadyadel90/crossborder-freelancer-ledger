@@ -1,0 +1,161 @@
+import Foundation
+
+/// The calls of one signed-in person.
+///
+/// It holds the ticket of one sign-in and not the token. When that sign-in is over, every call here
+/// fails, also one that was already on its way. Otherwise a photo or an entry of the last person
+/// could be sent with the token of the next one.
+public struct LedgerAPI: Sendable {
+    private let transport: any Transport
+    private let keeper: SessionKeeper
+    private let ticket: Int
+
+    public init(transport: any Transport, keeper: SessionKeeper, ticket: Int) {
+        (self.transport, self.keeper, self.ticket) = (transport, keeper, ticket)
+    }
+
+    // MARK: People
+
+    public func me() async throws -> Me { try await get("/v1/me") }
+
+    public func changePassword(current: String, new: String) async throws {
+        _ = try await send(HTTPRequest("POST", "/v1/me/password", headers: json, body: write(["current": current, "password": new])))
+    }
+
+    public func closeAccount(password: String) async throws {
+        _ = try await send(HTTPRequest("POST", "/v1/me/close", headers: json, body: write(["password": password])))
+    }
+
+    public func invite() async throws -> Invitation {
+        // No body and no content type: the server refuses an empty body that claims to be JSON.
+        try await read(Invitation.self, from: send(HTTPRequest("POST", "/v1/invitations")))
+    }
+
+    // MARK: Pages
+
+    /// A duplicate is a delivery: it is what a second try looks like when the first reply was lost.
+    public func upload(_ bytes: Data, fileName: String) async throws -> Delivery {
+        struct Made: Decodable { let documentId: String }
+        let name = fileName.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "page"
+        let request = HTTPRequest("POST", "/v1/documents", headers: ["Content-Type": "application/octet-stream", "X-File-Name": name], body: bytes)
+        do {
+            return Delivery(documentId: try await read(Made.self, from: send(request)).documentId, alreadyThere: false)
+        } catch APIFailure.refused(let refusal) where refusal.status == 409 && refusal.code == "DUPLICATE" {
+            return Delivery(documentId: refusal.documentId, alreadyThere: true)
+        }
+    }
+
+    public func documents(before: String?) async throws -> Page<DocumentSummary> {
+        struct List: Decodable { let documents: [DocumentSummary]; let next: String? }
+        let list: List = try await get("/v1/documents", query: cursor(before))
+        return Page(items: list.documents, next: list.next)
+    }
+
+    public func document(_ id: String) async throws -> DocumentDetail { try await get("/v1/documents/\(id)") }
+
+    public func page(_ number: Int, of id: String) async throws -> PageContent {
+        let response = try await send(HTTPRequest("GET", "/v1/documents/\(id)/page", query: [URLQueryItem(name: "page", value: String(number))]))
+        if response.headers["content-type"]?.hasPrefix("text/") == true {
+            return .text(String(decoding: response.body, as: UTF8.self))
+        }
+        return .picture(response.body)
+    }
+
+    public func extract(_ id: String) async throws {
+        _ = try await send(HTTPRequest("POST", "/v1/documents/\(id)/extract"))
+    }
+
+    // MARK: The ledger
+
+    public func preview(_ input: EntryInput) async throws -> EntryPreview {
+        try await post("/v1/preview", input)
+    }
+
+    public func lock(_ input: EntryInput, line: Int, of extraction: String) async throws -> LockedEntry {
+        try await post("/v1/extractions/\(extraction)/lines/\(line)/lock", input)
+    }
+
+    public func add(_ input: EntryInput) async throws -> LockedEntry {
+        try await post("/v1/entries", input)
+    }
+
+    public func correct(_ entry: String, amount: String) async throws -> LockedEntry {
+        try await post("/v1/entries/\(entry)/correct", ["amount": amount])
+    }
+
+    public func check(_ entry: String, state: Entry.Check.State, note: String?) async throws {
+        struct Body: Encodable {
+            let state: Entry.Check.State
+            let note: String?
+            enum CodingKeys: String, CodingKey { case state, note }
+            func encode(to encoder: any Encoder) throws {
+                var fields = encoder.container(keyedBy: CodingKeys.self)
+                try fields.encode(state, forKey: .state)
+                try fields.encode(note, forKey: .note)
+            }
+        }
+        _ = try await send(HTTPRequest("POST", "/v1/entries/\(entry)/checks", headers: json, body: write(Body(state: state, note: note))))
+    }
+
+    public func entries(before: String?) async throws -> Page<Entry> {
+        struct List: Decodable { let entries: [Entry]; let next: String? }
+        let list: List = try await get("/v1/entries", query: cursor(before))
+        return Page(items: list.entries, next: list.next)
+    }
+
+    public func csv() async throws -> Data { try await send(HTTPRequest("GET", "/v1/entries.csv")).body }
+
+    // MARK: Figures
+
+    public func overview() async throws -> Overview { try await get("/v1/overview") }
+    public func deadlines() async throws -> DeadlineList { try await get("/v1/deadlines") }
+    public func setAside() async throws -> SetAside { try await get("/v1/set-aside") }
+
+    // MARK: Sending
+
+    private func cursor(_ before: String?) -> [URLQueryItem] { before.map { [URLQueryItem(name: "before", value: $0)] } ?? [] }
+
+    private func get<Value: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> Value {
+        try await read(Value.self, from: send(HTTPRequest("GET", path, query: query)))
+    }
+
+    private func post<Value: Decodable>(_ path: String, _ body: some Encodable) async throws -> Value {
+        try await read(Value.self, from: send(HTTPRequest("POST", path, headers: json, body: write(body))))
+    }
+
+    private func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        let token = try await keeper.token(for: ticket)
+        var response = try await attempt(request, token)
+        if Self.sessionIsOver(response) {
+            // Another call may have renewed the token while this one was on its way. The server did
+            // nothing with a refused token, so sending once more is safe.
+            let newer = try await keeper.token(afterRefusalOf: token, for: ticket)
+            response = try await attempt(request, newer)
+            if Self.sessionIsOver(response) {
+                _ = try await keeper.token(afterRefusalOf: newer, for: ticket)
+                throw APIFailure.signedOut
+            }
+        }
+        guard (200..<300).contains(response.status) else { throw APIFailure.refused(Refusal(response)) }
+        return response
+    }
+
+    private func attempt(_ request: HTTPRequest, _ token: String) async throws -> HTTPResponse {
+        var signed = request
+        signed.headers.merge(bearer(token)) { _, new in new }
+        return try await exchange(signed, over: transport)
+    }
+
+    /// A wrong password is also a 401, and does not end the session.
+    private static func sessionIsOver(_ response: HTTPResponse) -> Bool {
+        response.status == 401 && Refusal(response).code == "SIGN_IN"
+    }
+}
+
+/// One part of a long list.
+public struct Page<Item: Sendable>: Sendable {
+    public let items: [Item]
+    public let next: String?
+
+    public init(items: [Item], next: String?) { (self.items, self.next) = (items, next) }
+}
