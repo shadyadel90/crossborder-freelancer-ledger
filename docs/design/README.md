@@ -1,6 +1,6 @@
 # Design
 
-- **Canvas**: [Crossborder ledger screens](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca). Website, dashboard, the flow from page to ledger, the other screens, and the foundations: colour, type, spacing, icons and component states. Arabic and English, phone and desktop. It is private to its owner until they share it.
+- **Canvas**: [Keepside screens](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca). Website, dashboard, the flow from page to ledger, the other screens, and the foundations: colour, type, spacing, icons and component states. Arabic and English, phone and desktop. It is private to its owner until they share it.
 - **Frames as files**: `npm run demo:build && npm run design:frames -- <folder>` saves every screen as one HTML file with its fonts and images inside. A design tool can import them.
 - **Google Stitch**: [prompts to paste](stitch-prompts.md).
 

@@ -17,3 +17,4 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0011](0011-sessions-and-getting-back-in.md) | A cookie for the browser, a token for the phone, a code to get back in |
 | [0012](0012-one-step-into-the-ledger.md) | Confirming and locking are one transaction |
 | [0013](0013-one-set-of-screens.md) | The web app and the demo share their screens |
+| [0014](0014-the-product-is-called-keepside.md) | The product is called Keepside, the code keeps its names |
