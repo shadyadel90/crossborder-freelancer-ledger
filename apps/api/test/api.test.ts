@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import { PACKS } from "@ledger/domain";
 import { MockProvider } from "@ledger/ai";
 import { createTestDatabase } from "@ledger/db";
 import { DISCLAIMER } from "@ledger/domain";
@@ -253,7 +254,7 @@ test("the audit names the person and the reader", async () => {
     ["fields.confirmed", "Synthetic Person", "offline-mock"], ["entry.locked", "Synthetic Person", "offline-mock"], ["fields.confirmed", "Synthetic Person", null], ["entry.locked", "Synthetic Person", null],
     ["fields.confirmed", "Synthetic Person", null], ["entry.corrected", "Synthetic Person", null]]);
   assert.equal(steps.at(-1).detail.home[0], "90225.00", "a correction says what was there before");
-  assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: "eg-freelancer-demo 2026.12-demo.1" }], "the version of the rules is noted once");
+  assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: `${PACKS.EG.id} ${PACKS.EG.version}` }], "the version of the rules is noted once");
   assert.equal(all.filter((e: any) => e.action === "rate.kept").length, 1);
   const check = (await call("GET", "/v1/audit/check", "viewer")).body;
   assert.deepEqual([check.intact, check.events, check.last], [true, all.length, events[0].sha256]);
