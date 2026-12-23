@@ -69,7 +69,7 @@ packages/notify   Reminder failover, spending cap, code limits.
 packages/i18n     English and right-to-left Arabic.
 apps/api          The server.
 apps/demo         The product website, the dashboard and the working screens, built into one page.
-                  It bundles packages/domain and packages/ai as they are.
+                  It bundles packages/domain and packages/ai minified from the same source.
 evals             Documents, truth, scoring, rules that must hold, reports.
 mobile/ios        Offline receipt capture.
 docs              Design, decisions, sprints, test plan, runbook, handoffs, tax sources, competitors.

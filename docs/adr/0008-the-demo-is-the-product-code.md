@@ -8,7 +8,7 @@ A demo with invented screens proves nothing, and a hosted one needs a server, ac
 
 ## Decision
 
-One HTML file carries the domain engine, the gateway, the offline mock and the rule checks as they are. The website, the dashboard and the flow all use them. Text of PDFs and photos is extracted when the page is built.
+One HTML file carries the domain engine, the gateway, the offline mock and the rule checks, minified from the same source. The website, the dashboard and the flow all use them. Text of PDFs and photos is extracted when the page is built.
 
 ## Turned down
 
