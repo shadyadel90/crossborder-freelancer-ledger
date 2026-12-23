@@ -25,9 +25,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install PostgreSQL 16 and Tesseract
+      - name: Install PostgreSQL 16, Tesseract and Poppler
         timeout-minutes: 5
-        run: .github/install.sh postgresql-16 tesseract-ocr tesseract-ocr-ara
+        run: .github/install.sh postgresql-16 tesseract-ocr tesseract-ocr-ara poppler-utils
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
