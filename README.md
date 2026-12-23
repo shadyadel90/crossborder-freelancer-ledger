@@ -70,7 +70,9 @@ apps/demo         The product website, the dashboard and the working screens, bu
                   It bundles packages/domain and packages/ai as they are.
 evals             Documents, truth, scoring, rules that must hold, reports.
 mobile/ios        Offline receipt capture.
-docs              Design, tax sources, competitors.
+docs              Design, tax sources, competitors, design frames, pull request records.
 ```
 
-Read next: [design](docs/design.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [latest eval report](evals/reports/mock-latest.md).
+The screens are on a [design canvas](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca), private to its owner.
+
+Read next: [design](docs/design.md), [screens and frames](docs/design/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [latest eval report](evals/reports/mock-latest.md).
