@@ -20,6 +20,8 @@
 
 **Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 555 KB.
 
+**When the image could have changed** GitHub also builds it, starts it with PostgreSQL, opens an account and checks that it is not root, in `.github/workflows/container.yml`.
+
 **On every pull request** GitHub runs all seven levels from a clean install, as three jobs in `.github/workflows/checks.yml`. The offline reader is used, so the checks need no key.
 
 ## From money rule to test
@@ -49,6 +51,8 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | Staff cannot see money, and only an admin changes anything | "the admin role cannot read a single amount, page or history, whatever the code does", "a freelancer's sign-in opens nothing in the admin panel", "support looks, and only an admin changes" |
 | A list costs the same however long it is | "no screen walks through another workspace to find its own rows", "the numbers a page keeps about itself match its readings and its entries", "an entry copies its date and amount from what was confirmed, whatever the caller sends" |
 | A page goes when its time is up, and never before | "a page past its date loses its file, its text and its trace, and its entries stay", "a page cannot be deleted before its date, whatever the program asks", "a run that stopped after the file was gone is finished by the next one" |
+| Nothing private reaches the log | "a whole visit, from sign-in to a locked line, writes nothing private to the log", "what looks private is taken out of a line, and ids stay", "an unexpected error is logged with its trace, and the caller learns nothing from it" |
+| A server that cannot work says so | "healthy and ready are two questions, and the answer names the part that fails" |
 | Tenants, regions and countries stay apart | "with no scope set, every table reads as empty", "guessing another tenant's ids finds nothing", "writing a row into another scope is refused", "another tenant or country cannot use these ids" |
 | Every pack shows the disclaimer | "every pack carries the disclaimer word for word and says it is a demo", "the set-aside counts locked entries, adds up, and carries the disclaimer" |
 | Costs are counted in whole micro-USD and limited | "cost is integer micro-USD, rounded up", "the daily limit is kept in the database and stops further calls" |
