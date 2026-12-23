@@ -29,7 +29,7 @@ Measured on 23 December 2026, on one Linux machine. Run the commands above to re
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 84 of 84 pass | Node 22 |
+| Unit tests | 91 of 91 pass | Node 22 |
 | Database and API tests | 50 of 50 pass | PostgreSQL 16, a real server, through two unprivileged roles |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -66,7 +66,8 @@ packages/files    Upload checks, text extraction, region paths.
 packages/notify   Reminder failover, spending cap, code limits.
 packages/i18n     English and right-to-left Arabic.
 apps/api          The server.
-apps/demo         The demo page. It bundles packages/domain and packages/ai as they are.
+apps/demo         The product website, the dashboard and the working screens, built into one page.
+                  It bundles packages/domain and packages/ai as they are.
 evals             Documents, truth, scoring, rules that must hold, reports.
 mobile/ios        Offline receipt capture.
 docs              Design, tax sources, competitors.

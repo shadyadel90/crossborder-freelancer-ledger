@@ -1,12 +1,14 @@
 import { ExtractionGateway, type GatewayResult, MockProvider } from "@ledger/ai";
 import {
-  type ConfirmedFields, type CountryCode, type FxSnapshot, Ledger, LedgerRefusal, type LockedEntry, type Money, PACKS, type ProposedFields,
-  calculateSetAside, confirmFields, identitySnapshot, lockEntry, parseRate, subtract, taxYearOf,
+  type ConfirmedFields, type CountryCode, type Currency, type FxSnapshot, Ledger, LedgerRefusal, type LockedEntry, type Money, PACKS, type ProposedFields,
+  add, calculateSetAside, confirmFields, identitySnapshot, isCurrency, isIsoDate, lockEntry, parseRate, subtract, taxYearOf, taxYearRange, zero,
 } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
 import { DEMO_NOW, DEMO_TODAY, HISTORY, sampleRate } from "./data.ts";
 
 export interface Line { draft: ProposedFields; proposed: ProposedFields; confirmed: ConfirmedFields | null; entry: LockedEntry | null; error: string | null }
+export interface IncomeRow { currency: Currency; original: Money; home: Money; byMonth: Money[]; waiting: number[] }
+export interface Income { months: string[]; rows: IncomeRow[] }
 export interface Reading { result: GatewayResult; lines: Line[]; text: string }
 
 export const PERSON = { kind: "human", userId: "demo-person" } as const;
@@ -48,7 +50,10 @@ export class Workspace {
     return { id: this.id("fx"), base: fields.currency as never, quote: home, ...parseRate(rate), source: "SAMPLE", isSample: true, asOf, capturedAt };
   }
 
+  /** A page with a line in the ledger is not read again: its other lines would come back as new ones. */
+  isSettled(id: string): boolean { return this.readings.get(id)?.lines.some((l) => l.entry) ?? false; }
   async read(id: string, text: string): Promise<Reading> {
+    if (this.isSettled(id)) return this.readings.get(id)!;
     const result = await this.#gateway.extract(this.scope, text);
     this.spent += result.costMicroUsd;
     const reading: Reading = { result, text, lines: (result.extraction?.lines ?? []).map((l) => {
@@ -92,6 +97,34 @@ export class Workspace {
     line.entry = lockEntry(PERSON, line.confirmed, this.snapshotFor(line), { id: this.id("e"), at: DEMO_NOW });
     this.ledger.append(line.entry);
     this.readBy.set(line.entry.entryId, "offline-mock");
+  }
+  /** Lines that were read and are not in the ledger yet, oldest document first. */
+  waiting(): { docId: string; index: number; line: Line }[] {
+    return [...this.readings].flatMap(([docId, r]) => r.lines.map((line, index) => ({ docId, index, line })).filter((x) => !x.line.entry));
+  }
+  /** Money in for the current tax year, by the currency it arrived in and by month. Locked entries only. */
+  income(): Income {
+    const { start } = taxYearRange(this.pack, this.taxYear), home = this.pack.homeCurrency;
+    const first = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1;
+    // The UK year starts on the 6th, so its first days sit in the month before the next one starts.
+    const slot = (date: string) => Math.min(11, Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1 - first);
+    const months = Array.from({ length: 12 }, (_, i) => `${Math.floor((first + i) / 12)}-${String(((first + i) % 12) + 1).padStart(2, "0")}-01`);
+    const rows = new Map<Currency, IncomeRow>();
+    const row = (c: Currency) => {
+      if (!rows.has(c)) rows.set(c, { currency: c, original: zero(c), home: zero(home), byMonth: months.map(() => zero(home)), waiting: months.map(() => 0) });
+      return rows.get(c)!;
+    };
+    for (const e of this.ledger.effective) {
+      if (e.direction !== "in" || taxYearOf(this.pack, e.date) !== this.taxYear) continue;
+      const r = row(e.amount.currency), i = slot(e.date);
+      r.original = add(r.original, e.amount); r.home = add(r.home, e.home); r.byMonth[i] = add(r.byMonth[i]!, e.home);
+    }
+    // A waiting line only leaves a mark. Its amount is not used, because nobody has confirmed it.
+    for (const { line: { draft: d } } of this.waiting()) {
+      if (d.direction !== "in" || !d.date || !isIsoDate(d.date) || d.date > DEMO_TODAY || !d.currency || !isCurrency(d.currency) || taxYearOf(this.pack, d.date) !== this.taxYear) continue;
+      row(d.currency).waiting[slot(d.date)]!++;
+    }
+    return { months, rows: [...rows.values()].sort((a, b) => (a.home.minor === b.home.minor ? a.currency.localeCompare(b.currency) : a.home.minor > b.home.minor ? -1 : 1)) };
   }
   correct(entry: LockedEntry, amount: string): void {
     const old: ProposedFields = { date: entry.date, description: entry.description, direction: entry.direction, amount: null, currency: entry.amount.currency };
