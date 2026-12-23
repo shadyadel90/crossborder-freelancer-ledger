@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { inspect } from "@ledger/files";
 import { toText } from "@ledger/files/to-text";
 import type { EvalCase } from "../../evals/score.ts";
@@ -59,17 +59,21 @@ const icons = Object.fromEntries(await Promise.all(ICONS.map(async (name) => {
 })));
 
 const bundle = await build({
-  entryPoints: [at("apps/demo/src/main.ts").pathname], bundle: true, format: "iife", target: "es2022", write: false, charset: "utf8", legalComments: "inline",
+  entryPoints: [at("apps/demo/src/main.ts").pathname], bundle: true, minify: true, format: "iife", target: "es2022", write: false, charset: "utf8", legalComments: "inline",
   plugins: [{ name: "demo-data", setup(b) {
     b.onResolve({ filter: /^virtual:demo$/ }, () => ({ path: "demo", namespace: "demo" }));
     b.onLoad({ filter: /.*/, namespace: "demo" }, () => ({ loader: "json", contents: JSON.stringify({ documents, dev, holdout, report, icons }) }));
   } }],
 });
-const css = await readFile(at("apps/demo/src/styles.css"), "utf8");
+const { code: css } = await transform(await readFile(at("apps/demo/src/styles.css"), "utf8"), { loader: "css", minify: true, charset: "utf8" });
 const page = (await readFile(at("apps/demo/src/index.html"), "utf8"))
   .replace("/*STYLES*/", () => `${fonts}\n${css}`)
   .replace("/*SCRIPT*/", () => bundle.outputFiles[0]!.text.replaceAll("</script", "<\\/script").replaceAll("<!--", "<\\!--"));
 await mkdir(at("apps/demo/dist/"), { recursive: true });
+const kilobytes = Math.round(Buffer.byteLength(page) / 1024);
+// The page opens from one file, so everything in it is downloaded at once. Raise this only on purpose.
+const LIMIT = 600;
+if (kilobytes > LIMIT) throw new Error(`The page is ${kilobytes} KB. The limit is ${LIMIT} KB.`);
 await writeFile(at("apps/demo/dist/index.html"), page);
 await rm(work, { recursive: true, force: true });
-console.log(`apps/demo/dist/index.html, ${Math.round(Buffer.byteLength(page) / 1024)} KB, ${documents.length} documents`);
+console.log(`apps/demo/dist/index.html, ${kilobytes} KB, ${documents.length} documents`);

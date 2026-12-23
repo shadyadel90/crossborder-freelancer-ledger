@@ -17,6 +17,8 @@
 
 **Synthetic data only.** No real statement, name or account goes into a fixture.
 
+**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 555 KB.
+
 **On every pull request** GitHub runs all six levels from a clean install, as two jobs in `.github/workflows/checks.yml`. The offline reader is used, so the checks need no key.
 
 ## From money rule to test
