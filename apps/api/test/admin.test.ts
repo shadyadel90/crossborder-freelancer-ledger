@@ -110,10 +110,30 @@ test("an admin adds, changes and disables staff, but never themselves", async ()
 test("every change staff make is in a log that cannot be edited", async () => {
   const { events, check } = (await admin("GET", "/log", "left")).body;
   assert.equal(check.brokenAt, null); assert.equal(check.events, events.length);
-  assert.deepEqual([...new Set(events.map((e: any) => e.action))].sort(), ["person.restored", "person.suspended", "staff.added", "staff.disabled", "staff.password", "staff.role"]);
+  assert.deepEqual([...new Set(events.map((e: any) => e.action))].sort(), ["numbers.read", "people.listed", "person.restored", "person.suspended", "staff.added", "staff.disabled", "staff.password", "staff.role"]);
   await assert.rejects(db.owner.query("DELETE FROM staff_log"), /APPEND_ONLY/);
   await assert.rejects(db.admin.query("INSERT INTO staff_log (action) VALUES ('x')"), /permission denied/);
   assert.doesNotMatch(JSON.stringify((await db.owner.query("SELECT detail FROM staff_log")).rows), /@|synthetic/i);
+});
+test("a look at people or the staff log is written down, and a direct table read is not", async () => {
+  const before = (await db.owner.query("SELECT count(*)::int AS n FROM staff_log")).rows[0].n as number;
+  assert.equal((await admin("GET", "/people?search=PERSON", "sam")).status, 200);
+  assert.equal((await admin("GET", "/staff", "sam")).status, 200);
+  const listed = (await db.owner.query("SELECT action, detail FROM staff_log ORDER BY seq DESC LIMIT 2")).rows;
+  assert.deepEqual(listed.map((r) => r.action), ["staff.listed", "people.listed"]);
+  assert.equal(listed[1].detail.searched, true);
+  assert.doesNotMatch(JSON.stringify(listed), /@|person@example/i);
+  // 008 still lets ledger_admin SELECT users and ai_usage with staff_read USING (true).
+  assert.ok((await db.admin.query("SELECT email FROM users")).rowCount! > 0);
+  assert.equal((await db.owner.query("SELECT count(*)::int AS n FROM staff_log")).rows[0].n, before + 2);
+  const adminDb = await db.admin.connect();
+  try {
+    await adminDb.query("SELECT set_config('app.staff_id', $1, false)", [staffId.sam]);
+    await assert.rejects(adminDb.query(`SELECT app.staff_note_read('people.listed', '{"email":"x@example.test"}')`), /no address|BAD_REQUEST/);
+  } finally {
+    await adminDb.query("SELECT set_config('app.staff_id', '', false)").catch(() => {});
+    adminDb.release();
+  }
 });
 test("guessing a team member's password from elsewhere does not lock them out", async () => {
   const guess = (from: string, password: string) => server.inject({ method: "POST", url: "/admin/v1/sessions", remoteAddress: from, headers: { "x-ledger-client": "web" }, payload: { email: "sam@staff.test", password } });

@@ -1,0 +1,798 @@
+openapi: 3.1.0
+info:
+  title: Keepside API
+  version: "1.0.0"
+  summary: HTTP contract for the web app, iPhone app and admin panel.
+  description: |
+    Matches docs/api.md and the routes in apps/api/src.
+    Amounts are decimal strings, never JSON numbers.
+    Every tax figure carries the disclaimer.
+    Local server: http://127.0.0.1:8787
+    Nothing is deployed.
+  license:
+    name: Proprietary portfolio project
+servers:
+  - url: http://127.0.0.1:8787
+    description: Local machine only
+tags:
+  - name: health
+  - name: people
+  - name: accountant
+  - name: pages
+  - name: ledger
+  - name: figures
+  - name: admin
+paths:
+  /healthz:
+    get:
+      tags: [health]
+      summary: Process is alive
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean }
+  /readyz:
+    get:
+      tags: [health]
+      summary: Database roles and storage can work
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ready" }
+        "503":
+          description: A named part failed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ready" }
+  /v1/accounts:
+    post:
+      tags: [people]
+      summary: Open a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignUp" }
+      responses:
+        "201":
+          description: Session and recovery code, shown once
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionWithRecovery" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /v1/sessions:
+    post:
+      tags: [people]
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignIn" }
+      responses:
+        "201":
+          description: Session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [people]
+      summary: End this session
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "204": { description: Ended }
+  /v1/sessions/renew:
+    post:
+      tags: [people]
+      summary: Rotate the session token
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: New token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
+  /v1/recovery:
+    post:
+      tags: [people]
+      summary: Sign in with a recovery code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Recovery" }
+      responses:
+        "201":
+          description: Session and the next recovery code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionWithRecovery" }
+  /v1/me:
+    get:
+      tags: [people]
+      summary: Signed-in person
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+  /v1/me/password:
+    post:
+      tags: [people]
+      summary: Change password
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [current, password]
+              properties:
+                current: { type: string }
+                password: { type: string, minLength: 10, maxLength: 200 }
+      responses:
+        "204": { description: Other sessions end }
+  /v1/me/recovery-code:
+    post:
+      tags: [people]
+      summary: Replace the recovery code
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        "200":
+          description: New code, shown once
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recoveryCode]
+                properties:
+                  recoveryCode: { type: string }
+  /v1/me/close:
+    post:
+      tags: [people]
+      summary: Close the account
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        "204": { description: Person cleared, ledger kept }
+  /v1/invitations:
+    post:
+      tags: [accountant]
+      summary: Owner invites a viewer
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "201":
+          description: Code shown once
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, expiresAt]
+                properties:
+                  code: { type: string }
+                  expiresAt: { type: string, format: date-time }
+  /v1/invitations/accept:
+    post:
+      tags: [accountant]
+      summary: Accept an invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AcceptInvite" }
+      responses:
+        "201":
+          description: Session and recovery code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionWithRecovery" }
+  /v1/people:
+    get:
+      tags: [accountant]
+      summary: People in this workspace
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: Owners and viewers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [people]
+                properties:
+                  people:
+                    type: array
+                    items: { $ref: "#/components/schemas/WorkspacePerson" }
+  /v1/people/{id}/remove:
+    post:
+      tags: [accountant]
+      summary: Owner removes a viewer
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Viewer signed out for good }
+  /v1/entries/{id}/checks:
+    post:
+      tags: [accountant]
+      summary: Viewer checks an entry or asks a question
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [state]
+              properties:
+                state: { type: string, enum: [checked, question] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: Newest check
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Check" }
+  /v1/documents:
+    post:
+      tags: [pages]
+      summary: Upload a page
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: header
+          name: x-file-name
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [documentId, mediaType, deleteAfter]
+                properties:
+                  documentId: { $ref: "#/components/schemas/Uuid" }
+                  mediaType: { type: string }
+                  deleteAfter: { type: string, format: date }
+        "409": { $ref: "#/components/responses/Error" }
+    get:
+      tags: [pages]
+      summary: List pages, newest first
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: before
+          schema: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "200":
+          description: Page of documents
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [documents, next]
+                properties:
+                  documents:
+                    type: array
+                    items: { $ref: "#/components/schemas/DocumentSummary" }
+                  next:
+                    oneOf:
+                      - { $ref: "#/components/schemas/Uuid" }
+                      - { type: "null" }
+  /v1/documents/{id}:
+    get:
+      tags: [pages]
+      summary: One page and its newest reading
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentDetail" }
+        "410": { $ref: "#/components/responses/Error" }
+  /v1/documents/{id}/page:
+    get:
+      tags: [pages]
+      summary: Picture of a page, or CSV text
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Image or text
+        "410": { $ref: "#/components/responses/Error" }
+  /v1/documents/{id}/extract:
+    post:
+      tags: [pages]
+      summary: Read a page. Stores a proposal only
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Reading
+  /v1/preview:
+    post:
+      tags: [ledger]
+      summary: Show the home amount and set-aside change. Stores nothing
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EntryFields" }
+      responses:
+        "200":
+          description: Preview
+  /v1/extractions/{id}/lines/{line}/lock:
+    post:
+      tags: [ledger]
+      summary: Confirm and lock one proposed line
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - in: path
+          name: line
+          required: true
+          schema: { type: integer, minimum: 0 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EntryFields" }
+      responses:
+        "200":
+          description: Locked entry
+  /v1/entries:
+    post:
+      tags: [ledger]
+      summary: Lock an entry by hand
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/EntryFields" }
+                - type: object
+                  required: [key]
+                  properties:
+                    key: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "200":
+          description: Locked entry
+        "409": { $ref: "#/components/responses/Error" }
+    get:
+      tags: [ledger]
+      summary: Ledger, newest first, 50 at a time
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: before
+          schema: { type: string }
+      responses:
+        "200":
+          description: Page of entries
+  /v1/entries.csv:
+    get:
+      tags: [ledger]
+      summary: Whole ledger as CSV
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: CSV with disclaimer
+          content:
+            text/csv:
+              schema: { type: string }
+  /v1/entries/{id}:
+    get:
+      tags: [ledger]
+      summary: One entry
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Entry
+  /v1/entries/{id}/correct:
+    post:
+      tags: [ledger]
+      summary: Correct a locked entry with a new row
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [amount]
+              properties:
+                amount: { $ref: "#/components/schemas/Amount" }
+      responses:
+        "200":
+          description: New entry, first rate kept
+  /v1/overview:
+    get:
+      tags: [figures]
+      summary: First screen figures
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: Overview
+  /v1/set-aside:
+    get:
+      tags: [figures]
+      summary: Year set-aside from the demo pack
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: taxYear
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Figures plus disclaimer
+  /v1/deadlines:
+    get:
+      tags: [figures]
+      summary: Dates and sources
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: Deadlines plus disclaimer
+  /v1/usage:
+    get:
+      tags: [figures]
+      summary: Today's reader calls and cost
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: Usage
+  /v1/audit:
+    get:
+      tags: [figures]
+      summary: Workspace history, newest first
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: before
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Events
+  /v1/audit/check:
+    get:
+      tags: [figures]
+      summary: Recompute the history chain
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: Integrity
+  /admin/v1/sessions:
+    post:
+      tags: [admin]
+      summary: Staff sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        "201":
+          description: Staff cookie
+    delete:
+      tags: [admin]
+      summary: Staff sign out
+      responses:
+        "204": { description: Ended }
+  /admin/v1/me:
+    get:
+      tags: [admin]
+      summary: Signed-in staff
+      responses:
+        "200":
+          description: Staff profile
+  /admin/v1/me/password:
+    post:
+      tags: [admin]
+      summary: Replace a first or current staff password
+      responses:
+        "204": { description: Changed }
+  /admin/v1/numbers:
+    get:
+      tags: [admin]
+      summary: Counts of people and daily reader cost. Writes numbers.read
+      responses:
+        "200":
+          description: Counts only
+  /admin/v1/people:
+    get:
+      tags: [admin]
+      summary: People across workspaces. Writes people.listed
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 80 }
+        - in: query
+          name: before
+          schema: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "200":
+          description: Names and emails, no money
+  /admin/v1/people/{id}/suspend:
+    post:
+      tags: [admin]
+      summary: Put a person on hold
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Held }
+        "403": { $ref: "#/components/responses/Error" }
+  /admin/v1/people/{id}/restore:
+    post:
+      tags: [admin]
+      summary: Let a held person back in
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Restored }
+  /admin/v1/staff:
+    get:
+      tags: [admin]
+      summary: The team. Writes staff.listed
+      responses:
+        "200":
+          description: Staff rows
+    post:
+      tags: [admin]
+      summary: Admin adds a staff member
+      responses:
+        "201":
+          description: First password shown once
+  /admin/v1/staff/{id}:
+    post:
+      tags: [admin]
+      summary: Admin changes role or disables a staff member
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Changed }
+        "409": { $ref: "#/components/responses/Error" }
+  /admin/v1/log:
+    get:
+      tags: [admin]
+      summary: Staff log. Writes staff.log.read after the page is read
+      parameters:
+        - in: query
+          name: before
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Events and chain check
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    cookie:
+      type: apiKey
+      in: cookie
+      name: ledger_session
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: { $ref: "#/components/schemas/Uuid" }
+  responses:
+    Error:
+      description: Refusal
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Uuid:
+      type: string
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    Amount:
+      type: string
+      description: Decimal text with a dot, never a JSON number
+      examples: ["1850.00"]
+    Country:
+      type: string
+      enum: [EG, GB, US]
+    Device:
+      type: string
+      enum: [browser, phone]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    Ready:
+      type: object
+      required: [ok, parts]
+      properties:
+        ok: { type: boolean }
+        parts:
+          type: object
+          additionalProperties: { type: boolean }
+    SignUp:
+      type: object
+      additionalProperties: false
+      required: [email, password, name, country]
+      properties:
+        email: { type: string }
+        password: { type: string, minLength: 10, maxLength: 200 }
+        name: { type: string, maxLength: 80 }
+        country: { $ref: "#/components/schemas/Country" }
+        device: { $ref: "#/components/schemas/Device" }
+    SignIn:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+        device: { $ref: "#/components/schemas/Device" }
+    Recovery:
+      type: object
+      additionalProperties: false
+      required: [email, code, password]
+      properties:
+        email: { type: string }
+        code: { type: string }
+        password: { type: string, minLength: 10, maxLength: 200 }
+        device: { $ref: "#/components/schemas/Device" }
+    AcceptInvite:
+      type: object
+      additionalProperties: false
+      required: [code, email, password, name]
+      properties:
+        code: { type: string }
+        email: { type: string }
+        password: { type: string, minLength: 10, maxLength: 200 }
+        name: { type: string }
+        device: { $ref: "#/components/schemas/Device" }
+    Session:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+    SessionWithRecovery:
+      allOf:
+        - { $ref: "#/components/schemas/Session" }
+        - type: object
+          required: [recoveryCode]
+          properties:
+            recoveryCode: { type: string }
+    Me:
+      type: object
+      required: [userId, email, name, role, country, region, homeCurrency]
+      properties:
+        userId: { $ref: "#/components/schemas/Uuid" }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [owner, viewer] }
+        country: { $ref: "#/components/schemas/Country" }
+        region: { type: string }
+        homeCurrency: { type: string }
+    WorkspacePerson:
+      type: object
+      required: [userId, name, email, role, joinedAt]
+      properties:
+        userId: { $ref: "#/components/schemas/Uuid" }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string }
+        joinedAt: { type: string, format: date-time }
+    Check:
+      type: object
+      required: [state, note, by, at]
+      properties:
+        state: { type: string, enum: [checked, question] }
+        note: { type: ["string", "null"] }
+        by: { type: ["string", "null"] }
+        at: { type: string, format: date-time }
+    DocumentSummary:
+      type: object
+      properties:
+        documentId: { $ref: "#/components/schemas/Uuid" }
+        fileName: { type: string }
+        mediaType: { type: string }
+        uploadedAt: { type: string, format: date-time }
+        deleted: { type: boolean }
+        lines: { type: ["integer", "null"] }
+        done: { type: ["integer", "null"] }
+    DocumentDetail:
+      allOf:
+        - { $ref: "#/components/schemas/DocumentSummary" }
+        - type: object
+          properties:
+            pages: { type: integer }
+            deleteAfter: { type: string, format: date }
+            reading: { type: ["object", "null"] }
+    Rate:
+      type: object
+      required: [rate, source, asOf]
+      properties:
+        rate: { type: string }
+        source: { type: string }
+        asOf: { type: string, format: date }
+        reason: { type: string, maxLength: 200 }
+    EntryFields:
+      type: object
+      additionalProperties: false
+      required: [date, description, direction, amount, currency]
+      properties:
+        date: { type: string, format: date }
+        description: { type: string }
+        direction: { type: string, enum: [in, out] }
+        amount: { $ref: "#/components/schemas/Amount" }
+        currency: { type: string }
+        rate: { $ref: "#/components/schemas/Rate" }
