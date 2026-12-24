@@ -68,5 +68,9 @@ if (kilobytes > LIMIT) throw new Error(`The page is ${kilobytes} KB. The limit i
 await writeFile(at("apps/demo/dist/index.html"), page);
 // A host reads these from the folder it is given: Cloudflare the first, Vercel the second.
 for (const name of ["_headers", "vercel.json"]) await copyFile(at(`apps/demo/host/${name}`), at(`apps/demo/dist/${name}`));
+// Grok Build packs committed files only, and its builders have no Tesseract, so the finished page is kept here.
+await mkdir(at("keepside/"), { recursive: true });
+await writeFile(at("keepside/index.html"), page);
+await copyFile(at("apps/demo/host/vercel.json"), at("keepside/vercel.json"));
 await rm(work, { recursive: true, force: true });
 console.log(`apps/demo/dist/index.html, ${kilobytes} KB, ${documents.length} documents`);

@@ -51,6 +51,7 @@ A merge to `main` files a release by itself, once every check has passed: https:
 | Cloudflare Pages | `npx wrangler@4 login` | `npm run demo:deploy:cloudflare` | Free plan |
 | Vercel | `npx vercel@latest login` | `npm run demo:deploy:vercel` | Free for personal, non-commercial use |
 | GitHub Pages | Settings, Pages, Source: GitHub Actions | Actions, "Demo page on GitHub Pages", Run workflow | A private repository needs a paid plan for this |
+| Grok Build | Publish the `keepside/` folder | `npm run demo:build`, then publish `keepside/` | The finished page is committed, because that host does not rebuild it |
 
 The first two build here and send the finished folder, because their own machines have no Tesseract. Check the limits of the plan on the host's own page first. The headers allow no network, no frames and no search engines.
 
