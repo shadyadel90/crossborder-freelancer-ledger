@@ -1,6 +1,6 @@
 # The API
 
-What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:8787` on a local machine.
+What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:8787` on a local machine. The same contract in OpenAPI 3.1 is [doc/API.yaml](../doc/API.yaml).
 
 - **Amounts** are text with a dot, such as `"1850.00"`, next to a currency code. Never a JSON number. Clients show them and do no arithmetic with them.
 - **Dates** are `YYYY-MM-DD`. Times are UTC in ISO form.
