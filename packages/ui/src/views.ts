@@ -20,14 +20,14 @@ export function createViews(host: Host) {
   };
 
   const langPick = () => `<div class="pick lang" role="group" aria-label="${esc(t("lang.pick"))}">
-    <button id="l-en" data-act="lang" data-v="en" lang="en" aria-pressed="${host.lang() === "en"}">English</button>
-    <button id="l-ar" data-act="lang" data-v="ar" lang="ar" aria-pressed="${host.lang() === "ar"}">العربية</button>
+    <button id="l-en" data-act="lang" data-v="en" lang="en" aria-pressed="${host.lang() === "en"}"><span class="long">English</span><span class="tight">EN</span></button>
+    <button id="l-ar" data-act="lang" data-v="ar" lang="ar" aria-pressed="${host.lang() === "ar"}"><span class="long">العربية</span><span class="tight">ع</span></button>
   </div>`;
   /** The disclaimer in the exact words it was given, on every screen. Arabic adds a translation above it. */
   const notice = (second: MessageKey = "app.sample") => `<aside class="notice">
     ${host.lang() === "ar" ? `<p class="legal">تقديرات فقط. ليست استشارة ضريبية أو قانونية أو محاسبية مرخّصة. تلزم مراجعة كل حزمة قواعد مع محاسب مرخّص في بلدك.</p>` : ""}
     <p class="${host.lang() === "ar" ? "" : "legal"}" lang="en" dir="ltr">${esc(DISCLAIMER)}</p>
-    <p class="soft">${esc(t(second))}</p>
+    <p class="soft sr">${esc(t(second))}</p>
   </aside>`;
   const nav = (items: readonly { view: string; label: MessageKey; icon: string }[], current: string, foot: string) => `<nav class="nav" aria-label="${esc(t("app.name"))}">${items.map((v) => `
   <a id="n-${v.view}" href="#${v.view}" ${v.view === current ? 'aria-current="page"' : ""}>${icon(v.icon)}<span>${esc(t(v.label))}</span></a>`).join("")}
@@ -45,7 +45,6 @@ export function createViews(host: Host) {
     if (!r.lines.length) return `<p class="alert">${icon("triangle-alert")}${esc(t("fields.none"))}</p>`;
     return `
     ${r.flags.length ? `<p class="alert">${icon("triangle-alert")}${esc(t("fields.flag"))}</p>` : ""}
-    <p class="soft legend">${esc(t("fields.note"))}</p>
     <ol class="lines">${r.lines.map(lineView).join("")}</ol>`;
   }
 
@@ -165,7 +164,7 @@ export function createViews(host: Host) {
   }
 
   const ledgerList = (home: string, rows: readonly EntryModel[], extra: (e: EntryModel) => string) => `
-  <ul class="ledger"><li class="cols-head" aria-hidden="true"><span>${esc(t("ledger.date"))}</span><span>${esc(t("ledger.description"))}</span><span class="n">${esc(t("ledger.amount"))}</span><span class="n">${esc(t("ledger.rate"))}</span><span class="n">${t("ledger.home", { currency: ltr(home) })}</span><span></span></li>
+  <ul class="ledger"><li class="cols-head" aria-hidden="true"><span>${esc(t("ledger.date"))}</span><span>${esc(t("ledger.description"))}</span><span class="n">${t("ledger.home", { currency: ltr(home) })}</span><span></span></li>
   ${rows.map((e) => entryView(e, extra(e))).join("")}</ul>`;
 
   const name = (person: string | null | undefined) => (person ? data(person) : esc(t("ledger.nobody")));
@@ -174,8 +173,10 @@ export function createViews(host: Host) {
     const row = (k: MessageKey, v: string) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`;
     return `<li class="entry ${old ? "old" : ""}"><details data-fold="${e.entryId}" ${host.open.has(e.entryId) ? "open" : ""}>
     <summary><span class="date">${day(e.date)}</span><span class="desc">${data(e.description)}${old ? `<small>${esc(t("ledger.replaced"))}</small>` : e.correctsEntryId ? `<small>${esc(t("ledger.correction"))}</small>` : ""}${e.check && !old ? `<small class="${e.check.state}">${esc(t(e.check.state === "question" ? "ledger.question" : "ledger.checked"))}</small>` : ""}</span>
-      <span class="n orig">${same ? "" : amount(signed(e.amount, e.direction))}</span><span class="n rate">${same ? "" : ltr(rateToString(e.fx))}</span><span class="n home">${amount(signed(e.home, e.direction))}</span>${icon("chevron-right", "chev flip")}</summary>
+      <span class="n home">${amount(signed(e.home, e.direction))}</span>${icon("chevron-right", "chev flip")}</summary>
     <div class="body"><dl class="trail">
+      ${same ? "" : row("ledger.amount", amount(signed(e.amount, e.direction)))}
+      ${same ? "" : row("ledger.rate", ltr(rateToString(e.fx)))}
       ${row("ledger.source", same ? esc(t("ledger.source.identity")) : e.fx.isSample ? esc(t("ledger.source.sample")) : data(e.fx.source))}
       ${same ? "" : row("ledger.asof", day(e.fx.asOf))}
       ${e.fxReason ? row("ledger.reason", data(e.fxReason)) : ""}
@@ -219,10 +220,10 @@ export function createViews(host: Host) {
   function overviewView(o: Overview, start = ""): string {
     const { pack, waitingCount: n } = o, fresh = !n && !o.unread && !o.unreadable && !o.conversions.length && o.setAside.receipts.minor === 0n;
     return `
-  <div class="head"><h1>${esc(n ? t(n === 1 ? "over.wait.one" : "over.wait.other", { n }) : t("over.none"))}</h1><p>${t("over.sub", { year: ltr(yearName(pack, o.taxYear)) })}</p></div>
+  <div class="head"><h1>${esc(n ? t(n === 1 ? "over.wait.one" : "over.wait.other", { n }) : t("over.none"))}</h1></div>
   <div class="board">
     <section class="slip aside"><div class="slip-top"><h2>${esc(t("over.aside"))}</h2><a class="aside-link" href="#setaside">${esc(t("over.detail"))}</a></div>
-      <p class="figure">${amount(o.setAside.total)}</p><p class="soft">${t("over.of", { amount: amount(o.setAside.receipts) })}. ${esc(t("set.rates"))}.</p>
+      <p class="figure">${amount(o.setAside.total)}</p><p class="soft">${t("over.of", { amount: amount(o.setAside.receipts) })}</p>
       ${stripOf(o.setAside)}</section>
     <section class="todo-list"><h2>${esc(t("over.waiting"))}</h2>
       ${n ? `<ul>${o.waiting.slice(0, 4).map(({ docId, index, fields: f, checked: c }) => {
@@ -233,10 +234,10 @@ export function createViews(host: Host) {
       ${o.unreadable ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: o.unreadable }))}</p>` : ""}
       ${o.unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: o.unread }))}</a>` : ""}</section>
     ${incomeView(o.income, pack.homeCurrency)}
-    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${o.deadlines.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(daysLeft(d, o.today))}${d.rule.confidence === "unconfirmed" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small><small>${note(d.rule.appliesWhen)}</small></span></li>`).join("")}</ol>
+    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${o.deadlines.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(daysLeft(d, o.today))}</small></span></li>`).join("")}</ol>
       <a class="aside-link" href="#calendar">${esc(t("over.dates.all"))}</a></section>
-    <section class="rates"><h2>${esc(t("over.fx"))}</h2><p class="soft">${esc(t(o.conversions.every((e) => e.fx.isSample) && o.conversions.length ? "over.fx.sub" : "over.fx.own"))}</p>
-      <ul>${o.conversions.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><span class="n orig">${amount(signed(e.amount, e.direction))}</span><span class="n rate">${ltr(`x ${rateToString(e.fx)}`)}</span><strong class="n">${amount(signed(e.home, e.direction))}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul>
+    <section class="rates"><h2>${esc(t("over.fx"))}</h2>
+      <ul>${o.conversions.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><strong class="n">${amount(signed(e.home, e.direction))}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul>
       <a class="aside-link" href="#ledger">${esc(t("over.fx.all"))}</a></section>
   </div>`;
   }
@@ -249,7 +250,7 @@ export function createViews(host: Host) {
     const used = months.map((m, i) => ({ m, i })).filter(({ i }) => rows.some((r) => r.byMonth[i]!.minor > 0n || r.waiting[i]));
     const marks = rows.some((r) => r.waiting.some(Boolean));
     if (!rows.length) return `<section class="income"><h2>${esc(t("over.income"))}</h2><p class="soft">${esc(t("over.income.empty"))}</p></section>`;
-    return `<section class="income"><h2>${esc(t("over.income"))}</h2><p class="soft">${t("over.income.sub", { currency: ltr(home) })}</p>
+    return `<section class="income"><h2>${esc(t("over.income"))}</h2>
     <div class="rows">${rows.map((r) => {
       const best = r.byMonth.reduce((b, x, i) => (x.minor > r.byMonth[b]!.minor ? i : b), 0);
       return `<div class="cur-row"><div class="cur-name"><b>${ltr(r.currency)}</b>${r.original.minor > 0n ? `<span>${amount(r.original)}</span>${r.currency === home ? "" : `<small>${amount(r.home)}</small>`}` : `<small>${esc(t("over.nothing"))}</small>`}</div>
