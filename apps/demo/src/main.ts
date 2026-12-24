@@ -204,23 +204,40 @@ function siteView(): string {
 function counterView(): string {
   const { space, doc, line } = state.trial!, d = byId.get(doc)!, r = space.readings.get(doc)!;
   const seen = line.confirmed ? line.entry ? { entry: line.entry, effect: null } : space.preview(line) : null;
-  const row = (l: Line, live: boolean) => `<li class="${l.confirmed ? "ink" : "copy"} ${live ? "" : "rest"}"><span class="date">${day(l.draft.date!)}</span><span>${data(l.draft.description)}</span><strong>${copied(l.draft.amount!, l.draft.currency!, l.draft.direction === "out")}</strong></li>`;
+  const row = (l: Line, live: boolean) => `<li class="${l.confirmed ? "ink" : "copy"} ${live ? "" : "rest"}"><span class="date"><bdi>${day(l.draft.date!)}</bdi></span><span>${data(l.draft.description)}</span><strong>${copied(l.draft.amount!, l.draft.currency!, l.draft.direction === "out")}</strong></li>`;
   return `<section class="counter" id="how" aria-label="${esc(t("home.how"))}">
-    <div class="pane sheet"><h2>${esc(t("home.page"))}</h2><div class="paper" tabindex="0"><img src="${d.image}" alt="${esc(Object.values(DOCUMENTS).flat().find((m) => m.id === doc)!.about[state.lang])}"></div></div>
+    <div class="pane sheet"><h2>${esc(t("home.page"))}</h2><div class="paper receipt" tabindex="0"><img src="${d.image}" alt="${esc(Object.values(DOCUMENTS).flat().find((m) => m.id === doc)!.about[state.lang])}"></div></div>
     <div class="pane carbon"><h2>${esc(t("home.copy"))}</h2><ol>${r.lines.map((l) => row(l, l === line)).join("")}</ol>
       <p class="soft">${esc(t("fields.note"))}</p>
       ${line.confirmed ? `<p class="stamp">${icon("check")}${esc(t("trace.human.sum", { done: 1, all: r.lines.length }))}</p>` : `<button id="trial-confirm" class="main" data-act="trial-confirm">${icon("check")}${esc(t("act.confirm"))}</button>`}</div>
     <div class="pane book"><h2>${esc(t(seen?.effect ? "home.preview" : "home.book"))}</h2>${seen ? `
-      <p class="landing">${amount(seen.entry.home)}</p>
-      <p>${amount(seen.entry.amount)}<br>${ltr(`1 ${seen.entry.fx.base} = ${rateToString(seen.entry.fx)} ${seen.entry.fx.quote}`)}<br><span class="soft">${t("line.sample", { date: day(seen.entry.fx.asOf) })}</span></p>
-      ${seen.effect ? `<p>${esc(t("home.lead"))}<br><strong>${amount(seen.effect, true)}</strong></p><button id="trial-lock" class="main" data-act="trial-lock">${icon("lock")}${esc(t("act.lock"))}</button>`
-        : `<p>${esc(t("over.aside"))}<br><strong>${amount(space.setAside().total)}</strong><br><span class="soft">${esc(t("home.keeps"))}</span></p><div class="acts"><p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p><button id="trial-again" class="quiet" data-act="trial-again">${esc(t("home.again"))}</button></div>`}`
+      <p class="landing receipt-total">${amount(seen.entry.home)}</p>
+      <p>${amount(seen.entry.amount)}<br><span class="fx-rate">${ltr(`1 ${seen.entry.fx.base} = ${rateToString(seen.entry.fx)} ${seen.entry.fx.quote}`)}</span><br><span class="soft">${t("line.sample", { date: `<bdi>${day(seen.entry.fx.asOf)}</bdi>` })}</span></p>
+      ${seen.effect ? `<p>${esc(t("home.lead"))}<br><strong class="receipt-total">${amount(seen.effect, true)}</strong></p><button id="trial-lock" class="main" data-act="trial-lock">${icon("lock")}${esc(t("act.lock"))}</button>`
+        : `<p>${esc(t("over.aside"))}<br><strong class="receipt-total">${amount(space.setAside().total)}</strong><br><span class="soft">${esc(t("home.keeps"))}</span></p><div class="acts"><p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p><button id="trial-again" class="quiet" data-act="trial-again">${esc(t("home.again"))}</button></div>`}`
       : `<p class="blank">${esc(t("home.empty"))}</p>`}</div>
   </section>`;
 }
 
 const app = document.getElementById("app")!;
 const say = (text: string) => { document.getElementById("say")!.textContent = text; };
+let toastTimer = 0;
+function toast(text: string): void {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = text;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => { el.hidden = true; }, 2800);
+}
+function isolateFigures(): void {
+  for (const el of app.querySelectorAll<HTMLElement>(".date, time, .rate")) {
+    if (el.querySelector("bdi") || el.closest("bdi") || el.children.length) continue;
+    const text = (el.textContent ?? "").trim();
+    if (!text) continue;
+    el.innerHTML = `<bdi${el.matches(".rate") || /^[\d\s./:+\-−x×=,A-Z]+$/.test(text) ? ' dir="ltr"' : ""}>${el.innerHTML}</bdi>`;
+  }
+}
 
 function render(): void {
   const active = document.activeElement?.id;
@@ -229,6 +246,7 @@ function render(): void {
   const screens: Record<View, () => string> = { overview, documents: documentsView, setaside: setAside, ledger: ledgerView, calendar, evals: evalsView };
   app.className = state.view === "home" ? "site" : "app";
   app.innerHTML = state.view === "home" ? siteView() : shell(screens[state.view]());
+  isolateFigures();
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
   window.claude?.hot?.snapshot?.(() => ({ country: state.country, lang: state.lang }));
 }
@@ -268,8 +286,8 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
   async enter(v) { state.country = v as CountryCode; await ensureFirst(); follow("overview"); },
   "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; follow("documents"); },
   "open-entry"(v) { state.open.add(v); follow("ledger", `[data-fold="${v}"] > summary`); },
-  "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); say(t("act.confirm")); },
-  "trial-lock"() { state.trial!.space.lock(state.trial!.line); say(t("act.locked")); },
+  "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); say(t("act.confirm")); toast(t("act.confirm")); },
+  "trial-lock"() { state.trial!.space.lock(state.trial!.line); say(t("act.locked")); toast(t("act.locked")); },
   async "trial-again"() { await ensureTrial(true); },
   list() { state.listOpen = true; },
   doc(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.refused = null; },
@@ -278,9 +296,10 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
     const line = currentReading().lines[Number(v)]!;
     ws().confirm(line);
     say(line.error ? t(`err.${line.error}` as MessageKey) : t("trace.human"));
+    if (!line.error) toast(t("trace.human"));
   },
   unconfirm(v) { currentReading().lines[Number(v)]!.confirmed = null; },
-  lock(v) { ws().lock(currentReading().lines[Number(v)]!); say(t("act.locked")); },
+  lock(v) { ws().lock(currentReading().lines[Number(v)]!); say(t("act.locked")); toast(t("act.locked")); },
   "edit-text"() { state.editingText = currentReading().text.replace("\uFEFF", ""); },
   async again() { const text = state.editingText!; await read(currentDoc(), text); state.editingText = text; },
   async restore() { await read(currentDoc()); state.editingText = null; },
