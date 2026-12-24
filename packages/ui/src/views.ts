@@ -27,8 +27,10 @@ export function createViews(host: Host) {
   const notice = (second: MessageKey = "app.sample") => `<aside class="notice">
     ${host.lang() === "ar" ? `<p class="legal">تقديرات فقط. ليست استشارة ضريبية أو قانونية أو محاسبية مرخّصة. تلزم مراجعة كل حزمة قواعد مع محاسب مرخّص في بلدك.</p>` : ""}
     <p class="${host.lang() === "ar" ? "" : "legal"}" lang="en" dir="ltr">${esc(DISCLAIMER)}</p>
-    <p class="soft sr">${esc(t(second))}</p>
+    <p class="soft">${esc(t(second))}</p>
   </aside>`;
+  /** One line until a person opens it. The page is drawn again after each act, and it stays open. */
+  const drawer = (id: string, title: string, body: string, tag = "") => `<details class="drawer" data-fold="${id}" ${host.open.has(id) ? "open" : ""}><summary><h2>${esc(title)}</h2>${tag ? `<span class="soft">${esc(tag)}</span>` : ""}${icon("chevron-right", "chev flip")}</summary><div class="drawn">${body}</div></details>`;
   const nav = (items: readonly { view: string; label: MessageKey; icon: string }[], current: string, foot: string) => `<nav class="nav" aria-label="${esc(t("app.name"))}">${items.map((v) => `
   <a id="n-${v.view}" href="#${v.view}" ${v.view === current ? 'aria-current="page"' : ""}>${icon(v.icon)}<span>${esc(t(v.label))}</span></a>`).join("")}
   <p class="where">${foot}</p>
@@ -157,9 +159,9 @@ export function createViews(host: Host) {
     ${s.buckets.map((b) => `<div class="bucket"><h3>${esc(t(b.labelKey as MessageKey))} <span>${amount(b.amount)}</span></h3><table><tbody>${b.bands.map((x) => `<tr><td>${x.to ? t("set.band", { from: amount(x.from), to: amount(x.to) }) : t("set.bandtop", { from: amount(x.from) })}</td><td class="n">${amount(x.inBand)}</td><td class="n">${ltr(`${x.basisPoints / 100n}%`)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
     <p>${t("set.exact", { amount: amount(s.total) })}</p>
   </section>
-  <section class="sources"><h2>${esc(t("set.sources"))}</h2><p class="soft">${t("set.pack", { id: ltr(pack.id), version: ltr(pack.version) })}</p>
+  <section class="sources">${drawer("sources", t("set.sources"), `<p class="soft">${t("set.pack", { id: ltr(pack.id), version: ltr(pack.version) })}</p>
     <div class="cols"><ul>${pack.citations.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.title)}${icon("external-link")}</a><br>${data(c.publisher)}. ${note(c.supports)} ${t("set.checked", { date: day(c.checkedOn) })}</li>`).join("")}</ul>
-    <div><h3>${icon("triangle-alert")}${esc(t("set.unconfirmed"))}</h3><ul class="dashes">${pack.notConfirmed.map((x) => `<li>${note(x)}</li>`).join("")}</ul></div></div>
+    <div><h3>${icon("triangle-alert")}${esc(t("set.unconfirmed"))}</h3><ul class="dashes">${pack.notConfirmed.map((x) => `<li>${note(x)}</li>`).join("")}</ul></div></div>`)}
   </section>`;
   }
 
@@ -223,7 +225,7 @@ export function createViews(host: Host) {
   <div class="head"><h1>${esc(n ? t(n === 1 ? "over.wait.one" : "over.wait.other", { n }) : t("over.none"))}</h1></div>
   <div class="board">
     <section class="slip aside"><div class="slip-top"><h2>${esc(t("over.aside"))}</h2><a class="aside-link" href="#setaside">${esc(t("over.detail"))}</a></div>
-      <p class="figure">${amount(o.setAside.total)}</p><p class="soft">${t("over.of", { amount: amount(o.setAside.receipts) })}</p>
+      <p class="figure">${amount(o.setAside.total)}</p><p class="soft">${t("over.of", { amount: amount(o.setAside.receipts) })}. ${esc(t("set.rates"))}.</p>
       ${stripOf(o.setAside)}</section>
     <section class="todo-list"><h2>${esc(t("over.waiting"))}</h2>
       ${n ? `<ul>${o.waiting.slice(0, 4).map(({ docId, index, fields: f, checked: c }) => {
@@ -234,7 +236,7 @@ export function createViews(host: Host) {
       ${o.unreadable ? `<p class="alert">${icon("triangle-alert")}${esc(t("over.unreadable", { n: o.unreadable }))}</p>` : ""}
       ${o.unread ? `<a class="aside-link" href="#documents">${esc(t("over.unread", { n: o.unread }))}</a>` : ""}</section>
     ${incomeView(o.income, pack.homeCurrency)}
-    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${o.deadlines.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(daysLeft(d, o.today))}</small></span></li>`).join("")}</ol>
+    <section class="next"><h2>${esc(t("over.dates"))}</h2><ol>${o.deadlines.map((d) => `<li><time datetime="${d.date}">${day(d.date)}</time><span>${esc(t(d.rule.labelKey as MessageKey))}<small>${esc(daysLeft(d, o.today))}${d.rule.confidence === "unconfirmed" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</small></span></li>`).join("")}</ol>
       <a class="aside-link" href="#calendar">${esc(t("over.dates.all"))}</a></section>
     <section class="rates"><h2>${esc(t("over.fx"))}</h2>
       <ul>${o.conversions.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><strong class="n">${amount(signed(e.home, e.direction))}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul>
@@ -263,6 +265,6 @@ export function createViews(host: Host) {
   </section>`;
   }
 
-  return { kit, langPick, notice, nav, pageStatus, readingView, lineView, fieldsForm, rateForm, traceSteps, arithmetic, stripOf, setAsideView, ledgerList, correction, calendarView, overviewView, yearName, daysLeft };
+  return { kit, langPick, notice, drawer, nav, pageStatus, readingView, lineView, fieldsForm, rateForm, traceSteps, arithmetic, stripOf, setAsideView, ledgerList, correction, calendarView, overviewView, yearName, daysLeft };
 }
 export type Views = ReturnType<typeof createViews>;

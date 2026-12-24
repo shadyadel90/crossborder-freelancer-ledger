@@ -69,7 +69,7 @@ strong { font-weight: 600; }
 .nav a[aria-current] { color: var(--ink); font-weight: 600; background: var(--sheet); }
 .where { margin-top: 24px; padding: 0 12px; font-size: 14px; color: var(--soft); }
 main { padding: 24px; padding-inline: 12px 24px; display: grid; gap: 24px; align-content: start; }
-.notice { border: 0; background: transparent; padding: 0; font-size: 14px; color: var(--soft); max-width: 40rem; }
+.notice { border: 0; background: transparent; padding: 0; margin-top: 24px; font-size: 14px; color: var(--soft); max-width: 44rem; }
 .notice .legal { font-weight: 600; color: var(--ink); }
 html[lang="ar"] .notice [dir="ltr"] { text-align: right; }
 .head { display: grid; gap: 4px; }
@@ -126,7 +126,8 @@ html[lang="ar"] .notice [dir="ltr"] { text-align: right; }
 .f-description { grid-column: 1 / -1; }
 /* A field looks like writing on a ruled line. Copied values are carbon blue. */
 .f :is(input, select) { width: 100%; min-height: 44px; font-size: 17px; background: transparent; border: 0; border-bottom: 1.5px solid var(--edge); border-radius: 0; padding: 4px 2px; color: var(--carbon); }
-.f select { appearance: none; padding-inline-end: 22px; }
+.f select { appearance: none; background: linear-gradient(45deg, transparent 50%, var(--soft) 50%) no-repeat right 9px center / 5px 5px, linear-gradient(-45deg, transparent 50%, var(--soft) 50%) no-repeat right 4px center / 5px 5px; padding-inline-end: 22px; }
+[dir="rtl"] .f select:not([dir="ltr"]) { background-position: left 4px center, left 9px center; }
 .f select option { color: #1b2022; background: #fff; }
 [dir="rtl"] .f input[dir="ltr"] { text-align: right; }
 .f.mine :is(input, select) { color: var(--ink); font-weight: 600; }
@@ -157,8 +158,16 @@ html[lang="ar"] .notice [dir="ltr"] { text-align: right; }
 .stamp { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; min-height: 44px; }
 
 /* Trace */
-.trace, .break { background: transparent; border: 0; padding: 8px 0 0; display: grid; gap: 12px; }
-.trace-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+/* A drawer: one line on the page until someone pulls it out */
+.drawer { border-top: 1px solid var(--rule); }
+.drawer > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; list-style: none; cursor: pointer; }
+.drawer > summary::-webkit-details-marker { display: none; }
+.drawer > summary h2 { font-size: 17px; } .drawer > summary .soft { font-size: 14px; } .drawer > summary .chev { margin-inline-start: auto; }
+.drawn { display: grid; gap: 14px; padding-bottom: 20px; }
+@media (max-width: 640px) { .drawer > summary { flex-wrap: wrap; column-gap: 12px; row-gap: 0; padding-block: 12px; } .drawer > summary h2 { flex: 1 1 calc(100% - 40px); } .drawer > summary .chev { order: 1; } .drawer > summary .soft { order: 2; flex-basis: 100%; } }
+.drawn > .aside-link { justify-self: start; }
+.trace + .break .drawer, .notes .drawer:last-child { border-bottom: 1px solid var(--rule); }
+.notes dl, .notes ul { display: grid; gap: 14px; max-width: 66ch; } .notes dt { font-weight: 600; } .notes dd, .notes li { color: var(--soft); }
 .steps > li { border-top: 1px solid var(--rule); }
 .steps summary, .entry summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
@@ -281,7 +290,6 @@ td.n:last-child { width: 72px; }
 .aside-link { display: inline-flex; align-items: center; min-height: 44px; }
 a.main, a.plainbtn { text-decoration: none; }
 a.plainbtn { display: inline-flex; align-items: center; color: inherit; }
-.trace-head .aside-link { margin-inline-start: auto; }
 
 /* Overview */
 .board { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; }
@@ -374,7 +382,7 @@ html[lang="ar"] .pane ol li, html[lang="ar"] .pane ol .date { line-height: 1.9; 
 .landing { font-size: clamp(26px, 3vw, 36px); font-weight: 600; line-height: 1.2; }
 .landing .cur { font-size: .5em; }
 .pane .blank { color: var(--soft); }
-.site main > section:not(.hero, .counter) { display: grid; gap: 16px; scroll-margin-top: 24px; }
+.site main > section:not(.hero, .counter, .notes) { display: grid; gap: 16px; scroll-margin-top: 24px; }
 .site h2 { text-wrap: balance; } .intro h2 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.25; } html[lang="ar"] .intro h2 { line-height: 1.45; }
 .intro p { margin-top: 8px; }
 .where-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 24px; align-items: center; padding-block: 16px; border-top: 1px solid var(--rule); }

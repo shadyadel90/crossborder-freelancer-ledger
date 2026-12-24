@@ -35,6 +35,7 @@ const walk = async (c, inj, blankDoc) => {
   // Back to the website after the country changed the language, which once broke it.
   await p.click("#brand"); await p.waitForSelector(".hero"); await p.goBack(); await p.waitForSelector(".entry"); await p.click("#n-documents"); await p.waitForSelector(".docs");
   assert.equal(await T("#edit-text").count(), 0, "a page in the ledger is not read again");
+  assert.equal(await T(".steps").isVisible(), false, "how it was read waits for a click"); await p.click("[data-fold=how] > summary"); await p.click("[data-fold=break] > summary");
   for (const [k, code] of [["unconfirmed","NOT_CONFIRMED"],["model","HUMAN_REQUIRED"],["duplicate","DUPLICATE"],["program","UNKNOWN_TYPE"]]) { await p.click("#b-" + k); assert.match(await p.textContent("#refused"), new RegExp(code)); }
   await p.click("#d-" + inj); await p.click("#read"); await p.waitForSelector(".trace");
   assert.ok(await T(".fields .alert").count(), "warned"); assert.ok(await T(".rawtext .flag").count());

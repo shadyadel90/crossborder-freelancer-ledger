@@ -29,7 +29,7 @@ const state = {
 const ws = () => spaces[state.country];
 const locale = () => localeFor(state.lang, state.country);
 const views = createViews({ lang: () => state.lang, locale, icons: demo.icons, open: state.open });
-const { langPick, notice, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
+const { langPick, notice, drawer, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
 const { t, icon, amount, copied, day, data, note, ltr, list, fold, code } = views.kit;
 
 function shell(content: string): string {
@@ -44,8 +44,8 @@ function shell(content: string): string {
 </header>
 ${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view, `${esc(t("workspace", { region: "" })).trim()} ${ltr(REGION_OF[w.country])}<br>${t("workspace.clock", { date: day(DEMO_TODAY) })}`)}
 <main id="main">
-  ${notice()}
   ${content}
+  ${notice()}
 </main>`;
 }
 
@@ -110,14 +110,12 @@ function traceView(d: DemoDocument, r: Reading): string {
   out.push(fold("trace-human", r.lines.length && done === r.lines.length ? "ok" : "todo", t("trace.human"), esc(r.lines.length ? t("trace.human.sum", { done, all: r.lines.length }) : t("trace.human.none")), `<p>${esc(t("trace.human.body"))}</p>`));
   out.push(fold("trace-rules", locked.length ? "ok" : "todo", t("trace.rules"), esc(locked.length ? t("trace.rules.sum", { n: locked.length }) : t("trace.rules.wait")),
     `<p>${esc(t("trace.rules.body"))}</p>${locked.length ? code(locked.map((l) => arithmetic(l.entry!)).join("\n\n")) : ""}`));
-  return `<section class="trace"><div class="trace-head"><h2>${esc(t("trace.title"))}</h2><a class="aside-link" href="#evals">${esc(t("home.results"))}</a></div>
-    <ol class="steps">${out.join("")}</ol></section>`;
+  return `<section class="trace">${drawer("how", t("trace.title"), `<p class="soft">${esc(t("trace.mocknote"))}</p><ol class="steps">${out.join("")}</ol><a class="aside-link" href="#evals">${esc(t("home.results"))}</a>`, t("trace.mock"))}</section>`;
 }
 
 function breakView(): string {
-  return `<section class="break"><h2>${esc(t("break.title"))}</h2>
-    <div class="acts">${(["unconfirmed", "model", "duplicate", "program"] as const).map((k) => `<button id="b-${k}" class="plainbtn" data-act="break" data-v="${k}">${esc(t(`break.${k}`))}</button>`).join("")}</div>
-    ${state.refused ? `<p class="alert" id="refused">${icon("x")}<span>${esc(t(`err.${state.refused}` as MessageKey))} ${ltr(`(${state.refused})`)}</span></p>` : ""}</section>`;
+  return `<section class="break">${drawer("break", t("break.title"), `<div class="acts">${(["unconfirmed", "model", "duplicate", "program"] as const).map((k) => `<button id="b-${k}" class="plainbtn" data-act="break" data-v="${k}">${esc(t(`break.${k}`))}</button>`).join("")}</div>
+    ${state.refused ? `<p class="alert" id="refused">${icon("x")}<span>${esc(t(`err.${state.refused}` as MessageKey))} ${ltr(`(${state.refused})`)}</span></p>` : ""}`)}</section>`;
 }
 
 function ledgerView(): string {
@@ -154,9 +152,9 @@ function evalsView(): string {
       ${c.notes.length ? `<details data-fold="ev-${c.id}" ${state.open.has(`ev-${c.id}`) ? "open" : ""}><summary>${icon("chevron-right", "chev flip")}${c.notes.length}</summary>${list(c.notes)}</details>` : "<span></span>"}</li>`;
   }).join("")}</ul>`;
   const set = (title: MessageKey, s: typeof blind, big = false) => `<section class="set ${big ? "lead" : ""}"><p class="score"><b>${ltr(`${s.totals.passed}/${s.totals.documents}`)}</b>${esc(t(title))}</p>
-    <p class="tally"><span class="r">${s.totals.right} ${esc(t("evals.right"))}</span><span class="b">${s.totals.blank} ${esc(t("evals.blank"))}</span><span class="w">${s.totals.wrong} ${esc(t("evals.wrong"))}</span></p>${docs(s.cases)}</section>`;
+    <p class="tally"><span class="r">${s.totals.right} ${esc(t("evals.right"))}</span><span class="b">${s.totals.blank} ${esc(t("evals.blank"))}</span><span class="w">${s.totals.wrong} ${esc(t("evals.wrong"))}</span></p>${big ? docs(s.cases) : drawer("dev-docs", t("home.each"), docs(s.cases))}</section>`;
   return `
-  <div class="head"><h1>${esc(t("evals.title"))}</h1></div>
+  <div class="head"><h1>${esc(t("evals.title"))}</h1><p>${esc(t("evals.warn"))}</p></div>
   <div class="runbar"><button id="run" class="main" data-act="run" ${state.running ? "disabled" : ""}>${esc(t(state.running ? "evals.running" : "evals.run", { n: count }))}</button>
     <p>${live ? esc(t("evals.live", { ms: live.ms })) : t("evals.saved", { date: day(demo.report.ranAt) })}</p></div>
   <div class="sets">${set("evals.blind", blind, true)}
@@ -188,10 +186,11 @@ function siteView(): string {
     }).join("")}</ul></section>
   <section class="reads" id="reads"><div class="intro"><h2>${esc(t("home.tests"))}</h2></div>
     <div><p class="tallies"><span><b>${ltr(`${blind.passed}/${blind.documents}`)}</b>${esc(t("home.blind"))}</span><span><b>${ltr(`${gates.filter((g) => g.pass).length}/${gates.length}`)}</b>${esc(t("home.rules"))}</span></p>
-      <a class="aside-link" href="#evals">${esc(t("home.each"))}</a></div></section>
+      <p class="soft">${esc(t("trace.mock"))}.</p><a class="aside-link" href="#evals">${esc(t("home.each"))}</a></div></section>
+  <section class="notes">${drawer("refuses", t("home.refuses"), `<dl>${([1, 2, 3, 4] as const).map((n) => `<div><dt>${esc(t(`home.no${n}`))}</dt><dd>${esc(t(`home.no${n}.why`))}</dd></div>`).join("")}</dl>`)}
+    ${drawer("missing", t("home.missing"), `<ul>${([1, 2, 3, 4, 5] as const).map((n) => `<li>${esc(t(`home.miss${n}`))}</li>`).join("")}</ul>`)}</section>
 </main>
-<footer><p>${esc(t("app.name"))}. ${esc(t("home.status"))}</p><p class="soft">${esc(t("home.foot"))}</p>
-  <button id="j-how" class="quiet" data-act="jump" data-v="how">${esc(t("home.how"))}</button></footer>`;
+<footer><p>${esc(t("app.name"))}. ${esc(t("home.status"))}</p><p class="soft">${esc(t("home.foot"))}</p></footer>`;
 }
 
 function counterView(): string {

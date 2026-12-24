@@ -67,7 +67,7 @@ function doorView(): string {
 function shell(content: string): string {
   return `<header class="top"><a class="brand" id="brand" href="#overview">${esc(t("app.name"))}</a>${views.langPick()}</header>
 ${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view === "history" ? "account" : state.view, `${data(state.me!.name)}<br>${esc(t(`country.${country()}`))}`)}
-<main id="main"${state.view === "overview" ? "" : ' class="inner"'}>${views.notice("app.local")}${content}</main>`;
+<main id="main"${state.view === "overview" ? "" : ' class="inner"'}>${content}${views.notice("app.local")}</main>`;
 }
 const heading = () => `<div class="head"><h1>${esc(t(`nav.${state.view}`))}</h1></div>`;
 const problemView = (e: ApiError) => `${heading()}<div class="state" role="alert"><p class="alert">${icon(e.code === "OFFLINE" ? "wifi-off" : "triangle-alert")}${esc(e.code === "OFFLINE" ? t("state.offline") : e.code === "INTERNAL" ? t("state.failed") : errorText(e))}</p><button id="retry" class="main" data-act="retry">${icon("rotate-cw")}${esc(t("state.retry"))}</button></div>`;
@@ -112,8 +112,7 @@ function desk(p: Page): string {
   return `<div class="pair ${p.mediaType.startsWith("image/") ? "beside" : "stacked"}">${paper(p)}
     <div class="fields"><h2>${esc(t("fields.title"))}</h2>${model ? views.readingView(model) : p.deleted ? "" : `<p class="soft">${esc(t("docs.toread"))}</p>${canWrite() ? `<button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>` : ""}`}
     ${model && !lines.length && canWrite() ? `<a class="plainbtn" href="#ledger" data-act="hand-open" id="hand-from-page">${esc(t("hand.open"))}</a>` : ""}</div></div>
-  ${model ? `<section class="trace"><div class="trace-head"><h2>${esc(t("trace.title"))}</h2><p class="mode">${live ? t("trace.live", { name: ltr(r.provider) }) : esc(t("trace.mock"))}</p></div><p class="soft">${esc(t(live ? "trace.livenote" : "trace.mocknote"))}</p>
-    <ol class="steps">${views.traceSteps(model, again, "").join("")}</ol></section>` : ""}`;
+  ${model ? `<section class="trace">${views.drawer("how", t("trace.title"), `<p class="soft">${esc(t(live ? "trace.livenote" : "trace.mocknote"))}</p><ol class="steps">${views.traceSteps(model, again, "").join("")}</ol>`, live ? t("trace.live", { name: r.provider }) : t("trace.mock"))}</section>` : ""}`;
 }
 function workOn(p: Page, l: any, index: number): Work {
   const id = `${p.reading.extractionId}-${index}`, known = state.work.get(id);
