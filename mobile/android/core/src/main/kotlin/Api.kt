@@ -139,6 +139,7 @@ class Api(private val server: Server, session: Session, private val now: () -> I
     suspend fun correct(entry: String, amount: String) = read(Locked.serializer(), post("entries/$entry/correct", text("amount" to amount)))
     suspend fun check(entry: String, question: String?) { post("entries/$entry/checks", buildJsonObject { put("state", if (question == null) "checked" else "question"); put("note", question) }) }
     suspend fun entries(before: String? = null) = get(Entries.serializer(), "entries${from(before)}")
+    suspend fun entry(id: String) = get(Entry.serializer(), "entries/$id")
     suspend fun csv(): ByteArray = raw { Ask("GET", "/v1/entries.csv", it) }.body
 
     suspend fun overview() = get(Overview.serializer(), "overview")

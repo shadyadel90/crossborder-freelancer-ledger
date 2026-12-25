@@ -41,7 +41,7 @@ data class State(
     val tab: Tab = Tab.HOME, val pages: List<Page> = emptyList(),
     val overview: Overview? = null, val dates: Deadlines? = null, val entries: List<Entry> = emptyList(), val older: String? = null, val statements: List<PageRow> = emptyList(), val olderStatements: String? = null,
     /** The statement that is open, and the line that a person is looking at. */
-    val statement: PageDetail? = null, val line: Line? = null, val saved: Int = 0, val paper: Paper? = null, val paperAt: Int = 1,
+    val statement: PageDetail? = null, /** An entry that is open and not in the part of the ledger that is loaded. */ val entry: Entry? = null, val line: Line? = null, val saved: Int = 0, val paper: Paper? = null, val paperAt: Int = 1,
     val kept: List<Kept> = emptyList(), val sending: Boolean = false, val canKeep: Boolean = true,
     val invitation: Invitation? = null, val loaded: Boolean = false, val offline: Boolean = false, val busy: Boolean = false, val reading: Boolean = false, val note: String? = null, val error: String? = null,
 ) {
@@ -126,7 +126,8 @@ class Desk(private val s: Services, lang: Lang) {
         when (page) {
             is Page.Statement -> { set { it.copy(statement = null, line = null, saved = 0) }; loadStatement(page.id) }
             is Page.Paper -> { set { it.copy(paper = null, paperAt = 1) }; loadPaper(page.id, 1) }
-            Page.ByHand -> set { it.copy(line = Line.byHand(it.me!!.homeCurrency), statement = null) }
+            Page.ByHand -> set { it.copy(line = Line.byHand(it.me!!.homeCurrency)) }
+            is Page.One -> loadEntry()
             Page.Statements -> guard { val p = api!!.pages(); set { it.copy(statements = p.documents, olderStatements = p.next) } }
             else -> {}
         }
@@ -137,9 +138,9 @@ class Desk(private val s: Services, lang: Lang) {
         val l = st.line; val p = st.page
         if (l != null && (p is Page.Statement || p == Page.ByHand)) stepBack(l)?.let { back -> set { it.copy(line = back) }; return true }
         if (p == null) { if (st.tab == Tab.HOME) return false; show(Tab.HOME); return true }
-        // A question that is open is kept while the person looks at the paper.
-        val under = st.pages.dropLast(1); val stays = p is Page.Paper && under.lastOrNull() is Page.Statement
-        set { it.copy(pages = under, statement = if (stays) it.statement else null, line = if (stays) it.line else null, error = null, note = null, invitation = null) }
+        // The statement stays while something is open on top of it, and so does its question while the person looks at the paper.
+        val under = st.pages.dropLast(1); val on = under.lastOrNull() is Page.Statement
+        set { it.copy(pages = under, statement = if (under.any { x -> x is Page.Statement }) it.statement else null, line = if (on && p is Page.Paper) it.line else null, error = null, note = null, invitation = null) }
         return true
     }
     private fun stepBack(l: Line): Line? = when {
@@ -158,9 +159,14 @@ class Desk(private val s: Services, lang: Lang) {
             coroutineScope {
                 val o = async { a.overview() }; val e = async { a.entries() }; val d = async { a.deadlines() }
                 val (over, list, dates) = Triple(o.await(), e.await(), d.await()); if (a !== api) return@coroutineScope
-                set { it.copy(overview = over, entries = list.entries, older = list.next, dates = dates, loaded = true, offline = false) }
+                set { it.copy(overview = over, entries = list.entries, older = list.next, dates = dates, loaded = true, offline = false) }; loadEntry()
             }
         } catch (e: ApiError) { if (a !== api) return; if (e.endsSession) leave(w("auth.ended")) else set { it.copy(offline = e.isOffline, error = if (it.loaded) it.error else w.problem(e)) } }
+    }
+    /** The ledger is loaded from its newest end. An older entry that is open, from a statement or further down, is fetched by itself. */
+    private suspend fun loadEntry() {
+        val id = when (val p = st.page) { is Page.One -> p.entry; is Page.Correct -> p.entry; is Page.Question -> p.entry; else -> null } ?: return
+        if (st.entries.none { it.entryId == id }) guard { val e = api!!.entry(id); set { it.copy(entry = e) } }
     }
     /** What was loaded last stays on the screen, and says so, until the network is back. */
     suspend fun reconnected() { if (st.phase == Phase.STUCK) { set { it.copy(phase = Phase.STARTING, error = null) }; start(); return }; if (st.phase != Phase.READY) return; send(true); refresh() }
@@ -192,7 +198,9 @@ class Desk(private val s: Services, lang: Lang) {
     }
     fun drop(key: String) { val box = outbox ?: return; box.remove(key); set { it.copy(kept = box.all()) } }
 
-    private suspend fun loadStatement(id: String) = guard { val d = api!!.page(id); if (st.page == Page.Statement(id)) set { it.copy(statement = d, line = next(d)) } }
+    private suspend fun loadStatement(id: String) = guard { val d = api!!.page(id); if (st.page == Page.Statement(id)) set { it.copy(statement = d, line = next(d), statements = listed(it.statements, d)) } }
+    /** The list under a statement says what has been done with it since. */
+    private fun listed(all: List<PageRow>, d: PageDetail) = all.map { if (it.documentId == d.documentId) it.copy(lines = d.reading?.lines?.size, done = d.reading?.lines?.count { l -> l.entryId != null }) else it }
     /** The next line that nobody has put in the ledger. */
     private fun next(d: PageDetail, after: Int = -1): Line? { val r = d.reading ?: return null; if (!st.isOwner) return null; val left = r.lines.withIndex().filter { it.value.entryId == null }; val (i, p) = left.firstOrNull { it.index > after } ?: left.firstOrNull() ?: return null; return Line.of(p, r.extractionId, i, r.lines.size, st.me!!.homeCurrency) }
     /** The reader copies lines from the page. It saves no entry, and has no way to. */
@@ -226,7 +234,9 @@ class Desk(private val s: Services, lang: Lang) {
         if (!done) return
         val saved = st.saved + 1; set { it.copy(saved = saved) }; refresh()
         val p = st.page as? Page.Statement ?: return set { it.copy(line = null, pages = it.pages.dropLast(1) + Page.Saved(1), saved = 0) }
-        val at = st.line?.index ?: -1; guard { val d = api!!.page(p.id); set { it.copy(statement = d, line = next(d, at)) } }
+        // The line is saved. If the next one cannot be fetched, the button that saved it must not stand there again.
+        val at = st.line?.index ?: -1; var found = false; guard { val d = api!!.page(p.id); set { it.copy(statement = d, line = next(d, at), statements = listed(it.statements, d)) }; found = true }
+        if (st.phase != Phase.READY) return; if (!found) set { it.copy(line = null) }
         if (st.line == null) set { it.copy(pages = it.pages.dropLast(1) + Page.Saved(saved), saved = 0) }
     }
     private suspend fun line(work: suspend (Line) -> Line) {
@@ -237,7 +247,7 @@ class Desk(private val s: Services, lang: Lang) {
 
     // The ledger
 
-    fun entry(id: String) = st.entries.find { it.entryId == id }
+    fun entry(id: String) = st.entries.find { it.entryId == id } ?: st.entry?.takeIf { it.entryId == id }
     /** The old entry stays on record, and a new one takes its place. */
     suspend fun correct(id: String, amount: String) = busy { val made = api!!.correct(id, Typed.number(amount)); refresh(); set { it.copy(pages = it.pages.dropLast(2) + listOfNotNull(made.entryId?.let(Page::One))) } }
     /** An accountant's look at an entry. A question needs its words. */

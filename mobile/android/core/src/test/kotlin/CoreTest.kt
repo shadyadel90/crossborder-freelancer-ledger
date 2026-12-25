@@ -98,6 +98,24 @@ class LineTest {
     @Test fun `when the first try arrived and the person has changed it since, the app says which one was saved`() = runBlocking {
         val f = Fake(); val d = desk(f); d.add(photo); d.confirm(); f.reply("extractions", { Answer(504, "") }, { no(409, "ALREADY_DONE") }); d.lock(); d.line { copy(amount = "5.00") }; d.confirm(); d.lock(); assertEquals("FIRST_SAVED", d.state.value.line!!.problem!!.code)
     }
+    @Test fun `going back to a statement finds it there, from an entry, from typing by hand and from its paper`() = runBlocking {
+        val f = Fake(); val d = desk(f); d.add(photo); d.confirm(); d.lock(); d.finish(Tab.HOME); d.open(Page.Statements); d.open(Page.Statement("d1")); assertNull(d.state.value.line); val open = assertNotNull(d.state.value.statement)
+        for (page in listOf(Page.One("e0"), Page.ByHand, Page.Paper("d1"))) { d.open(page); assertTrue(d.back()); assertEquals(Page.Statement("d1"), d.state.value.page); assertEquals(open, d.state.value.statement); assertNull(d.state.value.line) }
+        d.back(); assertNull(d.state.value.statement)
+    }
+    @Test fun `a saved line is not offered again when the next one cannot be fetched`() = runBlocking {
+        val f = Fake(listOf(whole, whole)); val d = desk(f); d.add(photo); d.confirm(); f.reply("documents/d1", { throw ConnectException() }); d.lock()
+        assertEquals(Page.Saved(1), d.state.value.page); assertNull(d.state.value.line); assertEquals(1, f.saves().size)
+    }
+    @Test fun `an entry older than the loaded part of the ledger can be opened, and stays after a refresh`() = runBlocking {
+        val f = Fake(viewer = true); val old = gb.getValue("entries").jsonObject.getValue("entries").jsonArray[0].jsonObject; val one = JsonObject(old + ("entryId" to kotlinx.serialization.json.JsonPrimitive("old"))).toString()
+        val d = desk(f); assertNull(d.entry("old")); f.reply("entries/old", { Answer(200, one) }, { Answer(201, "{}") }, { Answer(200, one) }); d.open(Page.One("old")); assertNotNull(d.entry("old"))
+        d.check("old", null); assertNotNull(d.entry("old")); assertNull(d.state.value.error); assertEquals(2, f.asked.count { it.path == "/v1/entries/old" })
+    }
+    @Test fun `the list of statements knows what was read and saved since it was loaded`() = runBlocking {
+        val f = Fake(listOf(whole, whole)); val d = desk(f); f.reply("documents", { Answer(200, """{"documents":[{"documentId":"d1","fileName":"a.csv","mediaType":"text/csv","uploadedAt":"2026-12-23T12:00:00Z"}],"next":null}""") }); d.open(Page.Statements)
+        assertEquals(PageState.TOREAD, d.state.value.statements.single().state); d.open(Page.Statement("d1")); d.read(); d.confirm(); d.lock(); d.back(); assertEquals(Page.Statements, d.state.value.page); assertEquals(1, d.state.value.statements.single().done); assertEquals(PageState.WAITING, d.state.value.statements.single().state)
+    }
     @Test fun `an entry typed by hand is asked for one thing at a time, and its key stays the same`() = runBlocking {
         val f = Fake(); val d = desk(f); d.open(Page.ByHand); val asked = mutableListOf<Field?>()
         fun at() = d.state.value.line!!.asking.also { asked += it }

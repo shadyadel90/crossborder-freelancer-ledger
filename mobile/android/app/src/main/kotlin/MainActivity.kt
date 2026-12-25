@@ -91,9 +91,10 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         saveSession = { s -> session.write(s?.let { json.encodeToString(Session.serializer(), it).encodeToByteArray() }) }, session = { session.read()?.let { json.decodeFromString(Session.serializer(), it.decodeToString()) } },
         shelf = { email -> SealedShelf(File(files, "pages-${hash(email.lowercase().encodeToByteArray())}"), sealer) }, saveLang = { settings.edit().putString("lang", it.name).apply() },
     ), lang)
-    init { File(app.cacheDir, "handed").deleteRecursively(); viewModelScope.launch { desk.start() } }
+    /** The photo stays: a phone short of memory closes this app behind the camera, and starts it again to hand over what was taken. */
+    init { File(app.cacheDir, "handed").listFiles()?.forEach { if (it.name != PHOTO) it.delete() }; viewModelScope.launch { desk.start() } }
 
-    /** The camera and the share sheet are handed one file each, and it is gone the next time the app opens. */
+    /** The camera and the share sheet are handed one file each. The photo is gone once it is kept, and the other the next time the app opens. */
     fun handed(name: String): File = File(File(app.cacheDir, "handed").apply { mkdirs() }, name)
     fun link(file: File): Uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     fun work(run: suspend Desk.() -> Unit) = viewModelScope.launch { desk.run() }
@@ -101,7 +102,7 @@ class Home(private val app: Application) : AndroidViewModel(app) {
     /** A photo is made as small as a reader can still read, and any kind of picture becomes a JPEG. */
     fun addPicture(uri: Uri) = work {
         val bytes = withContext(Dispatchers.IO) { runCatching { shrunk(uri) }.getOrNull() }
-        if (bytes == null) couldNotOpen("docs.notopened") else add(bytes)
+        handed(PHOTO).delete(); if (bytes == null) couldNotOpen("docs.notopened") else add(bytes)
     }
     fun addFile(uri: Uri) = work {
         val found = withContext(Dispatchers.IO) { runCatching { app.contentResolver.openInputStream(uri)!!.use { it.readBytes() } to app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() }
@@ -113,14 +114,14 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, uri)) { d, info, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE; val long = maxOf(info.size.width, info.size.height); if (long > LONG_SIDE) d.setTargetSize(maxOf(1, info.size.width * LONG_SIDE / long), maxOf(1, info.size.height * LONG_SIDE / long)) }
         return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
     }
-    private companion object { const val LONG_SIDE = 2600 }
+    companion object { private const val LONG_SIDE = 2600; const val PHOTO = "page.jpg" }
 }
 
 private val plex = FontFamily(Font(R.font.plex_arabic_regular), Font(R.font.plex_arabic_medium, FontWeight.Medium))
 
 class MainActivity : ComponentActivity(), Phone {
     internal val home by viewModels<Home>()
-    private val camera = registerForActivityResult(TakePicture()) { taken -> val page = home.handed("page.jpg"); if (taken && page.length() > 0) home.addPicture(home.link(page)) }
+    private val camera = registerForActivityResult(TakePicture()) { taken -> val page = home.handed(Home.PHOTO); if (taken && page.length() > 0) home.addPicture(home.link(page)) else page.delete() }
     private val pictures = registerForActivityResult(PickVisualMedia()) { it?.let(home::addPicture) }
     private val documents = registerForActivityResult(OpenDocument()) { it?.let(home::addFile) }
 
@@ -136,7 +137,7 @@ class MainActivity : ComponentActivity(), Phone {
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { watchNetwork() } }
     }
     /** The phone's own camera app takes the picture, so this app asks for no permission. */
-    override fun photograph() = trying("docs.nocamera") { camera.launch(home.link(home.handed("page.jpg"))) }
+    override fun photograph() = trying("docs.nocamera") { camera.launch(home.link(home.handed(Home.PHOTO))) }
     override fun pickPicture() = trying("docs.notopened") { pictures.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
     override fun pickFile() = trying("docs.notopened") { documents.launch(arrayOf("application/pdf", "image/png", "image/jpeg", "text/csv", "text/comma-separated-values", "text/plain")) }
     override fun openLink(url: String) { if (url.startsWith("https://")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
