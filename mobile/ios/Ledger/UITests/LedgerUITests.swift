@@ -218,7 +218,7 @@ final class LedgerUITests: XCTestCase {
     /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app.
     private func closePasswordSheet(_ app: XCUIApplication) {
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard"), names = NSPredicate(format: "label IN %@", ["Not Now", "ليس الآن"])
-        let until = Date(timeIntervalSinceNow: 8)
+        let until = Date(timeIntervalSinceNow: 20) // on a slow Mac it takes its time
         while Date() < until {
             for owner in [app, system] {
                 let no = owner.buttons.matching(names).firstMatch
@@ -253,14 +253,22 @@ final class LedgerUITests: XCTestCase {
     }
     private func audit(_ app: XCUIApplication, _ place: String) {
         settle()
-        // Text that is half under the clock, the bar or the button at the bottom cannot be measured. Each screen is moved and audited again, which reads it in full.
-        let bar = app.tabBars.firstMatch, bottom = bar.exists ? bar.frame.minY : app.frame.maxY
-        do {
-            try app.performAccessibilityAudit { issue in
-                if issue.auditType == .contrast, let element = issue.element, element.frame.maxY > bottom || element.frame.minY < 64 || !element.isHittable { return true }
-                XCTFail("\(place): \(issue.compactDescription). \(issue.detailedDescription) (\(issue.element?.debugDescription.prefix(160) ?? "no element"))")
-                return true
+        settle()
+        // Text that is half under the clock, the bar or the buttons at the bottom cannot be measured. Such a screen is moved and audited again.
+        let edges = [app.tabBars.firstMatch, el(app, "foot")].filter { $0.exists }.map { $0.frame.minY }, bottom = (edges.min() ?? app.frame.maxY) - 20
+        // One kind at a time: all at once takes a slow Mac longer than the audit may take.
+        for kind in [XCUIAccessibilityAuditType.contrast, .dynamicType, .textClipped, .all.subtracting([.contrast, .dynamicType, .textClipped])] {
+            func run() throws {
+                try app.performAccessibilityAudit(for: kind) { issue in
+                    if issue.auditType == .contrast, let element = issue.element, element.frame.maxY > bottom || element.frame.minY < 64 || !element.isHittable { return true }
+                    XCTFail("\(place): \(issue.compactDescription). \(issue.detailedDescription) (\(issue.element?.debugDescription.prefix(160) ?? "no element"))")
+                    return true // recorded above, with the place it was found
+                }
             }
-        } catch { XCTFail("\(place): the audit did not run: \(error)") }
+            do { try run() } catch {
+                settle()
+                do { try run() } catch { XCTFail("\(place): the audit did not run: \(error)") }
+            }
+        }
     }
 }

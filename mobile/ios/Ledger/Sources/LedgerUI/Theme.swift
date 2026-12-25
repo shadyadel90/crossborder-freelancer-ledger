@@ -189,8 +189,9 @@ struct Paper<Content: View, Foot: View>: View {
         .background(Palette.ground)
         .safeAreaInset(edge: .top, spacing: 0) { Palette.ground.frame(height: 1).background(Palette.ground).accessibilityHidden(true) } // what scrolls away does not show behind the clock
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !size.isAccessibilitySize {
+            if !size.isAccessibilitySize && Foot.self != EmptyView.self {
                 actions.padding(.horizontal, 24).padding(.vertical, 8).frame(maxWidth: .infinity).background(Palette.ground)
+                    .accessibilityElement(children: .contain).accessibilityIdentifier("foot")
             }
         }
         .font(.text)
@@ -212,6 +213,41 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.sheet, in: .rect(cornerRadius: corner))
+    }
+}
+
+/// Two parts beside each other, or one above the other when they need the room. They stay the same two views either way, so
+/// nothing is made again when the text grows.
+struct Beside: Layout {
+    var spacing: CGFloat = 12
+    var gap: CGFloat = 2
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else { return subviews.first?.sizeThatFits(proposal) ?? .zero }
+        let plan = measure(proposal.width, subviews)
+        return CGSize(width: plan.width, height: plan.height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { subviews.first?.place(at: bounds.origin, proposal: proposal); return }
+        let plan = measure(bounds.width, subviews), narrow = ProposedViewSize(width: bounds.width, height: nil)
+        if plan.isBeside {
+            let line = bounds.minY + max(plan.first[.firstTextBaseline], plan.second[.firstTextBaseline])
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: line - plan.first[.firstTextBaseline]), proposal: .unspecified)
+            subviews[1].place(at: CGPoint(x: bounds.maxX - plan.second.width, y: line - plan.second[.firstTextBaseline]), proposal: .unspecified)
+        } else {
+            subviews[0].place(at: bounds.origin, proposal: narrow)
+            subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + plan.first.height + gap), proposal: narrow)
+        }
+    }
+    private func measure(_ width: CGFloat?, _ subviews: Subviews) -> (isBeside: Bool, width: CGFloat, height: CGFloat, first: ViewDimensions, second: ViewDimensions) {
+        let a = subviews[0].dimensions(in: .unspecified), b = subviews[1].dimensions(in: .unspecified), natural = a.width + spacing + b.width
+        let room = width.flatMap { $0.isFinite ? $0 : nil } ?? natural
+        if natural <= room {
+            let above = max(a[.firstTextBaseline], b[.firstTextBaseline]), below = max(a.height - a[.firstTextBaseline], b.height - b[.firstTextBaseline])
+            return (true, room, above + below, a, b)
+        }
+        let narrow = ProposedViewSize(width: room, height: nil), c = subviews[0].dimensions(in: narrow), d = subviews[1].dimensions(in: narrow)
+        return (false, room, c.height + gap + d.height, c, d)
     }
 }
 

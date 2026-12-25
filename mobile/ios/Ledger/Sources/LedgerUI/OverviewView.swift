@@ -130,10 +130,7 @@ struct ProposedRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) { name; Spacer(minLength: 12); amount.fixedSize() }
-                VStack(alignment: .leading, spacing: 2) { name; amount }
-            }
+            Beside { name; amount }
             Text(verbatim: "\(date)\(t.comma)\(line.direction.map { t($0.name) } ?? t(.blankDirection))")
                 .font(.note).foregroundStyle(Palette.soft)
         }

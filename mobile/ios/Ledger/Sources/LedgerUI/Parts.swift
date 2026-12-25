@@ -33,18 +33,7 @@ struct Pair<Label: View, Value: View>: View {
     @ViewBuilder let value: Value
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                label
-                Spacer(minLength: 12)
-                value
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                label
-                value
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        Beside { label; value }
         .font(.row)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
