@@ -8,6 +8,8 @@
 
 *The new iPhone design. It is not in the code yet. Every name and amount is invented.*
 
+[Watch the design in 27 seconds](docs/showcase/tour.mp4), with quiet music.
+
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
 ## The problem
