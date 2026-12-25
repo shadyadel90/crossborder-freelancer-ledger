@@ -1,0 +1,55 @@
+# What was measured, and what is real
+
+The short version is in the [README](../README.md).
+
+## What was measured
+
+On 23 December 2026. GitHub repeats all of it on every pull request, except the timings.
+
+| What | Result | Measured on |
+|---|---|---|
+| Unit tests | 102 of 102 pass | Node 22 |
+| Server and database tests | 136 of 136 pass | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 19 of 19 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. **No screen has been compiled** |
+| Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
+| Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
+| Development documents read fully right | 16 of 17 | **The offline mock, not a language model** |
+| Overview with 15,000 entries | 1,164 ms before, 37 ms after | One machine, see [performance](performance.md) |
+
+The offline mock is a small rule-based program behind the same interface as a real model. Its scores say nothing about how a model would do. The blind documents were written by a separate AI agent that was told not to open the reader's code, and the reader was not changed to fit them. Two later changes were prompted by development documents: Arabic text order in PDFs, and how a description is chosen. The blind score was the same before and after.
+
+## What is real, and what is not
+
+| Part | State |
+|---|---|
+| Money, FX, set-aside, calendar, ledger rules | Built and tested |
+| PostgreSQL schema, row security, person-only locking | Built and tested on a real PostgreSQL |
+| Web app: sign-up to locked entry, corrections, CSV, recovery | Built and tested in a browser. Runs locally only |
+| HTTP API | Built and tested. Runs locally only |
+| Accounts: sign-up, sign-in with a limit on tries, recovery code | Built and tested. **No email is sent or checked**, so nothing proves who owns an address |
+| Gateway: schema check, one repair, failover, limits, cost | Built and tested |
+| Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
+| Costs shown | **Simulated**, from invented prices |
+| Reminder sending | Logic built and tested. **The channels are test doubles**, nothing is sent |
+| Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |
+| Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
+| iPhone app: sign-up, pages, locking, ledger, set-aside, dates, accountant | The logic is built and tested with Swift 6 on Linux. **The screens are written and have never been compiled**, because that needs a Mac. [What they should look like](design/iphone), drawn from their source |
+| StoreKit | **Stub.** No product, no price, no billing |
+| Accountant access, checks and questions | Built and tested |
+| Audit history, chained by hash | Built and tested. It cannot see events cut off its end without a copy of the last hash |
+| Admin panel | Built and tested. **No second factor yet** |
+| Exchange rates | **Samples**, marked as such on every entry |
+| Tax rates | **Illustrative**, not official |
+
+## Sample data
+
+`npm run seed:demo` fills the local database with three invented freelancers, an accountant for each and a team of two. It prints their addresses and the one password they share. Then `npm start` and sign in.
+
+| Country | Freelancer | Accountant | What is there |
+|---|---|---|---|
+| Egypt | Nour, in Arabic | Hala | Dollars and euros turned into Egyptian pounds. An Arabic statement, a receipt whose date could not be read, a page with dates that can be read two ways |
+| UK | Robin | Morgan | Pounds, dollars and euros. A receipt too blurred to read, a statement with an order hidden in it |
+| US | Casey | Avery | Euros, pounds, yen and Kuwaiti dinars beside dollars. A page with no currency, a receipt with an order hidden in it |
+
+About 40 entries are locked, and 13 lines wait for a person. One amount was corrected, and each accountant has checked two entries and asked about one. The data goes in through the same routes that people use, so the history and the rules are real.
