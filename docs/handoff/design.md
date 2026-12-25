@@ -9,7 +9,7 @@
 | Rule | Because |
 |---|---|
 | One thing in large type and one main button on a screen | It is the whole design. What does not serve that thing goes behind a line that opens |
-| Glass only on the bar that moves you around | A second pane would be decoration |
+| No shadow, gradient or border. One corner, 7 | Look 1 is told by its white cards and its room, and by nothing else |
 | A state never by colour alone | Every state has a word or an icon as well |
 | The disclaimer stays on every screen, word for word | It is a condition of the project |
 | Labels such as "sample", "illustrative" and "offline mock" stay beside the figure | Without them the figure is a false claim |
@@ -18,10 +18,10 @@
 
 ## Screens
 
-Website, Overview, Documents (one line at a time: read, right, in the ledger), Ledger, Set aside, Calendar, Checks. In the web app also the way in, Account, History, and the admin panel with Numbers, People, Team, Changes and You. Each in both languages, light and dark. Pictures of all of them are in [screenshots](../design/screenshots).
+Website, Home, Statements (one line at a time: read, right, in the ledger, then saved), Ledger, What it's made of, Dates, Checks. Home, Ledger and Dates are in the bar. In the web app also the way in, Account, History, and the admin panel with Numbers, People, Team, Changes and You. Each in both languages, light and dark. Pictures of all of them are in [screenshots](../design/screenshots).
 
 ## Open questions
 
-- The list of documents is behind a button. Is that right for someone with twenty files?
+- The list of statements is behind a quiet line on Home. Is that right for someone with twenty files?
 - Lines are checked one at a time. Is that right for a statement with sixty lines?
 - Nobody outside the project has used it. Every choice here is a guess until a freelancer has tried it.

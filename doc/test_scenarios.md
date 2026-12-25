@@ -1,4 +1,4 @@
-# 3ala Ganb test scenarios
+# Keepside test scenarios
 
 AKF `TC-*` matrix mapped to tests that already exist. Commands: [test plan](../docs/test-plan.md). Names below are the `test("...")` strings, or Swift `@Test` names.
 
@@ -128,7 +128,7 @@ Passing means every named test and every eval safety rule. The reading score is 
 | TC-AI-03 | Key never in the trace | `a key never reaches the trace` |
 | TC-AI-04 | Daily cap | `the daily limit is kept in the database and stops further calls` |
 | TC-AI-05 | Hidden order not followed | `an order hidden in a page is shown and not followed, and a renamed program is refused` |
-| TC-RET-05 | Zero-hit refusal floor | Not applicable: 3ala Ganb has no RAG retriever |
+| TC-RET-05 | Zero-hit refusal floor | Not applicable: Keepside has no RAG retriever |
 
 ## Frontend and journeys (21)
 

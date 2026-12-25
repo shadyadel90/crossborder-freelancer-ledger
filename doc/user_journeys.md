@@ -1,4 +1,4 @@
-# 3ala Ganb user journeys
+# Keepside user journeys
 
 Each journey names the screen and the API route. The contract is [API.yaml](./API.yaml) and [docs/api.md](../docs/api.md). Amounts stay decimal strings. Every tax reply carries the disclaimer.
 

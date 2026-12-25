@@ -10,7 +10,7 @@ const named = (name: string, ext: string, bytes: Uint8Array | string) => `${name
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 
-const icons = await readIcons(["user", "users", "shield", "plus", "download", "wifi-off", "log-out", "rotate-cw"]);
+const icons = await readIcons(["user", "users", "shield", "download", "wifi-off", "log-out", "rotate-cw"]);
 const bundle = async (entry: string) => (await build({
   entryPoints: [new URL(`src/${entry}.ts`, here).pathname], bundle: true, minify: true, format: "iife", target: "es2022", write: false, charset: "utf8",
   plugins: [{ name: "icons", setup(b) {

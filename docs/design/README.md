@@ -23,24 +23,29 @@ Pictures show what fits in the window, at twice the size, 1360 by 900 or 390 by 
 
 ## The idea
 
-Quiet paper. A screen says one thing in large type, and offers one thing to do about it. What is needed less often waits behind a line that opens.
+Look 1. One calm ground, white cards, one slate button. A screen says one thing in large type and offers one thing to do about it. What is needed less often waits behind a line that opens. The owner chose it from three looks on 25 December 2026.
 
 | Decision | Why |
 |---|---|
-| One near-white ground, one slate blue, thin rules | Money is stressful enough. Nothing on the page competes with the figure |
-| Glass in one place, the bar that moves you around | It floats over the page, so it may show what is under it. A second pane of glass would be decoration |
-| One line of a statement at a time | A person checks better when there is one amount to compare with the page. The fields open only when something is missing, was refused, or has to be changed |
-| "That is right" and "Correct it" | The two things a person can say about a copied line. A line is in the ledger only after both that and "Put in the ledger" |
-| One bar of money, cut where each part ends | Set-aside is a share of what came in. Equal cards would hide the proportion |
-| The next date as the title of the calendar | It is the answer to the question that brings a person there. The others are one line each |
-| Income by currency closed on the overview | It is worth a look once a month, not every day |
+| No shadow, no gradient, no border | Money is stressful enough. A card is told from the ground by its white alone |
+| One corner, 7, on every button, card and field | Nothing on the page has a shape of its own to notice |
+| Three places in the bar: Home, Ledger, Dates | They are the three questions a person comes with. A statement and what the figure is made of open from Home |
+| One line of a statement at a time | A person checks better when there is one amount to compare with the page |
+| What the page does not settle is asked alone | One question and one field. Nothing is guessed, and nothing is filled in for the person |
+| "That's right", then "Put in the ledger" | A line is in the ledger only after both |
+| When every line is in, the page says so with the new figure | It is the reason the person photographed the statement |
+| The ledger is one card for each month | A month is how a person looks for a payment |
+| A problem is a warm grey, never red | It has to be seen, and it is not an alarm |
+| Decimals half the size, in the quiet colour | The number a person remembers is the whole part |
 | A waiting line is a ring on the chart, with no height | Its amount has not been confirmed, so it is not drawn as one |
 | Western digits in Arabic | Amounts sit beside currency codes and file content. One digit style is easier to check |
 | IBM Plex Sans with IBM Plex Sans Arabic, 400 and 500 | Drawn as one family, so mixed lines keep one weight |
 
-The first look, a duplicate receipt book with carbon-copy blue, is in the history of this file and in the [prompts](stitch-prompts.md). The iPhone drawings in this folder still show it.
+What the drawings show and the app does not have: a search in the ledger, a list of papers for a return, and a way to stop a reading that has started. They are left out of the screens, not faked.
 
-## Checked on 25 December 2026
+The pictures in [screenshots](screenshots) and the iPhone drawings still show earlier looks until `npm run design:screenshots` and `npm run design:iphone` are run again.
+
+## Checked on 25 December 2026, on the look before this one
 
 | Rule | How | Result |
 |---|---|---|
@@ -56,4 +61,4 @@ What the round of 23 December changed: the tabs on a phone had run into each oth
 
 ## What guided it
 
-The look of 25 December came from drafts the owner approved, after a round with stronger glass that was too much. One skill set the direction (Frontend Design, by Anthropic). A second pass looked for generated-looking habits with the checklist of `unslop`. Both were read as guidance. A third round used the critique, accessibility and wording guides of the Design plugin. Mobbin did not connect and Subframe needs a sign-in, so neither was used. The Impeccable command-line tool downloads a program of its own, so it was not run.
+Look 1 follows the owner's own drawings and table of values. For the look before it, one skill set the direction (Frontend Design, by Anthropic). A second pass looked for generated-looking habits with the checklist of `unslop`. Both were read as guidance. A third round used the critique, accessibility and wording guides of the Design plugin. Mobbin did not connect and Subframe needs a sign-in, so neither was used. The Impeccable command-line tool downloads a program of its own, so it was not run.

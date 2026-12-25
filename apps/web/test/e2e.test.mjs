@@ -176,7 +176,7 @@ test("without a connection nothing is lost, and nobody sees another person's pag
   await a.page.locator("[data-act=confirm]").first().click(); await a.page.waitForSelector(".line .alert, .state");
   await go(a.page, "ledger", ".state .alert");
   await a.context.setOffline(false); await a.page.waitForSelector("main .state:not([role=alert])");
-  await a.page.click("#n-documents"); await a.page.goBack(); await a.page.goBack(); await a.page.waitForSelector(".trace");
+  await go(a.page, "documents", ".docs"); await a.page.goBack(); await a.page.goBack(); await a.page.waitForSelector(".trace");
   assert.equal(await field.inputValue(), "My own words");
 
   assert.equal(await b.page.getAttribute("html", "dir"), "rtl");

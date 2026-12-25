@@ -32,4 +32,4 @@ export interface EntryModel extends Checked {
 export interface WaitingModel { docId: string; index: number; fields: ProposedFields; checked: Checked | null; /** The page, as the person knows it. */ name?: string }
 export interface IncomeRow { currency: Currency; original: Money; home: Money; byMonth: Money[]; waiting: number[] }
 export interface Income { months: string[]; rows: IncomeRow[] }
-export interface ReadingModel { text: string; flags: readonly { line: number; rule: string }[]; trace: readonly TraceStep[]; lines: readonly LineModel[]; /** The line on the screen. */ at?: number | null }
+export interface ReadingModel { text: string; flags: readonly { line: number; rule: string }[]; trace: readonly TraceStep[]; lines: readonly LineModel[]; /** The line on the screen. */ at?: number | null; /** Set aside for the year, shown once every line is in the ledger. */ total?: Money | null }

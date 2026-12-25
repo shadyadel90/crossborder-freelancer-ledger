@@ -1,4 +1,4 @@
-# 3ala Ganb security issues
+# Keepside security issues
 
 Audit date: 24 December 2026. Scope: current `main` plus this branch. No real PII, statements or secrets were used.
 
@@ -111,7 +111,7 @@ Also still open from ADR 0017: no second factor for staff.
 
 ## OWASP mapping
 
-| OWASP API | 3ala Ganb control | Gap |
+| OWASP API | Keepside control | Gap |
 |---|---|---|
 | Broken object level | RLS + scoped ids | Staff list is cross-tenant by design |
 | Broken authentication | Argon2id, limits, hashed tokens | No email proof, no staff MFA |

@@ -1,4 +1,4 @@
-# 3ala Ganb live handoff
+# Keepside live handoff
 
 Updated 24 December 2026. Product code on `main` is the Sprint 2 ledger. This file is the AKF live handoff. Older notes: [developer](../docs/handoff/developer.md), [designer](../docs/handoff/design.md), [iPhone](../docs/handoff/iphone.md), [runbook](../docs/runbook.md).
 

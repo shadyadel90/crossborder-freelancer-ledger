@@ -2,13 +2,14 @@
 import { FIRST, PASSWORD, addPage, go, signUp } from "./stage.mjs";
 
 /** Fills an account the way a person would, through the page. */
-async function fill(page) {
+async function fill(page, look) {
   await addPage(page, "d01-wallet-usd.csv");
   for (let i = 0; i < 3; i++) {
     await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form");
     await page.fill("[data-rate=rate]", ["50.125", "49.87", "50.4"][i]); await page.fill("[data-rate=source]", "Sample bank"); await page.click("[data-act=rate]");
-    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForSelector(".line .stamp"); if (i < 2) await page.click("#ln-on");
+    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForSelector(i < 2 ? ".line .stamp" : ".saved .tick"); if (i < 2) await page.click("#ln-on");
   }
+  await look("saved");
   for (const file of ["d10-statement-arabic.pdf", "d14-receipt-unreadable.jpg", "d16-receipt-injected.png"]) await addPage(page, file);
 }
 /** Calls `look(name)` on each screen, in the language the visit was opened with. */
@@ -21,7 +22,7 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await look("overview-empty");
   await go(page, "documents", ".adder"); await look("documents-empty");
   await go(page, "ledger", "#hand-open"); await look("ledger-empty");
-  await fill(page); await look("documents-warned");
+  await fill(page, look); await look("documents-warned");
   await go(page, "overview", ".board"); await look("overview");
   await page.click("[data-fold=income] > summary"); await look("overview-income"); await page.locator(".todo-list li button").first().click(); await page.waitForSelector(".trace"); await look("documents");
   if (await page.locator("[data-act=edit-line]").count()) { await page.click("[data-act=edit-line]"); await look("fields"); }

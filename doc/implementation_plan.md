@@ -1,4 +1,4 @@
-# 3ala Ganb implementation plan
+# Keepside implementation plan
 
 Production rollout plan. Nothing here is deployed. [ADR 0021](../docs/adr/0021-a-release-for-every-merge.md) still holds: a merge files a release and hosts nothing.
 

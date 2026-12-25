@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../../../", import.meta.url);
-const ICONS = ["files", "piggy-bank", "house", "chevron-down", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link", "arrow-right", "layout-dashboard"];
+const ICONS = ["files", "house", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link", "arrow-right"];
 export async function readIcons(more: readonly string[] = []): Promise<Record<string, string>> {
   return Object.fromEntries(await Promise.all([...ICONS, ...more].map(async (name) => {
     const svg = await readFile(new URL(`node_modules/lucide-static/icons/${name}.svg`, root), "utf8");

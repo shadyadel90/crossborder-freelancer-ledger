@@ -1,6 +1,6 @@
 # 0014 The product is called Keepside
 
-**Status** accepted, 23 December 2026. The owner chose the name. Replaced by [0024](0024-the-product-is-called-3ala-ganb.md) on 25 December 2026.
+**Status** accepted, 23 December 2026. The owner chose the name.
 
 ## Context
 

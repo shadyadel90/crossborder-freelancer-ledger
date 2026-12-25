@@ -1,4 +1,4 @@
-# 3ala Ganb system architecture
+# Keepside system architecture
 
 This is the AKF system architecture document. It links the existing decisions instead of copying them. Read [design](../docs/design.md), [ADR index](../docs/adr/README.md), [API](../docs/api.md), [OpenAPI](./API.yaml), [schema snapshot](./SCHEMA.sql), [runbook](../docs/runbook.md).
 
@@ -12,7 +12,7 @@ flowchart LR
   F --> P[iPhone app]
   A[Accountant] --> W
   S[Staff] --> M[Admin panel]
-  W --> API[3ala Ganb server]
+  W --> API[Keepside server]
   P --> API
   M --> API
   API --> DB[(PostgreSQL 16)]
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Active AKF components
 
-| ID | 3ala Ganb mapping | Decision |
+| ID | Keepside mapping | Decision |
 |---|---|---|
 | 01 Identity | Argon2id, hashed session tokens, recovery code, sign-in limits | [0010](../docs/adr/0010-an-email-finds-its-workspace-by-hash.md), [0011](../docs/adr/0011-sessions-and-getting-back-in.md) |
 | 02 IAM / tenancy | `app.in_scope`, FORCE RLS, owner / viewer | [0002](../docs/adr/0002-row-security-in-postgresql.md) |
@@ -47,7 +47,7 @@ flowchart LR
 | 16 Observability | JSON logs, `x-trace-id`, `/healthz`, `/readyz` | [0020](../docs/adr/0020-one-image-and-a-log-without-people.md). Blueprint below |
 | 17 Infra | One local image, no production host | [0020](../docs/adr/0020-one-image-and-a-log-without-people.md), [0022](../docs/adr/0022-host-the-demo-page-alone.md). Blueprint below |
 | 18 AI gateway | Propose only, daily caps, mock by default | [0003](../docs/adr/0003-a-model-only-proposes.md), [0006](../docs/adr/0006-a-small-gateway-of-our-own.md) |
-| 21 Frontend | Quiet paper, one line at a time, logical CSS, RTL | [0013](../docs/adr/0013-one-set-of-screens.md), [design system](./design_system.md) |
+| 21 Frontend | Calm slate on one ground, one thing per screen, logical CSS, RTL | [0013](../docs/adr/0013-one-set-of-screens.md), [design system](./design_system.md) |
 | 22 Mobile | Encrypted outbox, Keychain session, contract fixtures | [iPhone handoff](../docs/handoff/iphone.md) |
 | Slot 22+ | Country rule packs as data | [0005](../docs/adr/0005-rule-packs-are-data.md), [roadmap](../docs/multi-country-roadmap.md) |
 
@@ -188,8 +188,7 @@ All 23 records: [docs/adr/README.md](../docs/adr/README.md).
 | [0011](../docs/adr/0011-sessions-and-getting-back-in.md) | Cookie, phone token, recovery code |
 | [0012](../docs/adr/0012-one-step-into-the-ledger.md) | Confirming and locking are one transaction |
 | [0013](../docs/adr/0013-one-set-of-screens.md) | Web app and demo share screens |
-| [0014](../docs/adr/0014-the-product-is-called-keepside.md) | First product name, Keepside |
-| [0024](../docs/adr/0024-the-product-is-called-3ala-ganb.md) | Product name 3ala Ganb |
+| [0014](../docs/adr/0014-the-product-is-called-keepside.md) | Product name Keepside |
 | [0015](../docs/adr/0015-a-second-person-checks.md) | A second person checks |
 | [0016](../docs/adr/0016-the-history-is-a-chain.md) | Workspace history is a hash chain |
 | [0017](../docs/adr/0017-an-admin-panel-without-a-way-in.md) | Admin panel has no way into a ledger |

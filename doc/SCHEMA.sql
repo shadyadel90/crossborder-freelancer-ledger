@@ -1,4 +1,4 @@
--- 3ala Ganb schema snapshot. Read-only reference.
+-- Keepside schema snapshot. Read-only reference.
 -- Source of truth: packages/db/migrations/001_schema.sql through 012_staff_reads.sql
 -- Generated 24 December 2026 from a fresh PostgreSQL 16 database after those files ran in order.
 -- Do not apply this file to a live database. Add a new migration instead.
