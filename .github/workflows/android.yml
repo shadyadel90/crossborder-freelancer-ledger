@@ -1,0 +1,72 @@
+name: Android
+
+# Builds and tests the Android app on Linux. The debug APK and the pictures of the screens are kept with the run.
+on:
+  pull_request:
+    paths: ["mobile/android/**", "mobile/ios/Ledger/Sources/LedgerCore/Text/**", "packages/domain/**", "packages/ai/**", "packages/files/**", "packages/i18n/**", "apps/demo/src/store.ts", "apps/demo/src/data.ts", "apps/api/src/**", "evals/story.ts", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, unit tests and APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci --ignore-scripts && npm rebuild esbuild
+      - run: node --test "mobile/android/node/*.test.ts"
+      - name: Ledger, lines and outbox
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon :core:test :app:assembleDebug :app:lintDebug
+      - run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk keepside-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: keepside-debug-apk, path: keepside-debug.apk, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: reports, path: "mobile/android/*/build/reports" }
+
+  phone:
+    name: Whole runs on an emulator, with the real API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Install PostgreSQL 16, Tesseract and Poppler
+        timeout-minutes: 5
+        run: .github/install.sh postgresql-16 tesseract-ocr tesseract-ocr-ara poppler-utils
+      - run: npm ci --ignore-scripts && npm rebuild esbuild
+      - run: npm run -s seed:demo | tee seed.log
+      - name: Build the app for the API on this machine
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest -Pkeepside.server=http://10.0.2.2:8787
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: sh mobile/android/run-on-phone.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screens, path: shots, if-no-files-found: warn }

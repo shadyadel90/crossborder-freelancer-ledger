@@ -150,6 +150,7 @@ apps/demo         The product website, the dashboard and the working screens, bu
                   It bundles packages/domain and packages/ai minified from the same source.
 evals             Documents, truth, scoring, rules that must hold, reports.
 mobile/ios        The iPhone app, in Swift 6 and SwiftUI. Its logic is a package of its own.
+mobile/android    The Android app, in Kotlin and Jetpack Compose. Its logic is a module of its own.
 docs              Showcase, status, design, decisions, sprints, test plan, runbook, handoffs, tax sources, competitors.
 doc               AKF brief, architecture, schema snapshot, OpenAPI, journeys, security, tests, handoff.
 ```
