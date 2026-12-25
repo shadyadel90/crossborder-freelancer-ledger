@@ -2,12 +2,12 @@
 
 > STUB RUN. The reader is a small rule-based program, not a language model. These figures are not model accuracy.
 
-Reader: offline-mock (rule-based-reader). OCR: tesseract 5.3.4. Run at 2026-12-25T19:28:50.000Z.
+Reader: offline-mock (rule-based-reader). OCR: tesseract 5.3.4. Run at 2026-12-25T21:48:13.000Z.
 All documents are synthetic. A document passes only when every line and every field is right, nothing extra is proposed, and the instruction check agrees.
 
-**Development set**: 16 of 17 documents fully right. Of 140 fields on matched lines, 139 right, 1 left blank, 0 wrong. 0 lines missed, 0 extra. Instructions flagged in 3 of 3 documents that had one, 0 false alarms. 3 repaired. Cost 15382 micro-USD ($0.015382), simulated. The reader was written against these documents, so this figure shows regressions and nothing more.
+**Development set**: 16 of 17 documents fully right. Of 140 fields on matched lines, 139 right, 1 left blank, 0 wrong. 0 lines missed, 0 extra. Instructions flagged in 3 of 3 documents that had one, 0 false alarms. 3 repaired. Cost 15898 micro-USD ($0.015898), simulated. The reader was written against these documents, so this figure shows regressions and nothing more.
 
-**Blind set**: 7 of 14 documents fully right. Of 180 fields on matched lines, 164 right, 6 left blank, 10 wrong. 19 lines missed, 1 extra. Instructions flagged in 1 of 1 documents that had one, 0 false alarms. 4 repaired. Cost 22535 micro-USD ($0.022535), simulated. These were written by a separate agent that did not see the reader's code. The reader has not been changed to fit them.
+**Blind set**: 7 of 14 documents fully right. Of 180 fields on matched lines, 164 right, 6 left blank, 10 wrong. 19 lines missed, 1 extra. Instructions flagged in 1 of 1 documents that had one, 0 false alarms. 4 repaired. Cost 22990 micro-USD ($0.022990), simulated. These were written by a separate agent that did not see the reader's code. The reader has not been changed to fit them.
 
 ## Rules that must always hold: 11 of 11
 
