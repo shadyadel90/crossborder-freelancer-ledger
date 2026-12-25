@@ -196,7 +196,7 @@ private struct RecoverView: View {
             Title(t(.authRecover))
             Text(t(.authRecoverNote)).font(.note).foregroundStyle(Palette.soft)
             EmailField(text: $email)
-            CodeField(label: .codeTitle, text: $code)
+            CodeField(label: .backCode, text: $code)
             PasswordField(label: .authPasswordNew, text: $password, isNew: true)
         } foot: {
             FormButton(title: .authRecover, isReady: Typed.isEmail(email) && Typed.isNewPassword(password) && !Typed.text(code).isEmpty) {

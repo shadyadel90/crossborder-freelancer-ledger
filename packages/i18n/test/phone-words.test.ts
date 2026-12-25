@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { ar } from "../src/ar.ts";
 import { en } from "../src/en.ts";
 
-/** The phone's own sentence stays: the web's is about its sample file, or about a form that the phone does not have. */
-const OWN = new Set(["err.UNKNOWN_TYPE", "check.note"]);
+/** The phone's own sentence stays where the web's is about its sample file, or about a form or a field that the phone does not have. */
+const OWN = new Set(["err.UNKNOWN_TYPE", "check.note", "err.OFFLINE", "err.BAD_RATE_DATE"]);
 
 test("the iPhone app says what the web page says", () => {
   const source = readFileSync(new URL("../../../mobile/ios/Ledger/Sources/LedgerCore/Text/Message.swift", import.meta.url), "utf8");

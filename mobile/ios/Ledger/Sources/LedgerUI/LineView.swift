@@ -125,7 +125,7 @@ private struct RatePart: View {
     var body: some View {
         PartTitle(t(.lineRateTitle))
         NumberField(
-            label: t(.lineRateValue, ["home": Isolate.leftToRight(editor.homeCurrency), "currency": Isolate.leftToRight(editor.currency ?? "")]),
+            label: t(.lineRateValue, ["quote": Isolate.leftToRight(editor.homeCurrency), "base": Isolate.leftToRight(editor.currency ?? "")]),
             text: $editor.rate)
         RuledField(label: t(.lineRateSource)) {
             TextField(t(.lineRateSource), text: $editor.rateSource, prompt: Text(verbatim: "")).autocorrectionDisabled()
