@@ -14,7 +14,8 @@ enum Palette {
     static let sheet = color(0xFFFFFF, 0x1F2529)
     static let fill = color(0xE8EDF0, 0x283138)
     static let ink = color(0x2F3A42, 0xE4E9EC)
-    static let soft = color(0x66727A, 0xA2ADB4)
+    /// One step darker than on the web, because Apple's audit asks for more contrast.
+    static let soft = color(0x58646C, 0xAAB5BC)
     static let rule = color(0xE9EDEF, 0x2B3339)
     static let carbon = color(0x4F6C7F, 0x8FB0C4)
     static let press = color(0x587689, 0x587689)
@@ -65,7 +66,7 @@ extension Font {
 
 /// The two bars are Apple's own, in the colours and letters of the rest: flat, with one thin line.
 @MainActor func paintBars() {
-    let ink = Palette.pair(0x2F3A42, 0xE4E9EC), soft = Palette.pair(0x66727A, 0xA2ADB4), ground = Palette.pair(0xF5F7F8, 0x171B1E)
+    let ink = Palette.pair(0x2F3A42, 0xE4E9EC), soft = Palette.pair(0x58646C, 0xAAB5BC), ground = Palette.pair(0xF5F7F8, 0x171B1E)
     let top = UINavigationBarAppearance()
     top.configureWithOpaqueBackground()
     top.backgroundColor = ground
@@ -107,7 +108,7 @@ struct MainButton: ButtonStyle {
             .font(.rowStrong)
             .multilineTextAlignment(.center)
             // White on a faded slate would be too faint to read.
-            .foregroundStyle(isEnabled ? .white : Palette.soft)
+            .foregroundStyle(isEnabled ? .white : Palette.ink)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: tallSize)

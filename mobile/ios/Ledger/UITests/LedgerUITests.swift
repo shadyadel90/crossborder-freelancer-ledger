@@ -158,7 +158,8 @@ final class LedgerUITests: XCTestCase {
     }
     /// Scrolls until the element can be tapped.
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 20), "\(element) is not on the screen")
+        if !element.waitForExistence(timeout: 20) { shot("failed-reveal") }
+        XCTAssertTrue(element.exists, "\(element) is not on the screen")
         for _ in 0..<12 where !element.isHittable {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
         }

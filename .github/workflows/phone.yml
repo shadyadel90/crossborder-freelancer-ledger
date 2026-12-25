@@ -81,10 +81,13 @@ jobs:
           (cd mobile/ios/Ledger/App && xcodegen generate)
           only=(-only-testing:LedgerCoreTests); for t in $TESTS; do only+=("-only-testing:LedgerUITests/LedgerUITests/$t"); done
           set -o pipefail
-          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO "${only[@]}" CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* " || { tail -60 xcodebuild.log; exit 1; }
+          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO "${only[@]}" CODE_SIGN_IDENTITY=- 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* " || { tail -60 xcodebuild.log; exit 1; }
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with: { name: "pictures-${{ strategy.job-index }}", path: docs/design/screenshots/iphone, retention-days: 7 }
       - if: failure()
         run: tail -40 api.log; grep -B2 -A12 "error:" xcodebuild.log | head -150
+      - name: Small pictures in the log
+        if: ${{ !cancelled() }}
+        run: cd docs/design/screenshots/iphone 2>/dev/null && for f in *.png; do sips -Z 1311 -s format jpeg -s formatOptions 70 "$f" --out /tmp/p.jpg > /dev/null && echo "PIC $f $(base64 -i /tmp/p.jpg | tr -d '\n')"; done || true
