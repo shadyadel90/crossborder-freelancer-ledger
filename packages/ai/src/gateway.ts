@@ -2,9 +2,10 @@ import { isCurrency, isIsoDate } from "@ledger/domain";
 import { CircuitBreaker } from "./breaker.ts";
 import { costMicroUsd, microUsdToText } from "./cost.ts";
 import { type InjectionFlag, scanForInstructions } from "./injection.ts";
+import { isPrinted } from "./printed.ts";
 import { MemoryQuotaStore, type QuotaLimits, type QuotaStore } from "./quota.ts";
 import { EXTRACTION_SCHEMA, SCHEMA_VERSION, checkExtraction } from "./schema.ts";
-import { cacheForm, cleanText, sha256Hex, toAsciiDigits } from "./text.ts";
+import { cacheForm, cleanText, sha256Hex } from "./text.ts";
 import { type Extraction, type Provider, ProviderError, type ProposedLine, type ProviderRequest, type TenantScope, type TraceStep } from "./types.ts";
 
 export const PROMPT_VERSION = "read-document-4";
@@ -51,12 +52,6 @@ export async function cacheKey(scope: TenantScope, text: string, providers: read
     scope.tenantId, scope.regionId, scope.countryCode, PROMPT_VERSION, SCHEMA_VERSION,
     providers.map((p) => `${p.name}/${p.model}`), cacheForm(text),
   ]));
-}
-
-/** Numbers printed on a line, as bare digits: "1.250,00" and "1,250.00" both give "125000". */
-function digitRuns(line: string): Set<string> {
-  const found = toAsciiDigits(line).match(/\d[\d.,' ]*\d|\d/g) ?? [];
-  return new Set(found.flatMap((n) => [n, ...n.split(" ")]).map((n) => n.replace(/\D/g, "").replace(/^0+/, "")));
 }
 
 export class ExtractionGateway {
@@ -191,11 +186,10 @@ export class ExtractionGateway {
         questions.push(`Line ${i + 1}: check the ${field}. ${why}`);
       };
       if (line.amount !== null) {
-        const wanted = line.amount.replace(/\D/g, "").replace(/^0+/, "");
         const at = line.sourceLine;
         if (at === null || source[at] === undefined) drop("amount", "It does not say where it was read.");
         else if (suspicious.has(at)) drop("amount", "It came from a line that gives instructions.");
-        else if (![...digitRuns(source[at]!)].some((run) => run === wanted || run === wanted.replace(/0+$/, "") || run.replace(/0+$/, "") === wanted.replace(/0+$/, "") && wanted !== "")) drop("amount", "It is not printed on that line.");
+        else if (!isPrinted(line.amount, source[at]!, line.currency)) drop("amount", "It is not printed on that line.");
       }
       if (line.date !== null && !isIsoDate(line.date)) drop("date", "That day does not exist.");
       if (line.currency !== null && !isCurrency(line.currency)) drop("currency", "That currency is not supported.");

@@ -1,6 +1,6 @@
 -- Keepside schema snapshot. Read-only reference.
--- Source of truth: packages/db/migrations/001_schema.sql through 012_staff_reads.sql
--- Generated 24 December 2026 from a fresh PostgreSQL 16 database after those files ran in order.
+-- Source of truth: packages/db/migrations/001_schema.sql through 013_corrections_and_voids.sql
+-- Generated 25 December 2026 from a fresh PostgreSQL 16 database after those files ran in order.
 -- Do not apply this file to a live database. Add a new migration instead.
 -- staff_read policies on users and ai_usage still use USING (true); see doc/security_issues.md.
 
@@ -160,7 +160,7 @@ $$;
 CREATE FUNCTION app.audit_human_step() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-DECLARE n jsonb := to_jsonb(NEW); helper text; read jsonb; detail jsonb := '{}'; was record;
+DECLARE n jsonb := to_jsonb(NEW); helper text; read jsonb; detail jsonb := '{}'; was record; changed jsonb;
 BEGIN
   IF TG_TABLE_NAME = 'confirmations' THEN
     SELECT e.provider, e.proposal->'lines'->(n->>'line_index')::int INTO helper, read FROM extractions e
@@ -175,9 +175,12 @@ BEGIN
     SELECT e.provider INTO helper FROM confirmations c JOIN extractions e USING (tenant_id, region_id, country_code, extraction_id)
       WHERE (c.tenant_id, c.region_id, c.country_code, c.confirmation_id) = (NEW.tenant_id, NEW.region_id, NEW.country_code, (n->>'confirmation_id')::uuid);
     IF n->>'corrects_entry_id' IS NOT NULL THEN
-      SELECT o.entry_id, app.decimal(o.home_minor, o.home_currency) AS home INTO was FROM ledger_entries o
+      SELECT o.entry_id, app.decimal(o.home_minor, o.home_currency) AS home, o.entry_date, o.direction, o.currency, app.decimal(o.amount_minor, o.currency) AS amount INTO was FROM ledger_entries o
         WHERE (o.tenant_id, o.region_id, o.country_code, o.entry_id) = (NEW.tenant_id, NEW.region_id, NEW.country_code, (n->>'corrects_entry_id')::uuid);
-      detail := jsonb_build_object('corrects', was.entry_id, 'home', jsonb_build_array(was.home, app.decimal((n->>'home_minor')::bigint, (n->>'home_currency')::char(3))));
+      SELECT coalesce(jsonb_object_agg(v.f, jsonb_build_array(v.was, v.now_is)), '{}') INTO changed FROM (VALUES
+        ('date', was.entry_date::text, n->>'entry_date'), ('direction', was.direction, n->>'direction'), ('currency', was.currency::text, n->>'currency'),
+        ('amount', was.amount, app.decimal((n->>'amount_minor')::bigint, (n->>'currency')::char(3)))) AS v(f, was, now_is) WHERE v.was IS DISTINCT FROM v.now_is;
+      detail := jsonb_build_object('corrects', was.entry_id, 'home', jsonb_build_array(was.home, app.decimal((n->>'home_minor')::bigint, (n->>'home_currency')::char(3))), 'changed', changed);
     END IF;
     PERFORM app.audit(NEW.tenant_id, NEW.region_id, NEW.country_code, CASE WHEN n->>'corrects_entry_id' IS NULL THEN 'entry.locked' ELSE 'entry.corrected' END, (n->>'entry_id')::uuid, detail, helper);
   END IF;
@@ -270,6 +273,20 @@ BEGIN
     PERFORM app.audit(NEW.tenant_id, NEW.region_id, NEW.country_code, 'rate.kept', NEW.fx_id,
       jsonb_build_object('pair', NEW.base || '/' || NEW.quote, 'rate', trim_scale(NEW.rate_digits / 10::numeric ^ NEW.rate_scale)::text, 'day', to_char(NEW.as_of AT TIME ZONE 'UTC', 'YYYY-MM-DD'), 'reason', NEW.reason IS NOT NULL));
   END IF;
+  RETURN NULL;
+END $$;
+
+
+--
+-- Name: audit_void(); Type: FUNCTION; Schema: app; Owner: -
+--
+
+CREATE FUNCTION app.audit_void() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  PERFORM app.audit(NEW.tenant_id, NEW.region_id, NEW.country_code, 'entry.voided', NEW.entry_id, (SELECT jsonb_build_object('home', app.decimal(e.home_minor, e.home_currency)) FROM ledger_entries e
+    WHERE (e.tenant_id, e.region_id, e.country_code, e.entry_id) = (NEW.tenant_id, NEW.region_id, NEW.country_code, NEW.entry_id)));
   RETURN NULL;
 END $$;
 
@@ -371,6 +388,15 @@ CREATE FUNCTION app."decimal"(minor bigint, code character) RETURNS text
     AS $_$
   SELECT round(minor / 10::numeric ^ exponent, exponent)::text FROM currencies WHERE currencies.code = $2
 $_$;
+
+
+--
+-- Name: entry_lock(uuid); Type: FUNCTION; Schema: app; Owner: -
+--
+
+CREATE FUNCTION app.entry_lock(entry uuid) RETURNS void
+    LANGUAGE sql
+    AS $$ SELECT pg_advisory_xact_lock(hashtextextended(entry::text, 3)) $$;
 
 
 --
@@ -530,6 +556,23 @@ CREATE FUNCTION app.refuse_suspended() RETURNS trigger
 BEGIN
   IF EXISTS (SELECT 1 FROM users u WHERE (u.tenant_id, u.region_id, u.country_code, u.user_id) = (NEW.tenant_id, NEW.region_id, NEW.country_code, NEW.user_id) AND u.suspended_at IS NOT NULL) THEN
     RAISE EXCEPTION 'SUSPENDED: this account is on hold' USING ERRCODE = 'P0001', HINT = 'SUSPENDED';
+  END IF;
+  RETURN NEW;
+END $$;
+
+
+--
+-- Name: refuse_voided(); Type: FUNCTION; Schema: app; Owner: -
+--
+
+CREATE FUNCTION app.refuse_voided() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF NEW.corrects_entry_id IS NULL THEN RETURN NEW; END IF;
+  PERFORM app.entry_lock(NEW.corrects_entry_id);
+  IF EXISTS (SELECT 1 FROM entry_voids v WHERE (v.tenant_id, v.region_id, v.country_code, v.entry_id) = (NEW.tenant_id, NEW.region_id, NEW.country_code, NEW.corrects_entry_id)) THEN
+    RAISE EXCEPTION 'ALREADY_VOIDED: a voided entry is not corrected' USING ERRCODE = 'P0001', HINT = 'ALREADY_VOIDED';
   END IF;
   RETURN NEW;
 END $$;
@@ -765,6 +808,25 @@ $$;
 
 
 --
+-- Name: void_newest_only(); Type: FUNCTION; Schema: app; Owner: -
+--
+
+CREATE FUNCTION app.void_newest_only() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF app.setting('actor_kind') IS DISTINCT FROM 'human' OR NEW.voided_by IS DISTINCT FROM app.setting('user_id')::uuid THEN
+    RAISE EXCEPTION 'HUMAN_REQUIRED: a void needs the signed-in person who makes it' USING ERRCODE = '42501';
+  END IF;
+  PERFORM app.entry_lock(NEW.entry_id);
+  IF EXISTS (SELECT 1 FROM ledger_entries n WHERE (n.tenant_id, n.region_id, n.country_code, n.corrects_entry_id) = (NEW.tenant_id, NEW.region_id, NEW.country_code, NEW.entry_id)) THEN
+    RAISE EXCEPTION 'ALREADY_CORRECTED: only the newest version can be voided' USING ERRCODE = 'P0001', HINT = 'ALREADY_CORRECTED';
+  END IF;
+  RETURN NEW;
+END $$;
+
+
+--
 -- Name: ai_usage; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -874,6 +936,24 @@ ALTER TABLE ONLY public.documents FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: entry_voids; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.entry_voids (
+    tenant_id uuid NOT NULL,
+    region_id text NOT NULL,
+    country_code character(2) NOT NULL,
+    entry_id uuid NOT NULL,
+    reason text NOT NULL,
+    voided_by uuid NOT NULL,
+    voided_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT entry_voids_reason_check CHECK (((length(reason) <= 200) AND (btrim(reason) <> ''::text)))
+);
+
+ALTER TABLE ONLY public.entry_voids FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: ledger_entries; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -921,9 +1001,11 @@ CREATE VIEW public.effective_entries WITH (security_invoker='true') AS
     amount_minor,
     currency
    FROM public.ledger_entries e
-  WHERE (NOT (EXISTS ( SELECT 1
+  WHERE ((NOT (EXISTS ( SELECT 1
            FROM public.ledger_entries n
-          WHERE ((n.corrects_entry_id IS NOT NULL) AND ((n.tenant_id = e.tenant_id) AND (n.region_id = e.region_id) AND (n.country_code = e.country_code) AND (n.corrects_entry_id = e.entry_id))))));
+          WHERE ((n.corrects_entry_id IS NOT NULL) AND ((n.tenant_id = e.tenant_id) AND (n.region_id = e.region_id) AND (n.country_code = e.country_code) AND (n.corrects_entry_id = e.entry_id)))))) AND (NOT (EXISTS ( SELECT 1
+           FROM public.entry_voids v
+          WHERE ((v.tenant_id = e.tenant_id) AND (v.region_id = e.region_id) AND (v.country_code = e.country_code) AND (v.entry_id = e.entry_id))))));
 
 
 --
@@ -1073,16 +1155,6 @@ ALTER TABLE ONLY public.logins FORCE ROW LEVEL SECURITY;
 CREATE TABLE public.regions (
     region_id text NOT NULL,
     CONSTRAINT regions_region_id_check CHECK ((region_id = ANY (ARRAY['eu-central'::text, 'me-central'::text, 'us-east'::text])))
-);
-
-
---
--- Name: schema_migrations; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.schema_migrations (
-    name text NOT NULL,
-    applied_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -1290,6 +1362,14 @@ ALTER TABLE ONLY public.entry_checks
 
 
 --
+-- Name: entry_voids entry_voids_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.entry_voids
+    ADD CONSTRAINT entry_voids_pkey PRIMARY KEY (tenant_id, region_id, country_code, entry_id);
+
+
+--
 -- Name: extractions extractions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1351,14 +1431,6 @@ ALTER TABLE ONLY public.logins
 
 ALTER TABLE ONLY public.regions
     ADD CONSTRAINT regions_pkey PRIMARY KEY (region_id);
-
-
---
--- Name: schema_migrations schema_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.schema_migrations
-    ADD CONSTRAINT schema_migrations_pkey PRIMARY KEY (name);
 
 
 --
@@ -1615,6 +1687,13 @@ CREATE TRIGGER entries_copy BEFORE INSERT ON public.ledger_entries FOR EACH ROW 
 
 
 --
+-- Name: ledger_entries entries_not_voided; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER entries_not_voided BEFORE INSERT ON public.ledger_entries FOR EACH ROW EXECUTE FUNCTION app.refuse_voided();
+
+
+--
 -- Name: entry_checks entry_checks_append_only; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -1640,6 +1719,34 @@ CREATE TRIGGER entry_checks_no_truncate BEFORE TRUNCATE ON public.entry_checks F
 --
 
 CREATE TRIGGER entry_checks_second_person BEFORE INSERT ON public.entry_checks FOR EACH ROW EXECUTE FUNCTION app.check_needs_second_person();
+
+
+--
+-- Name: entry_voids entry_voids_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER entry_voids_append_only BEFORE DELETE OR UPDATE ON public.entry_voids FOR EACH ROW EXECUTE FUNCTION app.append_only();
+
+
+--
+-- Name: entry_voids entry_voids_audit; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER entry_voids_audit AFTER INSERT ON public.entry_voids FOR EACH ROW EXECUTE FUNCTION app.audit_void();
+
+
+--
+-- Name: entry_voids entry_voids_newest; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER entry_voids_newest BEFORE INSERT ON public.entry_voids FOR EACH ROW EXECUTE FUNCTION app.void_newest_only();
+
+
+--
+-- Name: entry_voids entry_voids_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER entry_voids_no_truncate BEFORE TRUNCATE ON public.entry_voids FOR EACH STATEMENT EXECUTE FUNCTION app.append_only();
 
 
 --
@@ -1827,6 +1934,22 @@ ALTER TABLE ONLY public.entry_checks
 
 
 --
+-- Name: entry_voids entry_voids_tenant_id_region_id_country_code_entry_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.entry_voids
+    ADD CONSTRAINT entry_voids_tenant_id_region_id_country_code_entry_id_fkey FOREIGN KEY (tenant_id, region_id, country_code, entry_id) REFERENCES public.ledger_entries(tenant_id, region_id, country_code, entry_id);
+
+
+--
+-- Name: entry_voids entry_voids_tenant_id_region_id_country_code_voided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.entry_voids
+    ADD CONSTRAINT entry_voids_tenant_id_region_id_country_code_voided_by_fkey FOREIGN KEY (tenant_id, region_id, country_code, voided_by) REFERENCES public.users(tenant_id, region_id, country_code, user_id);
+
+
+--
 -- Name: extractions extractions_tenant_id_region_id_country_code_document_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2007,6 +2130,12 @@ ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.entry_checks ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: entry_voids; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.entry_voids ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: extractions; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -2051,6 +2180,13 @@ CREATE POLICY in_scope ON public.documents USING (app.in_scope(tenant_id, region
 --
 
 CREATE POLICY in_scope ON public.entry_checks USING (app.in_scope(tenant_id, region_id, country_code)) WITH CHECK (app.in_scope(tenant_id, region_id, country_code));
+
+
+--
+-- Name: entry_voids in_scope; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY in_scope ON public.entry_voids USING (app.in_scope(tenant_id, region_id, country_code)) WITH CHECK (app.in_scope(tenant_id, region_id, country_code));
 
 
 --
@@ -2384,6 +2520,13 @@ GRANT SELECT(state) ON TABLE public.documents TO ledger_keeper;
 --
 
 GRANT SELECT(delete_after) ON TABLE public.documents TO ledger_keeper;
+
+
+--
+-- Name: TABLE entry_voids; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT,INSERT ON TABLE public.entry_voids TO ledger_app;
 
 
 --

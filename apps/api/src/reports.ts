@@ -8,7 +8,7 @@ import type { Context } from "./context.ts";
 import { moneyOut } from "./entries.ts";
 import type { PgQuotaStore } from "./quota.ts";
 
-/** Money in and out for one tax year, added up by the database. Entries that were corrected do not count. */
+/** Money in and out for one tax year, added up by the database. Entries that were corrected or voided do not count. */
 export async function yearTotals(db: PoolClient, pack: RulePack, taxYear: number): Promise<{ receipts: Money; expenses: Money; used: number }> {
   const { start, end } = taxYearRange(pack, taxYear);
   const rows = (await db.query("SELECT direction, sum(home_minor)::bigint AS total, count(*)::int AS n FROM effective_entries WHERE entry_date BETWEEN $1 AND $2 GROUP BY direction", [start, end])).rows;
@@ -67,7 +67,7 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
          WHERE f.base <> f.quote ORDER BY e.entry_date DESC, e.locked_at DESC LIMIT 4`)).rows,
       questions: (await db.query(
         `SELECT count(*)::int AS n FROM (SELECT DISTINCT ON (entry_id) entry_id, state FROM entry_checks ORDER BY entry_id, check_id DESC) k
-         WHERE k.state = 'question' AND NOT EXISTS (SELECT 1 FROM ledger_entries n WHERE n.corrects_entry_id = k.entry_id)`)).rows[0].n as number,
+         WHERE k.state = 'question' AND NOT EXISTS (SELECT 1 FROM ledger_entries n WHERE n.corrects_entry_id = k.entry_id) AND NOT EXISTS (SELECT 1 FROM entry_voids v WHERE v.entry_id = k.entry_id)`)).rows[0].n as number,
     }));
     const rows = new Map<Currency, { original: bigint; home: bigint; byMonth: bigint[]; waiting: number[] }>();
     const row = (c: Currency) => rows.get(c) ?? rows.set(c, { original: 0n, home: 0n, byMonth: Array(12).fill(0n), waiting: Array(12).fill(0) }).get(c)!;

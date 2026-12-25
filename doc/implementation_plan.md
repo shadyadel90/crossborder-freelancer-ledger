@@ -7,7 +7,7 @@ Production rollout plan. Nothing here is deployed. [ADR 0021](../docs/adr/0021-a
 1. Read [SAD](./SAD.md), [security issues](./security_issues.md), [test scenarios](./test_scenarios.md), [API](./API.yaml), [schema](./SCHEMA.sql), and the ADR named by the slice.
 2. Pre-flight: list tables, routes, screens, guardrails, and `TC-*` ids. Do not start a slice that needs a UI file owned by an open polish pull request unless that pull request has merged.
 3. Done means the slice tests pass and the disclaimer still appears on every tax figure.
-4. New database work is a new migration file. Never edit `001`..`012`.
+4. New database work is a new migration file. Never edit `001`..`013`.
 
 ## Slice 0. Documentation and staff-look log (this branch)
 

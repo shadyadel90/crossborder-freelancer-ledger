@@ -69,7 +69,7 @@ test("an old invitation does not work", async () => {
 });
 test("the accountant reads the ledger and can change nothing in it", async () => {
   assert.equal((await call("GET", "/v1/entries", "books")).body.entries.length, 5);
-  for (const [url, payload] of [["/v1/entries", entry("5.00", rate("50.1"))], [`/v1/entries/${first}/correct`, { amount: "1.00" }], ["/v1/invitations", undefined], [`/v1/people/${owner.userId}/remove`, undefined]] as const) {
+  for (const [url, payload] of [["/v1/entries", entry("5.00", rate("50.1"))], [`/v1/entries/${first}/correct`, { amount: "1.00" }], [`/v1/entries/${first}/void`, { reason: "x" }], ["/v1/invitations", undefined], [`/v1/people/${owner.userId}/remove`, undefined]] as const) {
     const r = await call("POST", url, "books", payload);
     assert.deepEqual([r.status, r.body.error.code], [403, "READ_ONLY"], url);
   }

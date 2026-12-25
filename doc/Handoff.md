@@ -35,7 +35,7 @@ The audit note that listed only PR 44 is out of date: 45 is also open.
 |---|---|
 | [BRD.md](./BRD.md) | Requirements and market posture |
 | [SAD.md](./SAD.md) | Architecture, observability, infra, ADR links |
-| [SCHEMA.sql](./SCHEMA.sql) | Read-only snapshot of migrations `001`..`012` |
+| [SCHEMA.sql](./SCHEMA.sql) | Read-only snapshot of migrations `001`..`013` |
 | [API.yaml](./API.yaml) | OpenAPI 3.1 |
 | [design_system.md](./design_system.md) | Carbon-copy vs ink, RTL |
 | [user_journeys.md](./user_journeys.md) | Screen to API |

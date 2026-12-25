@@ -72,7 +72,7 @@ test("the app roles are ordinary: no superuser, no bypass, own nothing", async (
 test("every table with a tenant column has forced row security", async () => {
   const r = await db.owner.query(`SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid
     WHERE a.attname = 'tenant_id' AND c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace`);
-  assert.equal(r.rowCount, TABLES.length + 1);
+  assert.equal(r.rowCount, TABLES.length + 2, "tenants and entry_voids have tests of their own");
   for (const t of r.rows) assert.ok(t.relrowsecurity && t.relforcerowsecurity, t.relname);
 });
 for (const table of TABLES) {
@@ -249,4 +249,21 @@ test("the database and the domain engine convert to the same minor unit, 2,000 r
     const r = await db.owner.query(`SELECT round($1::numeric * $2::numeric * (10::numeric ^ (SELECT exponent FROM currencies WHERE code = $4)) / (10::numeric ^ ((SELECT exponent FROM currencies WHERE code = $3) + 4)))::bigint v`, [minor, fx.rateDigits, base, quote]);
     assert.equal(r.rows[0].v, convert(money(minor, base), fx).minor, `${minor} ${base}->${quote} @${rate}`);
   }
+});
+test("a void needs the person who makes it, stays for good, and keeps the entry out of every total", async () => {
+  const me = seeded.get(gb)!;
+  const put = (c: Q, by: string, entry = me.entry) => c.query("INSERT INTO entry_voids (tenant_id, region_id, country_code, entry_id, reason, voided_by) VALUES ($1,$2,$3,$4,'typed twice',$5)", [...cols(gb), entry, by]);
+  for (const actor of [{ kind: "ai" }, system] as DbActor[]) await assert.rejects(withScope(db.app, gb, actor, (c) => put(c, me.user)), /HUMAN_REQUIRED/);
+  await assert.rejects(withScope(db.app, gb, human(gb), (c) => put(c, randomUUID())), /HUMAN_REQUIRED/);
+  await assert.rejects(withScope(db.extractor, gb, human(gb), (c) => put(c, me.user)), pgCode("42501", /permission denied/));
+  await assert.rejects(withScope(db.app, eg, human(eg), (c) => put(c, me.user)), pgCode("42501"));
+  const counted = () => withScope(db.app, gb, human(gb), async (c) => (await c.query("SELECT 1 FROM effective_entries WHERE entry_id = $1", [me.entry])).rowCount);
+  assert.equal(await counted(), 1);
+  await withScope(db.app, gb, human(gb), (c) => put(c, me.user));
+  assert.equal(await counted(), 0);
+  await withScope(db.app, gb, human(gb), async (c) => assert.equal((await c.query("SELECT 1 FROM ledger_entries WHERE entry_id = $1", [me.entry])).rowCount, 1, "the entry stays"));
+  await assert.rejects(withScope(db.app, gb, human(gb), async (c) => lock(c, gb, me.user, await confirm(c, gb, me.user, null, 0, 1n), me.fx, 50n, "GBP", me.entry)), /ALREADY_VOIDED/);
+  assert.equal(await withScope(db.app, eg, human(eg), async (c) => (await c.query("SELECT 1 FROM entry_voids")).rowCount), 0, "another scope sees none");
+  assert.equal((await db.app.query("SELECT 1 FROM entry_voids")).rowCount, 0, "and no scope sees none");
+  for (const sql of ["DELETE FROM entry_voids", "UPDATE entry_voids SET reason = 'x'", "TRUNCATE entry_voids"]) await assert.rejects(db.owner.query(sql), pgCode("55000", /APPEND_ONLY/), sql);
 });

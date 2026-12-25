@@ -254,10 +254,81 @@ test("the audit names the person and the reader", async () => {
     ["fields.confirmed", "Synthetic Person", "offline-mock"], ["entry.locked", "Synthetic Person", "offline-mock"], ["fields.confirmed", "Synthetic Person", null], ["entry.locked", "Synthetic Person", null],
     ["fields.confirmed", "Synthetic Person", null], ["entry.corrected", "Synthetic Person", null]]);
   assert.equal(steps.at(-1).detail.home[0], "90225.00", "a correction says what was there before");
+  assert.deepEqual(steps.at(-1).detail.changed, { amount: ["1800.00", "100.00"] }, "and which fields changed");
   assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: `${PACKS.EG.id} ${PACKS.EG.version}` }], "the version of the rules is noted once");
   assert.equal(all.filter((e: any) => e.action === "rate.kept").length, 1);
   const check = (await call("GET", "/v1/audit/check", "viewer")).body;
   assert.deepEqual([check.intact, check.events, check.last], [true, all.length, events[0].sha256]);
+});
+test("a correction takes any field, and asks for a rate when the day or the currency changes", async () => {
+  // A country of its own year, so the figures other tests check do not move.
+  const add = async (fields: object = {}) => (await call("POST", "/v1/entries", "us", { date: "2025-03-01", description: "client", direction: "in", amount: "100.00", currency: "EUR", rate: { rate: "1.10", source: "SAMPLE", asOf: "2025-03-01" }, ...fields })).body.entryId as string;
+  const correct = (id: string, body: object) => call("POST", `/v1/entries/${id}/correct`, "us", body);
+  const show = async (id: string) => { const { body: e } = await call("GET", `/v1/entries/${id}`, "us"); return [e.date, e.description, e.direction, e.amount.amount, e.amount.currency, e.fx.rate, e.home.amount]; };
+  const year = async () => { const { body: b } = await call("GET", "/v1/set-aside?taxYear=2025", "us"); return [b.receipts, b.expenses, b.entries]; };
+
+  let id = await add();
+  assert.deepEqual(await year(), ["110.00", "0.00", 1]);
+  let r = await correct(id, { direction: "out", description: "software" });
+  assert.equal(r.status, 201);
+  assert.deepEqual(await show(id = r.body.entryId), ["2025-03-01", "software", "out", "100.00", "EUR", "1.10", "110.00"]);
+  assert.deepEqual(await year(), ["0.00", "110.00", 1]);
+
+  for (const change of [{ date: "2025-03-02" }, { currency: "GBP" }]) assert.deepEqual([(await correct(id, change)).body.error.code], ["RATE_NEEDED"], JSON.stringify(change));
+  r = await correct(id, { date: "2025-03-02", rate: { rate: "1.20", source: "SAMPLE", asOf: "2025-03-02" } });
+  assert.deepEqual(await show(id = r.body.entryId), ["2025-03-02", "software", "out", "100.00", "EUR", "1.20", "120.00"]);
+
+  const other = { rate: "1.25", source: "SAMPLE", asOf: "2025-03-02" };
+  assert.equal((await correct(id, { rate: other })).body.error.code, "RATE_REASON", "a second rate for the day still says why");
+  r = await correct(id, { rate: { ...other, reason: "the first one was mistyped" } });
+  assert.deepEqual(await show(id = r.body.entryId), ["2025-03-02", "software", "out", "100.00", "EUR", "1.25", "125.00"]);
+
+  r = await correct(id, { currency: "USD" });
+  assert.deepEqual(await show(id = r.body.entryId), ["2025-03-02", "software", "out", "100.00", "USD", "1", "100.00"]);
+  r = await correct(id, { date: "2024-12-31" });
+  assert.equal(r.status, 201, "the home currency needs no rate");
+  assert.deepEqual(await year(), ["0.00", "0.00", 0], "it moved to another tax year");
+  id = r.body.entryId;
+
+  for (const [body, status, code] of [[{}, 400, "BAD_REQUEST"], [{ home: "1.00" }, 400, "BAD_REQUEST"], [{ date: null }, 422, "BAD_DATE"], [{ date: "2027-01-01" }, 422, "FUTURE_DATE"], [{ amount: "0.00" }, 422, "BAD_AMOUNT"], [{ currency: "XXX" }, 422, "BAD_CURRENCY"]] as const) {
+    r = await correct(id, body);
+    assert.deepEqual([r.status, r.body.error.code], [status, code], JSON.stringify(body));
+  }
+});
+test("a voided entry stays with its reason, stops counting, and is neither corrected nor voided again", async () => {
+  const add = async () => (await call("POST", "/v1/entries", "us", { date: "2025-06-01", description: "typed twice", direction: "in", amount: "70.00", currency: "USD" })).body.entryId as string;
+  const send = (id: string, what: string, body: object, who = "us") => call("POST", `/v1/entries/${id}/${what}`, who, body);
+  const receipts = async () => (await call("GET", "/v1/set-aside?taxYear=2025", "us")).body.receipts;
+  const kept = await add(), twice = await add();
+  assert.equal(await receipts(), "140.00");
+  assert.equal((await send(twice, "void", { reason: "  " })).body.error.code, "REASON_NEEDED");
+  assert.equal((await send(twice, "void", {})).status, 400);
+  assert.equal((await send(twice, "void", { reason: "not mine" }, "gb")).status, 404);
+  const v = await send(twice, "void", { reason: " typed twice " });
+  assert.deepEqual([v.status, v.body.voided.reason], [201, "typed twice"]);
+  assert.equal(await receipts(), "70.00");
+  const shown = (await call("GET", `/v1/entries/${twice}`, "us")).body;
+  assert.deepEqual([shown.replaced, shown.voided.reason, shown.voided.by, shown.amount.amount], [true, "typed twice", "Synthetic Person", "70.00"]);
+  assert.equal((await call("GET", `/v1/entries/${kept}`, "us")).body.voided, undefined);
+  for (const [what, body] of [["void", { reason: "again" }], ["correct", { amount: "1.00" }]] as const) {
+    const r = await send(twice, what, body);
+    assert.deepEqual([r.status, r.body.error.code], [409, "ALREADY_VOIDED"], what);
+  }
+  const newest = (await send(kept, "correct", { amount: "80.00" })).body.entryId;
+  assert.equal((await send(kept, "void", { reason: "old one" })).body.error.code, "ALREADY_CORRECTED");
+  assert.equal(await receipts(), "80.00");
+  const csv = (await server.inject({ url: "/v1/entries.csv", headers: { authorization: `Bearer ${token.us}` } })).body;
+  assert.match(csv, new RegExp(`,voided,${twice},.*,typed twice\r\n`));
+  const event = (await call("GET", "/v1/audit", "us")).body.events.find((e: any) => e.action === "entry.voided");
+  assert.deepEqual([event.subjectId, event.by, event.detail], [twice, "Synthetic Person", { home: "70.00" }], "the history holds no free text");
+
+  // A void and a correction of the same entry arriving together: exactly one passes.
+  let last = newest;
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = await Promise.all([send(last, "void", { reason: "race" }), send(last, "correct", { amount: `${90 + i}.00` })]);
+    assert.deepEqual([a!.status, b!.status].sort(), [201, 409]);
+    last = b!.status === 201 ? b!.body.entryId : await add();
+  }
 });
 test("the daily limit is kept in the database and stops further calls", async () => {
   for (let i = 0; i < 24; i++) await call("POST", `/v1/documents/${(await upload("gb", "a.csv", Buffer.from(`Date,Description,Amount,Currency\n2026-01-0${(i % 9) + 1},limit ${i},5.00,GBP`))).body.documentId}/extract`, "gb");
