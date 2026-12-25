@@ -201,7 +201,7 @@ td.n { white-space: nowrap; }
 .rawtext li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 1px 16px 1px 8px; }
 .rawtext i { font-style: normal; font-size: 13px; color: var(--soft); text-align: right; }
 .rawtext span { overflow-wrap: anywhere; }
-.rawtext .flag { background: var(--warn-fill); }
+.rawtext .flag { background: var(--warn-fill); } .rawtext .flag i { color: var(--ink); }
 
 /* Ledger: one card for each month */
 .unit { margin-top: -16px; }
