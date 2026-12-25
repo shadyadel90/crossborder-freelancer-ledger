@@ -1,0 +1,37 @@
+# Android app
+
+Keepside for a freelancer and an accountant, in Arabic and English, on the same API as the web app and the iPhone app. Kotlin and Jetpack Compose, with no design library.
+
+A build has no server address of its own, so it opens on **the sample**: invented people, companies and money, with the real ledger, arithmetic and offline reader of this repository running inside the app. Nothing is sent anywhere.
+
+## Build it
+
+You need Node 22.18, JDK 21 and the Android SDK 36.
+
+```sh
+npm ci && cd mobile/android
+./gradlew :core:test :app:assembleDebug                                              # opens on the sample
+./gradlew :app:assembleDebug -Pkeepside.server=http://10.0.2.2:8787                  # an emulator beside `npm start`
+./gradlew :app:assembleDebug -Pkeepside.server=https://example.org                   # a server has to have https
+```
+
+Every run of the [Android workflow](../../.github/workflows/android.yml) keeps an APK that installs as it is (`keepside-debug-apk`), and pictures of the whole run on an emulator (`screens`).
+
+## Where things are
+
+| Part | What it holds |
+|---|---|
+| `core` | Plain Kotlin: models, requests, words, the outbox, one line on its way to the ledger, and `Desk`, which is what the app knows and does |
+| `app` | The screens (`ui`), the encrypted files, the camera, and the web view that runs the sample |
+| `node` | Takes the words and the sample from the TypeScript of this repository, and the phone's own words from the iPhone app, at build time |
+
+- **The reader never saves a figure.** It copies lines. A person looks at each one, sees what it would do, and presses the button that saves it. That button is the only way in, and tests hold it there.
+- A blank stays a question. The app never offers a guess.
+- Amounts are text from the server. The phone adds nothing up and holds no tax rate.
+- A photo is kept on the phone first, encrypted with a key that cannot leave it, until the server has it. Only pages wait there, never figures.
+
+## What it does not do
+
+- No release build. That needs a signing key, and the store needs an account.
+- No reminders for the dates, like the iPhone app.
+- No one has tried the camera on a real phone, or the app with TalkBack.

@@ -5,3 +5,7 @@ node_modules/
 .env
 apps/demo/dist/
 apps/web/dist/
+mobile/android/**/build/
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/local.properties

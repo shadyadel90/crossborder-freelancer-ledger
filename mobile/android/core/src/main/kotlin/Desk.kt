@@ -1,0 +1,267 @@
+package app.keepside.core
+
+import java.time.Instant
+import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+enum class Phase { STARTING, STUCK, SIGNED_OUT, CODE, READY }
+enum class Door { WELCOME, SIGN_IN, SIGN_UP, RECOVER, INVITED }
+enum class Tab { HOME, LEDGER, DATES }
+/** A page on top of the tabs. */
+sealed interface Page {
+    data object Made : Page
+    data object How : Page
+    data object Income : Page
+    data object Add : Page
+    data object Statements : Page
+    /** One statement: read it, then its lines, one after the other. */
+    data class Statement(val id: String) : Page
+    data class Paper(val id: String) : Page
+    data object ByHand : Page
+    data class Saved(val lines: Int) : Page
+    data class One(val entry: String) : Page
+    data class Correct(val entry: String) : Page
+    data class Question(val entry: String) : Page
+    data class Date(val id: String, val date: String) : Page
+    data object Account : Page
+    data object Password : Page
+    data object Invite : Page
+    data object Close : Page
+    data object Csv : Page
+}
+
+data class State(
+    val lang: Lang, val phase: Phase = Phase.STARTING, val door: Door = Door.WELCOME, val sample: Boolean = false, val me: Me? = null, val code: String? = null,
+    val tab: Tab = Tab.HOME, val pages: List<Page> = emptyList(),
+    val overview: Overview? = null, val dates: Deadlines? = null, val entries: List<Entry> = emptyList(), val older: String? = null, val statements: List<PageRow> = emptyList(), val olderStatements: String? = null,
+    /** The statement that is open, and the line that a person is looking at. */
+    val statement: PageDetail? = null, /** An entry that is open and not in the part of the ledger that is loaded. */ val entry: Entry? = null, val line: Line? = null, val saved: Int = 0, val paper: Paper? = null, val paperAt: Int = 1,
+    val kept: List<Kept> = emptyList(), val sending: Boolean = false, val canKeep: Boolean = true,
+    val invitation: Invitation? = null, val loaded: Boolean = false, val offline: Boolean = false, val busy: Boolean = false, val reading: Boolean = false, val note: String? = null, val error: String? = null,
+) {
+    val words get() = Words(lang, me?.country)
+    val isOwner get() = me?.role == Role.owner
+    val page get() = pages.lastOrNull()
+}
+
+/** What differs between the phone, the sample and a test. */
+class Services(
+    val server: Server?, val sample: (Country) -> Server, val saveSession: (Session?) -> Unit = {}, val session: () -> Session? = { null },
+    /** One shelf for each person. Null when the phone cannot keep a page safely. */
+    val shelf: (email: String) -> Shelf?, val saveLang: (Lang) -> Unit = {}, val now: () -> Instant = Instant::now,
+)
+
+/** Everything the app knows and does, without a single view. Runs on one thread, so nothing here is locked. */
+class Desk(private val s: Services, lang: Lang) {
+    private val flow = MutableStateFlow(State(lang))
+    val state: StateFlow<State> = flow.asStateFlow()
+    private val st get() = flow.value
+    private val w get() = st.words
+    private var api: Api? = null
+    private var outbox: Outbox? = null
+    private inline fun set(f: (State) -> State) = flow.update(f)
+    /** Without an address, only the sample can be opened. */
+    val hasServer get() = s.server != null
+    val today: LocalDate get() = day(st.overview?.today) ?: LocalDate.now()
+
+    // Signing in
+
+    suspend fun start() {
+        val kept = if (s.server == null) null else try { s.session() } catch (_: Exception) { set { it.copy(phase = Phase.STUCK, error = w("auth.locked")) }; return }
+        if (kept == null) { set { it.copy(phase = Phase.SIGNED_OUT) }; return }
+        val a = Api(s.server!!, kept, s.now) { runCatching { s.saveSession(it) } }; api = a
+        if (kept.unsavedCode != null) set { it.copy(phase = Phase.CODE, code = kept.unsavedCode) } else enter(a)
+    }
+    fun go(door: Door) = set { it.copy(door = door, error = null, note = null) }
+    suspend fun signIn(email: String, password: String) = begin(email) { it.signIn(email.trim(), password) }
+    suspend fun signUp(email: String, password: String, name: String, country: Country) = begin(email) { it.signUp(email.trim(), password, name.trim(), country) }
+    suspend fun recover(email: String, code: String, password: String) = begin(email) { it.recover(email.trim(), code.trim(), password) }
+    suspend fun accept(code: String, email: String, password: String, name: String) = begin(email) { it.accept(code.trim(), email.trim(), password, name.trim()) }
+    private suspend fun begin(email: String, open: suspend (Doors) -> Issued) = busy {
+        val issued = open(Doors(s.server ?: return@busy)); val session = Session(issued.token, issued.expiresAt, email.trim(), unsavedCode = issued.recoveryCode)
+        runCatching { s.saveSession(session) } // without the store the session still works until the app closes. Failing here would throw away a code that the server will not show again.
+        val a = Api(s.server!!, session, s.now) { runCatching { s.saveSession(it) } }; api = a
+        if (issued.recoveryCode != null) set { it.copy(phase = Phase.CODE, code = issued.recoveryCode) } else enter(a)
+    }
+    suspend fun codeIsSaved() { val a = api ?: return; a.remember { it.copy(unsavedCode = null) }; set { it.copy(code = null, phase = Phase.STARTING) }; enter(a) }
+    /** The sample: invented people on a server inside the app. */
+    suspend fun openSample(country: Country, role: Role = Role.owner) = busy {
+        leave(null); val server = s.sample(country); val issued = Doors(server).signIn(role.name, "sample"); val a = Api(server, Session(issued.token, issued.expiresAt, role.name), { SAMPLE_NOW }) {}; api = a
+        set { it.copy(sample = true) }; enter(a)
+    }
+    private suspend fun enter(a: Api) = guard {
+        val me = a.session.me ?: a.me(); if (a !== api) return@guard; a.remember { it.copy(me = me) }
+        val shelf = if (st.sample) MemoryShelf() else runCatching { s.shelf(a.session.email) }.getOrNull(); outbox = shelf?.let { Outbox(it, a, s.now) }
+        set { it.copy(me = me, phase = Phase.READY, canKeep = shelf != null, kept = shelf?.all().orEmpty(), tab = Tab.HOME, pages = emptyList()) }
+        refresh(); send(false)
+    }
+    /** Pages that were not sent stay on the phone, for when the same person signs in again. */
+    suspend fun signOut() { val a = api; leave(null); a?.end() }
+    private fun leave(note: String?) {
+        if (!st.sample && api != null) runCatching { s.saveSession(null) }
+        api = null; outbox = null; flow.value = State(st.lang, Phase.SIGNED_OUT, note = note, busy = st.busy)
+    }
+    suspend fun setLang(lang: Lang) { if (lang == st.lang) return; s.saveLang(lang); set { it.copy(lang = lang, note = null, error = null) } }
+
+    /** Runs one piece of work and says what went wrong. An answer to somebody who has signed out is dropped. */
+    private suspend inline fun guard(work: () -> Unit) {
+        val mine = api
+        try { work() } catch (e: CancellationException) { throw e } catch (e: ApiError) {
+            when { mine != null && mine !== api -> {}; e.endsSession && api != null -> leave(w("auth.ended")); st.phase == Phase.STARTING -> set { it.copy(phase = Phase.STUCK, error = w.problem(e), offline = e.isOffline) }; else -> set { it.copy(error = w.problem(e), offline = it.offline || e.isOffline) } }
+        }
+    }
+    private suspend inline fun busy(work: () -> Unit) { if (st.busy) return; set { it.copy(busy = true, error = null, note = null) }; try { guard(work) } finally { set { it.copy(busy = false) } } }
+
+    // Moving about
+
+    fun show(tab: Tab) = set { it.copy(tab = tab, pages = emptyList(), statement = null, line = null, error = null, note = null) }
+    suspend fun open(page: Page) {
+        set { it.copy(pages = it.pages + page, error = null, note = null, invitation = null) }
+        when (page) {
+            is Page.Statement -> { set { it.copy(statement = null, line = null, saved = 0) }; loadStatement(page.id) }
+            is Page.Paper -> { set { it.copy(paper = null, paperAt = 1) }; loadPaper(page.id, 1) }
+            Page.ByHand -> set { it.copy(line = Line.byHand(it.me!!.homeCurrency)) }
+            is Page.One -> loadEntry()
+            Page.Statements -> guard { val p = api!!.pages(); set { it.copy(statements = p.documents, olderStatements = p.next) } }
+            else -> {}
+        }
+    }
+    /** One step back: out of a question, then out of the page. Returns false when there is nothing to go back from. */
+    fun back(): Boolean {
+        if (st.phase != Phase.READY) { if (st.phase == Phase.SIGNED_OUT && st.door != Door.WELCOME) { go(Door.WELCOME); return true }; return false }
+        val l = st.line; val p = st.page
+        if (l != null && (p is Page.Statement || p == Page.ByHand)) stepBack(l)?.let { back -> set { it.copy(line = back) }; return true }
+        if (p == null) { if (st.tab == Tab.HOME) return false; show(Tab.HOME); return true }
+        // The statement stays while something is open on top of it, and so does its question while the person looks at the paper.
+        val under = st.pages.dropLast(1); val on = under.lastOrNull() is Page.Statement
+        set { it.copy(pages = under, statement = if (under.any { x -> x is Page.Statement }) it.statement else null, line = if (on && p is Page.Paper) it.line else null, error = null, note = null, invitation = null) }
+        return true
+    }
+    private fun stepBack(l: Line): Line? = when {
+        l.confirmed != null -> l.copy(confirmed = null, problem = null, editing = false)
+        l.asking != null && l.byHand && !l.answered(Field.DESCRIPTION) -> Field.entries.takeWhile { it != l.asking }.lastOrNull()?.let { l.copy(asking = it, problem = null) }
+        l.asking != null && (l.byHand || l.missing() == null) -> l.copy(asking = null, editing = true, problem = null)
+        l.editing -> l.ask()
+        else -> null
+    }
+
+    // Lists
+
+    suspend fun refresh() {
+        val a = api ?: return; if (st.me == null) return
+        try {
+            coroutineScope {
+                val o = async { a.overview() }; val e = async { a.entries() }; val d = async { a.deadlines() }
+                val (over, list, dates) = Triple(o.await(), e.await(), d.await()); if (a !== api) return@coroutineScope
+                set { it.copy(overview = over, entries = list.entries, older = list.next, dates = dates, loaded = true, offline = false) }; loadEntry()
+            }
+        } catch (e: ApiError) { if (a !== api) return; if (e.endsSession) leave(w("auth.ended")) else set { it.copy(offline = e.isOffline, error = if (it.loaded) it.error else w.problem(e)) } }
+    }
+    /** The ledger is loaded from its newest end. An older entry that is open, from a statement or further down, is fetched by itself. */
+    private suspend fun loadEntry() {
+        val id = when (val p = st.page) { is Page.One -> p.entry; is Page.Correct -> p.entry; is Page.Question -> p.entry; else -> null } ?: return
+        if (st.entries.none { it.entryId == id }) guard { val e = api!!.entry(id); set { it.copy(entry = e) } }
+    }
+    /** What was loaded last stays on the screen, and says so, until the network is back. */
+    suspend fun reconnected() { if (st.phase == Phase.STUCK) { set { it.copy(phase = Phase.STARTING, error = null) }; start(); return }; if (st.phase != Phase.READY) return; send(true); refresh() }
+    suspend fun retry() { set { it.copy(error = null) }; if (st.phase == Phase.READY) refresh() else { set { it.copy(phase = Phase.STARTING) }; start() } }
+    suspend fun loadOlder() = guard { val p = api!!.entries(st.older ?: return); set { it.copy(entries = (it.entries + p.entries).distinctBy { e -> e.entryId }, older = p.next) } }
+    suspend fun loadOlderStatements() = guard { val p = api!!.pages(st.olderStatements ?: return); set { it.copy(statements = (it.statements + p.documents).distinctBy { d -> d.documentId }, olderStatements = p.next) } }
+
+    // A page of paper
+
+    /** Written to the phone first, and only then sent, so a lost signal never loses a photo. Then it is read, and a person looks at every line. */
+    suspend fun add(bytes: ByteArray, name: String = nameFor(bytes)) {
+        val box = outbox ?: return set { it.copy(error = w("docs.notsaved")) }
+        val item = try { box.add(bytes, name) } catch (_: Exception) { return set { it.copy(error = w("docs.notsaved")) } }
+        set { it.copy(kept = box.all(), pages = it.pages.filter { p -> p != Page.Add }, error = null, note = null) }
+        val id = send(true)[item.key]
+        if (id != null) { open(Page.Statement(id)); if (st.statement?.reading == null) read() }
+        else if (box.all().any { it.key == item.key && it.refusal != null }) set { it.copy(error = w.problem(ApiError(box.all().first { k -> k.key == item.key }.refusal!!))) }
+        else if (st.page == null) open(Page.Statements)
+    }
+    fun couldNotOpen(key: String) = set { it.copy(error = w(key)) }
+    /** The sample has statements of its own, so nobody has to photograph one. */
+    suspend fun addSample() = busy { val id = try { api!!.upload(ByteArray(0), "sample") } catch (e: ApiError) { if (e.code != "NOT_FOUND") throw e; null }; if (id == null) { set { it.copy(note = w("sample.no")) }; return@busy }; open(Page.Statement(id)); read() }
+    suspend fun send(everything: Boolean): Map<String, String?> {
+        val box = outbox ?: return emptyMap(); val a = api; if (box.all().none { it.refusal == null }) return emptyMap()
+        var taken = emptyMap<String, String?>(); set { it.copy(sending = true) }
+        try { guard { taken = box.send(everything) } } finally { if (a === api) set { it.copy(sending = false, kept = box.all()) } }
+        if (taken.isNotEmpty() && a === api) { refresh(); if (st.page == Page.Statements) guard { val p = api!!.pages(); set { it.copy(statements = p.documents, olderStatements = p.next) } } }
+        return taken
+    }
+    fun drop(key: String) { val box = outbox ?: return; box.remove(key); set { it.copy(kept = box.all()) } }
+
+    private suspend fun loadStatement(id: String) = guard { val d = api!!.page(id); if (st.page == Page.Statement(id)) set { it.copy(statement = d, line = next(d), statements = listed(it.statements, d)) } }
+    /** The list under a statement says what has been done with it since. */
+    private fun listed(all: List<PageRow>, d: PageDetail) = all.map { if (it.documentId == d.documentId) it.copy(lines = d.reading?.lines?.size, done = d.reading?.lines?.count { l -> l.entryId != null }) else it }
+    /** The next line that nobody has put in the ledger. */
+    private fun next(d: PageDetail, after: Int = -1): Line? { val r = d.reading ?: return null; if (!st.isOwner) return null; val left = r.lines.withIndex().filter { it.value.entryId == null }; val (i, p) = left.firstOrNull { it.index > after } ?: left.firstOrNull() ?: return null; return Line.of(p, r.extractionId, i, r.lines.size, st.me!!.homeCurrency) }
+    /** The reader copies lines from the page. It saves no entry, and has no way to. */
+    suspend fun read() {
+        val id = (st.page as? Page.Statement)?.id ?: return; if (st.reading) return; set { it.copy(reading = true, error = null) }
+        try { guard { api!!.extract(id); loadStatement(id); refresh() } } finally { set { it.copy(reading = false) } }
+    }
+    suspend fun loadPaper(id: String, n: Int) = guard { val p = api!!.paper(id, n); if (st.page == Page.Paper(id)) set { it.copy(paper = p, paperAt = n) } }
+
+    // One line, looked at by a person
+
+    fun line(f: Line.() -> Line) = set { it.copy(line = it.line?.change(f), error = null) }
+    fun askFor(field: Field) = set { it.copy(line = it.line?.copy(asking = field, editing = false, problem = null)) }
+    fun edit() = set { it.copy(line = it.line?.copy(editing = true, asking = null, confirmed = null, problem = null)) }
+    /** From a question to the next one, and from the last one to "Is this right?". */
+    suspend fun answer() { val l = st.line ?: return; val asked = l.asking; if (asked == Field.RATE || asked == Field.REASON) { set { it.copy(line = l.copy(asking = null)) }; confirm() } else set { it.copy(line = l.ask()) } }
+    /** Asks the server what the entry would do. Nothing is stored. */
+    suspend fun confirm() = line { l -> val input = l.input(); val p = api!!.preview(input); l.copy(confirmed = Line.Confirmed(input, p), problem = null, asking = null, editing = false) }
+    /** The only way into the ledger for a line. It sends exactly what the person confirmed, and there is no call to it outside a press. */
+    suspend fun lock() {
+        if (st.line?.confirmed == null) return
+        var done = false
+        line { l ->
+            val c = l.confirmed!!
+            try { if (l.byHand) api!!.add(c.input, l.key) else api!!.lock(c.input, l.extraction!!, l.index); done = true; l } catch (e: ApiError) {
+                // The first try arrived. Its figures are in the ledger, so nothing else may be shown as saved.
+                if (e.code == "ALREADY_DONE" && l.unanswered != null) { if (l.unanswered.input != c.input) throw ApiError("FIRST_SAVED"); done = true; l }
+                else if (e.mayHaveHappened) l.copy(unanswered = l.unanswered ?: c, problem = e) else throw e
+            }
+        }
+        if (!done) return
+        val saved = st.saved + 1; set { it.copy(saved = saved) }; refresh()
+        val p = st.page as? Page.Statement ?: return set { it.copy(line = null, pages = it.pages.dropLast(1) + Page.Saved(1), saved = 0) }
+        // The line is saved. If the next one cannot be fetched, the button that saved it must not stand there again.
+        val at = st.line?.index ?: -1; var found = false; guard { val d = api!!.page(p.id); set { it.copy(statement = d, line = next(d, at), statements = listed(it.statements, d)) }; found = true }
+        if (st.phase != Phase.READY) return; if (!found) set { it.copy(line = null) }
+        if (st.line == null) set { it.copy(pages = it.pages.dropLast(1) + Page.Saved(saved), saved = 0) }
+    }
+    private suspend fun line(work: suspend (Line) -> Line) {
+        val l = st.line ?: return; if (st.busy) return; set { it.copy(busy = true, error = null) }
+        try { val done = try { work(l) } catch (e: ApiError) { if (e.endsSession) throw e; l.refused(e) }; set { it.copy(line = if (it.line?.key == l.key) done else it.line) } } catch (_: ApiError) { leave(w("auth.ended")) } finally { set { it.copy(busy = false) } }
+    }
+    fun finish(tab: Tab) = show(tab)
+
+    // The ledger
+
+    fun entry(id: String) = st.entries.find { it.entryId == id } ?: st.entry?.takeIf { it.entryId == id }
+    /** The old entry stays on record, and a new one takes its place. */
+    suspend fun correct(id: String, amount: String) = busy { val made = api!!.correct(id, Typed.number(amount)); refresh(); set { it.copy(pages = it.pages.dropLast(2) + listOfNotNull(made.entryId?.let(Page::One))) } }
+    /** An accountant's look at an entry. A question needs its words. */
+    suspend fun check(id: String, question: String?) = busy { api!!.check(id, question?.trim()); refresh(); if (st.page is Page.Question) set { it.copy(pages = it.pages.dropLast(1)) } }
+    suspend fun csv(): ByteArray? { var file: ByteArray? = null; busy { file = api!!.csv() }; return file }
+
+    // The account
+
+    suspend fun invite() = busy { val i = api!!.invite(); set { it.copy(invitation = i) } }
+    suspend fun changePassword(current: String, fresh: String) = busy { mine { api!!.changePassword(current, fresh) }; set { it.copy(pages = it.pages.dropLast(1), note = w("account.password.done")) } }
+    suspend fun close(password: String) = busy { mine { api!!.close(password) }; runCatching { outbox?.clear() }; leave(null) }
+
+    /** The server uses one code for a wrong sign-in and for a wrong password of somebody who is signed in. */
+    private inline fun mine(work: () -> Unit) = try { work() } catch (e: ApiError) { throw if (e.code == "WRONG_SIGN_IN") ApiError("WRONG_PASSWORD", e.status) else e }
+
+    companion object { /** The clock of the sample stands still on this day. */ val SAMPLE_NOW: Instant = Instant.parse("2026-12-23T10:00:00Z") }
+}
