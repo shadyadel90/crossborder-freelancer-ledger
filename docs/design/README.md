@@ -15,7 +15,7 @@ The frames are saved from the running page by `apps/demo/design/export-frames.ts
 | The screens as code | `packages/ui/src/views.ts`, and `apps/web/src` for accounts and the admin panel | Hand | Run the tests |
 | Pictures | `docs/design/screenshots/<screen>-<desktop or phone>-<en or ar>.webp`: website, overview, page, confirm, ledger, set-aside, dates, history, admin, admin-people, and four states: loading, empty, error, offline | `apps/web/design/screenshots.mjs`, from the running product with the sample people | `npm run design:screenshots` |
 | Frames for a design tool | Not in the repository. Any folder you name | `apps/demo/design/export-frames.ts` | `npm run demo:build && npm run design:frames -- <folder>` |
-| iPhone screens, drawn from their source | `docs/design/iphone/<screen>-<en or ar>.webp`, 14 screens in both languages. **Drawings, not pictures of a running app**, and each one says so. Words, colours and figures are the app's own. Type and icons are the web app's, because Apple licenses its own for Apple's tools | `mobile/ios/design/screens.ts` | `npm run design:iphone` |
+| iPhone screens | `docs/design/screenshots/iphone/<en or ar>-<number>-<screen>.jpg`, pictures of the running app with the sample people | `mobile/ios/Ledger/UITests`, on a simulated iPhone in `.github/workflows/phone.yml` | Take them from the artifact of that run |
 | Canvas | The link above | Saved frames | Replace the frames |
 | Icons and fonts | `lucide-static` and `@fontsource`, copied in at build time | Others, see [third party](../third-party.md) | Update the package |
 
@@ -43,7 +43,7 @@ Look 1. One calm ground, white cards, one slate button. A screen says one thing 
 
 What the drawings show and the app does not have: a search in the ledger, a list of papers for a return, and a way to stop a reading that has started. They are left out of the screens, not faked.
 
-The pictures in [screenshots](screenshots) and the iPhone drawings still show earlier looks until `npm run design:screenshots` and `npm run design:iphone` are run again.
+The web pictures in [screenshots](screenshots) still show an earlier look until `npm run design:screenshots` is run again. So does what `npm run design:iphone` draws for the frames.
 
 ## Checked on 25 December 2026, on the look before this one
 

@@ -111,7 +111,7 @@ Measured on 23 December 2026. GitHub repeats all of it on every pull request, ex
 - The live demo is one page with sample data. The full app, with its server and database, has only run on a local machine. It has no users.
 - The reader is an offline stand-in, not a language model. It read 7 of 14 unseen test documents fully right.
 - Tax rates and exchange rates are samples, and no email or reminder is sent.
-- The iPhone screens are written in Swift and have never been compiled.
+- The iPhone app has only run on a simulated iPhone, never on a real one.
 
 [Part by part](docs/status.md#what-is-real-and-what-is-not)
 

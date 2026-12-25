@@ -9,9 +9,9 @@ Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule
 | Part | State |
 |---|---|
 | `LedgerCore`: models, calls, session, outbox, state behind the screens, wording | Builds and passes its tests with Swift 6 on Linux, on every push. See `.github/workflows/phone.yml` |
-| `LedgerUI`: every screen | **Never compiled.** Linux has no SwiftUI, and macOS runners cost money. It was read by hand for mistakes |
-| `App/`: the app target and `project.yml` | **Never generated, built or run** |
-| Keychain, file protection, camera, network watching | **Never run.** The Linux tests use stand-ins in memory and ordinary files |
+| `LedgerUI` and `App/`: every screen | Built on GitHub's Mac for every change, and walked through on a simulated iPhone in both languages, with the largest text and with Xcode's accessibility audit. **Never on a real iPhone** |
+| Keychain, network watching | Used by that walk. A locked phone is untried |
+| Camera, file protection | **Never run.** A simulated iPhone has neither |
 | `EncryptedOutboxStore` | **Never compiled**, and the app does not use it |
 | Subscription | **A stub.** No product, no price, no StoreKit call, no screen |
 
@@ -56,7 +56,7 @@ The connection is as safe as the address: `http` works only for a server on the 
 - **A page arrives once.** Its key is the SHA-256 of its bytes. It leaves the phone after the server says that it has it, and `DUPLICATE` says exactly that. Sending happens while the app is open. There is no upload in the background, because the files cannot be read while the phone is locked.
 - **A photo from the library goes as it is** when it is a JPEG or PNG, with whatever the camera wrote into it, which can include a place. The system's photo picker has a switch for that under Options. HEIC becomes a JPEG without it.
 - **Blue means copied and not checked.** It turns to ink when a person changes or confirms it. The words beside it say the same.
-- **System fonts.** The web page uses IBM Plex. The phone uses the fonts of iOS, which follow the reader's text size and cover Arabic.
+- **IBM Plex Sans Arabic**, as on the web page. It is inside the package, has the Latin letters too, and follows the reader's text size.
 - **Western digits in Arabic**, as on the web page.
 
 What each file is for, and what to check by hand, is in [the handoff](../../../docs/handoff/iphone.md).
