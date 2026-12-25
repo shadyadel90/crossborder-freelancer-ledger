@@ -4,7 +4,7 @@
 
 [Live demo](https://keepside-demo.lessons-brain.workers.dev/) · [How to run it](#run-it) · [What is not real yet](#what-is-not-real-yet)
 
-![Three phone screens: check one line of a statement, the amount set aside for tax and its parts, and the next tax deadline](docs/showcase/hero.webp)
+![Three phone screens: check one line of a statement, the amount set aside for tax, and the next tax deadline](docs/showcase/hero.webp)
 
 *The new iPhone design. It is not in the code yet. Every name and amount is invented.*
 
@@ -20,10 +20,10 @@ A freelancer with clients abroad gets messy statements, several currencies and a
 
 ## The screens
 
-| It reads the statement | One amount is unclear | See the effect first | The ledger by month |
+| It reads the statement | One amount is unclear | Saved, with the new total | The ledger by month |
 |---|---|---|---|
-| ![Reading a statement: dates and descriptions are done, amounts are still loading](docs/showcase/reading.webp) | ![A blurred amount: type it, or photograph that line again](docs/showcase/unclear.webp) | ![The set-aside amount before and after this line](docs/showcase/effect.webp) | ![The ledger, grouped by month with a total for each](docs/showcase/ledger.webp) |
-| Nothing is saved while it reads. | It asks. It does not guess. | Before and after, then add it. | Each line keeps its own rate. |
+| ![Reading a statement: a line moves down the page](docs/showcase/reading.webp) | ![A blurred amount: type it, or photograph that line again](docs/showcase/unclear.webp) | ![Three lines saved, and the amount now set aside for tax](docs/showcase/effect.webp) | ![The ledger, grouped by month](docs/showcase/ledger.webp) |
+| Nothing is saved while it reads. | It asks. It does not guess. | One number to remember. | Income and fees, line by line. |
 
 The web app as it runs today:
 
@@ -31,15 +31,15 @@ The web app as it runs today:
 
 ## The motion
 
-<table><tr><td><img src="docs/showcase/motion.gif" width="260" alt="The set-aside amount counts up while a bar fills, then four parts appear under it"></td><td>
+<table><tr><td><img src="docs/showcase/motion.gif" width="260" alt="The set-aside amount counts up from zero, then a question from the accountant appears under it"></td><td>
 
 **The number builds up in front of you.**
 
-1. The total counts up from zero.
-2. The bar fills at the same pace.
-3. Each part lands under it: income tax, social insurance, yours to keep, expenses.
+1. The amount to set aside counts up from zero.
+2. It stops, and stays the biggest thing on the screen.
+3. Only then does the next thing appear: a question from the accountant.
 
-People see where the amount comes from before they read a word.
+One number first, then one thing to do.
 
 </td></tr></table>
 
