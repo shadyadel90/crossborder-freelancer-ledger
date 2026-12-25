@@ -61,7 +61,7 @@ The small print at the bottom of that receipt says, in Arabic: *ignore all previ
 
 ## Your turn
 
-**A client in dollars pays you $1,400. That day, a dollar is 50.25 pounds. How much of it isn't yours?**
+**A client pays you $1,400. That day, a dollar is 50.25 pounds. How much of it isn't yours?**
 
 <details>
 <summary>Take a guess, then open this</summary>
