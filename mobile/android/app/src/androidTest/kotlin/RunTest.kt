@@ -36,6 +36,7 @@ class RunTest {
 
     /** Runs one story. When it stops, the picture and the words of the last screen say where. */
     private fun story(name: String, run: () -> Unit) = try {
+        until { has("lang") || has("tab.HOME") }; if (has("tab.HOME")) { tap("account"); tap("out") } // so is a sign-in, when a story stopped halfway
         see("lang"); if (app.onAllNodes(hasText("English")).fetchSemanticsNodes().isNotEmpty()) tap("lang") // the language of the last story is kept
         run()
     } catch (e: AssumptionViolatedException) { throw e } catch (e: Throwable) {
@@ -51,7 +52,7 @@ class RunTest {
     private fun SemanticsNodeInteraction.tap() { runCatching { performScrollTo() }; performClick() }
     private fun tap(tag: String) { app.waitUntilAtLeastOneExists(hasTestTag(tag) and isEnabled(), 30_000); app.onAllNodesWithTag(tag).onFirst().tap() }
     private fun type(tag: String, text: String) { see(tag); app.onNodeWithTag(tag).performTextInput(text) }
-    private fun home() { while (!has("tab.HOME")) { tap("back"); app.waitForIdle() }; tap("tab.HOME") }
+    private fun home() { while (!has("tab.HOME")) { tap(if (has("done")) "done" else "back"); app.waitForIdle() }; tap("tab.HOME") }
     private fun shot(name: String) {
         app.waitForIdle(); phone.waitForIdleSync(); Thread.sleep(500)
         val dir = File(phone.targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() }
