@@ -36,7 +36,7 @@ export const en = {
   "trace.validation": "Shape check", "trace.validation.ok": "Fits the schema", "trace.validation.fail": "{n} values in the wrong form, sent back once",
   "trace.repair": "One repair", "trace.repair.ok": "Corrected on the only retry allowed", "trace.repair.fail": "Still wrong, so nothing is proposed",
   "trace.grounding": "Match with the page", "trace.grounding.ok": "Every amount is printed where the reader says", "trace.grounding.warn": "{n} values blanked, the page does not support them",
-  "trace.quota": "Daily limit", "trace.quota.fail": "Reached, or this page could pass it. No call made",
+  "trace.quota": "Daily limit", "trace.quota.fail": "Reached, no call made",
   "trace.cost": "Cost", "trace.cost.sum": "{micro} micro-USD ({usd}), simulated",
   "trace.human": "Your confirmation", "trace.human.sum": "{done} of {all} lines confirmed", "trace.human.none": "Nothing to confirm",
   "trace.human.body": "The reader stops here. It has no way to confirm a field, lock an entry or work out a tax.",

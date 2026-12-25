@@ -17,6 +17,12 @@ export function cleanText(text: string): string {
   return text.normalize("NFKC").replace(INVISIBLE, "").replace(/\r\n?/g, "\n").replace(/[\u00A0\u202F]/g, " ");
 }
 
+/** Short English and full Arabic names of the months. */
+export const MONTHS: Record<string, number> = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+  يناير: 1, فبراير: 2, مارس: 3, أبريل: 4, ابريل: 4, مايو: 5, يونيو: 6, يوليو: 7, أغسطس: 8, اغسطس: 8, سبتمبر: 9, أكتوبر: 10, اكتوبر: 10, نوفمبر: 11, ديسمبر: 12,
+};
+
 /** The cells of one line of a file with a separator, with quotes taken off. */
 export function splitRow(line: string, sep: string): string[] {
   const cells: string[] = [];

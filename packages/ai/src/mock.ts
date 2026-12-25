@@ -1,6 +1,6 @@
 import type { CountryCode } from "@ledger/domain";
 import { scanForInstructions } from "./injection.ts";
-import { splitRow, toAsciiDigits } from "./text.ts";
+import { MONTHS, splitRow, toAsciiDigits } from "./text.ts";
 import { type Provider, ProviderError, type ProviderReply, type ProviderRequest } from "./types.ts";
 
 /**
@@ -22,10 +22,6 @@ export interface MockOptions {
 interface Num { value: string; negative: boolean; plain: boolean; currency: string | null; at: number }
 interface Line { date: string | null; description: string; direction: "in" | "out" | null; amount: string | null; currency: string | null; sourceLine: number | null }
 
-const MONTHS: Record<string, number> = {
-  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
-  يناير: 1, فبراير: 2, مارس: 3, أبريل: 4, ابريل: 4, مايو: 5, يونيو: 6, يوليو: 7, أغسطس: 8, اغسطس: 8, سبتمبر: 9, أكتوبر: 10, اكتوبر: 10, نوفمبر: 11, ديسمبر: 12,
-};
 const CODES = "USD|EUR|GBP|EGP|JPY|KWD|BHD|JOD|TND|SAR|AED";
 const SIGNS: [RegExp, string][] = [
   [/US\$|دولار/, "USD"], [/€|يورو/, "EUR"], [/E£|\bLE\b|ج\.?\s?م|جنيه مصري/, "EGP"], [/£|إسترليني|استرليني/, "GBP"], [/¥/, "JPY"], [/د\.ك|دينار كويتي/, "KWD"],

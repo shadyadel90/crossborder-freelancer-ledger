@@ -1,4 +1,4 @@
-import { cleanText, splitRow } from "./text.ts";
+import { MONTHS, cleanText, splitRow } from "./text.ts";
 
 /**
  * Takes people's names and account numbers out of a page before it goes to a model, and puts them back in the answer.
@@ -31,17 +31,19 @@ const DATE_FIRST = new RegExp(`^(?:${D}{4}-${D}{1,2}-${D}{1,2}|${D}{1,2}-${D}{1,
 const TIMESTAMP = /^(?:19|20)\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:\d{4}|\d{6})$/;
 const THEN_CURRENCY = new RegExp(`^\\s?(?:${CURRENCY})`);
 
-const LABEL = /^(?:account holder|account name|card ?holder(?: name)?|holder|customer(?: name)?|client(?: name)?|full name|name|member|profile|beneficiary(?: name)?|payee(?: name)?|sender(?: name)?|recipient(?: name)?|cashier|served by|اسم صاحب الحساب|صاحب الحساب|اسم العميل|العميل|اسم المستفيد|المستفيد|اسم المحول|المحول إليه|الاسم)$/i;
-const LABEL_THEN_NAME = /^(?:account holder|account name|card ?holder|customer name|client name|اسم صاحب الحساب|صاحب الحساب|اسم العميل|اسم المستفيد) (.+)$/i;
+const CLEAR_LABEL = "account holder|account name|card ?holder|(?:customer|client|beneficiary|payee|sender|recipient|full) name|اسم (?:صاحب الحساب|العميل|المستفيد|المحول)|صاحب الحساب";
+const LABEL = new RegExp(`^(?:${CLEAR_LABEL}|holder|customer|client|name|member|profile|beneficiary|payee|sender|recipient|cashier|served by|العميل|المستفيد|المحول إليه|الاسم)$`, "i");
+const LABEL_THEN_NAME = new RegExp(`^(?:${CLEAR_LABEL}) (.+)$`, "i");
 /** A row with one of these is the head of a table, so the cell after "Name" is another heading. */
 const HEADING = /^(?:(?:transaction |booking |value )?date|amount|currency|ccy|balance|debit|credit|paid (?:in|out)|money (?:in|out)|type|status|description|details|reference|التاريخ|تاريخ الحركة|المبلغ|العملة|الرصيد|دائن|مدين|البيان|النوع)$/i;
-const TITLE = /(?<![\p{L}\p{N}])(?:Mr|MR|Mrs|MRS|Ms|MS|Miss|MISS|Mx|Dr|Eng|Prof|السيد|السيدة|الأستاذ|الأستاذة|الدكتور|الدكتورة|المهندس|المهندسة)\.?\s+/gu;
+const TITLE = /(?<![\p{L}\p{N}])(?:M[rR]|M[rR][sS]|M[sS]|Miss|MISS|Mx|Dr|Eng|Prof|(?:السيد|الأستاذ|الدكتور|المهندس)ة?)\.?\s+/gu;
 const PARTY = /\b(?:from|to|by|for)\s+/gi;
 const PARTY_AR = /(?:تحويل|حوالة|دفعة|إيداع)(?: وارد| واردة| صادر| صادرة)? (?:من|إلى|الى)\s+/g;
 /** Words that end a name, or that would cost the reader a date, a currency or a direction if they were hidden. */
-const STOP = new RegExp(`^(?:${CURRENCY}|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|ref|reference|invoice|inv|total|subtotal|balance|account|card|fee|charge|payment|transfer|date|on|abroad|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|مبلغ|بتاريخ|رقم|فاتورة|رسوم|حساب|بطاقة|بقيمة)$`, "i");
+const STOP = new RegExp(`^(?:${CURRENCY}|january|february|march|april|june|july|august|september|october|november|december|ref|reference|invoice|inv|total|subtotal|balance|account|card|fee|charge|payment|transfer|date|on|abroad|مبلغ|بتاريخ|رقم|فاتورة|رسوم|حساب|بطاقة|بقيمة)$`, "i");
 /** A business is not a person, and its name helps the reader. */
-const BUSINESS = /(?:^|\s)(?:ltd|limited|llc|llp|inc|plc|gmbh|corp|co|company|bank|studios?|agency|media|games|press|software|services?|solutions|systems|group|platform|works|workshop|store|shop|شركة|مؤسسة|بنك|استوديو|مكتب|متجر|وكالة|مصرف|جمعية|ورشة)(?:\s|$)/i;
+const BUSINESS = /(?:^|\s)(?:ltd|limited|llc|inc|plc|gmbh|co|company|bank|studios?|agency|media|games|software|group|platform|store|shop|شركة|مؤسسة|بنك|استوديو|مكتب|متجر|وكالة|مصرف|جمعية)(?:\s|$)/i;
+const ends = (word: string) => STOP.test(word) || Object.hasOwn(MONTHS, word.toLowerCase());
 const PARTICLE = /^(?:de|del|der|den|da|di|la|le|van|von|bin|bint|ibn|al|el)$/;
 
 /** The words at the start of this text that can be a name, four at most. */
@@ -49,7 +51,7 @@ function leadingName(text: string, capitals: boolean, fewest: number): string | 
   const words: string[] = [];
   for (const word of text.trim().split(/[,;:|\t"()]/)[0]!.split(/ +/).slice(0, 4)) {
     const bare = word.replace(/[^\p{L}\p{M}.]+$/u, "");
-    if (!/^\p{L}[\p{L}\p{M}'’.-]*$/u.test(bare) || STOP.test(bare)) break;
+    if (!/^\p{L}[\p{L}\p{M}'’.-]*$/u.test(bare) || ends(bare)) break;
     if (capitals && !/^[\p{Lu}\p{Lo}]/u.test(bare) && !(words.length && PARTICLE.test(bare))) break;
     words.push(bare);
     if (bare !== word) break;
@@ -66,7 +68,7 @@ function findNames(lines: readonly string[], known: readonly string[]): Set<stri
     if (!name) return;
     names.add(name);
     const last = name.split(" ").at(-1)!;
-    if (name.includes(" ") && last.length >= 4 && !STOP.test(last)) names.add(last);
+    if (name.includes(" ") && last.length >= 4 && !ends(last)) names.add(last);
   };
   for (const k of known) person(leadingName(cleanText(k), false, 1));
   let columns: { sep: string; at: number[] } | null = null;

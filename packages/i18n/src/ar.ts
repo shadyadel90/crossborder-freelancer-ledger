@@ -37,7 +37,7 @@ export const ar: Readonly<Record<MessageKey, string>> = {
   "trace.validation": "فحص الشكل", "trace.validation.ok": "مطابق للبنية المطلوبة", "trace.validation.fail": "قيم بصيغة خاطئة: {n}، أُعيدت مرة واحدة",
   "trace.repair": "إصلاح واحد", "trace.repair.ok": "صُحِّح في المحاولة الوحيدة المسموحة", "trace.repair.fail": "ما زال خاطئًا، فلا يوجد اقتراح",
   "trace.grounding": "المطابقة مع الصفحة", "trace.grounding.ok": "كل مبلغ مطبوع في الموضع الذي ذكره القارئ", "trace.grounding.warn": "قيم أُفرغت لأن الصفحة لا تؤيدها: {n}",
-  "trace.quota": "الحد اليومي", "trace.quota.fail": "بلغ نهايته، أو قد تتجاوزه هذه الصفحة. دون أي استدعاء",
+  "trace.quota": "الحد اليومي", "trace.quota.fail": "بلغ نهايته، دون أي استدعاء",
   "trace.cost": "التكلفة", "trace.cost.sum": "{micro} جزء من مليون دولار ({usd})، للعرض فقط",
   "trace.human": "التأكيد البشري", "trace.human.sum": "تأكد {done} من {all}", "trace.human.none": "لا شيء للتأكيد",
   "trace.human.body": "دور القارئ ينتهي هنا. لا يملك وسيلة لتأكيد حقل أو قفل قيد أو حساب ضريبة.",
