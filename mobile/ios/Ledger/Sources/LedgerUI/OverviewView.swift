@@ -17,7 +17,7 @@ struct OverviewView: View {
                     VStack(spacing: 4) {
                         Text(t(.overAside)).font(.row).foregroundStyle(Palette.soft)
                         BigAmount(overview.setAside.setAside, overview.setAside.currency).accessibilityIdentifier("setAside")
-                        Text(t(.overOf, ["amount": t.amount(overview.setAside.receipts, overview.setAside.currency)])).font(.note).foregroundStyle(Palette.soft)
+                        Text(t(.overOf, ["amount": t.amount(overview.setAside.receipts, overview.setAside.currency), "year": t.taxYear(overview.setAside.taxYear)])).font(.note).foregroundStyle(Palette.soft)
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)

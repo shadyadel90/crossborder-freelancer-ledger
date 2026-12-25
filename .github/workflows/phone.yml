@@ -73,7 +73,7 @@ jobs:
         run: |
           (cd mobile/ios/Ledger/App && xcodegen generate)
           set -o pipefail
-          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* " || { tail -60 xcodebuild.log; exit 1; }
+          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* |Dark check" || { tail -60 xcodebuild.log; exit 1; }
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

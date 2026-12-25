@@ -51,7 +51,7 @@ private struct EditingPart: View {
     @Bindable var editor: LineEditor
     @Environment(\.wording) private var t
 
-    /// Without a tap on "Change", a line that the reader copied whole is one question: is this right?
+    /// Without a tap on "Edit", a line that the reader copied whole is one question: is this right?
     @State private var isChanging = false
 
     var body: some View {
@@ -78,7 +78,7 @@ private struct EditingPart: View {
             }
         } foot: {
             if let problem = editor.problem { ProblemText(problem.text(t)) }
-            TaskButton(t(.actConfirm)) { await editor.confirm() }.buttonStyle(MainButton()).accessibilityIdentifier("confirm")
+            TaskButton(t(isWhole && !isChanging ? .actRight : .actConfirm)) { await editor.confirm() }.buttonStyle(MainButton()).accessibilityIdentifier("confirm")
             if isWhole && !isChanging { Button(t(.actEdit)) { isChanging = true }.buttonStyle(QuietButton()) }
         }
     }
@@ -158,7 +158,7 @@ private struct ConfirmedPart: View {
         let isOut = input.direction == .out, isHome = preview.amount.currency == preview.home.currency
         Paper {
             VStack(spacing: 4) {
-                Text(t(.lineConfirmed)).font(.row).foregroundStyle(Palette.soft)
+                Text(t(.lineHome)).font(.row).foregroundStyle(Palette.soft)
                 BigAmount(preview.home, out: isOut)
                 Text(verbatim: Isolate.natural(input.description)).font(.note).foregroundStyle(Palette.soft)
             }

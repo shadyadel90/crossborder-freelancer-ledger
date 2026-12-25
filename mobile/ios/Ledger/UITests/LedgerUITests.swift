@@ -10,7 +10,7 @@ final class LedgerUITests: XCTestCase {
         let language: String, email: String, ledger: String, dates: String, home: String
         var isRightToLeft: Bool { language == "ar" }
     }
-    static let robin = Person(language: "en", email: "robin@example.test", ledger: "Ledger", dates: "Calendar", home: "Home")
+    static let robin = Person(language: "en", email: "robin@example.test", ledger: "Ledger", dates: "Dates", home: "Home")
     static let nour = Person(language: "ar", email: "nour@example.test", ledger: "الدفتر", dates: "المواعيد", home: "الرئيسية")
     static let password = "synthetic pass phrase"
     static let shots = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -131,8 +131,66 @@ final class LedgerUITests: XCTestCase {
         }
     }
 
+    /// Some simulated iPhones stay light when they are told to turn dark. Apple's own Settings shows whether this one does.
+    /// If it does, the app has to follow it. If it does not, the app is asked for dark by itself, and only that is checked.
+    func testDarkMode() throws {
+        continueAfterFailure = true
+        XCUIDevice.shared.appearance = .dark
+        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        settle()
+        let isPhoneDark = isDark()
+        settings.terminate()
+        print("Dark check: the simulated iPhone \(isPhoneDark ? "turned dark" : "stayed light")")
+        for p in [Self.robin, Self.nour] {
+            let app = launch(p, extra: isPhoneDark ? [] : ["-look", "dark"])
+            signOutIfNeeded(app)
+            settle()
+            XCTAssertTrue(isDark(), "The app is not dark")
+            shot("\(p.language)-40-dark-welcome")
+            signIn(app, p)
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40))
+            audit(app, "\(p.language) dark home")
+            shot("\(p.language)-41-dark-home")
+            tap(app, "waiting")
+            XCTAssertTrue(el(app, "line").waitForExistence(timeout: 30), "The page has no line to check")
+            tap(app, "line")
+            XCTAssertTrue(el(app, "confirm").waitForExistence(timeout: 10))
+            audit(app, "\(p.language) dark line")
+            shot("\(p.language)-42-dark-check-a-line")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.tabBars.buttons[p.ledger].tap()
+            XCTAssertTrue(el(app, "entry").waitForExistence(timeout: 30))
+            audit(app, "\(p.language) dark ledger")
+            shot("\(p.language)-43-dark-ledger")
+            app.tabBars.buttons[p.dates].tap()
+            settle()
+            shot("\(p.language)-44-dark-dates")
+        }
+    }
+
     // MARK: Helpers
 
+    private var failures = 0
+    /// The first two failures of a test leave a picture of the screen they happened on.
+    nonisolated override func record(_ issue: XCTIssue) {
+        if Thread.isMainThread { MainActor.assumeIsolated {
+            failures += 1
+            if failures <= 2 { shot("failed-\(name.split(separator: " ").last.map { String($0.dropLast()) } ?? "test")-\(failures)") }
+        } }
+        super.record(issue)
+    }
+    /// The mean brightness of the whole screen.
+    private func isDark() -> Bool {
+        guard let picture = XCUIScreen.main.screenshot().image.cgImage,
+              let dot = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+        dot.interpolationQuality = .high
+        dot.draw(picture, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard let bytes = dot.data?.assumingMemoryBound(to: UInt8.self) else { return false }
+        return (Int(bytes[0]) + Int(bytes[1]) + Int(bytes[2])) / 3 < 110
+    }
     private func launch(_ p: Person, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-language", p.language] + extra
