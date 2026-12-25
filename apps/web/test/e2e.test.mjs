@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, test as run } from "node:test";
 import { DISCLAIMER } from "@ledger/domain";
+import { APP_NAME } from "@ledger/i18n";
 import { FIRST, PASSWORD, addPage, go, openStage, sample, signUp } from "./stage.mjs";
 
 let stage;
@@ -99,7 +100,7 @@ test("an accountant is invited, asks about an entry, and cannot change it", asyn
   await p.locator(".entry summary").first().click(); await p.locator("[data-act=ask]").first().click();
   await p.locator("[data-act=ask-send]").click(); await p.waitForSelector(".ask .bad");
   await p.keyboard.press("Tab"); await p.locator(".ask input").fill("Which invoice is this?"); await p.locator("[data-act=ask-send]").click(); await p.waitForSelector(".entry small.question");
-  await go(owner.page, "overview", '.todo-list a[href="#ledger"]'); await owner.page.click('.todo-list a[href="#ledger"]'); await owner.page.waitForSelector(".entry small.question");
+  await go(owner.page, "overview", '.board a[href="#ledger"]'); await owner.page.click('.board a[href="#ledger"]'); await owner.page.waitForSelector(".entry small.question");
   assert.match(await owner.page.textContent(".entry details[open]"), /محاسب تجريبي[\s\S]*Which invoice is this\?/);
   await p.locator("[data-act=check]").first().click(); await p.waitForSelector(".entry small.checked");
   await go(owner.page, "account", ".people"); await owner.page.locator("[data-act=end-access]").click(); await owner.page.waitForSelector("#invite");
@@ -138,7 +139,7 @@ test("an admin puts a person on hold and lets them back in, and support can only
   await person.click("#n-ledger"); await person.waitForSelector("#go");
   await person.fill("#email", "held@example.test"); await person.fill("#password", PASSWORD); await person.click("#go"); await person.waitForFunction(() => /on hold/.test(document.querySelector(".card .alert")?.textContent ?? ""));
   await a.page.click("[data-act=restore]"); await a.page.waitForSelector("[data-act=suspend]"); await person.click("#go"); await person.waitForSelector(".entry, main .state, .board");
-  await person.click("#n-account"); await person.click("#to-history"); await person.waitForSelector(".events"); assert.match(await person.textContent(".events"), /Put the account on hold[\s\S]*Keepside support/);
+  await person.click("#n-account"); await person.click("#to-history"); await person.waitForSelector(".events"); assert.match(await person.textContent(".events"), new RegExp(`Put the account on hold[^]*${APP_NAME.en} support`));
 
   await go(a.page, "team", "#add"); await a.page.fill("#name", "Sam Sample"); await a.page.fill("#email", "sam@staff.test"); await a.page.click("#add");
   const first = (await a.page.textContent("#first-password")).trim();
@@ -170,7 +171,7 @@ test("without a connection nothing is lost, and nobody sees another person's pag
   const a = await stage.visit(), b = await stage.visit({ locale: "ar-EG" });
   await signUp(a.page, { email: "a@example.test", country: "GB" });
   await addPage(a.page, "d08-statement-gbp.pdf");
-  const field = a.page.locator(".f-description input").first(); await field.fill("My own words");
+  await a.page.click("[data-act=edit-line]"); const field = a.page.locator(".f-description input").first(); await field.fill("My own words");
   await a.context.setOffline(true);
   await a.page.locator("[data-act=confirm]").first().click(); await a.page.waitForSelector(".line .alert, .state");
   await go(a.page, "ledger", ".state .alert");

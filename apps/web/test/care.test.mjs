@@ -29,7 +29,7 @@ test("two windows: a line locked in one is locked in the other, and a new person
   const one = await stage.visit(), two = await one.context.newPage();
   await signUp(one.page, { email: "first@example.test", country: "GB" }); await addPage(one.page, "d08-statement-gbp.pdf");
   await two.goto(one.page.url()); await two.waitForSelector("[data-act=confirm]"); await two.locator("[data-act=confirm]").first().click(); await two.waitForSelector("[data-act=lock]"); await two.click("[data-act=lock]"); await two.waitForSelector(".line .stamp");
-  await go(one.page, "overview", ".board"); await one.page.goBack(); await one.page.waitForSelector(".line .stamp");
+  await go(one.page, "overview", ".board"); await one.page.goBack(); await one.page.click("#ln-back"); await one.page.waitForSelector(".line .stamp");
 
   await byHand(one.page, "77"); await one.page.click("#ok-hand"); await one.page.waitForSelector("#k-hand");
   await go(two, "account", "#out"); await two.click("#out"); await two.waitForSelector("#go");

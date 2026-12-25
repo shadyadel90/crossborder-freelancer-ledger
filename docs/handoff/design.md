@@ -8,7 +8,8 @@
 
 | Rule | Because |
 |---|---|
-| A blue value in a field, a slip or a list means nobody has checked it | It is the signal of the whole design. Blue also marks links, the main button, the first tax part and a few labels, so add no more |
+| One thing in large type and one main button on a screen | It is the whole design. What does not serve that thing goes behind a line that opens |
+| Glass only on the bar that moves you around | A second pane would be decoration |
 | A state never by colour alone | Every state has a word or an icon as well |
 | The disclaimer stays on every screen, word for word | It is a condition of the project |
 | Labels such as "sample", "illustrative" and "offline mock" stay beside the figure | Without them the figure is a false claim |
@@ -17,10 +18,10 @@
 
 ## Screens
 
-Website, Overview, Documents (copied, confirmed, locked), Ledger, Set aside, Calendar, Checks. In the web app also the way in, Account, History, and the admin panel with Numbers, People, Team, Changes and You. Each in both languages, light and dark. Pictures of all of them are in [screenshots](../design/screenshots).
+Website, Overview, Documents (one line at a time: read, right, in the ledger), Ledger, Set aside, Calendar, Checks. In the web app also the way in, Account, History, and the admin panel with Numbers, People, Team, Changes and You. Each in both languages, light and dark. Pictures of all of them are in [screenshots](../design/screenshots).
 
 ## Open questions
 
-- The list of documents is hidden behind a button on tablets. Is that right for someone with twenty files?
-- On a phone the page and the fields are one above the other. Comparing them means scrolling.
+- The list of documents is behind a button. Is that right for someone with twenty files?
+- Lines are checked one at a time. Is that right for a statement with sixty lines?
 - Nobody outside the project has used it. Every choice here is a guess until a freelancer has tried it.

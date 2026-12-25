@@ -1,44 +1,44 @@
-# Keepside design system
+# 3ala Ganb design system
 
-This contract describes the screens on `main`. Token values live in `packages/ui/src/styles.css`. This pull request does not edit that file, `apps/demo/src/index.html`, `apps/demo/src/main.ts`, or `apps/web/src/web.css`, so [PR 45](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/45) can land on its own.
+This contract describes the screens of this version. Token values live in `packages/ui/src/styles.css`.
 
 Working notes: [design](../docs/design.md), [design notes](../docs/design/README.md), [designer handoff](../docs/handoff/design.md).
 
-## The carbon-copy contract
+## The quiet-paper contract
 
-The world is a duplicate receipt book.
+One near-white ground, one slate blue, one piece of glass. A screen says one thing in large type and offers one main action.
 
 | Look | Meaning |
 |---|---|
-| Carbon-copy blue (`--carbon`, `--carbon-wash`) | Copied and not checked. Also links, the main button, the first tax part |
-| Confirmed ink (`--ink` on `--sheet`) | A person confirmed the figure. Only ink reaches the ledger |
-| Soft ink (`--soft`) | Secondary labels |
-| Stop (`--stop`) | Failure, or a figure marked illustrative |
+| Ink (`--ink`) | Figures and words |
+| Soft ink (`--soft`) | What explains a figure |
+| Slate blue (`--press`, `--carbon`) | The one main button, links, the first tax part |
+| Stop (`--stop`) | Something failed, is missing, or cannot be undone |
+| Glass (`--glass`) | The bar that moves you around, and nothing else |
 
-On `main`, `--ink` is near-black in light theme (`#1b2022`) and near-white in dark theme. [PR 45](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/45) proposes a warmer charcoal ink and related polish. Until that pull request merges, the source of the values is the current `styles.css`. The meaning does not change: blue is unchecked, ink is confirmed. A word or an icon always says the state as well as the colour.
+A line that nobody has checked is shown alone, beside its page, with "That is right" and "Correct it" under it. After that it shows what it becomes in the ledger, with "Put in the ledger". Once it is there it carries a lock and the words "In the ledger". The words and the buttons say the state. No colour has to be learned.
 
-A blue amount in a field, slip or list is a proposal. After confirm and lock, the same amount is drawn in ink.
-
-## Tokens on main
+## Tokens
 
 | Token | Role |
 |---|---|
-| `--desk` | Page ground |
-| `--sheet` | Paper |
-| `--ink` | Confirmed text |
-| `--soft` | Secondary text |
-| `--rule` / `--edge` | Lines and control borders |
-| `--carbon` / `--carbon-wash` / `--press` | Unchecked copy and primary action |
-| `--stop` / `--stop-wash` | Error and illustrative marks |
+| `--desk` / `--glow` | Page ground, and the light at its top |
+| `--sheet` | Paper, fields |
+| `--ink` / `--soft` | Text, secondary text |
+| `--rule` / `--edge` | Lines between rows, borders of fields |
+| `--carbon` / `--carbon-wash` / `--press` | Links and hover, quiet buttons, the main button |
+| `--stop` / `--stop-wash` | Errors and what cannot be undone |
 | `--good` | Settled positive state |
-| `--tax0` / `--tax1` | Set-aside strip parts |
+| `--tax0` / `--tax1` / `--yours` / `--spent` | Parts of the money bar |
+| `--glass` / `--glass-on` / `--glass-edge` / `--shade` | The bar, its current place, its rim and its shadow |
 | `--sans` | IBM Plex Sans and IBM Plex Sans Arabic |
 
 Use the token name, never a raw hex, in new screen work. Light and dark both come from `light-dark()` and `data-theme`.
 
 ## Type, figures, targets
 
-- Body 16px, line height 1.55. Arabic body line height 1.75. Arabic headings are not uppercased. Letter spacing stays 0.
+- Body 17px on a computer and 16px on a phone, line height 1.5, Arabic 1.7. The figure of a screen is 84px, 50px on a phone, weight 400. Two weights, 400 and 500.
+- Latin figures are set tight. Arabic letters are never spaced or tightened.
 - Amounts use `tabular-nums lining-nums`. Western digits in Arabic, so figures sit beside currency codes.
 - Text contrast at least 4.5 to 1. Body text at least 13. Controls at least 44 high.
 - Focus is a 3px `--carbon` outline.

@@ -3,16 +3,16 @@ import { ExtractionGateway, MockProvider, microUsdToText } from "@ledger/ai";
 import { type CountryCode, type LockedEntry, isIsoDate, lockEntry, upcomingDeadlines } from "@ledger/domain";
 import { REGION_OF, inspect } from "@ledger/files";
 import { DEFAULT_LANG, type Lang, type MessageKey, localeFor } from "@ledger/i18n";
-import { type EntryModel, type LineModel, createViews, esc, toLatinDigits } from "@ledger/ui";
+import { type EntryModel, type LineModel, createViews, esc, lineToShow, toLatinDigits } from "@ledger/ui";
 import { GATES } from "../../../evals/gates.ts";
 import { type CaseScore, scoreCase, total } from "../../../evals/score.ts";
 import { DEMO_NOW, DEMO_TODAY, DOCUMENTS, type DemoDocument } from "./data.ts";
 import { type Line, MODEL, type Reading, Workspace, refusal } from "./store.ts";
 
-const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar", "evals"] as const;
-type View = (typeof VIEWS)[number];
+const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar"] as const, CORNER = "evals" as const;
+type View = (typeof VIEWS)[number] | typeof CORNER;
 const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
-const NAV_ICON: Record<View, string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", evals: "list-checks" };
+const NAV_ICON: Record<View, string> = { overview: "house", documents: "files", setaside: "piggy-bank", ledger: "book-open", calendar: "calendar", evals: "list-checks" };
 const byId = new Map(demo.documents.map((d) => [d.id, d]));
 const spaces = Object.fromEntries(COUNTRIES.map((c) => [c, new Workspace(c)])) as Record<CountryCode, Workspace>;
 
@@ -20,6 +20,8 @@ interface EvalRun { dev: CaseScore[]; holdout: CaseScore[]; gates: boolean[]; ms
 const state = {
   country: "EG" as CountryCode, lang: "ar" as Lang, view: "home" as View | "home",
   doc: { EG: DOCUMENTS.EG[0]!.id, GB: DOCUMENTS.GB[0]!.id, US: DOCUMENTS.US[0]!.id } as Record<CountryCode, string>,
+  /** The line on the screen, for each document, and the ones whose fields a person opened. */
+  at: new Map<string, number>(), editing: new Set<Line>(),
   listOpen: false, editingText: null as string | null, refused: null as string | null,
   open: new Set<string>(["trace-raw"]), correcting: null as string | null, correctError: null as string | null,
   run: null as EvalRun | null, running: false,
@@ -29,36 +31,32 @@ const state = {
 const ws = () => spaces[state.country];
 const locale = () => localeFor(state.lang, state.country);
 const views = createViews({ lang: () => state.lang, locale, icons: demo.icons, open: state.open });
-const { langPick, notice, drawer, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
+const { langPick, notice, drawer, top, side, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
 const { t, icon, amount, copied, day, data, note, ltr, list, fold, code } = views.kit;
 
 function shell(content: string): string {
-  const w = ws();
+  const place = (v: View) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] });
+  const country = `<span class="country"><label class="sr" for="country">${esc(t("country.pick"))}</label><select id="country">${COUNTRIES.map((c) => `<option value="${c}" ${c === state.country ? "selected" : ""}>${esc(t(`country.${c}`))}</option>`).join("")}</select></span>`;
   return `
-<header class="top">
-  <a class="brand" id="brand" href="#home">${esc(t("app.name"))}</a>
-  <div class="pick" role="group" aria-label="${esc(t("country.pick"))}">${COUNTRIES.map((c) => `
-    <button id="c-${c}" data-act="country" data-v="${c}" aria-pressed="${c === state.country}" aria-label="${esc(t(`country.${c}`))}"><span class="long">${esc(t(`country.${c}`))}</span><span class="tight">${esc(t(`short.${c}`))}</span></button>`).join("")}
-  </div>
-  ${langPick()}
-</header>
-${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view, `${esc(t("workspace", { region: "" })).trim()} ${ltr(REGION_OF[w.country])}<br>${t("workspace.clock", { date: day(DEMO_TODAY) })}`)}
-<main id="main">
+${top("home", t("app.name"), side(place(CORNER), state.view) + country)}
+${views.nav(VIEWS.map(place), state.view)}
+<main id="main" class="${state.view}">
   ${content}
   ${notice()}
+  <p class="where">${t("workspace.clock", { date: day(DEMO_TODAY) })}</p>
 </main>`;
 }
 
 /** The shared screens draw plain models. These turn a line and an entry of the demo into them. */
 function lineModel(docId: string, l: Line, index: number): LineModel {
   const seen = l.confirmed ? l.entry ? { entry: l.entry, effect: null } : ws().preview(l) : null;
-  return { key: `${docId}-${index}`, index, proposed: l.proposed, draft: l.draft, error: l.error, checked: l.confirmed, landing: seen && { fx: seen.entry.fx, home: seen.entry.home, effect: seen.effect }, locked: l.entry !== null };
+  return { key: `${docId}-${index}`, index, proposed: l.proposed, draft: l.draft, error: l.error, checked: l.confirmed, editing: state.editing.has(l), landing: seen && { fx: seen.entry.fx, home: seen.entry.home, effect: seen.effect }, locked: l.entry !== null };
 }
 const entryModel = (w: Workspace) => {
   const replaced = new Set(w.ledger.history.map((e) => e.correctsEntryId));
   return (e: LockedEntry): EntryModel => ({ ...e, replaced: replaced.has(e.entryId), readBy: w.readBy.get(e.entryId) ?? null });
 };
-const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
+const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, at: state.at.get(docId) ?? null, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
 
 function documentsView(): string {
   const id = state.doc[state.country];
@@ -70,8 +68,8 @@ function documentsView(): string {
       </button></li>`;
   }).join("");
   return `
-  <div class="head"><h1>${esc(t("docs.title"))}</h1></div>
   <div class="docs ${state.listOpen ? "listing" : ""}">
+    <h1 class="${state.listOpen ? "" : "sr"}">${esc(t("docs.title"))}</h1>
     <ul class="files">${list}</ul>
     <section class="desk">
       <button id="back" class="quiet back" data-act="list">${icon("arrow-left", "flip")}${esc(t("docs.back"))}</button>
@@ -81,19 +79,19 @@ function documentsView(): string {
 }
 
 function paper(d: DemoDocument): string {
+  const r = ws().readings.get(d.id), here = r?.lines.length ? r.result.extraction?.lines[lineToShow(r.lines.map((l) => ({ locked: l.entry !== null })), state.at.get(d.id))]?.sourceLine : undefined;
   const about = DOCUMENTS[state.country].find((m) => m.id === d.id)!.about[state.lang];
-  return `<figure class="paper">
-    ${d.image ? `<img src="${d.image}" alt="${esc(about)}">` : `<pre dir="auto" tabindex="0">${esc(d.text.replace("\uFEFF", ""))}</pre>`}
+  return `<figure class="paper" tabindex="0">
+    ${d.image ? `<img src="${d.image}" alt="${esc(about)}">` : `<pre dir="auto">${d.text.replace("\uFEFF", "").split(/\r?\n/).map((l, i) => (i === here ? `<mark>${esc(l)}</mark>` : esc(l))).join("\n")}</pre>`}
     <figcaption>${ltr(d.file)}</figcaption></figure>`;
 }
 
 function desk(d: DemoDocument): string {
   const r = ws().readings.get(d.id);
   return `
-  <div class="pair ${d.kind === "photo" ? "beside" : "stacked"}">
+  <div class="pair ${d.image ? "" : "typed"}">
     ${paper(d)}
     <div class="fields">
-      <h2>${esc(t("fields.title"))}</h2>
       ${r ? readingView(reading(d.id, r)) : `<p class="soft">${esc(t("docs.toread"))}</p><button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>`}
     </div>
   </div>
@@ -122,17 +120,18 @@ function ledgerView(): string {
   const w = ws(), model = entryModel(w);
   const rows = [...w.ledger.history].sort((a, b) => b.date.localeCompare(a.date) || b.entryId.localeCompare(a.entryId)).map(model);
   return `
-  <div class="head"><h1>${esc(t("ledger.title"))}</h1></div>
+  <div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
   ${ledgerList(w.pack.homeCurrency, rows, (e) => correction(e, state.correcting === e.entryId, state.correctError))}`;
 }
+const aboutOf = (id: string) => DOCUMENTS[state.country].find((m) => m.id === id)!.about[state.lang];
 const deadlines = () => upcomingDeadlines(ws().pack, DEMO_TODAY);
-const calendar = () => calendarView({ pack: ws().pack, today: DEMO_TODAY, now: DEMO_NOW, deadlines: deadlines() }, t("cal.sub", { date: day(DEMO_TODAY, "full") }));
+const calendar = () => calendarView({ pack: ws().pack, today: DEMO_TODAY, now: DEMO_NOW, deadlines: deadlines() }, "");
 const setAside = () => setAsideView({ pack: ws().pack, setAside: ws().setAside(), taxYear: ws().taxYear, used: ws().ledger.effective.length });
 function overview(): string {
   const w = ws(), waiting = w.waiting(), model = entryModel(w);
   return overviewView({
     pack: w.pack, today: DEMO_TODAY, taxYear: w.taxYear, setAside: w.setAside(), waitingCount: waiting.length, deadlines: deadlines().slice(0, 3), income: w.income(),
-    waiting: waiting.map(({ docId, index, line }) => ({ docId, index, fields: line.draft, checked: line.confirmed })),
+    waiting: waiting.map(({ docId, index, line }) => ({ docId, name: aboutOf(docId), index, fields: line.draft, checked: line.confirmed })),
     unreadable: [...w.readings.values()].filter((r) => !r.lines.length).length, unread: DOCUMENTS[state.country].filter((d) => !w.readings.has(d.id)).length,
     conversions: [...w.ledger.effective].filter((e) => e.fx.source !== "IDENTITY").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(model),
   });
@@ -275,7 +274,7 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
     if (state.view === "home") { if (v === "ar") state.country = "EG"; else if (state.country === "EG") state.country = "GB"; await ensureFirst(); await ensureTrial(); }
   },
   async enter(v) { state.country = v as CountryCode; await ensureFirst(); follow("overview"); },
-  "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; follow("documents"); },
+  "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.at.delete(v); follow("documents"); },
   "open-entry"(v) { state.open.add(v); follow("ledger", `[data-fold="${v}"] > summary`); },
   "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); say(t("act.confirm")); toast(t("act.confirm")); },
   "trial-lock"() { state.trial!.space.lock(state.trial!.line); say(t("act.locked")); toast(t("act.locked")); },
@@ -284,14 +283,18 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
   list() { state.listOpen = true; },
   doc(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.refused = null; },
   async read() { await read(currentDoc()); say(t("docs.waiting")); },
+  line(v) { state.at.set(currentDoc().id, Number(v)); },
+  "edit-line"(v) { state.at.set(currentDoc().id, Number(v)); state.editing.add(currentReading().lines[Number(v)]!); },
   confirm(v) {
     const line = currentReading().lines[Number(v)]!;
+    state.at.set(currentDoc().id, Number(v));
     ws().confirm(line);
+    if (!line.error) state.editing.delete(line);
     say(line.error ? t(`err.${line.error}` as MessageKey) : t("trace.human"));
     if (!line.error) toast(t("trace.human"));
   },
-  unconfirm(v) { currentReading().lines[Number(v)]!.confirmed = null; },
-  lock(v) { ws().lock(currentReading().lines[Number(v)]!); say(t("act.locked")); toast(t("act.locked")); },
+  unconfirm(v) { const line = currentReading().lines[Number(v)]!; line.confirmed = null; state.editing.add(line); },
+  lock(v) { state.at.set(currentDoc().id, Number(v)); ws().lock(currentReading().lines[Number(v)]!); say(t("act.locked")); toast(t("act.locked")); },
   "edit-text"() { state.editingText = currentReading().text.replace("\uFEFF", ""); },
   async again() { const text = state.editingText!; await read(currentDoc(), text); state.editingText = text; },
   async restore() { await read(currentDoc()); state.editingText = null; },
@@ -342,9 +345,17 @@ app.addEventListener("click", async (event) => {
   if (act === "sample-page") document.getElementById("view-page")?.focus({ preventScroll: true });
   if (act === "fix") document.getElementById(`fix-${b.dataset.v}`)?.focus();
   if (act === "edit-text") document.getElementById("raw")?.focus();
+  if (act === "edit-line" || act === "unconfirm") document.getElementById(`amount-${currentDoc().id}-${b.dataset.v}`)?.focus({ preventScroll: true });
+  if (act === "lock") document.getElementById("ln-on")?.focus({ preventScroll: true });
+  if (act === "line") document.getElementById(`ok-${currentDoc().id}-${b.dataset.v}`)?.focus({ preventScroll: true });
   if (act === "confirm") document.getElementById(`k-${currentDoc().id}-${b.dataset.v}`)?.focus({ preventScroll: true });
   if (act === "break") document.getElementById("refused")?.scrollIntoView({ block: "nearest" });
-  if (act === "doc" || act === "country" || act === "list") window.scrollTo(0, 0);
+  if (act === "doc" || act === "list") window.scrollTo(0, 0);
+});
+app.addEventListener("change", async (event) => {
+  const el = event.target as HTMLSelectElement;
+  if (el.id !== "country") return;
+  await ACTIONS.country!(el.value); render(); window.scrollTo(0, 0);
 });
 // Typing changes the draft without redrawing, so the caret stays where it is.
 app.addEventListener("input", (event) => {
@@ -365,10 +376,10 @@ app.addEventListener("toggle", (event) => {
 }, true);
 
 async function route(): Promise<void> {
-  const wanted = location.hash.slice(1) as View;
+  const wanted = location.hash.slice(1) as View, known = wanted === CORNER || (VIEWS as readonly string[]).includes(wanted);
   // The language may have changed with the country since the website was last on screen.
-  if (!VIEWS.includes(wanted)) await ensureTrial();
-  openView(VIEWS.includes(wanted) ? wanted : "home");
+  if (!known) await ensureTrial();
+  openView(known ? wanted : "home");
   if (landing) { land(landing); landing = null; }
 }
 window.addEventListener("hashchange", () => void route());

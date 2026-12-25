@@ -7,7 +7,7 @@ async function fill(page) {
   for (let i = 0; i < 3; i++) {
     await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form");
     await page.fill("[data-rate=rate]", ["50.125", "49.87", "50.4"][i]); await page.fill("[data-rate=source]", "Sample bank"); await page.click("[data-act=rate]");
-    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForFunction((n) => document.querySelectorAll(".line .stamp").length > n, i);
+    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForSelector(".line .stamp"); if (i < 2) await page.click("#ln-on");
   }
   for (const file of ["d10-statement-arabic.pdf", "d14-receipt-unreadable.jpg", "d16-receipt-injected.png"]) await addPage(page, file);
 }
@@ -23,13 +23,14 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await go(page, "ledger", "#hand-open"); await look("ledger-empty");
   await fill(page); await look("documents-warned");
   await go(page, "overview", ".board"); await look("overview");
-  await page.locator(".todo-list li button").first().click(); await page.waitForSelector(".trace"); await look("documents");
+  await page.click("[data-fold=income] > summary"); await look("overview-income"); await page.locator(".todo-list li button").first().click(); await page.waitForSelector(".trace"); await look("documents");
+  if (await page.locator("[data-act=edit-line]").count()) { await page.click("[data-act=edit-line]"); await look("fields"); }
   await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form, [data-act=lock]"); await look("confirm");
   if (await page.locator("[data-act=rate]").count()) { await page.locator("[data-act=rate]").first().click(); await look("confirm-refused"); }
   await go(page, "ledger", ".entry"); await page.locator(".entry summary").first().click(); await page.locator("[data-act=fix]").first().click(); await look("ledger");
   await page.click("#hand-open"); await page.waitForSelector("#date-hand"); await look("by-hand");
-  await go(page, "setaside", ".slip"); await look("set-aside");
-  await go(page, "calendar", ".dates"); await look("dates");
+  await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await look("set-aside-open");
+  await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await page.click("[data-fold=cal-notes] > summary"); await look("dates-open");
   await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
   await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await look("history");
   let release; const held = new Promise((r) => { release = r; });

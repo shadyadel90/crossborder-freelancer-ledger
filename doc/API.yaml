@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Keepside API
+  title: 3ala Ganb API
   version: "1.0.0"
   summary: HTTP contract for the web app, iPhone app and admin panel.
   description: |

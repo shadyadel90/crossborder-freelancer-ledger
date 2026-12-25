@@ -122,4 +122,4 @@ jobs:
           tar -czf out/keepside-web.tar.gz -C built/web .
           git archive --format=tar.gz --prefix=keepside/ -o out/keepside-source.tar.gz "$GITHUB_SHA"
           (cd out && sha256sum * > SHA256SUMS)
-          gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Keepside ${TAG#v}" --generate-notes
+          gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "3ala Ganb ${TAG#v}" --generate-notes

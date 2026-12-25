@@ -1,16 +1,16 @@
-# Keepside
+# 3ala Ganb
 
-Keepside is a ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Rule packs for Egypt, the UK and the US, in Arabic and English.
+**3ala Ganb** (على جنب, "to one side") is a ledger for freelancers paid in one currency and taxed in another. It reads messy statements and receipts, waits for a person to confirm every field, keeps the exchange rate used for each entry, and works out how much to set aside. Rule packs for Egypt, the UK and the US, in Arabic and English.
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-<img src="docs/design/screenshots/overview-desktop-en.webp" alt="The overview: 2,358.01 GBP to set aside, three lines that wait, and income by currency">
+<img src="docs/design/screenshots/overview-desktop-en.webp" alt="The overview: 2,358.01 GBP to set aside, three lines that wait, and the next date">
 
-| Check what was read | Lock it with its rate | The same in Arabic |
+| One line at a time | Into the ledger, with its rate | The same in Arabic |
 |---|---|---|
-| <img src="docs/design/screenshots/page-phone-en.webp" alt="A statement and the lines read from it" width="250"> | <img src="docs/design/screenshots/confirm-phone-en.webp" alt="A line in euros with its rate, about to be locked" width="250"> | <img src="docs/design/screenshots/overview-phone-ar.webp" alt="The overview in Arabic, right to left" width="250"> |
+| <img src="docs/design/screenshots/page-phone-en.webp" alt="A statement, and one line read from it with a button that says it is right" width="250"> | <img src="docs/design/screenshots/confirm-phone-en.webp" alt="A line in euros with its rate, about to go into the ledger" width="250"> | <img src="docs/design/screenshots/overview-phone-ar.webp" alt="The overview in Arabic, right to left" width="250"> |
 
-Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. This is a portfolio project. It has never been deployed and has no users. The repository and its packages keep the working name, `crossborder-freelancer-ledger`.
+Everything here is synthetic: people, companies, banks, amounts and exchange rates. The tax rates are illustrations and deliberately not the official ones. This is a portfolio project. It has never been deployed and has no users. The product was called Keepside until 25 December 2026. The repository, its packages and the iPhone app keep their earlier names, see [ADR 0024](docs/adr/0024-the-product-is-called-3ala-ganb.md).
 
 ## Run it
 
@@ -77,8 +77,8 @@ sequenceDiagram
   S->>S: Type, size, fingerprint, quarantine
   S->>R: Text only, orders in it marked
   R-->>S: Proposed lines
-  S-->>F: Lines in blue, gaps left open
-  F->>S: Confirms every field, gives the rate
+  S-->>F: One line at a time, gaps left open
+  F->>S: Says each line is right, gives the rate
   S->>D: Confirmation, rate and entry in one transaction
   D->>D: Checks the person, the arithmetic and the history chain
   A->>S: Checks the entry, or asks about it
@@ -86,13 +86,13 @@ sequenceDiagram
 
 ## What was measured
 
-On 23 December 2026. GitHub repeats all of it on every pull request, except the timings.
+On 25 December 2026. The timings are from the 23rd. GitHub repeats everything else on every pull request.
 
 | What | Result | Measured on |
 |---|---|---|
 | Unit tests | 102 of 102 pass | Node 22 |
-| Server and database tests | 136 of 136 pass | A real PostgreSQL 16, through the unprivileged roles |
-| Web app, end to end | 19 of 19 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| Server and database tests | 137 of 137 pass | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 19 of 19 pass. No axe-core violation on 34 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
 | iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. **No screen has been compiled** |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -128,8 +128,8 @@ The offline mock is a small rule-based program behind the same interface as a re
 
 | | |
 |---|---|
-| <img src="docs/design/screenshots/website-desktop-en.webp" alt="The website: a page on the left and its copy on the right"> The website | <img src="docs/design/screenshots/overview-desktop-ar.webp" alt="The overview in Arabic, laid out from the right"> Overview in Arabic |
-| <img src="docs/design/screenshots/ledger-desktop-en.webp" alt="The ledger with one entry opened"> Ledger | <img src="docs/design/screenshots/dates-desktop-en.webp" alt="Dates with their sources"> Dates and their sources |
+| <img src="docs/design/screenshots/website-desktop-en.webp" alt="The website: one line of a sample page, waiting for a person"> The website | <img src="docs/design/screenshots/overview-desktop-ar.webp" alt="The overview in Arabic, laid out from the right"> Overview in Arabic |
+| <img src="docs/design/screenshots/ledger-desktop-en.webp" alt="The ledger, one row for each entry"> Ledger | <img src="docs/design/screenshots/dates-desktop-en.webp" alt="The next date in large type, the others under it"> Dates and their sources |
 | <img src="docs/design/screenshots/history-desktop-en.webp" alt="The history, checked: nothing was changed"> History | <img src="docs/design/screenshots/admin-people-desktop-en.webp" alt="The admin panel, with people and no amounts"> Admin panel |
 
 | Loading | Empty | Error | Offline |
@@ -165,7 +165,7 @@ doc               AKF brief, architecture, schema snapshot, OpenAPI, journeys, s
 |---|---|
 | Working on it | [How work gets in](CONTRIBUTING.md), [handoff for a developer](docs/handoff/developer.md), [the API](docs/api.md), [test plan](docs/test-plan.md) |
 | Running it | [Runbook](docs/runbook.md), [performance](docs/performance.md), [releases](https://github.com/shadyadel90/crossborder-freelancer-ledger/releases) |
-| Why it is this way | [Design](docs/design.md), [23 decisions](docs/adr/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [AKF brief](doc/BRD.md) |
+| Why it is this way | [Design](docs/design.md), [24 decisions](docs/adr/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [AKF brief](doc/BRD.md) |
 | Multi-country plan | [Roadmap](docs/multi-country-roadmap.md). Demo packs today: Egypt, UK, US |
 | How it looks | [Design notes](docs/design/README.md), [handoff for a designer](docs/handoff/design.md), [handoff for the iPhone app](docs/handoff/iphone.md) |
 | What was done, what is next | [Sprint 1](docs/sprints/sprint-1.md), [sprint 2](docs/sprints/sprint-2.md), [backlog](docs/sprints/backlog.md), [checks](.github/workflows/checks.yml), [latest eval report](evals/reports/mock-latest.md) |

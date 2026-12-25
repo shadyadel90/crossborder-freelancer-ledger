@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { build, transform } from "esbuild";
+import { APP_NAME } from "@ledger/i18n";
 import { readFonts, readIcons, readStyles } from "@ledger/ui/assets";
 
 const here = new URL("./", import.meta.url), out = new URL("dist/", here);
@@ -20,7 +21,7 @@ const bundle = async (entry: string) => (await build({
 const faces = [];
 for (const f of await readFonts()) { const file = named(f.file.replace(/\.woff2$/, ""), "woff2", f.bytes); await writeFile(new URL(file, out), f.bytes); faces.push(f.css(`/${file}`)); }
 const { code: styles } = await transform(`${faces.join("\n")}\n${await readStyles()}\n${await readFile(new URL("src/web.css", here), "utf8")}`, { loader: "css", minify: true, charset: "utf8" });
-const styleName = named("app", "css", styles), page = await readFile(new URL("src/index.html", here), "utf8");
+const styleName = named("app", "css", styles), page = (await readFile(new URL("src/index.html", here), "utf8")).replace("{{NAME}}", APP_NAME.en);
 await writeFile(new URL(styleName, out), styles);
 // Two pages with a script each. Nothing of the admin panel is sent to a freelancer.
 for (const [entry, file] of [["main", "index.html"], ["admin", "admin.html"]] as const) {

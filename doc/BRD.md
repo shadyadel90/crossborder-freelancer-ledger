@@ -1,6 +1,6 @@
-# Keepside business requirements
+# 3ala Ganb business requirements
 
-Canonical AKF business brief for Keepside, the product in this repository (`crossborder-freelancer-ledger`). Existing pages stay the working notes: [README](../README.md), [design](../docs/design.md), [tax sources](../docs/tax-sources.md), [competitors](../docs/competitors.md), [ADR index](../docs/adr/README.md).
+Canonical AKF business brief for 3ala Ganb, the product in this repository (`crossborder-freelancer-ledger`). Existing pages stay the working notes: [README](../README.md), [design](../docs/design.md), [tax sources](../docs/tax-sources.md), [competitors](../docs/competitors.md), [ADR index](../docs/adr/README.md).
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 

@@ -1,4 +1,4 @@
-# Keepside user journeys
+# 3ala Ganb user journeys
 
 Each journey names the screen and the API route. The contract is [API.yaml](./API.yaml) and [docs/api.md](../docs/api.md). Amounts stay decimal strings. Every tax reply carries the disclaimer.
 
@@ -23,7 +23,7 @@ Empty: a new workspace has no pages. Error: `EMAIL_TAKEN`, `BAD_REQUEST`, `WAIT`
 ## J3. Page to locked entry
 
 1. Documents: `POST /v1/documents` as `application/octet-stream` with `x-file-name`.
-2. `POST /v1/documents/:id/extract` proposes lines in carbon-copy blue.
+2. `POST /v1/documents/:id/extract` proposes lines, shown one at a time.
 3. Person edits and confirms. `POST /v1/preview` shows the home amount and the change to set-aside. Nothing is stored.
 4. `POST /v1/extractions/:id/lines/:line/lock` stores confirmation, rate and entry together.
 5. Ledger and overview read `GET /v1/entries` and `GET /v1/overview`. Confirmed figures are ink.
