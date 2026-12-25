@@ -1,4 +1,4 @@
-import { type CountryCode, type Currency, type FxSnapshot, type Money, PACKS, type ProposedFields, calculateSetAside, parseDecimal, parseRate, toDecimal, upcomingDeadlines } from "@ledger/domain";
+import { type CountryCode, type Currency, type FxSnapshot, type Money, PACKS, type ProposedFields, calculateSetAside, parseDecimal, parseRate, toDecimal } from "@ledger/domain";
 import type { EntryModel, Income } from "@ledger/ui";
 
 /** Turns what the server sends into what the screens draw. Text becomes whole numbers here, and only here. */
@@ -28,7 +28,7 @@ export function overviewIn(country: CountryCode, o: any) {
   const income: Income = { months: o.income.months, rows: o.income.rows.map((r: any) => ({
     currency: r.currency, original: parseDecimal(r.original, r.currency), home: parseDecimal(r.home, home), byMonth: r.byMonth.map((m: string) => parseDecimal(m, home)), waiting: r.waiting })) };
   return {
-    pack, setAside, taxYear, income, today: o.today as string, deadlines: upcomingDeadlines(pack, o.today).slice(0, 3),
+    pack, setAside, taxYear, income,
     waiting: o.waiting.lines.map((l: any) => ({ docId: l.documentId as string, index: l.line as number, fields: l.fields as ProposedFields, checked: null })),
     waitingCount: o.waiting.count as number, unreadable: o.pages.unreadable as number, unread: o.pages.unread as number, questions: o.questions as number,
     conversions: o.conversions.map((e: any) => ({ entryId: e.entryId, date: e.date, direction: e.direction, amount: moneyIn(e.amount), home: moneyIn(e.home), fx: fxIn(e.amount.currency, home, e) })),

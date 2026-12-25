@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { build, transform } from "esbuild";
 import { inspect } from "@ledger/files";
 import { toText } from "@ledger/files/to-text";
+import { APP_NAME } from "@ledger/i18n";
 import { readFonts, readIcons, readStyles } from "@ledger/ui/assets";
 import type { EvalCase } from "../../evals/score.ts";
 import { DOCUMENTS, type DemoDocument } from "./src/data.ts";
@@ -58,6 +59,7 @@ const bundle = await build({
 });
 const { code: css } = await transform(styles, { loader: "css", minify: true, charset: "utf8" });
 const page = (await readFile(at("apps/demo/src/index.html"), "utf8"))
+  .replace("{{NAME}}", APP_NAME.en)
   .replace("/*STYLES*/", () => `${faces}\n${css}`)
   .replace("/*SCRIPT*/", () => bundle.outputFiles[0]!.text.replaceAll("</script", "<\\/script").replaceAll("<!--", "<\\!--"));
 await mkdir(at("apps/demo/dist/"), { recursive: true });

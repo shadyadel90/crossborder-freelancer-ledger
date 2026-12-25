@@ -27,6 +27,8 @@ export function createKit(host: Host) {
     problem: (refusal: string, seconds = 0) => { const key = `err.${refusal}`; return t((hasMessage(key) ? key : "err.INTERNAL") as MessageKey, { n: seconds }); },
     /** Amounts are always read left to right, with their currency code, whatever surrounds them. */
     amount: (m: Money, sign = false) => `<bdi dir="ltr" class="amt">${sign && m.minor > 0n ? "+" : ""}${formatAmount(m)} <span class="cur">${m.currency}</span></bdi>`,
+    /** The one large figure of a screen: its decimals are smaller and quieter, and still read as one number. */
+    grand: (html: string) => html.replace(/(\d)([.]\d+)(?= <span class="cur">)/, '$1<span class="dec">$2</span>'),
     /** A copied figure is still text. Grouping its digits is for the eye and changes nothing. */
     copied: (value: string, currency: string, minus = false) => `<bdi dir="ltr" class="amt">${minus ? "\u2212" : ""}${esc(value.replace(/^\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, ",")))} <span class="cur">${esc(currency)}</span></bdi>`,
     day: (d: string, style?: "full" | "short") => esc(formatDate(host.locale(), d, style)),

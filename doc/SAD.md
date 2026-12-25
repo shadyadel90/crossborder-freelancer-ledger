@@ -47,7 +47,7 @@ flowchart LR
 | 16 Observability | JSON logs, `x-trace-id`, `/healthz`, `/readyz` | [0020](../docs/adr/0020-one-image-and-a-log-without-people.md). Blueprint below |
 | 17 Infra | One local image, no production host | [0020](../docs/adr/0020-one-image-and-a-log-without-people.md), [0022](../docs/adr/0022-host-the-demo-page-alone.md). Blueprint below |
 | 18 AI gateway | Propose only, daily caps, mock by default | [0003](../docs/adr/0003-a-model-only-proposes.md), [0006](../docs/adr/0006-a-small-gateway-of-our-own.md) |
-| 21 Frontend | Carbon-copy blue vs confirmed ink, logical CSS, RTL | [0013](../docs/adr/0013-one-set-of-screens.md), [design system](./design_system.md) |
+| 21 Frontend | Calm slate on one ground, one thing per screen, logical CSS, RTL | [0013](../docs/adr/0013-one-set-of-screens.md), [design system](./design_system.md) |
 | 22 Mobile | Encrypted outbox, Keychain session, contract fixtures | [iPhone handoff](../docs/handoff/iphone.md) |
 | Slot 22+ | Country rule packs as data | [0005](../docs/adr/0005-rule-packs-are-data.md), [roadmap](../docs/multi-country-roadmap.md) |
 

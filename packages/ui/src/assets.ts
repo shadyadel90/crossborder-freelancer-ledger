@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../../../", import.meta.url);
-const ICONS = ["files", "scissors-line-dashed", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link", "layout-dashboard", "arrow-right"];
+const ICONS = ["files", "house", "book-open", "calendar", "list-checks", "file-text", "image", "sheet", "chevron-right", "arrow-left", "check", "lock", "triangle-alert", "x", "circle-dashed", "external-link", "arrow-right"];
 export async function readIcons(more: readonly string[] = []): Promise<Record<string, string>> {
   return Object.fromEntries(await Promise.all([...ICONS, ...more].map(async (name) => {
     const svg = await readFile(new URL(`node_modules/lucide-static/icons/${name}.svg`, root), "utf8");
@@ -18,6 +18,6 @@ export async function readFonts(): Promise<Font[]> {
     return { file, bytes: await readFile(new URL(`node_modules/@fontsource/${family}/files/${file}`, root)),
       css: (url) => `@font-face{font-family:"${arabic ? "Plex Arabic" : "Plex"}";font-weight:${weight};font-display:swap;unicode-range:${arabic ? ARABIC : LATIN};src:url(${url}) format("woff2")}` };
   };
-  return Promise.all([400, 600].flatMap((w) => [font("ibm-plex-sans", "latin", w), font("ibm-plex-sans-arabic", "arabic", w)]));
+  return Promise.all([400, 500].flatMap((w) => [font("ibm-plex-sans", "latin", w), font("ibm-plex-sans-arabic", "arabic", w)]));
 }
 export const readStyles = () => readFile(new URL("styles.css", import.meta.url), "utf8");

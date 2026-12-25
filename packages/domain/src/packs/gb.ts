@@ -42,7 +42,7 @@ export const GB: RulePack = validatePack({
     { text: "Qualifying income is what you were paid from self-employment and property before expenses, taken from an earlier return. It is not profit.", citation: 3 },
     { text: "Each quarterly update covers the tax year so far, from 6 April. It is a summary and not a tax return, and the return is still due on 31 January.", citation: 2 },
     { text: "For 2026 to 2027 HMRC gives no penalty points for a late quarterly update. After that each missed one earns a point, and four points cost 200 GBP. Late returns still count.", citation: 2 },
-    { text: "Updates have to be sent with compatible software. Keepside is not compatible software and sends nothing to HMRC.", citation: 3 },
+    { text: "Updates have to be sent with compatible software. This app is not compatible software and sends nothing to HMRC.", citation: 3 },
   ],
   citations: [
     { title: "Self Assessment tax returns: Deadlines", publisher: "GOV.UK", url: "https://www.gov.uk/self-assessment-tax-returns/deadlines", checkedOn: "2026-12-23", supports: "Register by 5 October, file online and pay by 31 January, second payment 31 July." },

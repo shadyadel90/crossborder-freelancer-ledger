@@ -1,5 +1,7 @@
 # Prompts for Google Stitch
 
+> These prompts describe the first look and the first name. The look of today is in the [design notes](README.md).
+
 Paste one at a time into a new Stitch project. Start with the first, because the others lean on it. They describe the screens as built, so compare the result with the canvas. Nobody has run these prompts yet.
 
 Stitch may invent names, figures or logos. Replace them with the ones here. Keep the disclaimer word for word:

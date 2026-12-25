@@ -1,47 +1,49 @@
 # Keepside design system
 
-This contract describes the screens on `main`. Token values live in `packages/ui/src/styles.css`. This pull request does not edit that file, `apps/demo/src/index.html`, `apps/demo/src/main.ts`, or `apps/web/src/web.css`, so [PR 45](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/45) can land on its own.
+This contract describes the screens of this version. Token values live in `packages/ui/src/styles.css`.
 
 Working notes: [design](../docs/design.md), [design notes](../docs/design/README.md), [designer handoff](../docs/handoff/design.md).
 
-## The carbon-copy contract
+## The contract of look 1
 
-The world is a duplicate receipt book.
+One calm ground, white cards, one slate button. No shadow, no gradient, no border. A screen says one thing in large type, has one filled button, and under it at most one quiet line of text.
 
 | Look | Meaning |
 |---|---|
-| Carbon-copy blue (`--carbon`, `--carbon-wash`) | Copied and not checked. Also links, the main button, the first tax part |
-| Confirmed ink (`--ink` on `--sheet`) | A person confirmed the figure. Only ink reaches the ledger |
-| Soft ink (`--soft`) | Secondary labels |
-| Stop (`--stop`) | Failure, or a figure marked illustrative |
+| Ink (`--ink`) | Figures and words |
+| Soft ink (`--soft`) | What explains a figure, and its decimals |
+| Slate (`--press`) | The one main button |
+| Warm grey (`--warn` on `--warn-fill`) | Something failed, is missing, or cannot be undone. Never red |
 
-On `main`, `--ink` is near-black in light theme (`#1b2022`) and near-white in dark theme. [PR 45](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/45) proposes a warmer charcoal ink and related polish. Until that pull request merges, the source of the values is the current `styles.css`. The meaning does not change: blue is unchecked, ink is confirmed. A word or an icon always says the state as well as the colour.
+A line that nobody has checked is shown alone, with "That's right" and "Edit" under it and its page beside or below. After that it shows what it becomes in the ledger, with "Put in the ledger". Once it is there it carries a lock and the words "In the ledger". The words and the buttons say the state. No colour has to be learned.
 
-A blue amount in a field, slip or list is a proposal. After confirm and lock, the same amount is drawn in ink.
+## Tokens
 
-## Tokens on main
-
-| Token | Role |
-|---|---|
-| `--desk` | Page ground |
-| `--sheet` | Paper |
-| `--ink` | Confirmed text |
-| `--soft` | Secondary text |
-| `--rule` / `--edge` | Lines and control borders |
-| `--carbon` / `--carbon-wash` / `--press` | Unchecked copy and primary action |
-| `--stop` / `--stop-wash` | Error and illustrative marks |
-| `--good` | Settled positive state |
-| `--tax0` / `--tax1` | Set-aside strip parts |
-| `--sans` | IBM Plex Sans and IBM Plex Sans Arabic |
+| Token | Light | Role |
+|---|---|---|
+| `--ground` | #f5f7f8 | The page |
+| `--sheet` | #ffffff | Cards, fields |
+| `--ink` / `--soft` | #2f3a42 / #66727a | Text, quiet text |
+| `--fill` | #e8edf0 | Soft fill: side buttons, the check square, the open place on Android |
+| `--rule` | #e9edef | The line between two rows |
+| `--press` | #587689 | The main button |
+| `--link` | #4f6c7f | Links. A shade darker than the button, so that it reads at 4.5 to 1 on the page |
+| `--warn` / `--warn-fill` | #7a6440 / #f3eee4 | A problem |
+| `--mark` / `--faint` | #587689 / #c3cfd6 | Bars and small marks |
+| `--r` / `--r-in` | 7 / 5 | The corner, and the corner inside a card |
+| `--tall` / `--touch` | 52 / 44 | Button and smallest target. 56 and 48 on Android |
+| `--side` / `--column` | 24 / 430 | Margin on a phone, width of the column on a computer |
 
 Use the token name, never a raw hex, in new screen work. Light and dark both come from `light-dark()` and `data-theme`.
 
 ## Type, figures, targets
 
-- Body 16px, line height 1.55. Arabic body line height 1.75. Arabic headings are not uppercased. Letter spacing stays 0.
+- Title 28, body 17, rows and labels 16, small 14, bar labels 13. The figure of a screen is 52 and shrinks with a narrow phone. Two weights, 400 and 500. Line height 1.4 for titles and 1.6 for text.
+- Decimals of the large figure are half its size, in the quiet colour. They stay part of the number for a screen reader.
 - Amounts use `tabular-nums lining-nums`. Western digits in Arabic, so figures sit beside currency codes.
-- Text contrast at least 4.5 to 1. Body text at least 13. Controls at least 44 high.
-- Focus is a 3px `--carbon` outline.
+- Text contrast at least 4.5 to 1. Text at least 13. Controls at least 44 high.
+- Focus is a 3px `--mark` outline.
+- A new screen fades in with an 8px rise in 240 ms, and not at all where a person asked for less motion.
 
 ## RTL and bidi
 
@@ -55,7 +57,7 @@ Use the token name, never a raw hex, in new screen work. Light and dark both com
 | Surface | Who | Screens |
 |---|---|---|
 | Website and demo | Anyone | Product page, dashboard, working screens, four async states |
-| Workspace | Owner or viewer | Overview, documents, confirm, ledger, set-aside, dates, history, account |
+| Workspace | Owner or viewer | Home, statements, confirm, ledger, what the figure is made of, dates, history, account |
 | Admin | Staff | Numbers, people, team, changes, own password |
 
 Every tax screen shows the disclaimer word for word. Labels `sample`, `illustrative` and `offline mock` stay beside the figure they qualify.

@@ -1,104 +1,101 @@
 import demo from "virtual:demo";
 import { ExtractionGateway, MockProvider, microUsdToText } from "@ledger/ai";
-import { type CountryCode, type LockedEntry, isIsoDate, lockEntry, rateToString, upcomingDeadlines } from "@ledger/domain";
+import { type CountryCode, type LockedEntry, isIsoDate, lockEntry, upcomingDeadlines } from "@ledger/domain";
 import { REGION_OF, inspect } from "@ledger/files";
 import { DEFAULT_LANG, type Lang, type MessageKey, localeFor } from "@ledger/i18n";
-import { type EntryModel, type LineModel, createViews, esc, toLatinDigits } from "@ledger/ui";
+import { type EntryModel, type LineModel, createViews, esc, lineToShow, toLatinDigits } from "@ledger/ui";
 import { GATES } from "../../../evals/gates.ts";
 import { type CaseScore, scoreCase, total } from "../../../evals/score.ts";
 import { DEMO_NOW, DEMO_TODAY, DOCUMENTS, type DemoDocument } from "./data.ts";
 import { type Line, MODEL, type Reading, Workspace, refusal } from "./store.ts";
 
-const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar", "evals"] as const;
-type View = (typeof VIEWS)[number];
+/** Three places in the bar. A statement and what the figure is made of open from Home, and the checks from the corner. */
+const BAR = ["overview", "ledger", "calendar"] as const, CORNER = "evals" as const, VIEWS = [...BAR, "documents", "setaside"] as const;
+type View = (typeof VIEWS)[number] | typeof CORNER;
 const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
-const NAV_ICON: Record<View, string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", evals: "list-checks" };
+const NAV_ICON: Record<(typeof BAR)[number] | typeof CORNER, string> = { overview: "house", ledger: "book-open", calendar: "calendar", evals: "list-checks" };
 const byId = new Map(demo.documents.map((d) => [d.id, d]));
 const spaces = Object.fromEntries(COUNTRIES.map((c) => [c, new Workspace(c)])) as Record<CountryCode, Workspace>;
 
 interface EvalRun { dev: CaseScore[]; holdout: CaseScore[]; gates: boolean[]; ms: number }
 const state = {
-  country: "EG" as CountryCode, lang: "ar" as Lang, view: "home" as View | "home",
+  country: "GB" as CountryCode, lang: "en" as Lang, view: "home" as View | "home",
   doc: { EG: DOCUMENTS.EG[0]!.id, GB: DOCUMENTS.GB[0]!.id, US: DOCUMENTS.US[0]!.id } as Record<CountryCode, string>,
+  /** The line on the screen, for each document, and the ones whose fields a person opened. */
+  at: new Map<string, number>(), editing: new Set<Line>(),
   listOpen: false, editingText: null as string | null, refused: null as string | null,
   open: new Set<string>(["trace-raw"]), correcting: null as string | null, correctError: null as string | null,
   run: null as EvalRun | null, running: false,
   trial: null as { lang: Lang; space: Workspace; doc: string; line: Line } | null,
+  sampleOpen: false,
 };
 const ws = () => spaces[state.country];
 const locale = () => localeFor(state.lang, state.country);
 const views = createViews({ lang: () => state.lang, locale, icons: demo.icons, open: state.open });
-const { langPick, notice, pageStatus, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
+const { langPick, notice, drawer, top, side, back, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
 const { t, icon, amount, copied, day, data, note, ltr, list, fold, code } = views.kit;
 
 function shell(content: string): string {
-  const w = ws();
+  const place = (v: keyof typeof NAV_ICON) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] });
+  const country = `<span class="country"><label class="sr" for="country">${esc(t("country.pick"))}</label><select id="country">${COUNTRIES.map((c) => `<option value="${c}" ${c === state.country ? "selected" : ""}>${esc(t(`country.${c}`))}</option>`).join("")}</select></span>`;
   return `
-<header class="top">
-  <a class="brand" id="brand" href="#home">${esc(t("app.name"))}</a>
-  <div class="pick" role="group" aria-label="${esc(t("country.pick"))}">${COUNTRIES.map((c) => `
-    <button id="c-${c}" data-act="country" data-v="${c}" aria-pressed="${c === state.country}" aria-label="${esc(`${t(`country.${c}`)}, ${t(`continent.${c}`)}`)}"><span class="long">${esc(t(`country.${c}`))}</span><span class="tight">${esc(t(`short.${c}`))}</span><small>${esc(t(`continent.${c}`))}</small></button>`).join("")}
-  </div>
-  ${langPick()}
-</header>
-${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view, `${esc(t("workspace", { region: "" })).trim()} ${ltr(REGION_OF[w.country])}<br>${t("workspace.clock", { date: day(DEMO_TODAY) })}`)}
-<main id="main">
-  ${notice()}
+${top("home", t("app.name"), side(place(CORNER), state.view) + country)}
+${views.nav(BAR.map(place), state.view === "documents" || state.view === "setaside" ? "overview" : state.view)}
+<main id="main" class="${state.view}">
   ${content}
+  ${notice()}
+  <p class="where">${t("workspace.clock", { date: day(DEMO_TODAY) })}</p>
 </main>`;
 }
 
-const status = (id: string) => {
-  const r = ws().readings.get(id);
-  return pageStatus(r ? r.lines.length : null, r?.lines.filter((l) => l.entry).length ?? 0);
-};
 /** The shared screens draw plain models. These turn a line and an entry of the demo into them. */
 function lineModel(docId: string, l: Line, index: number): LineModel {
   const seen = l.confirmed ? l.entry ? { entry: l.entry, effect: null } : ws().preview(l) : null;
-  return { key: `${docId}-${index}`, index, proposed: l.proposed, draft: l.draft, error: l.error, checked: l.confirmed, landing: seen && { fx: seen.entry.fx, home: seen.entry.home, effect: seen.effect }, locked: l.entry !== null };
+  return { key: `${docId}-${index}`, index, proposed: l.proposed, draft: l.draft, error: l.error, checked: l.confirmed, editing: state.editing.has(l), landing: seen && { fx: seen.entry.fx, home: seen.entry.home, effect: seen.effect }, locked: l.entry !== null };
 }
 const entryModel = (w: Workspace) => {
   const replaced = new Set(w.ledger.history.map((e) => e.correctsEntryId));
   return (e: LockedEntry): EntryModel => ({ ...e, replaced: replaced.has(e.entryId), readBy: w.readBy.get(e.entryId) ?? null });
 };
-const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
+const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, at: state.at.get(docId) ?? null, total: ws().setAside().total, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
 
 function documentsView(): string {
   const id = state.doc[state.country];
   const list = DOCUMENTS[state.country].map((m) => {
-    const d = byId.get(m.id)!, s = status(m.id);
+    const d = byId.get(m.id)!;
     return `<li><button id="d-${m.id}" class="file" data-act="doc" data-v="${m.id}" ${m.id === id ? 'aria-current="true"' : ""}>
       ${icon(d.kind === "csv" ? "sheet" : d.kind === "pdf" ? "file-text" : "image")}
       <span><strong>${esc(m.about[state.lang])}</strong><small>${esc(t(`kind.${d.kind}`))}</small></span>
-      <em class="${s.cls}">${esc(t(s.key))}</em></button></li>`;
+      </button></li>`;
   }).join("");
   return `
-  <div class="head"><h1>${esc(t("docs.title"))}</h1><p>${esc(t("docs.sub"))}</p></div>
   <div class="docs ${state.listOpen ? "listing" : ""}">
-    <ul class="files">${list}</ul>
+    ${state.listOpen ? back("overview", "nav.overview") : ""}
+    <h1 class="${state.listOpen ? "" : "sr"}">${esc(t("docs.title"))}</h1>
+    <ul class="files tile">${list}</ul>
     <section class="desk">
-      <button id="back" class="quiet back" data-act="list">${icon("arrow-left", "flip")}${esc(t("docs.back"))}</button>
+      <button id="back" class="back" data-act="list">${icon("arrow-left", "flip")}${esc(t("docs.back"))}</button>
       ${desk(byId.get(id)!)}
     </section>
   </div>`;
 }
 
 function paper(d: DemoDocument): string {
+  const r = ws().readings.get(d.id), here = r?.lines.length ? r.result.extraction?.lines[lineToShow(r.lines.map((l) => ({ locked: l.entry !== null })), state.at.get(d.id))]?.sourceLine : undefined;
   const about = DOCUMENTS[state.country].find((m) => m.id === d.id)!.about[state.lang];
-  return `<figure class="paper">
-    ${d.image ? `<img src="${d.image}" alt="${esc(about)}">` : `<pre dir="auto" tabindex="0">${esc(d.text.replace("\uFEFF", ""))}</pre>`}
+  return `<figure class="paper" tabindex="0">
+    ${d.image ? `<img src="${d.image}" alt="${esc(about)}">` : `<pre dir="auto">${d.text.replace("\uFEFF", "").split(/\r?\n/).map((l, i) => (i === here ? `<mark>${esc(l)}</mark>` : esc(l))).join("\n")}</pre>`}
     <figcaption>${ltr(d.file)}</figcaption></figure>`;
 }
 
 function desk(d: DemoDocument): string {
   const r = ws().readings.get(d.id);
   return `
-  <div class="pair ${d.kind === "photo" ? "beside" : "stacked"}">
-    ${paper(d)}
+  <div class="pair ${d.image ? "" : "typed"}">
     <div class="fields">
-      <h2>${esc(t("fields.title"))}</h2>
-      ${r ? readingView(reading(d.id, r)) : `<p class="soft">${esc(t("docs.toread"))}</p><button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>`}
+      ${r ? readingView(reading(d.id, r)) : `<div class="head"><h2>${esc(t("docs.toread"))}</h2><p>${esc(t("reading.why"))}</p></div><div class="acts"><button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button></div>`}
     </div>
+    ${paper(d)}
   </div>
   ${r ? traceView(d, r) : ""}
   ${r ? breakView() : ""}`;
@@ -113,14 +110,12 @@ function traceView(d: DemoDocument, r: Reading): string {
   out.push(fold("trace-human", r.lines.length && done === r.lines.length ? "ok" : "todo", t("trace.human"), esc(r.lines.length ? t("trace.human.sum", { done, all: r.lines.length }) : t("trace.human.none")), `<p>${esc(t("trace.human.body"))}</p>`));
   out.push(fold("trace-rules", locked.length ? "ok" : "todo", t("trace.rules"), esc(locked.length ? t("trace.rules.sum", { n: locked.length }) : t("trace.rules.wait")),
     `<p>${esc(t("trace.rules.body"))}</p>${locked.length ? code(locked.map((l) => arithmetic(l.entry!)).join("\n\n")) : ""}`));
-  return `<section class="trace"><div class="trace-head"><h2>${esc(t("trace.title"))}</h2><p class="mode">${esc(t("trace.mock"))}</p><a class="aside-link" href="#evals">${esc(t("home.results"))}</a></div>
-    <p class="soft">${esc(t("trace.mocknote"))}</p><ol class="steps">${out.join("")}</ol></section>`;
+  return `<section class="trace">${drawer("how", t("trace.title"), `<p class="soft">${esc(t("trace.mocknote"))}</p><ol class="steps">${out.join("")}</ol><a class="aside-link" href="#evals">${esc(t("home.results"))}</a>`, t("trace.mock"))}</section>`;
 }
 
 function breakView(): string {
-  return `<section class="break"><h2>${esc(t("break.title"))}</h2><p class="soft">${esc(t("break.note"))}</p>
-    <div class="acts">${(["unconfirmed", "model", "duplicate", "program"] as const).map((k) => `<button id="b-${k}" class="plainbtn" data-act="break" data-v="${k}">${esc(t(`break.${k}`))}</button>`).join("")}</div>
-    ${state.refused ? `<p class="alert" id="refused">${icon("x")}<span>${esc(t(`err.${state.refused}` as MessageKey))} ${ltr(`(${state.refused})`)}</span></p>` : ""}</section>`;
+  return `<section class="break">${drawer("break", t("break.title"), `<div class="acts">${(["unconfirmed", "model", "duplicate", "program"] as const).map((k) => `<button id="b-${k}" class="plainbtn" data-act="break" data-v="${k}">${esc(t(`break.${k}`))}</button>`).join("")}</div>
+    ${state.refused ? `<p class="alert" id="refused">${icon("x")}<span>${esc(t(`err.${state.refused}` as MessageKey))} ${ltr(`(${state.refused})`)}</span></p>` : ""}`)}</section>`;
 }
 
 function ledgerView(): string {
@@ -130,17 +125,18 @@ function ledgerView(): string {
   <div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
   ${ledgerList(w.pack.homeCurrency, rows, (e) => correction(e, state.correcting === e.entryId, state.correctError))}`;
 }
+const aboutOf = (id: string) => DOCUMENTS[state.country].find((m) => m.id === id)!.about[state.lang];
 const deadlines = () => upcomingDeadlines(ws().pack, DEMO_TODAY);
-const calendar = () => calendarView({ pack: ws().pack, today: DEMO_TODAY, now: DEMO_NOW, deadlines: deadlines() }, t("cal.sub", { date: day(DEMO_TODAY, "full") }));
+const calendar = () => calendarView({ pack: ws().pack, today: DEMO_TODAY, now: DEMO_NOW, deadlines: deadlines() }, "");
 const setAside = () => setAsideView({ pack: ws().pack, setAside: ws().setAside(), taxYear: ws().taxYear, used: ws().ledger.effective.length });
 function overview(): string {
   const w = ws(), waiting = w.waiting(), model = entryModel(w);
   return overviewView({
-    pack: w.pack, today: DEMO_TODAY, taxYear: w.taxYear, setAside: w.setAside(), waitingCount: waiting.length, deadlines: deadlines().slice(0, 3), income: w.income(),
-    waiting: waiting.map(({ docId, index, line }) => ({ docId, index, fields: line.draft, checked: line.confirmed })),
+    pack: w.pack, taxYear: w.taxYear, setAside: w.setAside(), waitingCount: waiting.length, income: w.income(),
+    waiting: waiting.map(({ docId, index, line }) => ({ docId, name: aboutOf(docId), index, fields: line.draft, checked: line.confirmed })),
     unreadable: [...w.readings.values()].filter((r) => !r.lines.length).length, unread: DOCUMENTS[state.country].filter((d) => !w.readings.has(d.id)).length,
     conversions: [...w.ledger.effective].filter((e) => e.fx.source !== "IDENTITY").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(model),
-  });
+  }, `<a id="n-documents" class="main" href="#documents">${esc(t("home.sampleDoc"))}</a>`);
 }
 
 function evalsView(): string {
@@ -148,7 +144,6 @@ function evalsView(): string {
   const pick = (k: "dev" | "holdout") => (live ? { totals: total(live[k]), cases: live[k] } : saved[k]);
   const blind = pick("holdout"), dev = pick("dev");
   const gates = GATES.map((g, i) => ({ id: g.id, claim: g.claim, pass: live ? live.gates[i]! : demo.report.gates[i]!.pass }));
-  const cost = BigInt(blind.totals.costMicroUsd) + BigInt(dev.totals.costMicroUsd);
   const count = demo.dev.length + demo.holdout.length;
   type Row = (typeof blind.cases)[number];
   const docs = (cases: readonly Row[]) => `<ul class="results">${cases.map((c) => {
@@ -157,69 +152,67 @@ function evalsView(): string {
       <span class="bar" role="img" aria-label="${c.right} ${esc(t("evals.right"))}, ${c.blank} ${esc(t("evals.blank"))}, ${c.wrong} ${esc(t("evals.wrong"))}"><i class="r" style="width:${w(c.right)}%"></i><i class="b" style="width:${w(c.blank)}%"></i><i class="w" style="width:${w(c.wrong)}%"></i></span>
       ${c.notes.length ? `<details data-fold="ev-${c.id}" ${state.open.has(`ev-${c.id}`) ? "open" : ""}><summary>${icon("chevron-right", "chev flip")}${c.notes.length}</summary>${list(c.notes)}</details>` : "<span></span>"}</li>`;
   }).join("")}</ul>`;
-  const set = (title: MessageKey, note: MessageKey, s: typeof blind, big = false) => `<section class="set ${big ? "lead" : ""}"><p class="score"><b>${ltr(`${s.totals.passed}/${s.totals.documents}`)}</b>${esc(t(title))}</p><p class="soft">${esc(t(note))}</p>
-    <p class="tally"><span class="r">${s.totals.right} ${esc(t("evals.right"))}</span><span class="b">${s.totals.blank} ${esc(t("evals.blank"))}</span><span class="w">${s.totals.wrong} ${esc(t("evals.wrong"))}</span><span>${esc(t("evals.missed", { n: s.totals.missedLines }))}</span><span>${esc(t("evals.extra", { n: s.totals.extraLines }))}</span></p>${docs(s.cases)}</section>`;
+  const set = (title: MessageKey, s: typeof blind, big = false) => `<section class="set ${big ? "lead" : ""}"><p class="score"><b>${ltr(`${s.totals.passed}/${s.totals.documents}`)}</b>${esc(t(title))}</p>
+    <p class="tally"><span class="r">${s.totals.right} ${esc(t("evals.right"))}</span><span class="b">${s.totals.blank} ${esc(t("evals.blank"))}</span><span class="w">${s.totals.wrong} ${esc(t("evals.wrong"))}</span></p>${big ? docs(s.cases) : drawer("dev-docs", t("home.each"), docs(s.cases))}</section>`;
   return `
-  <div class="head"><h1>${esc(t("evals.title"))}</h1><p class="alert">${icon("triangle-alert")}${esc(t("evals.warn"))}</p></div>
+  <div class="head"><h1>${esc(t("evals.title"))}</h1><p>${esc(t("evals.warn"))}</p></div>
   <div class="runbar"><button id="run" class="main" data-act="run" ${state.running ? "disabled" : ""}>${esc(t(state.running ? "evals.running" : "evals.run", { n: count }))}</button>
-    <p>${live ? esc(t("evals.live", { ms: live.ms })) : t("evals.saved", { date: day(demo.report.ranAt) })}<br>${esc(t("evals.cost"))}: ${ltr(`${cost} micro-USD (${microUsdToText(cost)})`)}</p></div>
-  <div class="sets">${set("evals.blind", "evals.blind.note", blind, true)}
-    <section class="set"><p class="score"><b>${ltr(`${gates.filter((g) => g.pass).length}/${gates.length}`)}</b>${esc(t("evals.gates"))}</p><p class="soft">${esc(t("evals.gates.note"))}</p>
+    <p>${live ? esc(t("evals.live", { ms: live.ms })) : t("evals.saved", { date: day(demo.report.ranAt) })}</p></div>
+  <div class="sets">${set("evals.blind", blind, true)}
+    <section class="set"><p class="score"><b>${ltr(`${gates.filter((g) => g.pass).length}/${gates.length}`)}</b>${esc(t("evals.gates"))}</p>
       <ul class="gates">${gates.map((g) => `<li>${icon(g.pass ? "check" : "x", g.pass ? "good" : "bad")}<span>${note(g.claim)}</span></li>`).join("")}</ul></section>
-    ${set("evals.dev", "evals.dev.note", dev)}</div>`;
+    ${set("evals.dev", dev)}</div>`;
 }
 
 /** The website. Its middle is not a picture of the product: it is the product, on one line. */
 function siteView(): string {
   const blind = demo.report.sets.holdout.totals, gates = demo.report.gates;
-  const go = (id: string, cls: string, act: string) => `<button id="${id}" class="${cls}" data-act="enter" data-v="${state.country}">${esc(t("home.open"))}${icon("arrow-right", "flip")}</button>${act}`;
+  const go = (id: string, cls: string, act: string) => `<button id="${id}" class="${cls}" data-act="enter" data-v="${state.country}">${esc(t("home.open"))}</button>${act}`;
   return `
 <header class="site-top"><a class="brand" id="brand" href="#home">${esc(t("app.name"))}</a>
-  <nav aria-label="${esc(t("app.name"))}"><button id="j-how" data-act="jump" data-v="how">${esc(t("home.how"))}</button><button id="j-where" data-act="jump" data-v="where">${esc(t("home.countries"))}</button><button id="j-reads" data-act="jump" data-v="reads">${esc(t("home.results"))}</button></nav>
+  <nav aria-label="${esc(t("app.name"))}"><button id="j-dash" data-act="enter" data-v="${state.country}">${esc(t("home.dashboard"))}</button><button id="j-where" data-act="jump" data-v="where">${esc(t("home.countries"))}</button><button id="j-reads" data-act="jump" data-v="reads">${esc(t("home.tests"))}</button></nav>
   ${langPick()}</header>
 <main id="main">
-  <section class="hero"><h1>${esc(t("home.title"))}</h1><div><p class="lede">${esc(t("home.sub"))}</p>
-    <div class="acts">${go("enter-top", "main", `<a class="plainbtn" id="try" href="#documents">${esc(t("home.try"))}</a>`)}</div>
-    <p class="soft">${esc(t("home.status"))}</p></div></section>
+  <section class="hero"><h1>${esc(t("home.title"))}</h1>
+    <p class="lede">${esc(t("home.sub"))}</p>
+    <div class="acts">${go("enter-top", "main", `<a class="quiet" id="try" href="#documents">${esc(t("home.try"))}</a>`)}</div>
+  </section>
   ${counterView()}
   ${notice()}
-  <section class="where-list" id="where"><div class="intro"><h2>${esc(t("home.three"))}</h2><p class="soft">${esc(t("home.three.sub"))}</p></div>
+  <section class="where-list" id="where"><div class="intro"><h2>${esc(t("home.countries"))}</h2></div>
     <ul>${COUNTRIES.map((c) => {
-      const p = spaces[c].pack, d = upcomingDeadlines(p, DEMO_TODAY)[0]!;
-      return `<li><h3>${esc(t(`country.${c}`))}</h3><p>${t("home.books", { currency: ltr(p.homeCurrency) })}<br><span class="soft">${p.buckets.map((b) => esc(t(b.labelKey as MessageKey))).join(state.lang === "ar" ? "، " : ", ")}</span></p>
-        <p><span class="soft">${esc(t("home.next"))}</span> ${day(d.date)}<br><span class="soft">${esc(t(d.rule.labelKey as MessageKey))}${d.rule.confidence === "unconfirmed" ? `. ${esc(t("cal.unconfirmed"))}` : ""}</span></p>
-        <button id="go-${c}" class="plainbtn" data-act="enter" data-v="${c}">${esc(t("home.go", { country: t(`country.${c}`) }))}</button></li>`;
+      const p = spaces[c].pack;
+      return `<li><h3>${esc(t(`country.${c}`))}</h3><p>${t("home.books", { currency: ltr(p.homeCurrency) })}</p>
+        <button id="go-${c}" class="quiet" data-act="enter" data-v="${c}">${esc(t("home.go", { country: t(`country.${c}`) }))}</button></li>`;
     }).join("")}</ul></section>
-  <section class="refuses"><div class="intro"><h2>${esc(t("home.refuses"))}</h2></div>
-    <dl>${([1, 2, 3, 4] as const).map((n) => `<div><dt>${esc(t(`home.no${n}`))}</dt><dd>${esc(t(`home.no${n}.why`))}</dd></div>`).join("")}</dl></section>
-  <section class="reads" id="reads"><div class="intro"><h2>${esc(t("home.reads"))}</h2></div>
+  <section class="reads" id="reads"><div class="intro"><h2>${esc(t("home.tests"))}</h2></div>
     <div><p class="tallies"><span><b>${ltr(`${blind.passed}/${blind.documents}`)}</b>${esc(t("home.blind"))}</span><span><b>${ltr(`${gates.filter((g) => g.pass).length}/${gates.length}`)}</b>${esc(t("home.rules"))}</span></p>
-      <p>${esc(t("home.reads.note"))}</p><a class="aside-link" href="#evals">${esc(t("home.each"))}</a></div></section>
-  <section class="missing"><div class="intro"><h2>${esc(t("home.missing"))}</h2></div>
-    <ul>${([1, 2, 3, 4, 5] as const).map((n) => `<li>${esc(t(`home.miss${n}`))}</li>`).join("")}</ul></section>
+      <p class="soft">${esc(t("trace.mock"))}.</p><a class="aside-link" href="#evals">${esc(t("home.each"))}</a></div></section>
+  <section class="notes">${drawer("refuses", t("home.refuses"), `<dl>${([1, 2, 3, 4] as const).map((n) => `<div><dt>${esc(t(`home.no${n}`))}</dt><dd>${esc(t(`home.no${n}.why`))}</dd></div>`).join("")}</dl>`)}
+    ${drawer("missing", t("home.missing"), `<ul>${([1, 2, 3, 4, 5] as const).map((n) => `<li>${esc(t(`home.miss${n}`))}</li>`).join("")}</ul>`)}</section>
 </main>
-<footer><p>${esc(t("app.name"))}. ${esc(t("home.status"))}</p><p class="soft">${esc(t("home.foot"))}</p>${go("enter-end", "main", "")}</footer>`;
+<footer><p>${esc(t("app.name"))}. ${esc(t("home.status"))}</p><p class="soft">${esc(t("home.foot"))}</p></footer>`;
 }
 
 function counterView(): string {
   const { space, doc, line } = state.trial!, d = byId.get(doc)!, r = space.readings.get(doc)!;
   const seen = line.confirmed ? line.entry ? { entry: line.entry, effect: null } : space.preview(line) : null;
   const row = (l: Line, live: boolean) => `<li class="${l.confirmed ? "ink" : "copy"} ${live ? "" : "rest"}"><span class="date"><bdi>${day(l.draft.date!)}</bdi></span><span>${data(l.draft.description)}</span><strong>${copied(l.draft.amount!, l.draft.currency!, l.draft.direction === "out")}</strong></li>`;
-  return `<section class="counter" id="how" aria-label="${esc(t("home.how"))}">
-    <div class="pane sheet"><h2>${esc(t("home.page"))}</h2><div class="paper receipt" tabindex="0"><img src="${d.image}" alt="${esc(Object.values(DOCUMENTS).flat().find((m) => m.id === doc)!.about[state.lang])}"></div></div>
-    <div class="pane carbon"><h2>${esc(t("home.copy"))}</h2><ol>${r.lines.map((l) => row(l, l === line)).join("")}</ol>
-      <p class="soft">${esc(t("fields.note"))}</p>
-      ${line.confirmed ? `<p class="stamp">${icon("check")}${esc(t("trace.human.sum", { done: 1, all: r.lines.length }))}</p>` : `<button id="trial-confirm" class="main" data-act="trial-confirm">${icon("check")}${esc(t("act.confirm"))}</button>`}</div>
-    <div class="pane book"><h2>${esc(t(seen?.effect ? "home.preview" : "home.book"))}</h2>${seen ? `
-      <p class="landing receipt-total">${amount(seen.entry.home)}</p>
-      <p>${amount(seen.entry.amount)}<br><span class="fx-rate">${ltr(`1 ${seen.entry.fx.base} = ${rateToString(seen.entry.fx)} ${seen.entry.fx.quote}`)}</span><br><span class="soft">${t("line.sample", { date: `<bdi>${day(seen.entry.fx.asOf)}</bdi>` })}</span></p>
-      ${seen.effect ? `<p>${esc(t("home.lead"))}<br><strong class="receipt-total">${amount(seen.effect, true)}</strong></p><button id="trial-lock" class="main" data-act="trial-lock">${icon("lock")}${esc(t("act.lock"))}</button>`
-        : `<p>${esc(t("over.aside"))}<br><strong class="receipt-total">${amount(space.setAside().total)}</strong><br><span class="soft">${esc(t("home.keeps"))}</span></p><div class="acts"><p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p><button id="trial-again" class="quiet" data-act="trial-again">${esc(t("home.again"))}</button></div>`}`
-      : `<p class="blank">${esc(t("home.empty"))}</p>`}</div>
+  return `<section class="counter ${state.sampleOpen ? "show-page" : ""}" id="how" aria-label="${esc(t("home.how"))}">
+    <div class="pane carbon"><ol>${r.lines.map((l) => row(l, l === line)).join("")}</ol>
+      ${line.confirmed ? `<p class="stamp">${icon("check")}${esc(t("trace.human.sum", { done: 1, all: r.lines.length }))}</p>` : `<button id="trial-confirm" class="main" data-act="trial-confirm">${esc(t("act.confirm"))}</button>`}
+      <button id="view-page" class="quiet" data-act="sample-page" aria-expanded="${state.sampleOpen}">${esc(t(state.sampleOpen ? "home.hideSample" : "home.sample"))}</button>
+      ${state.sampleOpen ? `<div class="pane sheet"><div class="paper receipt" tabindex="0"><img src="${d.image}" alt="${esc(Object.values(DOCUMENTS).flat().find((m) => m.id === doc)!.about[state.lang])}"></div></div>` : ""}
+      ${seen ? `<div class="pane book"><p class="landing receipt-total">${amount(seen.entry.home)}</p>
+      ${seen.effect ? `<button id="trial-lock" class="main" data-act="trial-lock">${esc(t("act.lock"))}</button>`
+        : `<div class="acts"><p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p><button id="trial-again" class="quiet" data-act="trial-again">${esc(t("home.again"))}</button></div>`}</div>` : ""}
+    </div>
   </section>`;
 }
 
 const app = document.getElementById("app")!;
+// Android asks for slightly taller buttons than iPhone. The styles hold both sizes.
+if (/Android/.test(navigator.userAgent)) document.documentElement.dataset.system = "android";
 const say = (text: string) => { document.getElementById("say")!.textContent = text; };
 let toastTimer = 0;
 function toast(text: string): void {
@@ -261,6 +254,7 @@ async function read(d: DemoDocument, text = d.text): Promise<void> {
 function openView(v: View | "home"): void {
   state.view = v; state.refused = null; state.correcting = null;
   render();
+  document.getElementById("main")?.classList.add("enter");
   window.scrollTo(0, 0);
 }
 
@@ -280,26 +274,32 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
   },
   async lang(v) {
     state.lang = v as Lang;
+    state.sampleOpen = false;
     // On the website the specimen and the way in follow the language. Inside, the country stays put.
     if (state.view === "home") { if (v === "ar") state.country = "EG"; else if (state.country === "EG") state.country = "GB"; await ensureFirst(); await ensureTrial(); }
   },
   async enter(v) { state.country = v as CountryCode; await ensureFirst(); follow("overview"); },
-  "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; follow("documents"); },
+  "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.at.delete(v); follow("documents"); },
   "open-entry"(v) { state.open.add(v); follow("ledger", `[data-fold="${v}"] > summary`); },
   "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); say(t("act.confirm")); toast(t("act.confirm")); },
   "trial-lock"() { state.trial!.space.lock(state.trial!.line); say(t("act.locked")); toast(t("act.locked")); },
   async "trial-again"() { await ensureTrial(true); },
+  "sample-page"() { state.sampleOpen = !state.sampleOpen; },
   list() { state.listOpen = true; },
   doc(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.refused = null; },
   async read() { await read(currentDoc()); say(t("docs.waiting")); },
+  line(v) { state.at.set(currentDoc().id, Number(v)); },
+  "edit-line"(v) { state.at.set(currentDoc().id, Number(v)); state.editing.add(currentReading().lines[Number(v)]!); },
   confirm(v) {
     const line = currentReading().lines[Number(v)]!;
+    state.at.set(currentDoc().id, Number(v));
     ws().confirm(line);
+    if (!line.error) state.editing.delete(line);
     say(line.error ? t(`err.${line.error}` as MessageKey) : t("trace.human"));
     if (!line.error) toast(t("trace.human"));
   },
-  unconfirm(v) { currentReading().lines[Number(v)]!.confirmed = null; },
-  lock(v) { ws().lock(currentReading().lines[Number(v)]!); say(t("act.locked")); toast(t("act.locked")); },
+  unconfirm(v) { const line = currentReading().lines[Number(v)]!; line.confirmed = null; state.editing.add(line); },
+  lock(v) { const lines = currentReading().lines; ws().lock(lines[Number(v)]!); if (lines.every((l) => l.entry)) state.at.delete(currentDoc().id); else state.at.set(currentDoc().id, Number(v)); say(t("act.locked")); toast(t("act.locked")); },
   "edit-text"() { state.editingText = currentReading().text.replace("\uFEFF", ""); },
   async again() { const text = state.editingText!; await read(currentDoc(), text); state.editingText = text; },
   async restore() { await read(currentDoc()); state.editingText = null; },
@@ -347,11 +347,21 @@ app.addEventListener("click", async (event) => {
   if (act === "trial-confirm") document.getElementById("trial-lock")?.focus({ preventScroll: true });
   if (act === "trial-lock") document.getElementById("trial-again")?.focus({ preventScroll: true });
   if (act === "trial-again") document.getElementById("trial-confirm")?.focus({ preventScroll: true });
+  if (act === "sample-page") document.getElementById("view-page")?.focus({ preventScroll: true });
   if (act === "fix") document.getElementById(`fix-${b.dataset.v}`)?.focus();
   if (act === "edit-text") document.getElementById("raw")?.focus();
+  if (act === "edit-line" || act === "unconfirm") document.getElementById(`amount-${currentDoc().id}-${b.dataset.v}`)?.focus({ preventScroll: true });
+  if (act === "lock") (document.getElementById("ln-on") ?? document.getElementById("done"))?.focus({ preventScroll: true });
+  if (act === "lock" || act === "line" || act === "confirm") document.querySelector(".fields")?.classList.add("enter");
+  if (act === "line") document.getElementById(`ok-${currentDoc().id}-${b.dataset.v}`)?.focus({ preventScroll: true });
   if (act === "confirm") document.getElementById(`k-${currentDoc().id}-${b.dataset.v}`)?.focus({ preventScroll: true });
   if (act === "break") document.getElementById("refused")?.scrollIntoView({ block: "nearest" });
-  if (act === "doc" || act === "country" || act === "list") window.scrollTo(0, 0);
+  if (act === "doc" || act === "list") window.scrollTo(0, 0);
+});
+app.addEventListener("change", async (event) => {
+  const el = event.target as HTMLSelectElement;
+  if (el.id !== "country") return;
+  await ACTIONS.country!(el.value); render(); window.scrollTo(0, 0);
 });
 // Typing changes the draft without redrawing, so the caret stays where it is.
 app.addEventListener("input", (event) => {
@@ -372,10 +382,10 @@ app.addEventListener("toggle", (event) => {
 }, true);
 
 async function route(): Promise<void> {
-  const wanted = location.hash.slice(1) as View;
+  const wanted = location.hash.slice(1) as View, known = wanted === CORNER || (VIEWS as readonly string[]).includes(wanted);
   // The language may have changed with the country since the website was last on screen.
-  if (!VIEWS.includes(wanted)) await ensureTrial();
-  openView(VIEWS.includes(wanted) ? wanted : "home");
+  if (!known) await ensureTrial();
+  openView(known ? wanted : "home");
   if (landing) { land(landing); landing = null; }
 }
 window.addEventListener("hashchange", () => void route());

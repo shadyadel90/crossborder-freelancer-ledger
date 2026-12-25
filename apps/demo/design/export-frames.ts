@@ -20,19 +20,18 @@ const fonts = [...(await readFile(built, "utf8")).matchAll(/@font-face\{[^}]+\}/
 
 type Lang = "ar" | "en";
 const COUNTRY = { ar: "EG", en: "GB" } as const;
-const all = async (p: Page, act: string) => { while (await p.locator(`[data-act=${act}]`).count()) await p.locator(`[data-act=${act}]`).first().click(); };
 const nav = async (p: Page, view: string, wait: string) => { await p.evaluate((v) => { location.hash = v; }, view); await p.waitForSelector(wait); };
 /** The screens, in the order a visitor meets them. Each step starts where the one before it stopped. */
 const SCREENS: readonly { id: string; title: string; go: (p: Page, lang: Lang) => Promise<void> }[] = [
-  { id: "website", title: "Website", go: async (p, lang) => { await p.click(`#l-${lang}`); } },
+  { id: "website", title: "Website", go: async (p, lang) => { if ((await p.getAttribute("html", "lang")) !== lang) await p.click(`#l-${lang}`); } },
   { id: "website-confirmed", title: "Website, one line confirmed", go: async (p) => { await p.click("#trial-confirm"); } },
   { id: "dashboard", title: "Dashboard", go: async (p, lang) => { await p.click(`#go-${COUNTRY[lang]}`); await p.waitForSelector(".board"); } },
   { id: "document-copied", title: "Flow 1, copied and not checked", go: (p) => nav(p, "documents", ".docs") },
-  { id: "document-confirmed", title: "Flow 2, confirmed by a person", go: (p) => all(p, "confirm") },
-  { id: "document-locked", title: "Flow 3, locked in the ledger", go: (p) => all(p, "lock") },
+  { id: "document-confirmed", title: "Flow 2, confirmed by a person", go: (p) => p.click("[data-act=confirm]") },
+  { id: "document-locked", title: "Flow 3, locked in the ledger", go: (p) => p.click("[data-act=lock]") },
   { id: "dashboard-after", title: "Dashboard after locking", go: (p) => nav(p, "overview", ".board") },
   { id: "ledger", title: "Ledger", go: (p) => nav(p, "ledger", ".ledger") },
-  { id: "set-aside", title: "Set aside", go: (p) => nav(p, "setaside", ".work") },
+  { id: "set-aside", title: "Set aside", go: (p) => nav(p, "setaside", ".slip") },
   { id: "calendar", title: "Calendar", go: (p) => nav(p, "calendar", ".dates") },
   { id: "checks", title: "Checks", go: (p) => nav(p, "evals", ".sets") },
 ];

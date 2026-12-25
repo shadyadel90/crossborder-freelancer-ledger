@@ -16,6 +16,10 @@ export interface LineModel {
   /** Set while the person still has to give a rate. The demo has sample rates and never asks. */
   rate?: RateDraft | null;
   locked: boolean;
+  /** The person asked for the fields, though nothing is missing. */
+  editing?: boolean;
+  /** Where the amount is printed: the line of the text, from zero. */
+  source?: number | null;
 }
 export interface RateDraft { base: Currency; quote: Currency; rate: string; source: string; asOf: string; reason: string | null; error: string | null }
 
@@ -25,7 +29,7 @@ export interface EntryModel extends Checked {
   readBy: string | null; confirmedAt: string; /** Who confirmed it. The demo has one nameless person. */ person?: string | null;
   /** What the accountant said about it, newest first and only one. */ check?: { state: "checked" | "question"; note: string; by: string | null; at: string } | null;
 }
-export interface WaitingModel { docId: string; index: number; fields: ProposedFields; checked: Checked | null }
+export interface WaitingModel { docId: string; index: number; fields: ProposedFields; checked: Checked | null; /** The page, as the person knows it. */ name?: string }
 export interface IncomeRow { currency: Currency; original: Money; home: Money; byMonth: Money[]; waiting: number[] }
 export interface Income { months: string[]; rows: IncomeRow[] }
-export interface ReadingModel { text: string; flags: readonly { line: number; rule: string }[]; trace: readonly TraceStep[]; lines: readonly LineModel[] }
+export interface ReadingModel { text: string; flags: readonly { line: number; rule: string }[]; trace: readonly TraceStep[]; lines: readonly LineModel[]; /** The line on the screen. */ at?: number | null; /** Set aside for the year, shown once every line is in the ledger. */ total?: Money | null }

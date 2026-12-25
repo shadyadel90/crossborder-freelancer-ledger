@@ -84,7 +84,7 @@ function render(): void {
   app.className = inside ? "app" : "door";
   const content = () => (state.problem ? `<div class="head"><h1>${esc(t(`adm.n.${state.view}`))}</h1></div><div class="state" role="alert"><p class="alert">${icon("triangle-alert")}${esc(state.problem.code === "OFFLINE" ? t("state.offline") : state.problem.code === "INTERNAL" ? t("state.failed") : errorText(state.problem))}</p><button id="retry" class="main" data-act="retry">${esc(t("state.retry"))}</button></div>`
     : state.loading ? `<div class="head"><h1>${esc(t(`adm.n.${state.view}`))}</h1></div><div class="state" aria-busy="true"><p>${esc(t("state.loading"))}</p><span class="wait-line"></span></div>` : SCREENS[state.view]());
-  app.innerHTML = inside ? `<header class="top"><a class="brand" id="brand" href="#numbers">${esc(t("adm.title"))}</a>${views.langPick()}</header>${views.nav(VIEWS.map((v) => ({ view: v, label: `adm.n.${v}` as const, icon: NAV_ICON[v] })), state.view, `${data(state.me!.name)}<br>${role(state.me!.role)}`)}<main id="main">${content()}</main>` : door();
+  app.innerHTML = inside ? `${views.top("numbers", t("adm.title"), "")}${views.nav(VIEWS.map((v) => ({ view: v, label: `adm.n.${v}` as const, icon: NAV_ICON[v] })), state.view)}<main id="main" class="inner">${content()}<p class="where">${data(state.me!.name)}${state.lang === "ar" ? "،" : ","} ${role(state.me!.role)}</p></main>` : door();
   for (const el of app.querySelectorAll<HTMLInputElement>("[data-form]")) if (state.form[el.dataset.form!] !== undefined) el.value = state.form[el.dataset.form!]!;
   if (active) document.getElementById(active)?.focus({ preventScroll: true });
 }
