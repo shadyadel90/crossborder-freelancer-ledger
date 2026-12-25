@@ -21,7 +21,7 @@ const walk = async (c, inj, blankDoc) => {
   assert.equal(await T(".landing").count(), 0, "nothing lands before a person confirms");
   await p.click("#trial-confirm"); assert.equal(await T(".landing").count(), 1);
   // What a person reads after a click says what happened. Before the lock, nothing may claim to be in the ledger.
-  const heard = async () => (await p.textContent("#toast")).trim(); assert.match(await heard(), /1/, "it says how many lines are confirmed"); assert.notEqual(await heard(), "Confirm line"); assert.equal(await T(".book .lab").textContent(), c === "EG" ? "ما سيُضاف إلى الدفتر" : "What it would add");
+  const heard = async () => (await p.textContent("#toast")).trim(); assert.match(await heard(), /1/, "it says how many lines are confirmed"); assert.notEqual(await heard(), "Confirm line"); assert.equal(await T(".book .lab").textContent(), "What it would add");
   await p.click("#trial-lock"); assert.notEqual(await T(".book .lab").textContent(), "What it would add"); assert.equal(await T(".counter .stamp").count(), 2);
   await p.click("#go-" + c); await p.waitForSelector(".board"); assert.equal(await p.evaluate(() => document.activeElement.tagName), "H1", "focus follows to the new view"); assert.equal(await p.inputValue("#country"), c);
   const board = async () => ({ total: await p.textContent(".figure"), wait: await T(".todo-list [data-act=open-doc]").count(), bars: await T(".col").count(), income: (await T(".cur-name").allTextContents()).join() });
