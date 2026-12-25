@@ -5,5 +5,6 @@ export * from "./injection.ts";
 export * from "./cost.ts";
 export * from "./breaker.ts";
 export * from "./quota.ts";
+export * from "./hide.ts";
 export * from "./gateway.ts";
 export * from "./mock.ts";

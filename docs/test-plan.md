@@ -62,7 +62,8 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | A server that cannot work says so | "healthy and ready are two questions, and the answer names the part that fails" |
 | Tenants, regions and countries stay apart | "with no scope set, every table reads as empty", "guessing another tenant's ids finds nothing", "writing a row into another scope is refused", "another tenant or country cannot use these ids" |
 | Every pack shows the disclaimer | "every pack carries the disclaimer word for word and says it is a demo", "the set-aside counts locked entries, adds up, and carries the disclaimer" |
-| Costs are counted in whole micro-USD and limited | "cost is integer micro-USD, rounded up", "the daily limit is kept in the database and stops further calls" |
+| Costs are counted in whole micro-USD and limited | "cost is integer micro-USD, rounded up", "the daily limit is kept in the database and stops further calls", "parallel reads cannot pass the daily cost limit, and the real cost replaces the held one", "calls at the same moment share one limit in the database" |
+| The model does not see who a page is about | "the model never sees a name or an account number, and the person gets them back", "an amount, a date, a currency and a business are never hidden" |
 | Text from a page or a person never becomes markup | "text from a page or a person never becomes markup" |
 | What a person typed survives a lost connection | "without a connection nothing is lost, and nobody sees another person's page" |
 

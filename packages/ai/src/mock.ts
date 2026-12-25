@@ -1,6 +1,6 @@
 import type { CountryCode } from "@ledger/domain";
 import { scanForInstructions } from "./injection.ts";
-import { toAsciiDigits } from "./text.ts";
+import { splitRow, toAsciiDigits } from "./text.ts";
 import { type Provider, ProviderError, type ProviderReply, type ProviderRequest } from "./types.ts";
 
 /**
@@ -100,18 +100,6 @@ function dayOrder(lines: string[]): "dmy" | "mdy" | null {
     if (m && Number(m[2]) > 12) return "mdy";
   }
   return null;
-}
-
-function splitRow(line: string, sep: string): string[] {
-  const cells: string[] = [];
-  let cell = "", quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i]!;
-    if (c === '"') { if (quoted && line[i + 1] === '"') { cell += '"'; i++; } else quoted = !quoted; }
-    else if (c === sep && !quoted) { cells.push(cell.trim()); cell = ""; }
-    else cell += c;
-  }
-  return [...cells, cell.trim()];
 }
 
 const COLUMN: Record<string, RegExp> = {

@@ -46,11 +46,12 @@ export class AnthropicProvider implements Provider {
       if (error instanceof Anthropic.APIError) throw new ProviderError("transient", `status ${error.status ?? "none"}`);
       throw error;
     }
-    if (message.stop_reason === "refusal") throw new ProviderError("refused", "the provider declined");
-    if (message.stop_reason === "max_tokens") throw new ProviderError("truncated", "the reply was cut off");
-    const text = message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     const u = message.usage;
-    return { text, inputTokens: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), outputTokens: u.output_tokens };
+    const usage = { inputTokens: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), outputTokens: u.output_tokens };
+    if (message.stop_reason === "refusal") throw new ProviderError("refused", "the provider declined", usage);
+    if (message.stop_reason === "max_tokens") throw new ProviderError("truncated", "the reply was cut off", usage);
+    const text = message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+    return { text, ...usage };
   }
 }
 
@@ -92,12 +93,14 @@ export class ChatCompletionsProvider implements Provider {
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
     const choice = body.choices?.[0];
-    if (choice?.message?.refusal || choice?.finish_reason === "content_filter") throw new ProviderError("refused", "the provider declined");
-    if (choice?.finish_reason === "length") throw new ProviderError("truncated", "the reply was cut off");
-    if (body.usage?.prompt_tokens === undefined || body.usage.completion_tokens === undefined) {
-      throw new ProviderError("transient", "the reply has no token counts, so it cannot be metered");
+    const counted = body.usage?.prompt_tokens !== undefined && body.usage.completion_tokens !== undefined;
+    const usage = counted ? { inputTokens: body.usage!.prompt_tokens!, outputTokens: body.usage!.completion_tokens! } : "unknown";
+    if (choice?.message?.refusal || choice?.finish_reason === "content_filter") throw new ProviderError("refused", "the provider declined", usage);
+    if (choice?.finish_reason === "length") throw new ProviderError("truncated", "the reply was cut off", usage);
+    if (usage === "unknown") {
+      throw new ProviderError("transient", "the reply has no token counts, so it cannot be metered", usage);
     }
-    return { text: choice?.message?.content ?? "", inputTokens: body.usage.prompt_tokens, outputTokens: body.usage.completion_tokens };
+    return { text: choice?.message?.content ?? "", ...usage };
   }
 }
 

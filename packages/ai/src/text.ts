@@ -17,6 +17,19 @@ export function cleanText(text: string): string {
   return text.normalize("NFKC").replace(INVISIBLE, "").replace(/\r\n?/g, "\n").replace(/[\u00A0\u202F]/g, " ");
 }
 
+/** The cells of one line of a file with a separator, with quotes taken off. */
+export function splitRow(line: string, sep: string): string[] {
+  const cells: string[] = [];
+  let cell = "", quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!;
+    if (c === '"') { if (quoted && line[i + 1] === '"') { cell += '"'; i++; } else quoted = !quoted; }
+    else if (c === sep && !quoted) { cells.push(cell.trim()); cell = ""; }
+    else cell += c;
+  }
+  return [...cells, cell.trim()];
+}
+
 /** The form used in the cache key: same content, same key, whatever the spacing or digits. */
 export function cacheForm(text: string): string {
   return toAsciiDigits(cleanText(text)).split("\n").map((l) => l.trim().replace(/\s+/g, " ")).filter(Boolean).join("\n");
