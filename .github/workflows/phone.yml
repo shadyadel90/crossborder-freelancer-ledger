@@ -39,15 +39,10 @@ jobs:
       - run: swift test
 
   screens:
-    name: "On a simulated iPhone: ${{ matrix.name }}"
-    runs-on: macos-26
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: both languages, tests: "testEnglishWalk testArabicWalk" }
-          - { name: large text and VoiceOver, tests: "testLargestText testAccessibilityAudit" }
+    name: On a simulated iPhone
+    # One job, because a Mac is hard to get and getting it ready takes longer than the tests.
+    runs-on: macos-15
+    timeout-minutes: 60
     env:
       LEDGER_STORAGE: /tmp/ledger-storage
       PG_DIR: /tmp/ledger-pgdata
@@ -69,23 +64,20 @@ jobs:
           curl -s -o /dev/null http://127.0.0.1:8787/ || { cat api.log; exit 1; }
       - name: Choose a simulated iPhone
         run: |
-          xcodebuild -version
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version; xcrun simctl list runtimes
           id="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone 1[67] Pro$|^iPhone 17$"))] | last | .udid')"
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" > /dev/null
           xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           echo "PHONE=$id" >> "$GITHUB_ENV"
       - name: Build and try it
-        env:
-          TESTS: ${{ matrix.tests }}
         run: |
           (cd mobile/ios/Ledger/App && xcodegen generate)
-          only=(-only-testing:LedgerCoreTests); for t in $TESTS; do only+=("-only-testing:LedgerUITests/LedgerUITests/$t"); done
           set -o pipefail
-          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO "${only[@]}" CODE_SIGN_IDENTITY=- 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* " || { tail -60 xcodebuild.log; exit 1; }
+          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* " || { tail -60 xcodebuild.log; exit 1; }
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
-        with: { name: "pictures-${{ strategy.job-index }}", path: docs/design/screenshots/iphone, retention-days: 7 }
+        with: { name: pictures, path: docs/design/screenshots/iphone, retention-days: 7 }
       - if: failure()
         run: tail -40 api.log; grep -B2 -A12 "error:" xcodebuild.log | head -150
       - name: Small pictures in the log
