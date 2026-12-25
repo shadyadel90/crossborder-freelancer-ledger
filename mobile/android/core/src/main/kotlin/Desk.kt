@@ -75,7 +75,7 @@ class Desk(private val s: Services, lang: Lang) {
     suspend fun start() {
         val kept = if (s.server == null) null else try { s.session() } catch (_: Exception) { set { it.copy(phase = Phase.STUCK, error = w("auth.locked")) }; return }
         if (kept == null) { set { it.copy(phase = Phase.SIGNED_OUT) }; return }
-        val a = Api(s.server!!, kept, s.now) { s.saveSession(it) }; api = a
+        val a = Api(s.server!!, kept, s.now) { runCatching { s.saveSession(it) } }; api = a
         if (kept.unsavedCode != null) set { it.copy(phase = Phase.CODE, code = kept.unsavedCode) } else enter(a)
     }
     fun go(door: Door) = set { it.copy(door = door, error = null, note = null) }

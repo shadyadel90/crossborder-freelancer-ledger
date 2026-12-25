@@ -19,7 +19,7 @@ import app.keepside.core.Words.Companion.natural
     val paper: (@Composable () -> Unit)? = if (d != null && !d.deleted && !st.reading) ({ CornerButton(Glyph.Paper, w("docs.paper"), "paper") { open(Page.Paper(id!!)) } }) else null
     when {
         st.reading -> Screen(null, "", middle = true) { Sheet(reading = true, width = 144.dp); Gap(40); Title(w("reading.title")); Gap(8); Quiet(w("reading.why")) }
-        d == null -> Screen(::back, w("back"), middle = true) { if (st.error != null) { Badge(Glyph.Offline, true); Gap(24); Title(st.error) } else Spinner() }
+        d == null -> Screen(::back, w("back"), middle = true) { if (st.error != null) { Badge(Glyph.Offline, true); Gap(24); Title(st.error!!) } else Spinner() }
         d.deleted && r == null -> Screen(::back, w("back"), middle = true) { Sheet(); Gap(32); Title(w("docs.gone")) }
         r == null -> Screen(::back, w("back"), middle = true, corner = paper, actions = { if (st.isOwner) MainButton(w("docs.read"), tag = "read") { go { read() } } }) { Stale(); Sheet(); Gap(32); Title(w("docs.toread")); Gap(8); Quiet(w("reading.why")) }
         r.lines.isEmpty() -> Screen(::back, w("back"), middle = true, corner = paper, actions = { if (st.isOwner) { MainButton(w("docs.byhand"), tag = "hand") { open(Page.ByHand) }; QuietButton(w("trace.again")) { go { read() } } } }) { Badge(Glyph.Warn, true); Gap(24); Title(w("docs.nothing")); Gap(8); Quiet(w("fields.none")) }

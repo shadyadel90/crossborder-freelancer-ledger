@@ -103,7 +103,7 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
 
 @Composable internal fun Ui.Bar() = BottomBar(listOf(Triple(Tab.HOME, Glyph.Home, "nav.overview"), Triple(Tab.LEDGER, Glyph.Book, "nav.ledger"), Triple(Tab.DATES, Glyph.Dates, "nav.calendar")).map { (tab, glyph, text) -> Tabbed(glyph, w(text), "tab.$tab", st.tab == tab) { desk.show(tab) } })
 /** The first load, or that it did not work. */
-@Composable private fun Ui.NotYet() = Screen(null, "", middle = true, bar = { Bar() }, actions = { if (st.error != null) { MainButton(w("common.retry"), !st.busy, "retry") { go { retry() } }; if (st.isOwner && !st.sample) QuietButton(w("docs.camera"), st.canKeep) { phone.photograph() } } }) { if (st.error != null) { Badge(Glyph.Offline, true); Gap(24); Title(st.error) } else Spinner() }
+@Composable private fun Ui.NotYet() = Screen(null, "", middle = true, bar = { Bar() }, actions = { if (st.error != null) { MainButton(w("common.retry"), !st.busy, "retry") { go { retry() } }; if (st.isOwner && !st.sample) QuietButton(w("docs.camera"), st.canKeep) { phone.photograph() } } }) { if (st.error != null) { Badge(Glyph.Offline, true); Gap(24); Title(st.error!!) } else Spinner() }
 /** What was loaded last stays, and says so. */
 @Composable internal fun Ui.Stale() { if (st.offline) { Notice(w("err.OFFLINE") + ". " + w("common.stale"), null); Gap(16) } else if (st.error != null || st.note != null) { Notice(st.error, st.note); Gap(16) } }
 
