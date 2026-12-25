@@ -7,6 +7,12 @@ public enum Message: String, CaseIterable, Sendable {
     case appSample = "app.sample"
     case homeSub = "home.sub"
     case navOverview = "nav.overview"
+    case homeNone = "home.none"
+    case homeMade = "home.made"
+    case overFresh = "over.fresh"
+    case docsAdd = "docs.add"
+    case lineAsk = "line.ask"
+    case calNext = "cal.next"
     case navDocuments = "nav.documents"
     case navLedger = "nav.ledger"
     case navCalendar = "nav.calendar"
@@ -289,12 +295,24 @@ public enum Message: String, CaseIterable, Sendable {
             "Keepside")
         case .appSample: ("Demo with invented people, companies and money. Do not enter your own data.",
             "عرض تجريبي بأشخاص وشركات ومبالغ غير حقيقية. يُرجى عدم إدخال بيانات شخصية.")
-        case .homeSub: ("For freelancers with clients abroad. It copies the lines from a statement or receipt, you check them, and it works out how much to set aside for tax in Egypt, the United Kingdom or the United States.",
-            "للمستقلين الذين يعملون مع عملاء في الخارج. تُنسخ المعاملات من كشف الحساب أو الإيصال، وتُراجَع قبل تسجيلها، ثم يُحسب المبلغ المطلوب تجنيبه للضريبة في مصر أو المملكة المتحدة أو الولايات المتحدة.")
-        case .navOverview: ("Overview",
-            "المتابعة")
-        case .navDocuments: ("Documents",
-            "المستندات")
+        case .homeSub: ("Check copied statement lines, then set aside the tax due at home.",
+            "راجع الأسطر المنسوخة من الكشف، ثم جنّب الضريبة في بلدك.")
+        case .navOverview: ("Home",
+            "الرئيسية")
+        case .homeNone: ("No income yet",
+            "لا يوجد دخل بعد")
+        case .homeMade: ("What it's made of",
+            "مم يتكوّن")
+        case .overFresh: ("Photograph a bank statement. We read it, and you check it.",
+            "صوّر كشف حساب البنك. نقرؤه نحن، وتراجعه أنت.")
+        case .docsAdd: ("Photograph a statement",
+            "صوّر كشف حساب")
+        case .lineAsk: ("Is this right?",
+            "هل هذا صحيح؟")
+        case .calNext: ("Next date {when}",
+            "الموعد القادم {when}")
+        case .navDocuments: ("Statements",
+            "الكشوف")
         case .navLedger: ("Ledger",
             "الدفتر")
         case .navCalendar: ("Calendar",
@@ -365,8 +383,8 @@ public enum Message: String, CaseIterable, Sendable {
             "يظهر مرة واحدة، ويتيح الدخول عند نسيان كلمة المرور. من يفقد الاثنين معًا يفقد الحساب.")
         case .codeSaved: ("I have saved it",
             "حفظت الرمز")
-        case .docsTitle: ("Documents",
-            "المستندات")
+        case .docsTitle: ("Statements",
+            "الكشوف")
         case .docsSub: ("Read a file, check what was read, then lock it into the ledger",
             "قراءة الملف، ثم مراجعة ما قُرئ، ثم قفله في الدفتر")
         case .docsLocked: ("Locked",
@@ -693,10 +711,10 @@ public enum Message: String, CaseIterable, Sendable {
             "السنة الضريبية {year}. الأرقام من القيود المقفلة فقط.")
         case .overQuestions: ("Questions from your accountant: {n}",
             "أسئلة من المحاسب: {n}")
-        case .overUnread: ("Files not read yet: {n}",
-            "ملفات لم تُقرأ بعد: {n}")
-        case .overUnreadable: ("Files that could not be read: {n}",
-            "ملفات تعذرت قراءتها: {n}")
+        case .overUnread: ("Statements not read yet: {n}",
+            "كشوف لم تُقرأ بعد: {n}")
+        case .overUnreadable: ("Statements that could not be read: {n}",
+            "كشوف تعذرت قراءتها: {n}")
         case .overNowait: ("Every line read so far is in the ledger.",
             "كل سطر قُرئ حتى الآن موجود في الدفتر.")
         case .overBlank: ("No amount read",

@@ -14,20 +14,20 @@ struct PageView: View {
         Paper {
             if let store {
                 Loaded(loader: store.detail) { detail in
+                    Text(verbatim: Isolate.natural(detail.fileName)).font(.head).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    LinesPart(store: store, detail: detail)
                     if detail.deleted {
                         ProblemText(t(.docsDeleted))
                     } else {
                         PicturePart(store: store, detail: detail)
                     }
-                    LinesPart(store: store, detail: detail)
                     if let reading = detail.reading { TracePart(reading: reading) }
                 }
             } else {
                 LoadingRow()
             }
-        }
-        .navigationTitle(Text(verbatim: Isolate.natural(store?.detail.value?.fileName ?? t(.docsPaper))))
-        .navigationBarTitleDisplayMode(.inline)
+        } foot: { if let store, let detail = store.detail.value { ReadPart(store: store, detail: detail) } }
+        .plainBar(Isolate.natural(store?.detail.value?.fileName ?? t(.docsPaper)))
         .refreshable { await store?.load() }
         .task {
             let page = store ?? workspace.page(id)
@@ -50,7 +50,7 @@ private struct PicturePart: View {
             case .picture(let data):
                 if let image = UIImage(data: data) {
                     Button { isLarge = true } label: {
-                        Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 360).border(Palette.rule)
+                        Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: 360).clipShape(.rect(cornerRadius: corner))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(t(.docsZoom))
@@ -68,14 +68,13 @@ private struct PicturePart: View {
                 }
             }
             if detail.pages > 1 { pageButtons }
-            Text(t(.docsKeep, ["date": t.date(detail.deleteAfter)])).font(.footnote).foregroundStyle(Palette.soft)
+            Text(t(.docsKeep, ["date": t.date(detail.deleteAfter)])).font(.note).foregroundStyle(Palette.soft)
         }
-        .padding(.vertical, 8)
     }
 
     private var pageButtons: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(t(.docsPage, ["n": String(store.number), "all": String(detail.pages)]))
+            Text(t(.docsPage, ["n": String(store.number), "all": String(detail.pages)])).font(.note).foregroundStyle(Palette.soft)
             HStack(spacing: 24) {
                 Button(t(.docsPrevious)) { Task { await store.show(store.number - 1) } }.disabled(store.number <= 1)
                 Button(t(.docsNext)) { Task { await store.show(store.number + 1) } }.disabled(store.number >= detail.pages)
@@ -91,9 +90,9 @@ private struct PlainText: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            Text(verbatim: text).font(.footnote.monospaced()).textSelection(.enabled).padding(8)
+            Text(verbatim: text).font(.system(.footnote, design: .monospaced)).textSelection(.enabled).padding(8)
         }
-        .background(Palette.desk)
+        .background(Palette.fill, in: .rect(cornerRadius: corner))
         .environment(\.layoutDirection, .leftToRight)
     }
 }
@@ -114,7 +113,7 @@ private struct LargePicture: View {
                     .onTapGesture(count: 2) { isDouble.toggle() }
             }
         }
-        .background(Palette.desk)
+        .background(Palette.ground)
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 24) {
                 Button { isDouble.toggle() } label: {
@@ -126,7 +125,7 @@ private struct LargePicture: View {
             }
             .buttonStyle(QuietButton())
             .padding(.horizontal, 20)
-            .background(Palette.sheet)
+            .background(Palette.ground)
         }
     }
 }
@@ -138,42 +137,57 @@ private struct LinesPart: View {
     @Environment(Workspace.self) private var workspace
 
     var body: some View {
-        PartTitle(t(.fieldsTitle))
         if let reading = detail.reading {
             if !reading.flags.isEmpty { ProblemText(t(.fieldsFlag)) }
             if reading.lines.isEmpty {
-                Text(t(.fieldsNone)).foregroundStyle(Palette.soft)
-                if workspace.canChange { NavigationLink(t(.docsByhand), value: Route.byHand).frame(minHeight: targetSize) }
+                ProblemText(t(.fieldsNone))
+                if workspace.canChange { Card { Go(t(.docsByhand), value: Route.byHand) } }
             } else {
-                Text(t(.fieldsNote)).font(.footnote).foregroundStyle(Palette.soft)
-            }
-            ForEach(Array(reading.lines.enumerated()), id: \.offset) { index, line in
-                if line.entryId != nil {
-                    LockedRow(line: line)
-                } else if workspace.canChange {
-                    NavigationLink(value: Route.line(document: detail.documentId, index: index)) { ProposedRow(line: line) }
-                } else {
-                    ProposedRow(line: line)
+                VStack(alignment: .leading, spacing: 8) {
+                    PartTitle(t(.fieldsTitle))
+                    Card {
+                        ForEach(Array(reading.lines.enumerated()), id: \.offset) { index, line in
+                            if index > 0 { Rule() }
+                            if line.entryId != nil {
+                                LockedRow(line: line)
+                            } else if workspace.canChange {
+                                Go(value: Route.line(document: detail.documentId, index: index)) { ProposedRow(line: line) }.accessibilityIdentifier("line")
+                            } else {
+                                ProposedRow(line: line).padding(20)
+                            }
+                        }
+                    }
+                    Text(t(.fieldsNote)).font(.note).foregroundStyle(Palette.soft)
                 }
             }
             if !workspace.canChange, reading.lines.contains(where: { $0.entryId == nil }) {
-                Text(t(.lineOwner)).font(.footnote).foregroundStyle(Palette.soft)
+                Text(t(.lineOwner)).font(.note).foregroundStyle(Palette.soft)
             }
         } else {
             Text(t(.docsToread)).foregroundStyle(Palette.soft)
         }
+        if workspace.canChange, !detail.deleted, detail.reading != nil, !store.canRead, !store.isReading { Text(t(.docsSettled)).font(.note).foregroundStyle(Palette.soft) }
+    }
+}
+
+/// Reading the page, or reading it again.
+private struct ReadPart: View {
+    let store: PageStore
+    let detail: DocumentDetail
+    @Environment(\.wording) private var t
+    @Environment(Workspace.self) private var workspace
+
+    var body: some View {
         if workspace.canChange, !detail.deleted {
             if let problem = store.readingProblem { ProblemText(problem.text(t)) }
             if store.isReading {
-                ProgressView(t(.docsReading)).frame(minHeight: targetSize)
+                ProgressView(t(.docsReading)).font(.note).frame(minHeight: targetSize)
             } else if store.canRead {
                 if detail.reading == nil {
                     TaskButton(t(.docsRead)) { await store.read() }.buttonStyle(MainButton())
                 } else {
                     TaskButton(t(.traceAgain)) { await store.read() }.buttonStyle(QuietButton())
                 }
-            } else {
-                Text(t(.docsSettled)).font(.footnote).foregroundStyle(Palette.soft)
             }
         }
     }
@@ -186,10 +200,12 @@ private struct LockedRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: Isolate.natural(line.description))
-            Label(t(.actLocked), systemImage: "checkmark").font(.footnote.weight(.semibold))
+            Text(verbatim: Isolate.natural(line.description)).font(.row)
+            Label(t(.actLocked), systemImage: "checkmark").font(.note).foregroundStyle(Palette.soft)
         }
-        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -199,24 +215,26 @@ private struct TracePart: View {
     @Environment(\.wording) private var t
 
     var body: some View {
-        DisclosureGroup {
+        Fold(title: t(.traceTitle)) {
+            VStack(alignment: .leading, spacing: 16) {
             Text(reading.mode == "mock" ? t(.traceMock) : t(.traceLive, ["name": Isolate.leftToRight(reading.provider)]))
                 .foregroundStyle(Palette.soft)
             ForEach(Array(reading.trace.enumerated()), id: \.offset) { _, step in
                 if let title = Self.title(step.stage) { StepRow(title: t(title), step: step) }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(t(.traceHuman)).fontWeight(.semibold)
+                Text(t(.traceHuman))
                 Text(t(.traceHumanBody)).foregroundStyle(Palette.soft)
             }
             if !reading.text.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(t(.traceRaw)).fontWeight(.semibold)
+                    Text(t(.traceRaw))
                     PlainText(text: reading.text)
                 }
             }
-        } label: {
-            Text(t(.traceTitle)).font(.headline).frame(minHeight: targetSize)
+            }
+            .font(.row)
+            .padding(.horizontal, 20)
         }
     }
 
@@ -230,13 +248,12 @@ private struct StepRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Pair {
-                Text(title).fontWeight(.semibold)
-            } value: {
-                Text(t(state)).foregroundStyle(step.status == "ok" ? Palette.soft : Palette.stop)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t(state)).font(.note).foregroundStyle(step.status == "ok" ? Palette.soft : Palette.warn)
             }
             // The details are the server's own words and exist in English only.
-            Text(verbatim: Isolate.leftToRight(step.summary)).font(.footnote).foregroundStyle(Palette.soft)
+            Text(verbatim: Isolate.leftToRight(step.summary)).font(.note).foregroundStyle(Palette.soft)
                 .environment(\.locale, Locale(identifier: "en"))
         }
         .accessibilityElement(children: .combine)

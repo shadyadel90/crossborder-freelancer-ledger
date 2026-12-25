@@ -1,11 +1,20 @@
 name: Phone
 
-# Builds and tests the part of the iPhone app that does not need an iPhone. The screens need Xcode and
-# are not built here: a macOS runner costs money, and this project spends none.
+# Builds the iPhone app and tries it on a simulated iPhone, against the real server with its invented people.
+# The repository is public, so GitHub gives the Mac for free. Nothing is signed, published or deployed.
 on:
-  push:
+  pull_request:
     paths:
       - "mobile/**"
+      - "apps/api/**"
+      - "packages/**"
+      - ".github/workflows/phone.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "apps/api/**"
+      - "packages/**"
       - ".github/workflows/phone.yml"
 
 permissions:
@@ -28,3 +37,54 @@ jobs:
       - run: swift --version
       - run: swift build
       - run: swift test
+
+  screens:
+    name: "On a simulated iPhone: ${{ matrix.name }}"
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: both languages, tests: "testEnglishWalk testArabicWalk" }
+          - { name: large text and VoiceOver, tests: "testLargestText testAccessibilityAudit" }
+    env:
+      LEDGER_STORAGE: /tmp/ledger-storage
+      PG_DIR: /tmp/ledger-pgdata
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: brew install postgresql@16 tesseract poppler xcodegen
+      - name: The Arabic letters for reading a photo
+        run: curl -fsSL https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/ara.traineddata -o "$(brew --prefix)/share/tessdata/ara.traineddata"
+      - name: Start the server with its invented people
+        run: |
+          export PG_BIN="$(brew --prefix postgresql@16)/bin"
+          "$PG_BIN/initdb" -D "$PG_DIR" -U ledger_owner -A trust -E UTF8 --locale=C > /dev/null
+          npm run seed:demo
+          nohup npm run api > api.log 2>&1 &
+          for i in $(seq 30); do curl -s -o /dev/null http://127.0.0.1:8787/ && break; sleep 1; done
+          curl -s -o /dev/null http://127.0.0.1:8787/ || { cat api.log; exit 1; }
+      - name: Choose a simulated iPhone
+        run: |
+          xcodebuild -version
+          id="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone 1[67] Pro$|^iPhone 17$"))] | last | .udid')"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" > /dev/null
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+      - name: Build and try it
+        env:
+          TESTS: ${{ matrix.tests }}
+        run: |
+          (cd mobile/ios/Ledger/App && xcodegen generate)
+          only=(-only-testing:LedgerCoreTests); for t in $TESTS; do only+=("-only-testing:LedgerUITests/LedgerUITests/$t"); done
+          set -o pipefail
+          xcodebuild test -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO "${only[@]}" CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* " || { tail -60 xcodebuild.log; exit 1; }
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: { name: "pictures-${{ strategy.job-index }}", path: docs/design/screenshots/iphone, retention-days: 7 }
+      - if: failure()
+        run: tail -40 api.log; grep -B2 -A12 "error:" xcodebuild.log | head -150

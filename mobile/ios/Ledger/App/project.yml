@@ -43,10 +43,24 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UILaunchScreen: {}
+        # The flat bars of look 1. Without it iOS 26 draws its own glass over them.
+        UIDesignRequiresCompatibility: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  LedgerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ../UITests
+    dependencies:
+      - target: Ledger
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: test.example.ledger.uitests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: true
 schemes:
   Ledger:
     build:
@@ -58,3 +72,4 @@ schemes:
       config: Debug
       targets:
         - package: LedgerPackage/LedgerCoreTests
+        - LedgerUITests

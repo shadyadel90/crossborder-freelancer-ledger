@@ -1,0 +1,180 @@
+import XCTest
+
+/// Walks the app against the local API and its invented people, in English and in Arabic, and takes a picture of each screen.
+///
+/// Start the server with `npm run seed:demo` and `npm run api`, then run the scheme's tests on a simulator. The pictures go to
+/// docs/design/screenshots/iphone.
+@MainActor
+final class LedgerUITests: XCTestCase {
+    struct Person {
+        let language: String, email: String, ledger: String, dates: String, home: String
+        var isRightToLeft: Bool { language == "ar" }
+    }
+    static let robin = Person(language: "en", email: "robin@example.test", ledger: "Ledger", dates: "Calendar", home: "Home")
+    static let nour = Person(language: "ar", email: "nour@example.test", ledger: "الدفتر", dates: "المواعيد", home: "الرئيسية")
+    static let password = "synthetic pass phrase"
+    static let shots = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("docs/design/screenshots/iphone")
+
+    func testEnglishWalk() throws { try walk(Self.robin) }
+    func testArabicWalk() throws { try walk(Self.nour) }
+
+    /// Home, what the figure is made of, the statements, one line from the page into the ledger, the ledger, the dates.
+    private func walk(_ p: Person) throws {
+        continueAfterFailure = false
+        let app = launch(p), n = p.language
+        signOutIfNeeded(app)
+        shot("\(n)-01-welcome")
+        signIn(app, p)
+        XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40), "The figure on the first screen never came")
+        settle()
+        shot("\(n)-02-home")
+        let before = el(app, "setAside").label
+
+        tap(app, "made")
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 10))
+        settle()
+        shot("\(n)-03-set-aside")
+        // The way back stands on the side that the language of the app asks for, on a phone set to English.
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        if p.isRightToLeft { XCTAssertGreaterThan(back.frame.midX, app.frame.midX, "In Arabic the way back belongs on the right") } else { XCTAssertLessThan(back.frame.midX, app.frame.midX) }
+        back.tap()
+
+        tap(app, "documents")
+        XCTAssertTrue(el(app, "page").waitForExistence(timeout: 30), "No statement in the list")
+        settle()
+        shot("\(n)-04-statements")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        tap(app, "waiting")
+        XCTAssertTrue(el(app, "line").waitForExistence(timeout: 30), "The page has no line to check")
+        settle()
+        shot("\(n)-05-page")
+        tap(app, "line")
+        let confirm = el(app, "confirm")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        settle()
+        shot("\(n)-06-check-a-line")
+        let rate = app.textFields.element(boundBy: 0)
+        if rate.exists, app.textFields.count == 2 { type(rate, p.isRightToLeft ? "50" : "0.8"); type(app.textFields.element(boundBy: 1), "Bank\n") }
+        confirm.tap()
+        let lock = el(app, "lock")
+        if !lock.waitForExistence(timeout: 20) { shot("failed-\(n)-confirm"); XCTFail("The line was not confirmed") }
+        settle()
+        shot("\(n)-07-what-it-adds")
+        lock.tap()
+        let done = el(app, "done")
+        XCTAssertTrue(done.waitForExistence(timeout: 20), "The line was not locked")
+        settle()
+        shot("\(n)-08-locked")
+        done.tap()
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 20))
+        XCTAssertFalse(before.isEmpty)
+        app.tabBars.buttons[p.ledger].tap()
+        XCTAssertTrue(el(app, "entry").waitForExistence(timeout: 30), "The ledger is empty")
+        settle()
+        shot("\(n)-09-ledger")
+        el(app, "entry").tap()
+        settle()
+        shot("\(n)-10-entry")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons[p.dates].tap()
+        settle()
+        shot("\(n)-11-dates")
+        XCTAssertEqual(app.tabBars.buttons.count, 3)
+
+        app.tabBars.buttons[p.home].tap()
+        tap(app, "account")
+        XCTAssertTrue(el(app, "signOut").waitForExistence(timeout: 10))
+        settle()
+        shot("\(n)-12-account")
+    }
+
+    /// The largest text must leave every figure and button within reach.
+    func testLargestText() throws {
+        continueAfterFailure = false
+        for p in [Self.robin, Self.nour] {
+            let app = launch(p, extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+            signOutIfNeeded(app)
+            signIn(app, p)
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40))
+            settle()
+            shot("\(p.language)-20-largest-home")
+            reveal(app, el(app, "photograph"))
+            shot("\(p.language)-21-largest-home-lower")
+        }
+    }
+
+    /// No test can listen to VoiceOver. Xcode's audit checks what it reads: names, sizes of what can be tapped, contrast, and text that is cut off.
+    func testAccessibilityAudit() throws {
+        continueAfterFailure = true
+        for p in [Self.robin, Self.nour] {
+            let app = launch(p)
+            signOutIfNeeded(app)
+            audit(app, "\(p.language) welcome")
+            signIn(app, p)
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40))
+            audit(app, "\(p.language) home")
+            app.tabBars.buttons[p.ledger].tap()
+            XCTAssertTrue(el(app, "entry").waitForExistence(timeout: 30))
+            audit(app, "\(p.language) ledger")
+            app.tabBars.buttons[p.dates].tap()
+            audit(app, "\(p.language) dates")
+        }
+    }
+
+    // MARK: Helpers
+
+    private func launch(_ p: Person, extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-language", p.language] + extra
+        app.launch()
+        return app
+    }
+    private func signOutIfNeeded(_ app: XCUIApplication) {
+        if el(app, "signIn").waitForExistence(timeout: 8) { return }
+        tap(app, "account")
+        tap(app, "signOut")
+        XCTAssertTrue(el(app, "signIn").waitForExistence(timeout: 20), "Signing out did not show the first screen")
+    }
+    private func signIn(_ app: XCUIApplication, _ p: Person) {
+        tap(app, "signIn")
+        type(app.textFields["email"], p.email)
+        type(app.secureTextFields["password"], Self.password + "\n")
+        tap(app, "go")
+    }
+    private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+    private func tap(_ app: XCUIApplication, _ id: String) {
+        let element = el(app, id)
+        reveal(app, element)
+        element.tap()
+    }
+    private func type(_ field: XCUIElement, _ text: String) {
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "There is no such field")
+        field.tap()
+        field.typeText(text)
+    }
+    /// Scrolls until the element can be tapped.
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 20), "\(element) is not on the screen")
+        for _ in 0..<12 where !element.isHittable {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+        }
+    }
+    private func settle() { Thread.sleep(forTimeInterval: 1.2) }
+    private func shot(_ name: String) {
+        try? FileManager.default.createDirectory(at: Self.shots, withIntermediateDirectories: true)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: Self.shots.appendingPathComponent("\(name).png"))
+    }
+    private func audit(_ app: XCUIApplication, _ place: String) {
+        settle()
+        do {
+            try app.performAccessibilityAudit { issue in
+                XCTFail("\(place): \(issue.compactDescription). \(issue.detailedDescription) (\(issue.element?.debugDescription.prefix(160) ?? "no element"))")
+                return true
+            }
+        } catch { XCTFail("\(place): the audit did not run: \(error)") }
+    }
+}
