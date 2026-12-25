@@ -187,6 +187,7 @@ struct Paper<Content: View, Foot: View>: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Palette.ground)
+        .safeAreaInset(edge: .top, spacing: 0) { Palette.ground.frame(height: 1).background(Palette.ground).accessibilityHidden(true) } // what scrolls away does not show behind the clock
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !size.isAccessibilitySize {
                 actions.padding(.horizontal, 24).padding(.vertical, 8).frame(maxWidth: .infinity).background(Palette.ground)
@@ -224,13 +225,18 @@ struct Rows<Item: Identifiable, Row: View>: View {
     @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(items) { item in
-                if item.id != items.first?.id { Rule() }
-                row(item)
-            }
+        Group {
+            // A short list is made all at once, so that its rows keep their place when the text size changes.
+            if items.count > 60 { LazyVStack(alignment: .leading, spacing: 0) { rows } } else { VStack(alignment: .leading, spacing: 0) { rows } }
         }
         .background(Palette.sheet, in: .rect(cornerRadius: corner))
+    }
+
+    private var rows: some View {
+        ForEach(items) { item in
+            if item.id != items.first?.id { Rule() }
+            row(item)
+        }
     }
 }
 
