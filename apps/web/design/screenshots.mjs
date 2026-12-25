@@ -24,7 +24,7 @@ try {
   for (const lang of ["en", "ar"]) for (const [size, viewport] of Object.entries(SIZES)) {
     const options = { viewport, deviceScaleFactor: 2, locale: lang === "ar" ? "ar-EG" : "en-GB" }, name = (s) => `${s}-${size}-${lang}`;
     const site = await stage.visit({ ...options, path: "/demo" });
-    if ((await site.page.getAttribute("html", "lang")) !== lang) await site.page.locator("[data-act=lang]").first().click();
+    if ((await site.page.getAttribute("html", "lang")) !== lang) await site.page.click(`#l-${lang}`);
     await take(site.page, name("website"));
 
     const { page, context } = await stage.visit(options);
