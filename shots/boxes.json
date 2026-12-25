@@ -1,0 +1,328 @@
+{
+ "phone-00-site": {
+  "box": null,
+  "text": "Keepside العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD Confirm line View sample page Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States Ledger in USD Open United States Tests 7/14 documents fully right, "
+ },
+ "phone-01-trial": {
+  "tap": "#trial-confirm",
+  "box": {
+   "x": 44,
+   "y": 713.375,
+   "width": 302,
+   "height": 52
+  },
+  "text": "Keepside العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD Confirm line View sample page Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States Ledger in USD Open United States Tests 7/14 documents fully right, "
+ },
+ "phone-02-trial-ok": {
+  "tap": "#trial-lock",
+  "box": {
+   "x": 44,
+   "y": 893.5625,
+   "width": 302,
+   "height": 52
+  },
+  "text": "Keepside العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD 1 of 3 lines confirmed View sample page 3,129.00 GBP Put in the ledger Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States Ledger in USD Open United "
+ },
+ "phone-03-trial-saved": {
+  "box": null,
+  "text": "Keepside العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD 1 of 3 lines confirmed View sample page 3,129.00 GBP In the ledger Start again Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States Ledger in USD Open"
+ },
+ "phone-04-home": {
+  "tap": ".todo-list li button",
+  "box": {
+   "x": 44,
+   "y": 365,
+   "width": 302,
+   "height": 69
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 720.79 GBP of 13,760.80 GBP received in 2026/27 3 lines wait for you Statement with a wrapped description What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-05-doc": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 494.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 Is this right? 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-06-line0": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 494.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 Is this right? 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-07-lands0": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 24,
+   "y": 539.21875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 Home currency, no conversion Set-aside changes by +726.00 GBP Put in the ledger Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation Your confirmation"
+ },
+ "phone-08-in0": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 24,
+   "y": 560.421875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 Home currency, no conversion In the ledger Next line to check d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-09-line1": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 494.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 Is this right? −28.40 GBP For Card purchase Inkwell Paper Co Date 12 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-10-lands1": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 24,
+   "y": 539.21875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −28.40 GBP For Card purchase Inkwell Paper Co Date 12 November 2026 Home currency, no conversion Set-aside changes by −6.25 GBP Put in the ledger Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation Your confirmation"
+ },
+ "phone-11-in1": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 24,
+   "y": 560.421875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −28.40 GBP For Card purchase Inkwell Paper Co Date 12 November 2026 Home currency, no conversion In the ledger Next line to check d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-12-line2": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 502.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 Is this right? 1,150.00 GBP From Received from Oxbow Lane Ltd reference INV-0023 design sprint Date 27 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "phone-13-lands2": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 24,
+   "y": 547.21875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 In your ledger 1,150.00 GBP From Received from Oxbow Lane Ltd reference INV-0023 design sprint Date 27 November 2026 Home currency, no conversion Set-aside changes by +253.00 GBP Put in the ledger Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation Your confirmation"
+ },
+ "phone-14-in2": {
+  "tap": "#ln-on",
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements 3 lines saved Now set aside for tax 1,693.54 GBP Done Open the ledger d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-15-home-after": {
+  "tap": "#n-setaside",
+  "box": {
+   "x": 44,
+   "y": 435,
+   "width": 302,
+   "height": 64
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 1,693.54 GBP of 18,210.80 GBP received in 2026/27 Statements not read yet: 5 Every line read so far is in the ledger. What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-16-setaside": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Home Set aside for tax 1,693.54 GBP of 18,210.80 GBP received in 2026/27 Income tax 1,308.64 GBP National Insurance 384.90 GBP Left for you 16,004.36 GBP Expenses 512.90 GBP Illustrative rates, not the official ones. The rates, and where they come from Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-17-ledger": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In GBP November 2026 Received from Oxbow Lane Ltd reference INV-0023 design sprint 27 Nov 2026 1,150.00 GBP Card purchase Inkwell Paper Co 12 Nov 2026 −28.40 GBP Received from Cinderpath Games 6 Nov 2026 3,300.00 GBP October 2026 Studio rent, October 2 Oct 2026 −320.00 GBP September 2026 Fenwick Papier, brand book 15 Sept 2026 3,558.80 GBP August 2026 Laptop repair, Fernhill Workshop 20 Aug 2026 −164.50 GBP July 2026 Oxbow Lane Ltd, invoice 17 8 Jul 2026 3,400.00 GBP May 2026 Cinderpath Games, prototype 29 May 2026 3,952.00 GBP April 2026 O"
+ },
+ "phone-18-entry": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In GBP November 2026 Received from Oxbow Lane Ltd reference INV-0023 design sprint 27 Nov 2026 1,150.00 GBP Rate source Home currency, no rate needed Stored 2026-12-23 10:00 UTC Confirmed by Demo person, 23 Dec 2026 Read by The offline reader 1150.00 GBP e-gb-0020 Correct this entry Card purchase Inkwell Paper Co 12 Nov 2026 −28.40 GBP Received from Cinderpath Games 6 Nov 2026 3,300.00 GBP October 2026 Studio rent, October 2 Oct 2026 −320.00 GBP September 2026 Fenwick Papier, brand book 15 Sept 2026 3,558.80 GBP August 2026 Laptop repair, F"
+ },
+ "phone-19-dates": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Next date in 39 days 31 January File online and pay Reminder 1 Jan Reminder 24 Jan Last one 30 Jan Who has to do this Tax year 2025/26 Send the quarterly update 7 Feb 2027, in 46 days Send the quarterly update 7 May 2027, in 135 days Second payment on account 31 Jul 2027, in 220 days Register for Self Assessment 5 Oct 2027, in 286 days File online and pay 31 Jan 2028, in 404 days Second payment on account 31 Jul 2028, in 586 days Also worth knowing 4 notes No reminder is sent from this page. Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in yo"
+ },
+ "phone-20-docs": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements 3 lines saved Now set aside for tax 1,693.54 GBP Done Open the ledger d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-00-site": {
+  "box": null,
+  "text": "Keepside Dashboard Countries Tests العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD Confirm line View sample page Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States Ledger in USD Open United States Tests 7/"
+ },
+ "desk-01-trial": {
+  "tap": "#trial-confirm",
+  "box": {
+   "x": 260,
+   "y": 798.375,
+   "width": 504,
+   "height": 52
+  },
+  "text": "Keepside Dashboard Countries Tests العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD Confirm line View sample page Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States Ledger in USD Open United States Tests 7/"
+ },
+ "desk-02-trial-ok": {
+  "tap": "#trial-lock",
+  "box": {
+   "x": 260,
+   "y": 978.5625,
+   "width": 504,
+   "height": 52
+  },
+  "text": "Keepside Dashboard Countries Tests العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD 1 of 3 lines confirmed View sample page 3,129.00 GBP Put in the ledger Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United States "
+ },
+ "desk-03-trial-saved": {
+  "box": null,
+  "text": "Keepside Dashboard Countries Tests العربية Paid in dollars, taxed at home Check copied statement lines, then set aside the tax due at home. Open dashboard Read a document 3 Oct 2026 Payout for contract 88 milestone 2 4,200.00 USD 3 Oct 2026 Platform fee −210.00 USD 19 Oct 2026 Payout for contract 91 1,050.75 USD 1 of 3 lines confirmed View sample page 3,129.00 GBP In the ledger Start again Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Countries Egypt Ledger in EGP Open Egypt United Kingdom Ledger in GBP Open United Kingdom United"
+ },
+ "desk-04-home": {
+  "tap": ".todo-list li button",
+  "box": {
+   "x": 485,
+   "y": 353.390625,
+   "width": 390,
+   "height": 69
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 720.79 GBP of 13,760.80 GBP received in 2026/27 3 lines wait for you Statement with a wrapped description What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-05-doc": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 546.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 Is this right? 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-06-line0": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 546.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 Is this right? 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-07-lands0": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 200,
+   "y": 591.78125,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 Home currency, no conversion Set-aside changes by +726.00 GBP Put in the ledger Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation Your confirmation"
+ },
+ "desk-08-in0": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 200,
+   "y": 612.984375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 3,300.00 GBP From Received from Cinderpath Games Date 6 November 2026 Home currency, no conversion In the ledger Next line to check d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-09-line1": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 546.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 Is this right? −28.40 GBP For Card purchase Inkwell Paper Co Date 12 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-10-lands1": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 200,
+   "y": 591.78125,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −28.40 GBP For Card purchase Inkwell Paper Co Date 12 November 2026 Home currency, no conversion Set-aside changes by −6.25 GBP Put in the ledger Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation Your confirmation"
+ },
+ "desk-11-in1": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 200,
+   "y": 612.984375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −28.40 GBP For Card purchase Inkwell Paper Co Date 12 November 2026 Home currency, no conversion In the ledger Next line to check d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-12-line2": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 554.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 Is this right? 1,150.00 GBP From Received from Oxbow Lane Ltd reference INV-0023 design sprint Date 27 November 2026 That's right Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger In the ledger"
+ },
+ "desk-13-lands2": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 200,
+   "y": 599.78125,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 In your ledger 1,150.00 GBP From Received from Oxbow Lane Ltd reference INV-0023 design sprint Date 27 November 2026 Home currency, no conversion Set-aside changes by +253.00 GBP Put in the ledger Edit d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation Your confirmation"
+ },
+ "desk-14-in2": {
+  "tap": "#ln-on",
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements 3 lines saved Now set aside for tax 1,693.54 GBP Done Open the ledger d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-15-home-after": {
+  "tap": "#n-setaside",
+  "box": {
+   "x": 485,
+   "y": 423.390625,
+   "width": 390,
+   "height": 64
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 1,693.54 GBP of 18,210.80 GBP received in 2026/27 Statements not read yet: 5 Every line read so far is in the ledger. What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-16-setaside": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Home Set aside for tax 1,693.54 GBP of 18,210.80 GBP received in 2026/27 Income tax 1,308.64 GBP National Insurance 384.90 GBP Left for you 16,004.36 GBP Expenses 512.90 GBP Illustrative rates, not the official ones. The rates, and where they come from Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-17-ledger": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In GBP November 2026 Received from Oxbow Lane Ltd reference INV-0023 design sprint 27 Nov 2026 1,150.00 GBP Card purchase Inkwell Paper Co 12 Nov 2026 −28.40 GBP Received from Cinderpath Games 6 Nov 2026 3,300.00 GBP October 2026 Studio rent, October 2 Oct 2026 −320.00 GBP September 2026 Fenwick Papier, brand book 15 Sept 2026 3,558.80 GBP August 2026 Laptop repair, Fernhill Workshop 20 Aug 2026 −164.50 GBP July 2026 Oxbow Lane Ltd, invoice 17 8 Jul 2026 3,400.00 GBP May 2026 Cinderpath Games, prototype 29 May 2026 3,952.00 GBP April 2026 O"
+ },
+ "desk-18-entry": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In GBP November 2026 Received from Oxbow Lane Ltd reference INV-0023 design sprint 27 Nov 2026 1,150.00 GBP Rate source Home currency, no rate needed Stored 2026-12-23 10:00 UTC Confirmed by Demo person, 23 Dec 2026 Read by The offline reader 1150.00 GBP e-gb-0020 Correct this entry Card purchase Inkwell Paper Co 12 Nov 2026 −28.40 GBP Received from Cinderpath Games 6 Nov 2026 3,300.00 GBP October 2026 Studio rent, October 2 Oct 2026 −320.00 GBP September 2026 Fenwick Papier, brand book 15 Sept 2026 3,558.80 GBP August 2026 Laptop repair, F"
+ },
+ "desk-19-dates": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Next date in 39 days 31 January File online and pay Reminder 1 Jan Reminder 24 Jan Last one 30 Jan Who has to do this Tax year 2025/26 Send the quarterly update 7 Feb 2027, in 46 days Send the quarterly update 7 May 2027, in 135 days Second payment on account 31 Jul 2027, in 220 days Register for Self Assessment 5 Oct 2027, in 286 days File online and pay 31 Jan 2028, in 404 days Second payment on account 31 Jul 2028, in 586 days Also worth knowing 4 notes No reminder is sent from this page. Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in yo"
+ },
+ "desk-20-docs": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements 3 lines saved Now set aside for tax 1,693.54 GBP Done Open the ledger d08-statement-gbp.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ }
+}
