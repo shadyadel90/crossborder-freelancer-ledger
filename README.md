@@ -31,7 +31,7 @@ The web app as it runs today:
 
 ## The motion
 
-<img src="docs/showcase/motion.gif" width="260" align="left" alt="The set-aside amount counts up while a bar fills, then four parts appear under it">
+<table><tr><td><img src="docs/showcase/motion.gif" width="260" alt="The set-aside amount counts up while a bar fills, then four parts appear under it"></td><td>
 
 **The number builds up in front of you.**
 
@@ -41,7 +41,7 @@ The web app as it runs today:
 
 People see where the amount comes from before they read a word.
 
-<br clear="left">
+</td></tr></table>
 
 ## Under the hood
 
