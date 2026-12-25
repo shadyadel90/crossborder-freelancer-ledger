@@ -235,8 +235,7 @@ The repository and its packages keep the working name, `crossborder-freelancer-l
 
 ## The look
 
-One calm ground, one number, one thing to do about it. [Why it looks this way](docs/design/README.md).
-<!-- design link: goes here -->
+One calm ground, one number, one thing to do about it. [Open the designs in Figma](https://www.figma.com/design/i3RFX3El1bfqC0KGsasA02) (page 2), or read [why it looks this way](docs/design/README.md).
 
 ## Who made it
 

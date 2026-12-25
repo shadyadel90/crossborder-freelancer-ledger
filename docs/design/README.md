@@ -1,5 +1,6 @@
 # Design
 
+- **Figma**: [the designs, open to anyone to look at](https://www.figma.com/design/i3RFX3El1bfqC0KGsasA02). Colours and sizes are on page 1, Keepside on page 2. Drawings, with invented data.
 - **Canvas**: [screens](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca). It shows the first look and has not been replaced since the change of 25 December. Website, dashboard, the flow from page to ledger, the other screens, and the foundations: colour, type, spacing, icons and component states. Arabic and English, phone and desktop. A page of its own holds the drawings of the iPhone screens. It is private to its owner until they share it.
 - **Frames as files**: `npm run demo:build && npm run design:frames -- <folder>` saves every screen as one HTML file with its fonts and images inside. A design tool can import them.
 - **Pictures of the real thing**: [screenshots](screenshots), 56 of them. `npm run design:screenshots` takes them again, about a minute on Linux with the database running.
