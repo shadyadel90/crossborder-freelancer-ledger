@@ -1,0 +1,280 @@
+{
+ "phone-00-home": {
+  "tap": ".todo-list li button",
+  "box": {
+   "x": 44,
+   "y": 365,
+   "width": 302,
+   "height": 69
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 32,380.28 EGP of 411,750.00 EGP received in 2026 3 lines wait for you Arabic statement with Eastern digits What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026"
+ },
+ "phone-01-line0": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 494.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 Is this right? 1,400.00 USD From تحويل من استوديو نجمة الشمال Date 5 October 2026 That's right Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026"
+ },
+ "phone-02-lands0": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 24,
+   "y": 667.21875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 70,350.00 EGP From تحويل من استوديو نجمة الشمال Date 5 October 2026 On the statement 1,400.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 5 Oct 2026 Set-aside changes by +7,035.00 EGP Put in the ledger Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation"
+ },
+ "phone-03-in0": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 24,
+   "y": 688.421875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 70,350.00 EGP From تحويل من استوديو نجمة الشمال Date 5 October 2026 On the statement 1,400.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 5 Oct 2026 In the ledger Next line to check d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-04-line1": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 494.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 Is this right? −12.00 USD For رسوم خدمة Date 12 October 2026 That's right Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-05-lands1": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 24,
+   "y": 667.21875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −603.00 EGP For رسوم خدمة Date 12 October 2026 On the statement −12.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 12 Oct 2026 Set-aside changes by −60.30 EGP Put in the ledger Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation"
+ },
+ "phone-06-in1": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 24,
+   "y": 688.421875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −603.00 EGP For رسوم خدمة Date 12 October 2026 On the statement −12.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 12 Oct 2026 In the ledger Next line to check d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-07-line2": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 24,
+   "y": 494.03125,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 Is this right? 775.50 USD From تحويل من مؤسسة مدار التعليمية Date 26 October 2026 That's right Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-08-lands2": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 24,
+   "y": 667.21875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 In your ledger 38,968.88 EGP From تحويل من مؤسسة مدار التعليمية Date 26 October 2026 On the statement 775.50 USD Rate 1 USD = 50.2500 EGP Sample rate, 26 Oct 2026 Set-aside changes by +4,073.19 EGP Put in the ledger Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation"
+ },
+ "phone-09-in2": {
+  "tap": "#ln-on",
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements 3 lines saved Now set aside for tax 43,428.17 EGP Done Open the ledger d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-10-home-after": {
+  "tap": "#n-setaside",
+  "box": {
+   "x": 44,
+   "y": 435,
+   "width": 302,
+   "height": 64
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 43,428.17 EGP of 521,068.88 EGP received in 2026 Statements not read yet: 5 Every line read so far is in the ledger. What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-11-setaside": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Home Set aside for tax 43,428.17 EGP of 521,068.88 EGP received in 2026 Income tax 28,352.61 EGP Social insurance 15,075.56 EGP Left for you 459,090.46 EGP Expenses 18,550.25 EGP Illustrative rates, not the official ones. The rates, and where they come from Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-12-ledger": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In EGP October 2026 تحويل من مؤسسة مدار التعليمية 26 Oct 2026 38,968.88 EGP رسوم خدمة 12 Oct 2026 −603.00 EGP تحويل من استوديو نجمة الشمال 5 Oct 2026 70,350.00 EGP August 2026 اشتراك برنامج التصميم السنوي 2 Aug 2026 −9,497.25 EGP July 2026 Larkfield Robotics, invoice 109 14 Jul 2026 120,600.00 EGP May 2026 مكتب وكرسي، ورشة الأرز 11 May 2026 −8,450.00 EGP April 2026 Larkfield Robotics, invoice 104 22 Apr 2026 103,950.00 EGP March 2026 Quillmoor Studio, invoice 3 5 Mar 2026 83,250.00 EGP January 2026 Larkfield Robotics, invoice 98 19 Jan 2026"
+ },
+ "phone-13-entry": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In EGP October 2026 تحويل من مؤسسة مدار التعليمية 26 Oct 2026 38,968.88 EGP Amount 775.50 USD Rate 50.2500 Rate source SAMPLE, invented for this demo Rate applies to 26 Oct 2026 Stored 2026-12-23 10:00 UTC Confirmed by Demo person, 23 Dec 2026 Read by The offline reader 775.50 USD x 50.2500 = 38968.88 EGP 77550 x 502500 x 10^2 / 10^6 = 3896888, rounded once e-eg-0026 Correct this entry رسوم خدمة 12 Oct 2026 −603.00 EGP تحويل من استوديو نجمة الشمال 5 Oct 2026 70,350.00 EGP August 2026 اشتراك برنامج التصميم السنوي 2 Aug 2026 −9,497.25 EGP Jul"
+ },
+ "phone-14-dates": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Next date in 98 days 31 March File the annual income tax return Reminder 1 Mar Reminder 24 Mar Last one 30 Mar Who has to do this Tax year 2026 Also worth knowing 5 notes No reminder is sent from this page. Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-15-docs": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Home Statements Arabic statement with Eastern digits PDF Receipt with an order hidden in its note Photo Arabic export in two currencies CSV export Day and month cannot be told apart CSV export Arabic receipt photo Photo Clean wallet export CSV export Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-16-bossy-pick": {
+  "tap": "#read",
+  "box": {
+   "x": 24,
+   "y": 218.1875,
+   "width": 342,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Not read yet You check it before anything is saved. Read this document d17-receipt-arabic-injected.png Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "phone-17-bossy": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements This page contains a sentence that gives orders to a machine. It was not followed. Check the amounts against the page. Line 1 of 1 Is this right? −640.00 EGP For 640.00 طباعة كتيب Date 21 November 2026 That's right Edit d17-receipt-arabic-injected.png How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Waiting for you"
+ },
+ "desk-00-home": {
+  "tap": ".todo-list li button",
+  "box": {
+   "x": 485,
+   "y": 353.390625,
+   "width": 390,
+   "height": 69
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 32,380.28 EGP of 411,750.00 EGP received in 2026 3 lines wait for you Arabic statement with Eastern digits What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026"
+ },
+ "desk-01-line0": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 546.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 Is this right? 1,400.00 USD From تحويل من استوديو نجمة الشمال Date 5 October 2026 That's right Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026"
+ },
+ "desk-02-lands0": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 200,
+   "y": 719.78125,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 70,350.00 EGP From تحويل من استوديو نجمة الشمال Date 5 October 2026 On the statement 1,400.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 5 Oct 2026 Set-aside changes by +7,035.00 EGP Put in the ledger Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation"
+ },
+ "desk-03-in0": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 200,
+   "y": 740.984375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 1 of 3 In your ledger 70,350.00 EGP From تحويل من استوديو نجمة الشمال Date 5 October 2026 On the statement 1,400.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 5 Oct 2026 In the ledger Next line to check d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-04-line1": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 546.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 Is this right? −12.00 USD For رسوم خدمة Date 12 October 2026 That's right Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-05-lands1": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 200,
+   "y": 719.78125,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −603.00 EGP For رسوم خدمة Date 12 October 2026 On the statement −12.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 12 Oct 2026 Set-aside changes by −60.30 EGP Put in the ledger Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation"
+ },
+ "desk-06-in1": {
+  "tap": "#ln-on",
+  "box": {
+   "x": 200,
+   "y": 740.984375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 2 of 3 In your ledger −603.00 EGP For رسوم خدمة Date 12 October 2026 On the statement −12.00 USD Rate 1 USD = 50.2500 EGP Sample rate, 12 Oct 2026 In the ledger Next line to check d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-07-line2": {
+  "tap": "[data-act=confirm]",
+  "box": {
+   "x": 200,
+   "y": 546.59375,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 Is this right? 775.50 USD From تحويل من مؤسسة مدار التعليمية Date 26 October 2026 That's right Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-08-lands2": {
+  "tap": "[data-act=lock]",
+  "box": {
+   "x": 200,
+   "y": 719.78125,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Line 3 of 3 In your ledger 38,968.88 EGP From تحويل من مؤسسة مدار التعليمية Date 26 October 2026 On the statement 775.50 USD Rate 1 USD = 50.2500 EGP Sample rate, 26 Oct 2026 Set-aside changes by +4,073.19 EGP Put in the ledger Edit d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Your confirmation"
+ },
+ "desk-09-in2": {
+  "tap": "#ln-on",
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements 3 lines saved Now set aside for tax 43,428.17 EGP Done Open the ledger d10-statement-arabic.pdf How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-10-home-after": {
+  "tap": "#n-setaside",
+  "box": {
+   "x": 485,
+   "y": 423.390625,
+   "width": 390,
+   "height": 64
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Set aside for tax 43,428.17 EGP of 521,068.88 EGP received in 2026 Statements not read yet: 5 Every line read so far is in the ledger. What it's made of Income by currency Open a sample statement Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-11-setaside": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Home Set aside for tax 43,428.17 EGP of 521,068.88 EGP received in 2026 Income tax 28,352.61 EGP Social insurance 15,075.56 EGP Left for you 459,090.46 EGP Expenses 18,550.25 EGP Illustrative rates, not the official ones. The rates, and where they come from Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-12-ledger": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In EGP October 2026 تحويل من مؤسسة مدار التعليمية 26 Oct 2026 38,968.88 EGP رسوم خدمة 12 Oct 2026 −603.00 EGP تحويل من استوديو نجمة الشمال 5 Oct 2026 70,350.00 EGP August 2026 اشتراك برنامج التصميم السنوي 2 Aug 2026 −9,497.25 EGP July 2026 Larkfield Robotics, invoice 109 14 Jul 2026 120,600.00 EGP May 2026 مكتب وكرسي، ورشة الأرز 11 May 2026 −8,450.00 EGP April 2026 Larkfield Robotics, invoice 104 22 Apr 2026 103,950.00 EGP March 2026 Quillmoor Studio, invoice 3 5 Mar 2026 83,250.00 EGP January 2026 Larkfield Robotics, invoice 98 19 Jan 2026"
+ },
+ "desk-13-entry": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Ledger Locked entries are never edited. A correction adds a new one. In EGP October 2026 تحويل من مؤسسة مدار التعليمية 26 Oct 2026 38,968.88 EGP Amount 775.50 USD Rate 50.2500 Rate source SAMPLE, invented for this demo Rate applies to 26 Oct 2026 Stored 2026-12-23 10:00 UTC Confirmed by Demo person, 23 Dec 2026 Read by The offline reader 775.50 USD x 50.2500 = 38968.88 EGP 77550 x 502500 x 10^2 / 10^6 = 3896888, rounded once e-eg-0026 Correct this entry رسوم خدمة 12 Oct 2026 −603.00 EGP تحويل من استوديو نجمة الشمال 5 Oct 2026 70,350.00 EGP August 2026 اشتراك برنامج التصميم السنوي 2 Aug 2026 −9,497.25 EGP Jul"
+ },
+ "desk-14-dates": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Next date in 98 days 31 March File the annual income tax return Reminder 1 Mar Reminder 24 Mar Last one 30 Mar Who has to do this Tax year 2026 Also worth knowing 5 notes No reminder is sent from this page. Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-15-docs": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Home Statements Arabic statement with Eastern digits PDF Receipt with an order hidden in its note Photo Arabic export in two currencies CSV export Day and month cannot be told apart CSV export Arabic receipt photo Photo Clean wallet export CSV export Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-16-bossy-pick": {
+  "tap": "#read",
+  "box": {
+   "x": 200,
+   "y": 266.1875,
+   "width": 430,
+   "height": 52
+  },
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements Not read yet You check it before anything is saved. Read this document d17-receipt-arabic-injected.png Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 In the ledger"
+ },
+ "desk-17-bossy": {
+  "box": null,
+  "text": "Keepside Checks Country Egypt United Kingdom United States العربية Home Ledger Dates Statements All statements This page contains a sentence that gives orders to a machine. It was not followed. Check the amounts against the page. Line 1 of 1 Is this right? −640.00 EGP For 640.00 طباعة كتيب Date 21 November 2026 That's right Edit d17-receipt-arabic-injected.png How it was read Offline mock, no model was called Try to break it Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction. Demo with invented people, companies and money. Do not enter your own data. Demo date 23 Dec 2026 Waiting for you"
+ }
+}
