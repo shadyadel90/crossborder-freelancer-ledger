@@ -4,6 +4,7 @@ import { notesAr } from "./notes-ar.ts";
 import { en, type MessageKey } from "./en.ts";
 
 export type { MessageKey };
+export { APP_NAME } from "./name.ts";
 export type Lang = "en" | "ar";
 
 /** One entry per locale. A new language is a message file plus a line here. */

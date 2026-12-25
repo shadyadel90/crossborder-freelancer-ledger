@@ -1,6 +1,6 @@
 # Design
 
-- **Canvas**: [Keepside screens](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca). Website, dashboard, the flow from page to ledger, the other screens, and the foundations: colour, type, spacing, icons and component states. Arabic and English, phone and desktop. A page of its own holds the drawings of the iPhone screens. It is private to its owner until they share it.
+- **Canvas**: [screens](https://claude.ai/artifact/RmQuhiTkLdjbHETFqTmmca). It shows the first look and has not been replaced since the change of 25 December. Website, dashboard, the flow from page to ledger, the other screens, and the foundations: colour, type, spacing, icons and component states. Arabic and English, phone and desktop. A page of its own holds the drawings of the iPhone screens. It is private to its owner until they share it.
 - **Frames as files**: `npm run demo:build && npm run design:frames -- <folder>` saves every screen as one HTML file with its fonts and images inside. A design tool can import them.
 - **Pictures of the real thing**: [screenshots](screenshots), 56 of them. `npm run design:screenshots` takes them again, about a minute on Linux with the database running.
 - **Google Stitch**: [prompts to paste](stitch-prompts.md).
@@ -23,31 +23,42 @@ Pictures show what fits in the window, at twice the size, 1360 by 900 or 390 by 
 
 ## The idea
 
-A duplicate receipt book. The sheet on top is the page you were given. The blue copy under it is what the reader wrote down. It turns to ink when a person confirms it, and only ink reaches the ledger.
+Look 1. One calm ground, white cards, one slate button. A screen says one thing in large type and offers one thing to do about it. What is needed less often waits behind a line that opens. The owner chose it from three looks on 25 December 2026.
 
 | Decision | Why |
 |---|---|
-| Blue means copied and unchecked, ink means confirmed | One look says who vouches for a figure. A word or an icon always says it too |
-| One strip of money, torn into parts | Set-aside is a share of what came in. Equal cards would hide the proportion |
-| One row of months per currency, one scale, one ink | Currencies compare by height. A colour each would fight with the blue |
+| No shadow, no gradient, no border | Money is stressful enough. A card is told from the ground by its white alone |
+| One corner, 7, on every button, card and field | Nothing on the page has a shape of its own to notice |
+| Three places in the bar: Home, Ledger, Dates | They are the three questions a person comes with. A statement and what the figure is made of open from Home |
+| One line of a statement at a time | A person checks better when there is one amount to compare with the page |
+| What the page does not settle is asked alone | One question and one field. Nothing is guessed, and nothing is filled in for the person |
+| "That's right", then "Put in the ledger" | A line is in the ledger only after both |
+| When every line is in, the page says so with the new figure | It is the reason the person photographed the statement |
+| The ledger is one card for each month | A month is how a person looks for a payment |
+| A problem is a warm grey, never red | It has to be seen, and it is not an alarm |
+| Decimals half the size, in the quiet colour | The number a person remembers is the whole part |
 | A waiting line is a ring on the chart, with no height | Its amount has not been confirmed, so it is not drawn as one |
 | Western digits in Arabic | Amounts sit beside currency codes and file content. One digit style is easier to check |
-| IBM Plex Sans with IBM Plex Sans Arabic | Drawn as one family, so mixed lines keep one weight |
+| IBM Plex Sans with IBM Plex Sans Arabic, 400 and 500 | Drawn as one family, so mixed lines keep one weight |
 
-## Checked on 23 December 2026
+What the drawings show and the app does not have: a search in the ledger, a list of papers for a return, and a way to stop a reading that has started. They are left out of the screens, not faked.
+
+The pictures in [screenshots](screenshots) and the iPhone drawings still show earlier looks until `npm run design:screenshots` and `npm run design:iphone` are run again.
+
+## Checked on 25 December 2026, on the look before this one
 
 | Rule | How | Result |
 |---|---|---|
-| 60 percent neutral, 30 percent ink, 10 percent blue | By eye, on all 56 pictures | Holds. Red appears only where something failed or is illustrative |
+| One main button on a screen, one accent | By eye, on the pictures | Holds. Red appears only where something failed or cannot be undone |
 | Figures line up | `tabular-nums` on every amount | Holds |
 | Right to left without a second layout | Logical properties only, both languages in every picture | Holds. Amounts and codes stay left to right |
-| No axe-core violation | `npm run test:e2e`, 30 screens and states, both languages, two sizes, light and dark | None |
+| No axe-core violation | `npm run test:e2e`, 34 screens and states, both languages, two sizes, light and dark | None |
 | Keyboard alone, with a focus you can see | A test takes a line from the page to the ledger | Passes |
 | Magnified four times, WCAG 1.4.10 | A test opens every screen 320 wide | Nothing scrolls sideways |
 | Screen reader | **Not tried** | Open, in the backlog |
 
-What that round changed: the tabs on a phone had run into each other. An accountant's question looked like an error. The raw arithmetic came before the readable one. The same explanation stood under four dates. The disclaimer took a third of a phone screen, so the sentence after it now shows once, on the overview. Two messages said "nothing was saved" when a screen had only failed to load.
+What the round of 23 December changed: the tabs on a phone had run into each other. An accountant's question looked like an error. The raw arithmetic came before the readable one. The same explanation stood under four dates. The disclaimer took a third of a phone screen, so the sentence after it now shows once, on the overview. Two messages said "nothing was saved" when a screen had only failed to load.
 
 ## What guided it
 
-One skill set the direction (Frontend Design, by Anthropic). A second pass looked for generated-looking habits with the checklist of `unslop`. Both were read as guidance. A third round used the critique, accessibility and wording guides of the Design plugin. Mobbin did not connect and Subframe needs a sign-in, so neither was used. The Impeccable command-line tool downloads a program of its own, so it was not run.
+Look 1 follows the owner's own drawings and table of values. For the look before it, one skill set the direction (Frontend Design, by Anthropic). A second pass looked for generated-looking habits with the checklist of `unslop`. Both were read as guidance. A third round used the critique, accessibility and wording guides of the Design plugin. Mobbin did not connect and Subframe needs a sign-in, so neither was used. The Impeccable command-line tool downloads a program of its own, so it was not run.

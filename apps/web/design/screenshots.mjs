@@ -32,7 +32,7 @@ try {
     await page.locator(".todo-list li button").first().click(); await page.waitForSelector(".trace"); await take(page, name("page"));
     await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form"); await page.locator(".rate-form").scrollIntoViewIfNeeded(); await page.fill("[data-rate=rate]", lang === "ar" ? "50.25" : "0.868"); await page.fill("[data-rate=source]", "SAMPLE");
     await page.click("[data-act=rate]"); await page.waitForSelector("[data-act=lock]"); await page.locator("[data-act=lock]").scrollIntoViewIfNeeded(); await take(page, name("confirm"));
-    await go(page, "ledger", ".entry"); await page.locator(".entry summary").nth(1).click(); await take(page, name("ledger"));
+    await go(page, "ledger", ".entry"); await take(page, name("ledger"));
     await go(page, "setaside", ".slip"); await take(page, name("set-aside"));
     await go(page, "calendar", ".dates"); await take(page, name("dates"));
     await go(page, "account", "#out"); await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await take(page, name("history"));

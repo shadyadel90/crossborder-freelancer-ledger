@@ -5,13 +5,13 @@ import { type EntryModel, type LineModel, type RateDraft, createViews, esc, toLa
 import { ApiError, api, speakFor } from "./api.ts";
 import { changeIn, entryIn, fxIn, overviewIn, setAsideIn } from "./models.ts";
 
-const VIEWS = ["overview", "documents", "ledger", "setaside", "calendar", "account"] as const;
-/** Opened from the account, so the bar at the bottom of a phone stays short. */
-const MORE = ["history"] as const;
+const VIEWS = ["overview", "ledger", "calendar"] as const;
+/** Kept out of the bar, so it stays three: two open from Home, one from the corner and one from the account. */
+const MORE = ["documents", "setaside", "account", "history"] as const;
 type View = (typeof VIEWS)[number] | (typeof MORE)[number];
 const DOORS = ["sign-in", "sign-up", "recover", "join"] as const;
 type Door = (typeof DOORS)[number];
-const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "layout-dashboard", documents: "files", setaside: "scissors-line-dashed", ledger: "book-open", calendar: "calendar", account: "user" };
+const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "house", ledger: "book-open", calendar: "calendar" };
 const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
 
 interface Me { userId: string; email: string; name: string; role: "owner" | "viewer"; country: CountryCode; region: string; homeCurrency: string }
@@ -27,7 +27,7 @@ const state = {
   data: null as any, problem: null as ApiError | null, loading: true,
   form: {} as Record<string, string>, formError: null as ApiError | null, busy: null as MessageKey | null,
   recoveryCode: null as string | null, copied: false, note: null as MessageKey | null, uploadError: null as string | null,
-  open: new Set<string>(["trace-raw"]), listOpen: false, sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null,
+  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null,
   work: new Map<string, Work>(), hand: null as Work | null, lastSource: "",
 };
 const country = () => state.me?.country ?? "GB";
@@ -65,9 +65,10 @@ function doorView(): string {
 
 /* The frame, and what every screen shows while it waits or when it cannot */
 function shell(content: string): string {
-  return `<header class="top"><a class="brand" id="brand" href="#overview">${esc(t("app.name"))}</a>${views.langPick()}</header>
-${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), state.view === "history" ? "account" : state.view, `${data(state.me!.name)}<br>${esc(t(`country.${country()}`))}`)}
-<main id="main"${state.view === "overview" ? "" : ' class="inner"'}>${views.notice("app.local")}${content}</main>`;
+  const at = state.view === "history" ? "account" : state.view === "documents" || state.view === "setaside" ? "overview" : state.view;
+  return `${views.top("overview", t("app.name"), views.side({ view: "account", label: "nav.account", icon: "user" }, at))}
+${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), at)}
+<main id="main" class="${state.view}${state.view === "overview" ? "" : " inner"}">${content}${views.notice("app.local")}<p class="where">${data(state.me!.name)}${state.lang === "ar" ? "،" : ","} ${esc(t(`country.${country()}`))}</p></main>`;
 }
 const heading = () => `<div class="head"><h1>${esc(t(`nav.${state.view}`))}</h1></div>`;
 const problemView = (e: ApiError) => `${heading()}<div class="state" role="alert"><p class="alert">${icon(e.code === "OFFLINE" ? "wifi-off" : "triangle-alert")}${esc(e.code === "OFFLINE" ? t("state.offline") : e.code === "INTERNAL" ? t("state.failed") : errorText(e))}</p><button id="retry" class="main" data-act="retry">${icon("rotate-cw")}${esc(t("state.retry"))}</button></div>`;
@@ -76,16 +77,17 @@ const loadingView = (label: MessageKey = "state.loading") => `<div class="state"
 /* Pages */
 function documentsView(): string {
   const { list, next, page } = state.data as { list: any[]; next: string | null; page: Page | null };
-  const adder = canWrite() ? `<div class="adder" data-drop><button id="add" class="main" data-act="pick">${icon("plus")}${esc(t("docs.add"))}</button><p class="soft">${esc(t("docs.add.hint"))}</p>
+  const adder = canWrite() ? `<div class="adder" data-drop><button id="add" class="main" data-act="pick">${esc(t("docs.add"))}</button><p class="soft">${esc(t("docs.add.hint"))}</p>
     ${state.uploadError ? `<p class="alert" role="alert">${icon("x")}${esc(state.uploadError)}</p>` : ""}</div>` : "";
   const files = list.map((d) => {
     const s = views.pageStatus(d.lines, d.done);
     return `<li><button id="d-${d.documentId}" class="file" data-act="doc" data-v="${d.documentId}" ${d.documentId === page?.documentId ? 'aria-current="true"' : ""}>${icon(d.mediaType === "text/csv" ? "sheet" : d.mediaType === "application/pdf" ? "file-text" : "image")}
       <span><strong>${data(d.fileName)}</strong><small>${day(d.uploadedAt)}</small></span><em class="${s.cls}">${esc(t(s.key))}</em></button></li>`;
   }).join("");
-  const side = `<div class="side">${adder}${list.length ? `<ul class="files">${files}</ul>${next ? `<button id="older" class="quiet" data-act="older-docs">${esc(t("docs.older"))}</button>` : ""}` : `<p class="soft">${esc(t("docs.empty"))}</p>`}</div>`;
-  return `<div class="head"><h1>${esc(t("docs.title"))}</h1><p>${esc(t("docs.sub"))}</p></div>
-  <div class="docs ${state.listOpen || !page ? "listing" : ""}">${side}<section class="desk">${state.busy ? loadingView(state.busy) : page ? `<button id="back" class="quiet back" data-act="list">${icon("arrow-left", "flip")}${esc(t("docs.back"))}</button>${desk(page)}` : list.length ? `<p class="soft">${esc(t("docs.pick"))}</p>` : ""}</section></div>`;
+  const side = `<div class="side">${adder}${list.length ? `<ul class="files tile">${files}</ul>${next ? `<button id="older" class="quiet" data-act="older-docs">${esc(t("docs.older"))}</button>` : ""}` : `<p class="soft">${esc(t("docs.empty"))}</p>`}</div>`;
+  if (state.busy) return `<div class="docs"><section class="desk">${views.readingNow()}</section></div>`;
+  return `${page && !state.listOpen ? "" : views.back("overview", "nav.overview")}<div class="head ${page && !state.listOpen ? "sr" : ""}"><h1>${esc(t("docs.title"))}</h1></div>
+  <div class="docs ${page && !state.listOpen ? "" : "listing"}">${side}<section class="desk">${page ? `<button id="back" class="back" data-act="list">${icon("arrow-left", "flip")}${esc(t("docs.back"))}</button>${desk(page)}` : ""}</section></div>`;
 }
 /** The pictures of the open page, by number. They live in this window and nowhere else, so signing out leaves none in the browser's store. */
 const pictures = new Map<number, string>();
@@ -99,21 +101,20 @@ async function picture(page: Page, sheet: number): Promise<void> {
 }
 function paper(p: Page): string {
   if (p.deleted) return `<p class="alert">${icon("triangle-alert")}${esc(t("docs.gone"))}</p>`;
-  const body = p.mediaType === "text/csv" ? `<pre dir="auto" tabindex="0" id="csv">${esc(state.data.csv ?? "")}</pre>` : pictures.get(state.sheet) ? `<img src="${pictures.get(state.sheet)}" alt="${esc(t("docs.paper"))}">` : `<p class="alert">${icon("triangle-alert")}${esc(t("docs.nopicture"))}</p>`;
+  const body = p.mediaType === "text/csv" ? `<pre dir="auto" id="csv">${esc(state.data.csv ?? "")}</pre>` : pictures.get(state.sheet) ? `<img src="${pictures.get(state.sheet)}" alt="${esc(t("docs.paper"))}">` : `<p class="alert">${icon("triangle-alert")}${esc(t("docs.nopicture"))}</p>`;
   const pager = p.pages > 1 ? `<div class="pager"><button id="pg-back" class="quiet" data-act="sheet" data-v="-1" ${state.sheet === 1 ? "disabled" : ""}>${esc(t("docs.previous"))}</button><span>${esc(t("docs.of", { n: state.sheet, all: p.pages }))}</span><button id="pg-next" class="quiet" data-act="sheet" data-v="1" ${state.sheet === p.pages ? "disabled" : ""}>${esc(t("docs.next"))}</button></div>` : "";
-  return `<figure class="paper">${body}${pager}<figcaption>${data(p.fileName)}</figcaption></figure>`;
+  return `<figure class="paper" tabindex="0">${body}${pager}<figcaption>${data(p.fileName)}</figcaption></figure>`;
 }
 function desk(p: Page): string {
   const r = p.reading, lines = r ? (r.lines as any[]).map((l, i) => workOn(p, l, i)) : [];
   const flags = r ? (r.trace as any[]).flatMap((s) => (s.stage === "injection" ? s.detail?.flags ?? [] : [])) : [];
-  const model = r && { text: r.text as string, flags, trace: r.trace, lines };
+  const model = r && { text: r.text as string, flags, trace: r.trace, lines, at: state.at.get(p.documentId) ?? null, total: state.data.total ?? null };
   const settled = lines.some((l) => l.locked), live = r?.mode === "live";
   const again = !canWrite() || p.deleted ? "" : settled ? `<p class="soft">${esc(t("docs.settled"))}</p>` : `<button id="reread" class="quiet" data-act="read">${esc(t("docs.reread"))}</button>`;
-  return `<div class="pair ${p.mediaType.startsWith("image/") ? "beside" : "stacked"}">${paper(p)}
-    <div class="fields"><h2>${esc(t("fields.title"))}</h2>${model ? views.readingView(model) : p.deleted ? "" : `<p class="soft">${esc(t("docs.toread"))}</p>${canWrite() ? `<button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>` : ""}`}
-    ${model && !lines.length && canWrite() ? `<a class="plainbtn" href="#ledger" data-act="hand-open" id="hand-from-page">${esc(t("hand.open"))}</a>` : ""}</div></div>
-  ${model ? `<section class="trace"><div class="trace-head"><h2>${esc(t("trace.title"))}</h2><p class="mode">${live ? t("trace.live", { name: ltr(r.provider) }) : esc(t("trace.mock"))}</p></div><p class="soft">${esc(t(live ? "trace.livenote" : "trace.mocknote"))}</p>
-    <ol class="steps">${views.traceSteps(model, again, "").join("")}</ol></section>` : ""}`;
+  return `<div class="pair ${p.mediaType === "text/csv" ? "typed" : ""}">
+    <div class="fields">${model ? views.readingView(model) : p.deleted ? "" : `<p class="soft">${esc(t("docs.toread"))}</p>${canWrite() ? `<button id="read" class="main" data-act="read">${esc(t("docs.read"))}</button>` : ""}`}
+    ${model && !lines.length && canWrite() ? `<a class="plainbtn" href="#ledger" data-act="hand-open" id="hand-from-page">${esc(t("hand.open"))}</a>` : ""}</div>${paper(p)}</div>
+  ${model ? `<section class="trace">${views.drawer("how", t("trace.title"), `<p class="soft">${esc(t(live ? "trace.livenote" : "trace.mocknote"))}</p><ol class="steps">${views.traceSteps(model, again, "").join("")}</ol>`, live ? t("trace.live", { name: r.provider }) : t("trace.mock"))}</section>` : ""}`;
 }
 function workOn(p: Page, l: any, index: number): Work {
   const id = `${p.reading.extractionId}-${index}`, known = state.work.get(id);
@@ -197,7 +198,7 @@ function historyView(): string {
 }
 
 const SCREENS: Record<View, () => string> = {
-  overview: () => views.overviewView(state.data, canWrite() ? `<a id="first" class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
+  overview: () => views.overviewView(state.data, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
   setaside: () => views.setAsideView(state.data),
   calendar: () => views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") })),
 };
@@ -227,6 +228,8 @@ async function besides(page: Page) {
 }
 
 const app = document.getElementById("app")!;
+// Android asks for slightly taller buttons than iPhone. The styles hold both sizes.
+if (/Android/.test(navigator.userAgent)) document.documentElement.dataset.system = "android";
 const say = (text: string) => { document.getElementById("say")!.textContent = text; };
 function render(): void {
   const active = document.activeElement?.id, caret = document.activeElement instanceof HTMLInputElement && document.activeElement.type === "text" ? document.activeElement.selectionStart : null;
@@ -256,6 +259,7 @@ async function load(quiet = false): Promise<void> {
     state.loading = false; state.problem = e instanceof ApiError ? e : new ApiError("INTERNAL");
   }
   render();
+  if (!quiet) document.getElementById("main")?.classList.add("enter");
 }
 async function signedOut(e: unknown): Promise<boolean> {
   if (e instanceof ApiError && e.code === "OTHER_PERSON") { await changePerson(e); return true; }
@@ -268,7 +272,7 @@ async function changePerson(why: ApiError): Promise<void> {
   forgetPerson(); history.replaceState(null, "", "#overview"); state.view = "overview"; state.loading = false; state.problem = why;
   try { state.me = await api<Me>("GET", "/v1/me"); speakFor(state.me.userId); render(); } catch (e) { state.problem = null; if (!(await signedOut(e))) { state.formError = e as ApiError; location.hash = "sign-in"; route(); } }
 }
-function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
+function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
 /** A code is shown first, before anything else is asked of the server, because it cannot be shown twice. */
 function keepCode(code: string): void { state.form = {}; state.formError = null; state.recoveryCode = code; state.copied = false; render(); }
 async function enter(): Promise<void> {
@@ -344,10 +348,13 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   retry: () => { void (state.me ? load() : start()); return false; },
   async copy() { await navigator.clipboard?.writeText(state.recoveryCode!).then(() => { state.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("recovery-code")!)); },
   async saved() { state.recoveryCode = null; if (state.me) route(); else await start(); return false; },
-  pick() { picker.click(); },
+  /** The page is read on its own screen, so that is where a person waits for it. */
+  pick() { if (state.view !== "documents") location.hash = "documents"; picker.click(); },
+  line(v) { state.at.set(state.docId!, Number(v)); },
+  "edit-line"(v) { state.at.set(state.docId!, Number(v)); lineAt(v).editing = true; },
   list() { state.listOpen = true; },
   doc(v) { openPage(v); return false; },
-  "open-doc"(v) { openPage(v); return false; },
+  "open-doc"(v) { state.at.delete(v); openPage(v); return false; },
   "open-entry"(v) { state.open.add(v); location.hash = "ledger"; return false; },
   async sheet(v) { state.sheet += Number(v); await picture(state.data.page, state.sheet); },
   async read() {
@@ -359,12 +366,19 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   async "older-entries"() { const r = await api("GET", `/v1/entries?before=${state.data.next}`); state.data.entries.push(...r.entries.map((e: any) => entryIn(e))); state.data.next = r.next; },
   async "older-events"() { const r = await api("GET", `/v1/audit?before=${state.data.next}`); state.data.events.push(...r.events); state.data.next = r.next; },
   async verify() { state.data.check = await api("GET", "/v1/audit/check"); },
-  confirm: (v) => check(lineAt(v)),
+  async confirm(v) { const w = lineAt(v); state.at.set(state.docId!, Number(v)); await check(w); if (w.checked) w.editing = false; },
   "confirm-hand": () => check(state.hand!),
   rate: (v) => check(lineAt(v)),
-  unconfirm(v) { const w = lineAt(v); w.checked = null; w.landing = null; w.rate = null; w.error = null; },
+  unconfirm(v) { const w = lineAt(v); w.checked = null; w.landing = null; w.rate = null; w.error = null; w.editing = true; },
   async lock(v) {
     const w = lineAt(v), done = await lock(w);
+    if (w !== state.hand) state.at.set(state.docId!, Number(v));
+    const reading = state.data?.page?.reading;
+    if (done && w !== state.hand && reading?.lines.every((_: unknown, i: number) => state.work.get(`${reading.extractionId}-${i}`)?.locked)) {
+      // The last line of the page: show what the whole page changed. Without an answer the page still says it is saved.
+      state.at.delete(state.docId!);
+      await api("GET", "/v1/set-aside").then((s) => { state.data.total = setAsideIn(country(), s).setAside.total; }).catch(() => { state.data.total = null; });
+    }
     if (done && w === state.hand) { state.hand = null; await load(true); return false; }
   },
   "hand-open"() { state.hand ??= blankWork(); if (state.view !== "ledger") { location.hash = "ledger"; return false; } },
@@ -392,7 +406,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
   confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; },
-  unconfirm: (v) => [`date-${lineAt(v).key}`], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"],
+  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: () => ["ln-on", "done"], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"],
 };
 
 app.addEventListener("click", async (event) => {
@@ -400,7 +414,7 @@ app.addEventListener("click", async (event) => {
   if (!b || (b as HTMLButtonElement).disabled) return;
   const act = b.dataset.act!, v = b.dataset.v ?? "";
   if (b instanceof HTMLAnchorElement) event.preventDefault();
-  const working = b instanceof HTMLButtonElement && !["lang", "sheet"].includes(act);
+  const working = b instanceof HTMLButtonElement && !["lang", "sheet", "line"].includes(act);
   if (working) (b as HTMLButtonElement).disabled = true; // one press, one request
   try { if ((await ACTIONS[act]!(v)) === false) return; } catch (e) {
     if (await signedOut(e)) return;
