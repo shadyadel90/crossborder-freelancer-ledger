@@ -34,7 +34,8 @@ class SampleWeb(private val app: Application) {
             addJavascriptInterface(Bridge(), "Bridge")
             webViewClient = object : WebViewClient() { override fun onPageFinished(view: WebView, url: String?) { ready.complete(Unit) } }
             val script = app.assets.open("sample.js").use { it.readBytes().decodeToString() }.replace("</script", "<\\/script")
-            loadDataWithBaseURL(null, "<!doctype html><meta charset=utf-8><script>$script</script>", "text/html", "utf-8", null)
+            // An https address, because the reader needs `crypto.subtle`, and a page without one is not given it. Nothing is fetched from it.
+            loadDataWithBaseURL("https://localhost/", "<!doctype html><meta charset=utf-8><script>$script</script>", "text/html", "utf-8", null)
         }
     }
     inner class Bridge {

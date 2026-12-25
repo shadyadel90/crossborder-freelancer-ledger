@@ -28,3 +28,4 @@ test("the phone does no arithmetic with money: amounts stay text", () => {
   assert.match(read("core/src/main/kotlin/Models.kt"), /class Money\(val amount: String, val currency: String\)/);
 });
 test("the sample is one file that asks nobody for anything", async () => { const js = await sample(false); assert.match(js, /globalThis/); assert.doesNotMatch(js, /\bfetch\(|XMLHttpRequest|require\("node:/); });
+test("the page of the sample has an https address, because the reader needs crypto.subtle", () => { assert.match(readFileSync(new URL("../../../packages/ai/src/text.ts", import.meta.url), "utf8"), /crypto\.subtle/); assert.match(read("app/src/main/kotlin/SampleWeb.kt"), /loadDataWithBaseURL\("https:/); });

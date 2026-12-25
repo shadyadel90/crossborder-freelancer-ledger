@@ -10,4 +10,4 @@ adb install -r mobile/android/app/build/outputs/apk/androidTest/debug/app-debug-
 # In double quotes, twice: once for this shell and once for the one on the phone, because the password has spaces.
 adb shell "am instrument -w -e password '$password' app.keepside.test/androidx.test.runner.AndroidJUnitRunner" | tee run.log
 mkdir -p shots && adb pull /sdcard/Android/data/app.keepside/files/shots/. shots/ || true
-if ! grep -q '^OK (' run.log; then tail -20 api.log; adb logcat -d -t 400 '*:E' chromium:V | tail -150; exit 1; fi
+if ! grep -q '^OK (' run.log; then tail -20 api.log; adb logcat -d -t 2000 '*:E' chromium:V ActivityTaskManager:I | tail -150; exit 1; fi
