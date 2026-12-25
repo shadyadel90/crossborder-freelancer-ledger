@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#F5F7F8</color>
+    <color name="brand">#587689</color>
+    <style name="Calm" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/ground</item></style>
+</resources>
