@@ -203,7 +203,7 @@ function counterView(): string {
       ${line.confirmed ? `<p class="stamp">${icon("check")}${esc(t("trace.human.sum", { done: 1, all: r.lines.length }))}</p>` : `<button id="trial-confirm" class="main" data-act="trial-confirm">${esc(t("act.confirm"))}</button>`}
       <button id="view-page" class="quiet" data-act="sample-page" aria-expanded="${state.sampleOpen}">${esc(t(state.sampleOpen ? "home.hideSample" : "home.sample"))}</button>
       ${state.sampleOpen ? `<div class="pane sheet"><div class="paper receipt" tabindex="0"><img src="${d.image}" alt="${esc(Object.values(DOCUMENTS).flat().find((m) => m.id === doc)!.about[state.lang])}"></div></div>` : ""}
-      ${seen ? `<div class="pane book"><p class="landing receipt-total">${amount(seen.entry.home)}</p>
+      ${seen ? `<div class="pane book"><div class="lands"><p class="lab">${esc(t(seen.effect ? "home.preview" : "line.home"))}</p><p class="landing receipt-total">${amount(seen.entry.home)}</p></div>
       ${seen.effect ? `<button id="trial-lock" class="main" data-act="trial-lock">${esc(t("act.lock"))}</button>`
         : `<div class="acts"><p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p><button id="trial-again" class="quiet" data-act="trial-again">${esc(t("home.again"))}</button></div>`}</div>` : ""}
     </div>
@@ -222,6 +222,11 @@ function toast(text: string): void {
   el.textContent = text;
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => { el.hidden = true; }, 2800);
+}
+/** After a line is confirmed: how far the page is, and not the name of the button that was just pressed. */
+function told(r: Reading): void {
+  const text = t("trace.human.sum", { done: r.lines.filter((l) => l.confirmed).length, all: r.lines.length });
+  say(text); toast(text);
 }
 function isolateFigures(): void {
   for (const el of app.querySelectorAll<HTMLElement>(".date, time, .rate")) {
@@ -281,7 +286,7 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
   async enter(v) { state.country = v as CountryCode; await ensureFirst(); follow("overview"); },
   "open-doc"(v) { state.doc[state.country] = v; state.listOpen = false; state.editingText = null; state.at.delete(v); follow("documents"); },
   "open-entry"(v) { state.open.add(v); follow("ledger", `[data-fold="${v}"] > summary`); },
-  "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); say(t("act.confirm")); toast(t("act.confirm")); },
+  "trial-confirm"() { state.trial!.space.confirm(state.trial!.line); told(state.trial!.space.readings.get(state.trial!.doc)!); },
   "trial-lock"() { state.trial!.space.lock(state.trial!.line); say(t("act.locked")); toast(t("act.locked")); },
   async "trial-again"() { await ensureTrial(true); },
   "sample-page"() { state.sampleOpen = !state.sampleOpen; },
@@ -295,8 +300,7 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
     state.at.set(currentDoc().id, Number(v));
     ws().confirm(line);
     if (!line.error) state.editing.delete(line);
-    say(line.error ? t(`err.${line.error}` as MessageKey) : t("trace.human"));
-    if (!line.error) toast(t("trace.human"));
+    if (line.error) say(t(`err.${line.error}` as MessageKey)); else told(currentReading());
   },
   unconfirm(v) { const line = currentReading().lines[Number(v)]!; line.confirmed = null; state.editing.add(line); },
   lock(v) { const lines = currentReading().lines; ws().lock(lines[Number(v)]!); if (lines.every((l) => l.entry)) state.at.delete(currentDoc().id); else state.at.set(currentDoc().id, Number(v)); say(t("act.locked")); toast(t("act.locked")); },
