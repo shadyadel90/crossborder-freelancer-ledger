@@ -75,6 +75,14 @@ class RunTest {
     }
     private fun lock() { val key = state().line!!.key; tap("lock"); until { state().line?.key != key || state().line?.problem != null }; calm(); assertEquals(null, state().line?.problem?.code) }
 
+    /** Looking for a tap that is lost on the first start. Temporary. */
+    @Test fun coldStart() {
+        val mode = InstrumentationRegistry.getArguments().getString("cold") ?: "none"; assumeTrue(mode != "none")
+        val v = app.activity.window.decorView; if (mode == "ready") { phone.setInTouchMode(true); until { app.activity.hasWindowFocus() } }
+        see("door.in"); val seen = "focus=${app.activity.hasWindowFocus()} touch=${v.isInTouchMode}"; app.onAllNodesWithTag("door.in").onFirst().tap(); app.waitForIdle(); val first = "${state().door} focus=${app.activity.hasWindowFocus()} touch=${v.isInTouchMode}"
+        Thread.sleep(1500); app.waitForIdle(); val later = "${state().door}"; if (has("door.in")) app.onAllNodesWithTag("door.in").onFirst().tap(); app.waitForIdle()
+        android.util.Log.e("COLD", "$mode before: $seen | after: $first | later: $later | second tap: ${state().door}")
+    }
     @Test fun sampleRun() = story("sampleRun") {
         if (has("sample")) tap("sample"); see("sample.GB"); shot("01-start"); tap("sample.GB"); see("aside"); shot("02-home"); tap("made"); shot("03-made"); tap("back"); tap("tab.LEDGER"); shot("04-ledger"); tap("tab.DATES"); shot("05-dates"); tap("tab.HOME")
         val locked = state().overview!!.setAside.entries; tap("add"); until { state().line != null }; calm(); assertEquals("The reader saves nothing", locked, state().overview!!.setAside.entries)
