@@ -93,7 +93,7 @@ export class ExtractionGateway {
       return { status, extraction, reason, flags, provider: served.name, mode: served.mode, attempts, costMicroUsd: cost, costSimulated: simulated, cached: false, trace };
     };
 
-    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden.names} name(s) and ${hidden.numbers} account number(s) hidden from the model`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode, namesHidden: hidden.names, numbersHidden: hidden.numbers } });
+    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden.names} name(s) and ${hidden.numbers} account number(s) hidden from the model`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
     step(flags.length
       ? { stage: "injection", status: "warn", summary: `${new Set(flags.map((f) => f.line)).size} line(s) address the machine and are treated as text only`, detail: { flags } }
       : { stage: "injection", status: "ok", summary: "No known instruction pattern found" });

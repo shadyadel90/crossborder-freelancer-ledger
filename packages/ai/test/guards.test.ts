@@ -87,7 +87,7 @@ test("the model never sees a name or an account number, and the person gets them
   assert.equal(e.lines[0]!.description, "Transfer from Juniper Fakenham");
   assert.equal(e.lines[0]!.amount, "1250.00");
   assert.match(e.questions[0]!, /^Is (Pim Wobblethorpe|Juniper Fakenham) you\?$/);
-  assert.deepEqual([r.trace[0]!.detail!.numbersHidden, r.trace[0]!.stage], [4, "input"]);
+  assert.match(r.trace[0]!.summary, /4 account number\(s\) hidden/);
 });
 test("names are found by label, title, column, party and what the workspace knows, in English and Arabic", () => {
   const hides = (page: string, secret: string, known: string[] = []) => {
