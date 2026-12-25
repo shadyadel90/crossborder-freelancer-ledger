@@ -70,11 +70,12 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 | `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
 | `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |
-| `POST /v1/entries/:id/correct` | `amount` | The new entry. It keeps the first rate |
-| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. `next` or null |
+| `POST /v1/entries/:id/correct` | Any of the fields, `rate`. Only what was wrong, at least one | The new entry. The first rate stays while the day and the currency stay. A new day or currency needs `rate`, unless the entry is in the home currency |
+| `POST /v1/entries/:id/void` | `reason`, up to 200 characters | `entryId`, `voided`. For an entry that should not be there, such as one typed twice. It stays in the list and no longer counts |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. A voided entry has `replaced` true and `voided` (`reason`, `by`, `at`); others have no `voided`. `next` or null |
 | `GET /v1/entries.csv` | | The whole ledger, for an accountant |
 
-Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`.
+Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`, `ALREADY_VOIDED`, `REASON_NEEDED`.
 
 ## Figures
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isPrinted } from "../src/printed.ts";
 import { AnthropicProvider, ChatCompletionsProvider, providersFromEnv } from "../src/live.ts";
 import { CircuitBreaker, ExtractionGateway, MockProvider, ProviderError, cacheKey, checkExtraction, costMicroUsd, microUsdToText, scanForInstructions } from "../src/index.ts";
 import type { Provider, ProviderRequest, TenantScope } from "../src/index.ts";
@@ -75,6 +76,28 @@ test("schema: numbers, extra fields and prose are refused", () => {
   assert.ok(checkExtraction(good.replace('"42.60"', "42.60")).errors.length);
   assert.ok(checkExtraction(good.replace('"kind"', '"tax":"5.00","kind"')).errors.length);
   assert.ok(checkExtraction("Here is the JSON you asked for").errors.length);
+});
+test("an amount is compared with the page as a value, not as digits", () => {
+  const printed = (amount: string, line: string, currency: string | null = "USD") => isPrinted(amount, line, currency);
+  for (const line of ["TOTAL 1,250.00", "TOTAL 1.250,00", "TOTAL 1 250,00", "TOTAL 1'250.00", "TOTAL USD 1250", "المجموع ١٬٢٥٠٫٠٠", "2026-11-02,1250.00,USD", "11/02/2026,1250.00", "3 x 1,250.00"]) {
+    for (const right of ["1250.00", "1250", "1250.0"]) assert.ok(printed(right, line), `${right} on ${line}`);
+    for (const wrong of ["12500.00", "125000.00", "125.00", "12.50", "1.25", "250.01"]) assert.ok(!printed(wrong, line), `${wrong} on ${line}`);
+  }
+  assert.ok(!printed("250.00", "TOTAL 1,250.00"), "a part of a number is not the number");
+  assert.ok(printed("0.05", "fee 0.05") && !printed("5.00", "fee 0.05") && !printed("125.00", "fee 0.125"));
+  assert.ok(printed("1234567.89", "1,234,567.89") && printed("1234567.89", "1 234 567,89"));
+  assert.ok(printed("1.250", "1.250", "KWD") && printed("1.250", "1.250", null), "three decimals, or a currency nobody could read");
+  assert.ok(printed("1250", "1.250", "JPY") && !printed("1.25", "1.250", "JPY"));
+});
+test("a reply with the point in the wrong place is blanked, and the person is asked", async () => {
+  const says = (amount: string): Provider => ({ name: "says", model: "none", mode: "mock", price, complete: async () => ({ text: good.replace("42.60", amount), inputTokens: 1, outputTokens: 1 }) });
+  const read = async (amount: string) => (await new ExtractionGateway({ providers: [says(amount)] }).extract(scope, "TOTAL USD 1,250.00")).extraction!;
+  assert.equal((await read("1250.00")).lines[0]!.amount, "1250.00");
+  for (const wrong of ["12500.00", "12.50", "125.00"]) {
+    const r = await read(wrong);
+    assert.equal(r.lines[0]!.amount, null, wrong);
+    assert.match(r.questions.join(), /not printed on that line/);
+  }
 });
 test("repair happens once, on real input", async () => {
   const r = await new ExtractionGateway({ providers: [new MockProvider()] }).extract(scope, "Date;Reference;Amount;Currency\n14.10.2026;x;1.250,00;EUR");

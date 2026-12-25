@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|
 | Domain | `packages/domain` | Money, FX snapshots, rule packs, set-aside, calendar, ledger. No outside imports |
 | AI gateway | `packages/ai` | Schema check, instruction scan, limits, failover, mock and live adapters |
-| Database | `packages/db` | Migrations `001`..`012`, scoped transactions, four login roles |
+| Database | `packages/db` | Migrations `001`..`013`, scoped transactions, four login roles |
 | Files | `packages/files` | Type sniff, region paths, retention date |
 | Notify | `packages/notify` | Reminder failover and caps. Channels are doubles |
 | i18n / UI | `packages/i18n`, `packages/ui` | English and Arabic screens shared by web and demo |
@@ -167,7 +167,7 @@ Deployment gates before any real user:
 4. Email proof, staff second factor, staff-read grant closure ([security issues](./security_issues.md)).
 5. At least one accountant-signed pack. Demo packs stay marked illustrative.
 
-Expand-and-contract remains the migration rule: add a new file, never edit `001`..`012`.
+Expand-and-contract remains the migration rule: add a new file, never edit `001`..`013`.
 
 ## Linked ADRs
 

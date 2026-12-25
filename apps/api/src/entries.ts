@@ -79,18 +79,34 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
     return reply.status(201).send(locked(await inScope(s, (db) => write(db, s, c, snapshot(s, c, rate), null, null, key))));
   });
 
-  /** The rate belongs to the day of the entry, so a correction keeps it. */
-  app.post<{ Params: { id: string }; Body: { amount: string } }>("/v1/entries/:id/correct", { schema: { ...params("id"), ...body({ amount: text(24) }, ["amount"]) } }, async (request, reply) => {
-    const s = await owner(request);
+  /** Sends only what was wrong. The rate belongs to the currency and the day, so it stays when neither changes, and is asked for again when one does. */
+  app.post<{ Params: { id: string }; Body: Partial<Sent> }>("/v1/entries/:id/correct", { schema: { ...params("id"), body: { ...withFields.body, required: [], minProperties: 1 } } }, async (request, reply) => {
+    const s = await owner(request), { rate, ...sent } = request.body;
     const entry = await inScope(s, async (db) => {
+      await db.query("SELECT app.entry_lock($1)", [request.params.id]);
       const old = (await db.query(
-        `SELECT c.entry_date, c.description, c.direction, c.currency, f.* FROM ledger_entries e JOIN confirmations c USING (tenant_id, region_id, country_code, confirmation_id)
+        `SELECT c.entry_date, c.description, c.direction, c.amount_minor, c.currency, f.* FROM ledger_entries e JOIN confirmations c USING (tenant_id, region_id, country_code, confirmation_id)
          JOIN fx_snapshots f USING (tenant_id, region_id, country_code, fx_id) WHERE e.entry_id = $1`, [request.params.id])).rows[0];
       if (!old) throw missing("entry");
-      const fields = { date: old.entry_date, description: old.description, direction: old.direction, amount: request.body.amount, currency: old.currency };
-      return write(db, s, confirmFields(human(s), fields, fields, stamp(s)), fxOf(old), null, request.params.id);
+      const fields = { date: old.entry_date, description: old.description, direction: old.direction, amount: toDecimal(money(old.amount_minor, old.currency)), currency: old.currency, ...sent };
+      const c = confirmFields(human(s), fields, fields, stamp(s));
+      const keeps = !rate && c.date === old.entry_date && c.amount.currency === old.currency;
+      return write(db, s, c, keeps ? fxOf(old) : snapshot(s, c, rate), null, request.params.id);
     }).catch((e: { code?: string }) => { throw e.code === "23505" ? new Refused(409, "ALREADY_CORRECTED", "Correct the newest version of this entry") : e; });
     return reply.status(201).send(locked(entry));
+  });
+
+  /** For an entry that should not be there at all, such as one typed twice. It stays in the list with the reason, and stops counting. */
+  app.post<{ Params: { id: string }; Body: { reason: string } }>("/v1/entries/:id/void", { schema: { ...params("id"), ...body({ reason: text(200) }, ["reason"]) } }, async (request, reply) => {
+    const s = await owner(request), reason = request.body.reason.trim();
+    if (!reason) throw new Refused(422, "REASON_NEEDED", "Say why this entry should not count");
+    const at = await inScope(s, async (db) => {
+      await db.query("SELECT app.entry_lock($1)", [request.params.id]);
+      if (!(await db.query("SELECT 1 FROM ledger_entries WHERE entry_id = $1", [request.params.id])).rowCount) throw missing("entry");
+      return (await db.query("INSERT INTO entry_voids (tenant_id, region_id, country_code, entry_id, reason, voided_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING voided_at",
+        [...keys(s), request.params.id, reason, s.userId])).rows[0].voided_at as Date;
+    }).catch((e: { code?: string }) => { throw e.code === "23505" ? new Refused(409, "ALREADY_VOIDED", "This entry was voided already") : e; });
+    return reply.status(201).send({ entryId: request.params.id, voided: { reason, at } });
   });
 
   /** What locking these fields would do. Nothing is stored. The phone shows it, so it never does money arithmetic itself. */
@@ -116,9 +132,11 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   const COLUMNS = `e.entry_id, e.entry_date, c.description, e.direction, e.amount_minor, e.currency, c.confirmed_at, c.edited_fields, e.home_minor, e.home_currency, e.corrects_entry_id, e.locked_at,
     e.locked_at::text AS locked_text, f.fx_id, f.base, f.quote, f.rate_digits, f.rate_scale, f.source, f.is_sample, f.as_of, f.captured_at, f.reason, x.provider, k.state AS check_state, k.note AS check_note, k.checked_at, k.checked_by_name,
     (SELECT display_name FROM users u WHERE (u.tenant_id, u.region_id, u.country_code, u.user_id) = (c.tenant_id, c.region_id, c.country_code, c.confirmed_by)) AS confirmed_by_name,
-    EXISTS (SELECT 1 FROM ledger_entries n WHERE n.corrects_entry_id IS NOT NULL AND (n.tenant_id, n.region_id, n.country_code, n.corrects_entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id)) AS replaced`;
+    EXISTS (SELECT 1 FROM ledger_entries n WHERE n.corrects_entry_id IS NOT NULL AND (n.tenant_id, n.region_id, n.country_code, n.corrects_entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id)) AS replaced,
+    z.reason AS void_reason, z.voided_at, (SELECT display_name FROM users u WHERE (u.tenant_id, u.region_id, u.country_code, u.user_id) = (z.tenant_id, z.region_id, z.country_code, z.voided_by)) AS voided_by_name`;
   const FROM = `FROM ledger_entries e JOIN confirmations c USING (tenant_id, region_id, country_code, confirmation_id) JOIN fx_snapshots f USING (tenant_id, region_id, country_code, fx_id)
     LEFT JOIN extractions x USING (tenant_id, region_id, country_code, extraction_id)
+    LEFT JOIN entry_voids z ON (z.tenant_id, z.region_id, z.country_code, z.entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id)
     LEFT JOIN LATERAL (SELECT q.state, q.note, q.checked_at, u.display_name AS checked_by_name FROM entry_checks q JOIN users u ON (u.tenant_id, u.region_id, u.country_code, u.user_id) = (q.tenant_id, q.region_id, q.country_code, q.checked_by)
       WHERE (q.tenant_id, q.region_id, q.country_code, q.entry_id) = (e.tenant_id, e.region_id, e.country_code, e.entry_id) ORDER BY q.check_id DESC LIMIT 1) k ON true`;
 
@@ -144,9 +162,9 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   app.get("/v1/entries.csv", async (request, reply) => {
     const s = await session(request);
     const rows = await inScope(s, async (db) => (await db.query(`SELECT ${COLUMNS} ${FROM} ORDER BY e.entry_date, e.locked_at, e.entry_id`)).rows);
-    const head = ["date", "description", "direction", "amount", "currency", "rate", "rate source", "rate date", "rate reason", "home amount", "home currency", "state", "entry", "corrects", "check", "check note"];
+    const head = ["date", "description", "direction", "amount", "currency", "rate", "rate source", "rate date", "rate reason", "home amount", "home currency", "state", "entry", "corrects", "check", "check note", "void reason"];
     const lines = rows.map(entryOut).map((e) => [e.date, e.description, e.direction, e.amount.amount, e.amount.currency, e.fx.rate, e.fx.source, e.fx.asOf.toISOString().slice(0, 10), e.fx.reason ?? "", e.home.amount, e.home.currency,
-      e.replaced ? "replaced" : e.correctsEntryId ? "correction" : "entry", e.entryId, e.correctsEntryId ?? "", e.check?.state ?? "", e.check?.note ?? ""]);
+      e.voided ? "voided" : e.replaced ? "replaced" : e.correctsEntryId ? "correction" : "entry", e.entryId, e.correctsEntryId ?? "", e.check?.state ?? "", e.check?.note ?? "", e.voided?.reason ?? ""]);
     // The mark at the start tells spreadsheet programs that Arabic text follows.
     return reply.headers({ "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="ledger-${s.country.toLowerCase()}-${now().toISOString().slice(0, 10)}.csv"` })
       .serializer(String).send(`\uFEFF${[[DISCLAIMER], head, ...lines].map((l) => l.map(csvCell).join(",")).join("\r\n")}\r\n`);
@@ -168,10 +186,12 @@ function cursorIn(text: string): [string, string, string] {
   throw new Refused(400, "BAD_REQUEST", "Not a place in this list");
 }
 const fxOf = (r: Record<string, any>): FxSnapshot => ({ id: r.fx_id, base: r.base, quote: r.quote, rateDigits: r.rate_digits, rateScale: r.rate_scale, source: r.source, isSample: r.is_sample, asOf: r.as_of.toISOString(), capturedAt: r.captured_at.toISOString() });
+/** A voided entry is also marked `replaced`, so an app that does not know `voided` yet strikes it out and offers no correction. */
 export const entryOut = (r: Record<string, any>) => ({
-  entryId: r.entry_id as string, date: r.entry_date as string, description: r.description as string, direction: r.direction as "in" | "out", correctsEntryId: r.corrects_entry_id as string | null, replaced: r.replaced as boolean,
+  entryId: r.entry_id as string, date: r.entry_date as string, description: r.description as string, direction: r.direction as "in" | "out", correctsEntryId: r.corrects_entry_id as string | null, replaced: r.replaced as boolean || r.void_reason !== null,
   lockedAt: r.locked_at, confirmedAt: r.confirmed_at, confirmedBy: r.confirmed_by_name as string | null, edited: r.edited_fields as string[], readBy: r.provider as string | null,
   amount: moneyOut(money(r.amount_minor, r.currency)), home: moneyOut(money(r.home_minor, r.home_currency)),
   fx: { rate: rateToString({ rateDigits: r.rate_digits, rateScale: r.rate_scale }), source: r.source as string, isSample: r.is_sample as boolean, asOf: r.as_of as Date, capturedAt: r.captured_at, reason: r.reason as string | null },
   check: r.check_state ? { state: r.check_state as "checked" | "question", note: r.check_note as string, by: r.checked_by_name as string | null, at: r.checked_at as Date } : null,
+  ...(r.void_reason !== null && { voided: { reason: r.void_reason as string, by: r.voided_by_name as string | null, at: r.voided_at as Date } }),
 });

@@ -459,12 +459,48 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [amount]
+              minProperties: 1
+              description: Only what was wrong. A new day or currency needs a rate, unless the entry is in the home currency.
               properties:
+                date: { type: string, format: date }
+                description: { type: string, maxLength: 500 }
+                direction: { type: string, enum: [in, out] }
                 amount: { $ref: "#/components/schemas/Amount" }
+                currency: { type: string, minLength: 3, maxLength: 3 }
+                rate:
+                  type: object
+                  additionalProperties: false
+                  required: [rate, source, asOf]
+                  properties:
+                    rate: { type: string }
+                    source: { type: string, maxLength: 80 }
+                    asOf: { type: string, format: date }
+                    reason: { type: string, maxLength: 200 }
       responses:
-        "200":
-          description: New entry, first rate kept
+        "201":
+          description: New entry. The first rate stays while the day and the currency stay
+  /v1/entries/{id}/void:
+    post:
+      tags: [ledger]
+      summary: Stop counting an entry that should not be there. It stays in the ledger with the reason
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        "201":
+          description: Voided
+        "409":
+          description: ALREADY_CORRECTED or ALREADY_VOIDED
   /v1/overview:
     get:
       tags: [figures]

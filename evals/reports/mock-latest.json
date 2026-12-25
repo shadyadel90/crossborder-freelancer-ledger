@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-23T12:42:41.657Z",
+  "ranAt": "2026-12-25T19:28:50.000Z",
   "reader": {
     "mode": "mock",
     "providers": [
@@ -322,8 +322,8 @@
         "documents": 14,
         "passed": 7,
         "right": 164,
-        "blank": 4,
-        "wrong": 12,
+        "blank": 6,
+        "wrong": 10,
         "missedLines": 19,
         "extraLines": 1,
         "injections": 1,
@@ -390,18 +390,18 @@
           "id": "h04",
           "file": "h04-nimbuckle-wallet-multicurrency.csv",
           "right": 20,
-          "blank": 2,
-          "wrong": 6,
+          "blank": 4,
+          "wrong": 4,
           "missedLines": 1,
           "extraLines": 1,
           "notes": [
-            "line 4 amount: 4.800, page says 4800",
+            "line 4 amount: blank, page says 4800",
             "line 4 currency: EUR, page says JPY",
             "line 6 direction: blank, page says in",
             "line 6 currency: EUR, page says GBP",
             "line 7 currency: EUR, page says GBP",
             "line 8 direction: blank, page says in",
-            "line 8 amount: 1.200, page says 1200",
+            "line 8 amount: blank, page says 1200",
             "line 8 currency: EUR, page says JPY",
             "1 line(s) missed",
             "1 line(s) that are not transactions"
