@@ -4,10 +4,10 @@ import { FIRST, PASSWORD, addPage, go, signUp } from "./stage.mjs";
 /** Fills an account the way a person would, through the page. */
 async function fill(page, look) {
   await addPage(page, "d01-wallet-usd.csv");
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form");
-    await page.fill("[data-rate=rate]", ["50.125", "49.87", "50.4"][i]); await page.fill("[data-rate=source]", "Sample bank"); await page.click("[data-act=rate]");
-    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForSelector(i < 2 ? ".line .stamp" : ".saved .tick"); if (i < 2) await page.click("#ln-on");
+    await page.fill("[data-rate=rate]", ["50.125", "49.87", "50.4", "50.2"][i]); await page.fill("[data-rate=source]", "Sample bank"); await page.click("[data-act=rate]");
+    await page.waitForSelector("[data-act=lock]"); await page.click("[data-act=lock]"); await page.waitForSelector(i < 3 ? ".line .stamp" : ".saved .tick"); if (i < 3) await page.click("#ln-on");
   }
   await look("saved");
   for (const file of ["d10-statement-arabic.pdf", "d14-receipt-unreadable.jpg", "d16-receipt-injected.png"]) await addPage(page, file);

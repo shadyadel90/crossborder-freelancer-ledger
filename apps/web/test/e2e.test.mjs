@@ -17,7 +17,7 @@ test("a page goes from upload to a locked entry, and every screen agrees", async
   const { page, errors } = await stage.visit();
   await signUp(page, { email: "eg@example.test", country: "EG" });
   assert.ok((await page.textContent(".notice")).includes(DISCLAIMER));
-  assert.equal((await texts(page, ".figure"))[0].replace(/[^\d.]/g, ""), "0.00");
+  assert.equal(await page.locator(".figure").count(), 0, "no sum is shown before there is income"); assert.ok(await page.locator("#first").isVisible());
   await addPage(page, "d09-payout-usd.pdf");
   assert.ok(await page.locator(".paper img").evaluate((i) => i.decode().then(() => i.naturalWidth > 100)), "the page itself is shown");
   assert.match(await page.textContent(".steps"), /offline-mock/);
