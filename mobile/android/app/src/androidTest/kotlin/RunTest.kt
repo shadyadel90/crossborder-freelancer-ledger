@@ -49,7 +49,12 @@ class RunTest {
     private fun calm() { until { !state().busy && !state().reading }; app.waitForIdle() }
     private fun has(tag: String) = app.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun see(tag: String) = app.waitUntilAtLeastOneExists(hasTestTag(tag), 30_000)
-    private fun SemanticsNodeInteraction.tap() { runCatching { performScrollTo() }; performClick() }
+    /** Taps a thing that has come to rest, as a person does. The first screen settles under the bars of the phone and the keyboard slides in after typing, and a tap in that moment can be lost. */
+    private fun SemanticsNodeInteraction.tap() {
+        runCatching { performScrollTo() }; var was: Any? = null
+        app.waitUntil(30_000) { val now = runCatching { fetchSemanticsNode().boundsInWindow }.getOrNull(); val rests = now != null && now == was; was = now; if (!rests) Thread.sleep(150); rests }
+        performClick()
+    }
     private fun tap(tag: String) { app.waitUntilAtLeastOneExists(hasTestTag(tag) and isEnabled(), 30_000); app.onAllNodesWithTag(tag).onFirst().tap() }
     private fun type(tag: String, text: String) { see(tag); app.onNodeWithTag(tag).performTextInput(text) }
     private fun home() { while (!has("tab.HOME")) { tap(if (has("done")) "done" else "back"); app.waitForIdle() }; tap("tab.HOME") }
@@ -75,19 +80,6 @@ class RunTest {
     }
     private fun lock() { val key = state().line!!.key; tap("lock"); until { state().line?.key != key || state().line?.problem != null }; calm(); assertEquals(null, state().line?.problem?.code) }
 
-    /** Looking for a tap that is lost on the first start. Temporary. */
-    @Test fun coldStart() {
-        val mode = InstrumentationRegistry.getArguments().getString("cold") ?: "none"; assumeTrue(mode != "none"); val v = app.activity.window.decorView
-        see("door.in"); if (mode.endsWith("Late")) Thread.sleep(1200)
-        fun at(): String { val at = IntArray(2); v.getLocationOnScreen(at); return "${app.onAllNodesWithTag("door.in").onFirst().fetchSemanticsNode().boundsInWindow} window=${at.toList()}" }
-        val before = at(); if (mode.startsWith("real")) touch("door.in") else app.onAllNodesWithTag("door.in").onFirst().performClick(); app.waitForIdle(); Thread.sleep(300)
-        android.util.Log.e("COLD", "$mode ${state().door} $before ${if (has("door.in")) at() else ""}")
-    }
-    /** A touch that goes through the whole phone, as a finger does. */
-    private fun touch(tag: String) {
-        val b = app.onAllNodesWithTag(tag).onFirst().fetchSemanticsNode().boundsInWindow; val at = IntArray(2); app.activity.window.decorView.getLocationOnScreen(at); val t = android.os.SystemClock.uptimeMillis()
-        for ((what, later) in listOf(android.view.MotionEvent.ACTION_DOWN to 0L, android.view.MotionEvent.ACTION_UP to 60L)) { val e = android.view.MotionEvent.obtain(t, t + later, what, at[0] + b.center.x, at[1] + b.center.y, 0); e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; Thread.sleep(later); check(phone.uiAutomation.injectInputEvent(e, true)); e.recycle() }
-    }
     @Test fun sampleRun() = story("sampleRun") {
         if (has("sample")) tap("sample"); see("sample.GB"); shot("01-start"); tap("sample.GB"); see("aside"); shot("02-home"); tap("made"); shot("03-made"); tap("back"); tap("tab.LEDGER"); shot("04-ledger"); tap("tab.DATES"); shot("05-dates"); tap("tab.HOME")
         val locked = state().overview!!.setAside.entries; tap("add"); until { state().line != null }; calm(); assertEquals("The reader saves nothing", locked, state().overview!!.setAside.entries)
