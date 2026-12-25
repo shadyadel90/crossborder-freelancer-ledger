@@ -27,3 +27,4 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0021](0021-a-release-for-every-merge.md) | A release for every merge, and no deployment |
 | [0022](0022-host-the-demo-page-alone.md) | Host the demo page alone |
 | [0023](0023-what-ends-when-someone-leaves.md) | What ends when someone leaves |
+| [0024](0024-the-model-does-not-see-who.md) | The model does not see who, and its cost is held first |

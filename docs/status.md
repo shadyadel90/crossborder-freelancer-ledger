@@ -29,6 +29,7 @@ The offline mock is a small rule-based program behind the same interface as a re
 | HTTP API | Built and tested. Runs locally only |
 | Accounts: sign-up, sign-in with a limit on tries, recovery code | Built and tested. **No email is sent or checked**, so nothing proves who owns an address |
 | Gateway: schema check, one repair, failover, limits, cost | Built and tested |
+| Names and account numbers hidden from the model | Built and tested on invented pages. **It misses a bare name** with no label, title or "from" beside it |
 | Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
 | Costs shown | **Simulated**, from invented prices |
 | Reminder sending | Logic built and tested. **The channels are test doubles**, nothing is sent |

@@ -29,7 +29,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | `Unknown file extension ".ts"` | Node is older than 22.18 | Update Node |
 | A provider does not start and asks for a price | Calls without a price cannot be metered | Set `..._PRICE_MICRO_USD` from the provider's price page |
 | Every extraction comes back empty | All providers failed, or the circuit is open | Read the trace in the reply. The circuit tries again by itself |
-| A failed `quota` step in the trace, "the daily limit is reached" | The workspace used its calls or its budget for the day | Wait for the next day (UTC), or pass higher `limits` to `buildServer` in `apps/api/src/main.ts` on purpose |
+| A failed `quota` step in the trace, "the daily limit is reached" | The workspace used its calls or its budget for the day, or the estimated cost of this page would pass what is left | Wait for the next day (UTC), or pass higher `limits` to `buildServer` in `apps/api/src/main.ts` on purpose |
 | 404 "No such confirmation" from the server, or `NOT_CONFIRMED` and `HUMAN_REQUIRED` from the engine or the database | Something tried to lock without a person's confirmation | Working as intended. Look at the caller |
 | `DUPLICATE` on an upload | The same bytes are already in this workspace | Working as intended |
 | Sign-in answers `WAIT` | Too many wrong tries for this email or from this address | Wait. To let one person in at once, delete their rows from `sign_in_attempts` |

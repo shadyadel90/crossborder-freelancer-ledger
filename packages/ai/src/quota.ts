@@ -10,10 +10,20 @@ export interface QuotaLimits {
   readonly microUsdPerDay: bigint;
 }
 
-/** `reserve` must check and count in one step, so parallel requests cannot slip past the limit. */
+/** Money set aside for one call. It remembers its day, because a call that starts before midnight can end after it. */
+export interface Hold {
+  readonly day: string;
+  readonly microUsd: bigint;
+  readonly simulated: boolean;
+}
+
+/**
+ * `reserve` must check, count and add the held cost in one step, so parallel requests cannot slip past the limit. It gives
+ * null when the call would pass it. `settle` puts the real cost in the place of the held one, also when the call failed.
+ */
 export interface QuotaStore {
-  reserve(scope: TenantScope, limits: QuotaLimits): Promise<boolean>;
-  settle(scope: TenantScope, microUsd: bigint, simulated: boolean): Promise<void>;
+  reserve(scope: TenantScope, limits: QuotaLimits, microUsd: bigint, simulated: boolean): Promise<Hold | null>;
+  settle(scope: TenantScope, hold: Hold, microUsd: bigint): Promise<void>;
   read(scope: TenantScope): Promise<Usage>;
 }
 
@@ -25,22 +35,23 @@ export class MemoryQuotaStore implements QuotaStore {
   constructor(today: () => string = () => new Date().toISOString().slice(0, 10)) {
     this.#today = today;
   }
-  #key(s: TenantScope): string {
-    return JSON.stringify([s.tenantId, s.regionId, s.countryCode, this.#today()]);
+  #key(s: TenantScope, day = this.#today()): string {
+    return JSON.stringify([s.tenantId, s.regionId, s.countryCode, day]);
+  }
+  #add(key: string, calls: number, microUsd: bigint, simulated: boolean): void {
+    const now = this.#rows.get(key) ?? NO_USAGE, column = simulated ? "simulatedMicroUsd" : "microUsd";
+    this.#rows.set(key, { ...now, calls: now.calls + calls, [column]: now[column] + microUsd });
   }
   async read(scope: TenantScope): Promise<Usage> {
     return this.#rows.get(this.#key(scope)) ?? NO_USAGE;
   }
-  async reserve(scope: TenantScope, limits: QuotaLimits): Promise<boolean> {
-    const now = this.#rows.get(this.#key(scope)) ?? NO_USAGE;
-    if (now.calls >= limits.callsPerDay || now.microUsd + now.simulatedMicroUsd >= limits.microUsdPerDay) return false;
-    this.#rows.set(this.#key(scope), { ...now, calls: now.calls + 1 });
-    return true;
+  async reserve(scope: TenantScope, limits: QuotaLimits, microUsd: bigint, simulated: boolean): Promise<Hold | null> {
+    const day = this.#today(), now = this.#rows.get(this.#key(scope, day)) ?? NO_USAGE, spent = now.microUsd + now.simulatedMicroUsd;
+    if (now.calls >= limits.callsPerDay || spent >= limits.microUsdPerDay || spent + microUsd > limits.microUsdPerDay) return null;
+    this.#add(this.#key(scope, day), 1, microUsd, simulated);
+    return { day, microUsd, simulated };
   }
-  async settle(scope: TenantScope, microUsd: bigint, simulated: boolean): Promise<void> {
-    const now = this.#rows.get(this.#key(scope)) ?? NO_USAGE;
-    this.#rows.set(this.#key(scope), simulated
-      ? { ...now, simulatedMicroUsd: now.simulatedMicroUsd + microUsd }
-      : { ...now, microUsd: now.microUsd + microUsd });
+  async settle(scope: TenantScope, hold: Hold, microUsd: bigint): Promise<void> {
+    this.#add(this.#key(scope, hold.day), 0, microUsd - hold.microUsd, hold.simulated);
   }
 }
