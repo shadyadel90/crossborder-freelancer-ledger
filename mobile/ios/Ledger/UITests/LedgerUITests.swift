@@ -173,14 +173,19 @@ final class LedgerUITests: XCTestCase {
 
     // MARK: Helpers
 
-    private var failures = 0
+    private static var failures: [String: Int] = [:]
     /// The first two failures of a test leave a picture of the screen they happened on.
     nonisolated override func record(_ issue: XCTIssue) {
-        if Thread.isMainThread { MainActor.assumeIsolated {
-            failures += 1
-            if failures <= 2 { shot("failed-\(name.split(separator: " ").last.map { String($0.dropLast()) } ?? "test")-\(failures)") }
-        } }
+        let test = name.split(separator: " ").last.map { String($0.dropLast()) } ?? "test"
+        if Thread.isMainThread { MainActor.assumeIsolated { LedgerUITests.keepFailure(test) } }
         super.record(issue)
+    }
+    private static func keepFailure(_ test: String) {
+        let count = failures[test, default: 0] + 1
+        failures[test] = count
+        guard count <= 2 else { return }
+        try? FileManager.default.createDirectory(at: shots, withIntermediateDirectories: true)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: shots.appendingPathComponent("failed-\(test)-\(count).png"))
     }
     /// The mean brightness of the whole screen.
     private func isDark() -> Bool {
