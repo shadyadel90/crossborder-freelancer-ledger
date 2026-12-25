@@ -40,9 +40,9 @@ jobs:
 
   screens:
     name: On a simulated iPhone
-    # One job, because a Mac is hard to get and getting it ready takes longer than the tests.
-    runs-on: macos-15
-    timeout-minutes: 60
+    # An Intel Mac: the arm ones were all taken, and a job that waits 15 minutes for one is cancelled.
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     env:
       LEDGER_STORAGE: /tmp/ledger-storage
       PG_DIR: /tmp/ledger-pgdata
@@ -51,12 +51,20 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: brew install postgresql@16 tesseract poppler xcodegen
-      - name: The Arabic letters for reading a photo
-        run: curl -fsSL https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/ara.traineddata -o "$(brew --prefix)/share/tessdata/ara.traineddata"
+      # Homebrew would build all of these from their source on an Intel Mac. Here they are ready made.
+      - name: Get PostgreSQL, the readers of photos and PDF files, and XcodeGen
+        run: |
+          curl -fsSL --retry 3 https://micro.mamba.pm/api/micromamba/osx-64/latest | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -q -y -p "$RUNNER_TEMP/tools" -c conda-forge postgresql=16 tesseract poppler
+          curl -fsSL --retry 3 https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          for l in eng ara; do curl -fsSL --retry 3 https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/$l.traineddata -o "$RUNNER_TEMP/tools/share/tessdata/$l.traineddata"; done
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          echo "TESSDATA_PREFIX=$RUNNER_TEMP/tools/share/tessdata" >> "$GITHUB_ENV"
       - name: Start the server with its invented people
         run: |
-          export PG_BIN="$(brew --prefix postgresql@16)/bin"
+          # Only for the server: these tools bring their own copies of what Xcode needs from the system.
+          export PATH="$PATH:$RUNNER_TEMP/tools/bin" PG_BIN="$RUNNER_TEMP/tools/bin"
           "$PG_BIN/initdb" -D "$PG_DIR" -U ledger_owner -A trust -E UTF8 --locale=C > /dev/null
           npm run seed:demo
           nohup npm run api > api.log 2>&1 &
