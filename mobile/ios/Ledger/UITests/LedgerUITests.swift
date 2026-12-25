@@ -144,6 +144,19 @@ final class LedgerUITests: XCTestCase {
         type(app.textFields["email"], p.email)
         type(app.secureTextFields["password"], Self.password + "\n")
         tap(app, "go")
+        closePasswordSheet(app)
+    }
+    /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app.
+    private func closePasswordSheet(_ app: XCUIApplication) {
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard"), names = NSPredicate(format: "label IN %@", ["Not Now", "ليس الآن"])
+        let until = Date(timeIntervalSinceNow: 8)
+        while Date() < until {
+            for owner in [app, system] {
+                let no = owner.buttons.matching(names).firstMatch
+                if no.exists, no.isHittable { no.tap(); _ = no.waitForNonExistence(timeout: 5); return }
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
     }
     private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
     private func tap(_ app: XCUIApplication, _ id: String) {
