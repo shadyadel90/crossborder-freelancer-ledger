@@ -63,4 +63,4 @@ export async function addPage(page, file) {
     .catch(async () => { throw new Error(`${file} did not open. At ${page.url()}: ${(await page.textContent("main")).replace(/\s+/g, " ").slice(150, 600)}\n${page.trail.slice(-12).join("\n")}`); });
 }
 /** The bar and Home have a way to most screens. The rest open by address, as a bookmark would. */
-export const go = async (page, view, ready) => { const way = page.locator(`#n-${view}`); if (await way.count()) await way.click(); else await page.evaluate((v) => { location.hash = v; }, view); await page.waitForSelector(ready); };
+export const go = async (page, view, ready) => { const way = page.locator(`#n-${view}`); if ((await way.count()) && (await way.isVisible())) await way.click(); else await page.evaluate((v) => { location.hash = v; }, view); await page.waitForSelector(ready); };

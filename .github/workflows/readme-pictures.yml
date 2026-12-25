@@ -1,6 +1,6 @@
 name: Pictures for the README
 on: { push: { branches: [readme/pictures] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   shots:
     runs-on: ubuntu-24.04
@@ -16,5 +16,7 @@ jobs:
         env: { PG_BIN: /usr/lib/postgresql/16/bin }
         run: npm run db:local && npm run design:screenshots
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: shots, path: "shots\ndocs/design/screenshots/*.webp\ndocs/design/screenshots/README.md", retention-days: 3 }
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f shots docs/design/screenshots 2>/dev/null || git add -f shots
+          git commit -qm "Pictures" && git push

@@ -14,7 +14,7 @@ const stage = await openStage("shots", undefined, { demo: true });
 await seedDemo(stage.db, stage.storageDir, () => {}, () => new Date("2026-12-23T12:00:00Z"));
 let count = 0;
 /** What a person sees without scrolling, twice as sharp, as WebP. */
-async function take(page, name) {
+async function take(page, name) { console.log("take", name);
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(150);
   const png = join(out, `${name}.png`);
   await page.screenshot({ path: png }); await run("convert", [png, "-quality", "82", "-define", "webp:method=6", join(out, `${name}.webp`)]); await rm(png); count++;
