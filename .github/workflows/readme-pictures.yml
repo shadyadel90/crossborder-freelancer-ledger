@@ -1,0 +1,20 @@
+name: Pictures for the README
+on: { push: { branches: [readme/pictures] } }
+permissions: { contents: read }
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: .github/install.sh postgresql-16 tesseract-ocr tesseract-ocr-ara poppler-utils imagemagick
+      - run: npm ci
+      - run: npm run demo:build && node readme-shots.mjs
+      - continue-on-error: true
+        env: { PG_BIN: /usr/lib/postgresql/16/bin }
+        run: npm run db:local && npm run design:screenshots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: "shots\ndocs/design/screenshots/*.webp\ndocs/design/screenshots/README.md", retention-days: 3 }
