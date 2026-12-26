@@ -114,7 +114,7 @@ export const en = {
   "home.miss1": "No live model call. The connections to model providers are tested against fake replies only.",
   "home.miss2": "No official tax rates. An accountant has not checked the rule packs.",
   "home.miss3": "No bank connection and no live exchange rates. The rates here are invented.",
-  "home.miss4": "The iPhone app is written, but its screens have never been built or run on a phone.",
+  "home.miss4": "The iPhone app has only run on a simulated iPhone, never on a real one.",
   "home.miss5": "No sign-up, no payments, and no reminders sent.",
   "home.foot": "Fonts: IBM Plex Sans and IBM Plex Sans Arabic, SIL Open Font License. Icons: Lucide, ISC License.",
   "nav.overview": "Home",

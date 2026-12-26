@@ -2,6 +2,7 @@
 import Accessibility
 import LedgerCore
 import SwiftUI
+import UIKit
 
 struct WelcomeView: View {
     private enum Door: Hashable { case signUp, signIn, recover, invitation }
@@ -11,19 +12,20 @@ struct WelcomeView: View {
     var body: some View {
         NavigationStack {
             Paper {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(t(.appName)).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                    Text(t(.homeSub)).foregroundStyle(Palette.soft)
-                    if app.wasEnded { ProblemText(t(.authEnded)) }
-                }
-                .padding(.vertical, 12)
-                NavigationLink(t(.authSignin), value: Door.signIn).frame(minHeight: targetSize)
-                NavigationLink(t(.authSignup), value: Door.signUp).frame(minHeight: targetSize)
-                NavigationLink(t(.authInvited), value: Door.invitation).frame(minHeight: targetSize)
-                NavigationLink(t(.authRecover), value: Door.recover).frame(minHeight: targetSize)
+                Middle(symbol: "book", title: t(.appName), text: t(.homeSub))
+                if app.wasEnded { ProblemText(t(.authEnded)) }
                 LanguagePicker()
+                Card {
+                    Go(t(.authInvited), value: Door.invitation)
+                    Rule()
+                    Go(t(.authRecover), value: Door.recover)
+                }
                 Notice(showsSample: true)
+            } foot: {
+                NavigationLink(t(.authSignin), value: Door.signIn).buttonStyle(MainButton()).accessibilityIdentifier("signIn")
+                NavigationLink(t(.authSignup), value: Door.signUp).buttonStyle(QuietButton())
             }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Door.self) { door in
                 switch door {
                 case .signUp: SignUpView()
@@ -41,11 +43,9 @@ struct LanguagePicker: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        @Bindable var app = app
-        Picker(t(.langPick), selection: $app.language) {
-            ForEach(Language.allCases, id: \.self) { Text(verbatim: $0.ownName).tag($0) }
-        }
-        .frame(minHeight: targetSize)
+        Choices(options: Language.allCases.map { ($0, $0.ownName) }, chosen: Binding(get: { app.language }, set: { if let new = $0 { app.language = new } }))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(t(.langPick))
     }
 }
 
@@ -56,11 +56,32 @@ private struct EmailField: View {
     var body: some View {
         RuledField(label: t(.authEmail)) {
             TextField(t(.authEmail), text: $text, prompt: Text(verbatim: ""))
+                .accessibilityIdentifier("email")
                 .keyboardType(.emailAddress)
                 .textContentType(.username)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         }
+    }
+}
+
+/// iOS offers to save a password after a sign-in, and nothing but a plain field stops it. A test asks for the plain field, because on
+/// a slow Mac that sheet comes at any moment and covers the screen that is being looked at. An app from the store always hides what is typed.
+struct SecretField: View {
+    let name: String
+    @Binding var text: String
+    var prompt: Text
+    var type = UITextContentType.password
+
+    private var isHidden: Bool {
+        #if DEBUG
+        return !UserDefaults.standard.bool(forKey: "noPasswordSheet")
+        #else
+        return true
+        #endif
+    }
+    var body: some View {
+        if isHidden { SecureField(name, text: $text, prompt: prompt).textContentType(type) } else { TextField(name, text: $text, prompt: prompt).textInputAutocapitalization(.never).autocorrectionDisabled() }
     }
 }
 
@@ -73,10 +94,10 @@ struct PasswordField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             RuledField(label: t(label)) {
-                SecureField(t(label), text: $text, prompt: Text(verbatim: ""))
-                    .textContentType(isNew ? .newPassword : .password)
+                SecretField(name: t(label), text: $text, prompt: Text(verbatim: ""), type: isNew ? .newPassword : .password)
+                    .accessibilityIdentifier("password")
             }
-            if isNew { Text(t(.authPasswordRule)).font(.footnote).foregroundStyle(Palette.soft) }
+            if isNew { Text(t(.authPasswordRule)).font(.note).foregroundStyle(Palette.soft) }
         }
     }
 }
@@ -100,7 +121,7 @@ struct CodeField: View {
     var body: some View {
         RuledField(label: t(label)) {
             TextField(t(label), text: $text, prompt: Text(verbatim: ""))
-                .font(.body.monospaced())
+                .font(.system(.body, design: .monospaced))
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
         }
@@ -116,7 +137,7 @@ struct FormButton: View {
     @Environment(\.wording) private var t
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 12) {
             if let problem { ProblemText(problem.text(t)) }
             TaskButton(t(title)) {
                 problem = nil
@@ -125,8 +146,8 @@ struct FormButton: View {
             }
             .buttonStyle(MainButton())
             .disabled(!isReady)
+            .accessibilityIdentifier("go")
         }
-        .padding(.vertical, 8)
     }
 }
 
@@ -140,24 +161,26 @@ private struct SignUpView: View {
 
     var body: some View {
         Paper {
-            VStack(alignment: .leading, spacing: 4) {
-                Picker(t(.countryPick), selection: $country) {
-                    ForEach(Country.allCases, id: \.self) { Text(t($0.name)).tag($0) }
+            Title(t(.authSignup))
+            VStack(alignment: .leading, spacing: 8) {
+                RuledField(label: t(.countryPick)) {
+                    Picker(t(.countryPick), selection: $country) {
+                        ForEach(Country.allCases, id: \.self) { Text(t($0.name)).tag($0) }
+                    }
+                    .labelsHidden()
                 }
-                .frame(minHeight: targetSize)
-                Text(t(.authCountryNote)).font(.footnote).foregroundStyle(Palette.soft)
+                Text(t(.authCountryNote)).font(.note).foregroundStyle(Palette.soft)
             }
             NameField(text: $name)
             EmailField(text: $email)
             PasswordField(label: .authPassword, text: $password, isNew: true)
-            Text(t(.authNomail)).font(.footnote).foregroundStyle(Palette.soft)
+            Text(verbatim: "\(t(.authNomail)) \(t(.appSample))").font(.note).foregroundStyle(Palette.soft)
+        } foot: {
             FormButton(title: .authSignup, isReady: Typed.isEmail(email) && Typed.isNewPassword(password) && !Typed.text(name).isEmpty) {
                 await app.signUp(email: email, password: password, name: name, country: country)
             }
-            Text(t(.appSample)).font(.footnote).foregroundStyle(Palette.soft)
         }
-        .navigationTitle(t(.authSignup))
-        .navigationBarTitleDisplayMode(.inline)
+        .plainBar(t(.authSignup))
     }
 }
 
@@ -169,14 +192,15 @@ private struct SignInView: View {
 
     var body: some View {
         Paper {
+            Title(t(.authSignin))
             EmailField(text: $email)
             PasswordField(label: .authPassword, text: $password)
+        } foot: {
             FormButton(title: .authSignin, isReady: Typed.isEmail(email) && !password.isEmpty) {
                 await app.signIn(email: email, password: password)
             }
         }
-        .navigationTitle(t(.authSignin))
-        .navigationBarTitleDisplayMode(.inline)
+        .plainBar(t(.authSignin))
     }
 }
 
@@ -189,16 +213,17 @@ private struct RecoverView: View {
 
     var body: some View {
         Paper {
-            Text(t(.authRecoverNote)).foregroundStyle(Palette.soft)
+            Title(t(.authRecover))
+            Text(t(.authRecoverNote)).font(.note).foregroundStyle(Palette.soft)
             EmailField(text: $email)
-            CodeField(label: .codeTitle, text: $code)
+            CodeField(label: .backCode, text: $code)
             PasswordField(label: .authPasswordNew, text: $password, isNew: true)
+        } foot: {
             FormButton(title: .authRecover, isReady: Typed.isEmail(email) && Typed.isNewPassword(password) && !Typed.text(code).isEmpty) {
                 await app.recover(email: email, code: code, password: password)
             }
         }
-        .navigationTitle(t(.authRecover))
-        .navigationBarTitleDisplayMode(.inline)
+        .plainBar(t(.authRecover))
     }
 }
 
@@ -212,17 +237,18 @@ private struct AcceptInvitationView: View {
 
     var body: some View {
         Paper {
-            Text(t(.authInviteNote)).foregroundStyle(Palette.soft)
+            Title(t(.authInvited))
+            Text(t(.authInviteNote)).font(.note).foregroundStyle(Palette.soft)
             CodeField(label: .authInviteCode, text: $code)
             NameField(text: $name)
             EmailField(text: $email)
             PasswordField(label: .authPassword, text: $password, isNew: true)
+        } foot: {
             FormButton(title: .authSignup, isReady: Typed.isEmail(email) && Typed.isNewPassword(password) && !Typed.text(name).isEmpty && !Typed.text(code).isEmpty) {
                 await app.accept(invitation: code, email: email, password: password, name: name)
             }
         }
-        .navigationTitle(t(.authInvited))
-        .navigationBarTitleDisplayMode(.inline)
+        .plainBar(t(.authInvited))
     }
 }
 
@@ -234,13 +260,10 @@ struct RecoveryCodeView: View {
 
     var body: some View {
         Paper {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(t(.codeTitle)).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                Text(t(.codeNote))
-            }
-            .padding(.vertical, 12)
+            Middle(symbol: "key", title: t(.codeTitle), text: t(.codeNote))
             OneTimeCode(code: code)
-            TaskButton(t(.codeSaved)) { await app.recoveryCodeIsSaved() }.buttonStyle(MainButton()).padding(.vertical, 8)
+        } foot: {
+            TaskButton(t(.codeSaved)) { await app.recoveryCodeIsSaved() }.buttonStyle(MainButton())
         }
     }
 }

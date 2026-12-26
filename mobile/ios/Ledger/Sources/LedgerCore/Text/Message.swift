@@ -7,6 +7,12 @@ public enum Message: String, CaseIterable, Sendable {
     case appSample = "app.sample"
     case homeSub = "home.sub"
     case navOverview = "nav.overview"
+    case homeNone = "home.none"
+    case homeMade = "home.made"
+    case overFresh = "over.fresh"
+    case docsAdd = "docs.add"
+    case lineAsk = "line.ask"
+    case calNext = "cal.next"
     case navDocuments = "nav.documents"
     case navLedger = "nav.ledger"
     case navCalendar = "nav.calendar"
@@ -23,25 +29,26 @@ public enum Message: String, CaseIterable, Sendable {
     case commonCopied = "common.copied"
     case commonMore = "common.more"
     case commonStale = "common.stale"
-    case authSignup = "auth.signup"
-    case authSignin = "auth.signin"
-    case authRecover = "auth.recover"
-    case authInvited = "auth.invited"
-    case authName = "auth.name"
-    case authEmail = "auth.email"
-    case authPassword = "auth.password"
-    case authPasswordNew = "auth.password.new"
-    case authPasswordRule = "auth.password.rule"
-    case authCountryNote = "auth.country.note"
+    case authSignup = "up.title"
+    case authSignin = "in.title"
+    case authRecover = "back.title"
+    case authInvited = "join.have"
+    case authName = "up.name"
+    case authEmail = "in.email"
+    case authPassword = "in.password"
+    case authPasswordNew = "back.password"
+    case authPasswordRule = "up.password.hint"
+    case authCountryNote = "up.country.hint"
     case authNomail = "auth.nomail"
-    case authInviteCode = "auth.invite.code"
-    case authInviteNote = "auth.invite.note"
+    case authInviteCode = "join.code"
+    case authInviteNote = "join.why"
     case authRecoverNote = "auth.recover.note"
     case authEnded = "auth.ended"
     case authStarting = "auth.starting"
     case authLocked = "auth.locked"
     case codeTitle = "code.title"
-    case codeNote = "code.note"
+    case backCode = "back.code"
+    case codeNote = "code.why"
     case codeSaved = "code.saved"
     case docsTitle = "docs.title"
     case docsSub = "docs.sub"
@@ -65,10 +72,10 @@ public enum Message: String, CaseIterable, Sendable {
     case docsServer = "docs.server"
     case docsEmpty = "docs.empty"
     case docsEmptyViewer = "docs.empty.viewer"
-    case docsDeleted = "docs.deleted"
+    case docsDeleted = "docs.gone"
     case docsKeep = "docs.keep"
     case docsCount = "docs.count"
-    case docsPage = "docs.page"
+    case docsPage = "docs.of"
     case docsNext = "docs.next"
     case docsPrevious = "docs.previous"
     case docsZoom = "docs.zoom"
@@ -98,6 +105,7 @@ public enum Message: String, CaseIterable, Sendable {
     case blankAmount = "blank.amount"
     case blankCurrency = "blank.currency"
     case actConfirm = "act.confirm"
+    case actRight = "act.right"
     case actLock = "act.lock"
     case actEdit = "act.edit"
     case actLocked = "act.locked"
@@ -111,9 +119,9 @@ public enum Message: String, CaseIterable, Sendable {
     case lineCopied = "line.copied"
     case lineConfirmed = "line.confirmed"
     case lineRateTitle = "line.rate.title"
-    case lineRateValue = "line.rate.value"
-    case lineRateSource = "line.rate.source"
-    case lineRateReason = "line.rate.reason"
+    case lineRateValue = "rate.rate"
+    case lineRateSource = "rate.source"
+    case lineRateReason = "rate.reason"
     case lineSetaside = "line.setaside"
     case lineUnsure = "line.unsure"
     case lineByhandNote = "line.byhand.note"
@@ -176,8 +184,8 @@ public enum Message: String, CaseIterable, Sendable {
     case ledgerCorrectNote = "ledger.correct.note"
     case checkTitle = "check.title"
     case checkNone = "check.none"
-    case checkChecked = "check.checked"
-    case checkQuestion = "check.question"
+    case checkChecked = "ledger.checked"
+    case checkQuestion = "ledger.question"
     case checkBy = "check.by"
     case checkNote = "check.note"
     case checkSave = "check.save"
@@ -226,23 +234,23 @@ public enum Message: String, CaseIterable, Sendable {
     case overIncomeHome = "over.income.home"
     case overFxNote = "over.fx.note"
     case overFxNone = "over.fx.none"
-    case accountTitle = "account.title"
+    case accountTitle = "acct.title"
     case accountRegion = "account.region"
     case accountViewer = "account.viewer"
-    case accountPassword = "account.password"
-    case accountPasswordCurrent = "account.password.current"
+    case accountPassword = "acct.change"
+    case accountPasswordCurrent = "acct.current"
     case accountPasswordDone = "account.password.done"
     case accountCsv = "account.csv"
     case accountCsvGet = "account.csv.get"
     case accountCsvShare = "account.csv.share"
     case accountCsvNote = "account.csv.note"
-    case accountInvite = "account.invite"
-    case accountInviteNote = "account.invite.note"
+    case accountInvite = "people.invite"
+    case accountInviteNote = "people.why"
     case accountInviteMake = "account.invite.make"
     case accountInviteUntil = "account.invite.until"
-    case accountSignout = "account.signout"
+    case accountSignout = "acct.out"
     case accountSignoutWaiting = "account.signout.waiting"
-    case accountClose = "account.close"
+    case accountClose = "acct.close"
     case accountCloseNote = "account.close.note"
     case notice = "notice"
     case errBadDate = "err.BAD_DATE"
@@ -289,15 +297,27 @@ public enum Message: String, CaseIterable, Sendable {
             "Keepside")
         case .appSample: ("Demo with invented people, companies and money. Do not enter your own data.",
             "عرض تجريبي بأشخاص وشركات ومبالغ غير حقيقية. يُرجى عدم إدخال بيانات شخصية.")
-        case .homeSub: ("For freelancers with clients abroad. It copies the lines from a statement or receipt, you check them, and it works out how much to set aside for tax in Egypt, the United Kingdom or the United States.",
-            "للمستقلين الذين يعملون مع عملاء في الخارج. تُنسخ المعاملات من كشف الحساب أو الإيصال، وتُراجَع قبل تسجيلها، ثم يُحسب المبلغ المطلوب تجنيبه للضريبة في مصر أو المملكة المتحدة أو الولايات المتحدة.")
-        case .navOverview: ("Overview",
-            "المتابعة")
-        case .navDocuments: ("Documents",
-            "المستندات")
+        case .homeSub: ("Check copied statement lines, then set aside the tax due at home.",
+            "راجع الأسطر المنسوخة من الكشف، ثم جنّب الضريبة في بلدك.")
+        case .navOverview: ("Home",
+            "الرئيسية")
+        case .homeNone: ("No income yet",
+            "لا يوجد دخل بعد")
+        case .homeMade: ("What it's made of",
+            "مم يتكوّن")
+        case .overFresh: ("Photograph a bank statement. We read it, and you check it.",
+            "صوّر كشف حساب البنك. نقرؤه نحن، وتراجعه أنت.")
+        case .docsAdd: ("Photograph a statement",
+            "صوّر كشف حساب")
+        case .lineAsk: ("Is this right?",
+            "هل هذا صحيح؟")
+        case .calNext: ("Next date {when}",
+            "الموعد القادم {when}")
+        case .navDocuments: ("Statements",
+            "الكشوف")
         case .navLedger: ("Ledger",
             "الدفتر")
-        case .navCalendar: ("Calendar",
+        case .navCalendar: ("Dates",
             "المواعيد")
         case .countryEG: ("Egypt",
             "مصر")
@@ -325,32 +345,32 @@ public enum Message: String, CaseIterable, Sendable {
             "عرض المزيد")
         case .commonStale: ("This is what was loaded last.",
             "هذا آخر ما تم تحميله.")
-        case .authSignup: ("Create account",
-            "إنشاء حساب")
+        case .authSignup: ("Open an account",
+            "افتح حسابًا")
         case .authSignin: ("Sign in",
             "تسجيل الدخول")
-        case .authRecover: ("Use a recovery code",
-            "استخدام رمز الاسترداد")
+        case .authRecover: ("Get back in",
+            "استرداد الحساب")
         case .authInvited: ("I have an invitation",
-            "لديّ دعوة")
-        case .authName: ("Name",
-            "الاسم")
+            "لدي دعوة")
+        case .authName: ("Your name",
+            "اسمك")
         case .authEmail: ("Email",
             "البريد الإلكتروني")
         case .authPassword: ("Password",
             "كلمة المرور")
         case .authPasswordNew: ("New password",
             "كلمة المرور الجديدة")
-        case .authPasswordRule: ("10 characters or more",
-            "10 أحرف أو أكثر")
-        case .authCountryNote: ("The country sets the home currency, the rules and the region your data is kept in. It cannot be changed here later.",
-            "تحدد الدولة عملة الدفتر والقواعد ومنطقة البيانات. لا يمكن تغييرها هنا لاحقًا.")
+        case .authPasswordRule: ("At least 10 characters",
+            "10 أحرف على الأقل")
+        case .authCountryNote: ("This sets your home currency, your dates and the region that holds your data. It cannot be changed later.",
+            "يحدد هذا عملتك ومواعيدك والمنطقة التي تُحفظ فيها بياناتك، ولا يمكن تغييره لاحقًا.")
         case .authNomail: ("No email is sent. If you forget the password, the recovery code is the only way back in.",
             "لا تُرسل أي رسائل بريد. عند نسيان كلمة المرور يكون رمز الاسترداد هو الطريقة الوحيدة للدخول.")
         case .authInviteCode: ("Invitation code",
             "رمز الدعوة")
-        case .authInviteNote: ("An invitation lets you read someone else's ledger and leave a check on its entries. You cannot change anything in it.",
-            "تتيح الدعوة الاطلاع على دفتر شخص آخر وترك مراجعة على قيوده، دون تغيير أي شيء فيه.")
+        case .authInviteNote: ("It lets you read one freelancer's ledger and leave checks on its entries.",
+            "تتيح لك قراءة دفتر مستقل واحد وترك ملاحظات مراجعة على قيوده.")
         case .authRecoverNote: ("This ends every other session and gives you a new code.",
             "يُنهي هذا كل الجلسات الأخرى ويعطي رمزًا جديدًا.")
         case .authEnded: ("You were signed out. Files waiting on this phone are kept.",
@@ -359,14 +379,16 @@ public enum Message: String, CaseIterable, Sendable {
             "جارٍ فتح الدفتر")
         case .authLocked: ("The sign-in kept on this phone could not be read. Unlock the phone and try again.",
             "تعذرت قراءة بيانات الدخول المحفوظة على الهاتف. يلزم فتح قفل الهاتف ثم إعادة المحاولة.")
-        case .codeTitle: ("Your recovery code",
+        case .backCode: ("Recovery code",
             "رمز الاسترداد")
-        case .codeNote: ("It is shown once. It gets you back in if you forget the password. If you lose both, the account is lost.",
-            "يظهر مرة واحدة، ويتيح الدخول عند نسيان كلمة المرور. من يفقد الاثنين معًا يفقد الحساب.")
+        case .codeTitle: ("Save this recovery code",
+            "احفظ رمز الاسترداد")
+        case .codeNote: ("It is the only way back in if you forget your password, because this app sends no email. You will not see it again.",
+            "هو الطريق الوحيد للعودة إذا نسيت كلمة المرور، لأن التطبيق لا يرسل بريدًا. لن يظهر مرة أخرى.")
         case .codeSaved: ("I have saved it",
-            "حفظت الرمز")
-        case .docsTitle: ("Documents",
-            "المستندات")
+            "حفظته")
+        case .docsTitle: ("Statements",
+            "الكشوف")
         case .docsSub: ("Read a file, check what was read, then lock it into the ledger",
             "قراءة الملف، ثم مراجعة ما قُرئ، ثم قفله في الدفتر")
         case .docsLocked: ("Locked",
@@ -405,12 +427,12 @@ public enum Message: String, CaseIterable, Sendable {
             "هذه الملفات ليست على الخادم بعد. تُرسل عند توفر الاتصال والتطبيق مفتوح.")
         case .docsServer: ("On the server",
             "على الخادم")
-        case .docsEmpty: ("No pages yet. Take a photo of a statement or a receipt, or choose a file.",
-            "لا توجد مستندات بعد. يمكن تصوير كشف حساب أو إيصال، أو اختيار ملف.")
+        case .docsEmpty: ("No pages yet",
+            "لا مستندات بعد")
         case .docsEmptyViewer: ("No pages yet.",
             "لا توجد مستندات بعد.")
-        case .docsDeleted: ("This file passed its date and was deleted. Its entries are still in the ledger.",
-            "انتهت مدة حفظ الملف وحُذف. قيوده باقية في الدفتر.")
+        case .docsDeleted: ("The file passed its date and was deleted. Its entries are still in the ledger.",
+            "انتهت مدة حفظ الملف فحُذف. قيوده ما زالت في الدفتر.")
         case .docsKeep: ("Kept until {date}",
             "يُحفظ حتى {date}")
         case .docsCount: ("{done} of {all} lines in the ledger",
@@ -473,14 +495,16 @@ public enum Message: String, CaseIterable, Sendable {
             "لا يوجد مبلغ تؤيده الصفحة")
         case .blankCurrency: ("The page does not say which currency",
             "الصفحة لا تذكر العملة")
+        case .actRight: ("That's right",
+            "صحيح")
         case .actConfirm: ("Confirm line",
             "تأكيد السطر")
-        case .actLock: ("Lock in ledger",
-            "قفل في الدفتر")
-        case .actEdit: ("Change",
+        case .actLock: ("Put in the ledger",
+            "إضافة إلى الدفتر")
+        case .actEdit: ("Edit",
             "تعديل")
-        case .actLocked: ("Locked in ledger",
-            "مقفل في الدفتر")
+        case .actLocked: ("In the ledger",
+            "في الدفتر")
         case .lineRate: ("{amount} at {rate}",
             "{amount} بسعر {rate}")
         case .lineSame: ("Home currency, no conversion",
@@ -501,12 +525,12 @@ public enum Message: String, CaseIterable, Sendable {
             "مؤكد ولم يُقفل")
         case .lineRateTitle: ("Exchange rate",
             "سعر الصرف")
-        case .lineRateValue: ("{home} for one {currency}",
-            "قيمة 1 {currency} بعملة {home}")
+        case .lineRateValue: ("How many {quote} for 1 {base}",
+            "كم {quote} مقابل 1 {base}")
         case .lineRateSource: ("Where the rate comes from",
             "مصدر السعر")
-        case .lineRateReason: ("Reason for a different rate",
-            "سبب اختلاف السعر")
+        case .lineRateReason: ("Why this rate is different",
+            "سبب اختلاف هذا السعر")
         case .lineSetaside: ("Set aside after this entry",
             "المُجنَّب بعد هذا القيد")
         case .lineUnsure: ("No answer came, so this entry may already be saved. Lock it again: it cannot be saved twice.",
@@ -561,7 +585,7 @@ public enum Message: String, CaseIterable, Sendable {
             "المصروفات")
         case .setProfit: ("Profit",
             "الربح")
-        case .setYours: ("Yours to keep",
+        case .setYours: ("Left for you",
             "المتبقي لك")
         case .setHow: ("How each part was worked out",
             "طريقة حساب كل جزء")
@@ -619,10 +643,10 @@ public enum Message: String, CaseIterable, Sendable {
             "تصحيح")
         case .ledgerEntry: ("Entry",
             "القيد")
-        case .ledgerEmpty: ("The ledger is empty. A line gets here once it is confirmed and locked.",
-            "الدفتر فارغ. يدخل السطر هنا بعد تأكيده وقفله.")
-        case .ledgerReason: ("Reason for the rate",
-            "سبب السعر")
+        case .ledgerEmpty: ("The ledger is empty. Lock a line from a page, or add an entry by hand.",
+            "الدفتر فارغ. اقفل سطرًا من مستند، أو أضف قيدًا بنفسك.")
+        case .ledgerReason: ("Why the rate differs",
+            "سبب اختلاف السعر")
         case .ledgerSample: ("Sample rate",
             "سعر تجريبي")
         case .ledgerCorrectNote: ("The old entry stays on record. The correction keeps its rate.",
@@ -632,9 +656,9 @@ public enum Message: String, CaseIterable, Sendable {
         case .checkNone: ("Not checked yet",
             "لم يُراجَع بعد")
         case .checkChecked: ("Checked",
-            "رُوجع")
+            "تمت المراجعة")
         case .checkQuestion: ("Question",
-            "استفسار")
+            "سؤال")
         case .checkBy: ("{name}, {time}",
             "{name}، {time}")
         case .checkNote: ("Note",
@@ -692,11 +716,11 @@ public enum Message: String, CaseIterable, Sendable {
         case .overSub: ("Tax year {year}. The figures count locked entries only.",
             "السنة الضريبية {year}. الأرقام من القيود المقفلة فقط.")
         case .overQuestions: ("Questions from your accountant: {n}",
-            "أسئلة من المحاسب: {n}")
-        case .overUnread: ("Files not read yet: {n}",
-            "ملفات لم تُقرأ بعد: {n}")
-        case .overUnreadable: ("Files that could not be read: {n}",
-            "ملفات تعذرت قراءتها: {n}")
+            "أسئلة من محاسبك: {n}")
+        case .overUnread: ("Statements not read yet: {n}",
+            "كشوف لم تُقرأ بعد: {n}")
+        case .overUnreadable: ("Statements that could not be read: {n}",
+            "كشوف تعذرت قراءتها: {n}")
         case .overNowait: ("Every line read so far is in the ledger.",
             "كل سطر قُرئ حتى الآن موجود في الدفتر.")
         case .overBlank: ("No amount read",
@@ -705,10 +729,10 @@ public enum Message: String, CaseIterable, Sendable {
             "أسطر أخرى: {n}")
         case .overAside: ("Set aside for tax",
             "المُجنَّب للضريبة")
-        case .overOf: ("out of {amount} received",
-            "من إجمالي وارد {amount}")
-        case .overDetail: ("How it was worked out",
-            "طريقة الحساب")
+        case .overOf: ("of {amount} received in {year}",
+            "من {amount} وارد في {year}")
+        case .overDetail: ("The rates, and where they come from",
+            "النسب ومصدرها")
         case .overIncome: ("Income by currency",
             "الدخل حسب العملة")
         case .overDot: ("A line read for this month waits for you",
@@ -738,7 +762,7 @@ public enum Message: String, CaseIterable, Sendable {
         case .accountViewer: ("You can read this ledger and check its entries. You cannot change it.",
             "يمكن الاطلاع على هذا الدفتر ومراجعة قيوده، دون تغييره.")
         case .accountPassword: ("Change password",
-            "تغيير كلمة المرور")
+            "غيّر كلمة المرور")
         case .accountPasswordCurrent: ("Current password",
             "كلمة المرور الحالية")
         case .accountPasswordDone: ("The password is changed. Every other session was ended.",
@@ -752,9 +776,9 @@ public enum Message: String, CaseIterable, Sendable {
         case .accountCsvNote: ("Anyone who gets the file can read it. It is not encrypted.",
             "يمكن لأي شخص يصله الملف قراءته، فهو غير مشفّر.")
         case .accountInvite: ("Invite an accountant",
-            "دعوة محاسب")
-        case .accountInviteNote: ("The code works once. The accountant can read everything here and check entries, and cannot change anything.",
-            "يعمل الرمز مرة واحدة. يمكن للمحاسب الاطلاع على كل شيء هنا ومراجعة القيود، دون تغيير أي شيء.")
+            "ادعُ محاسبًا")
+        case .accountInviteNote: ("An accountant can read everything here and leave checks. They cannot change anything.",
+            "يستطيع المحاسب قراءة كل شيء هنا وترك ملاحظات المراجعة، ولا يستطيع تغيير شيء.")
         case .accountInviteMake: ("Make a code",
             "إنشاء رمز")
         case .accountInviteUntil: ("Works until {time}",
@@ -763,8 +787,8 @@ public enum Message: String, CaseIterable, Sendable {
             "تسجيل الخروج")
         case .accountSignoutWaiting: ("Files not sent yet: {n}. They stay on this phone and are sent after you sign in here again.",
             "ملفات لم تُرسل بعد: {n}. تبقى على هذا الهاتف وتُرسل بعد تسجيل الدخول هنا مرة أخرى.")
-        case .accountClose: ("Close account",
-            "إغلاق الحساب")
+        case .accountClose: ("Close your account",
+            "أغلق حسابك")
         case .accountCloseNote: ("This clears your name, email and password and cannot be undone. The ledger stays on the server and nobody can open it, your accountant included. Files still waiting on this phone are deleted.",
             "يمسح هذا الاسم والبريد وكلمة المرور، ولا يمكن التراجع عنه. يبقى الدفتر على الخادم ولا يستطيع أحد فتحه، ولا محاسبك. تُحذف الملفات التي ما زالت على هذا الهاتف.")
         case .notice: ("Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
@@ -777,64 +801,64 @@ public enum Message: String, CaseIterable, Sendable {
             "يلزم رقم أكبر من صفر بنقطة للكسور، دون كسور أكثر مما تسمح به العملة")
         case .errBadDirection: ("Choose money in or money out",
             "يلزم اختيار وارد أو صادر")
-        case .errFutureDate: ("This date is in the future",
-            "هذا التاريخ في المستقبل")
-        case .errRateNeeded: ("This currency needs an exchange rate",
-            "تحتاج هذه العملة إلى سعر صرف")
-        case .errBadRate: ("Enter the rate in digits with a dot for decimals, above zero",
-            "يلزم السعر بالأرقام وبنقطة للكسور، أكبر من صفر")
+        case .errFutureDate: ("This date has not come yet",
+            "هذا التاريخ لم يأتِ بعد")
+        case .errRateNeeded: ("This currency needs a rate",
+            "هذه العملة تحتاج إلى سعر صرف")
+        case .errBadRate: ("Enter the rate in digits, above zero, for example 50.125",
+            "اكتب السعر بالأرقام، أكبر من صفر، مثل 50.125")
         case .errRateSource: ("Say where the rate comes from",
-            "يلزم ذكر مصدر السعر")
+            "اذكر مصدر السعر")
         case .errBadRateDate: ("Choose the day the rate applied, no later than today",
             "يلزم اختيار يوم السعر، على ألا يكون بعد اليوم")
-        case .errRateReason: ("Another entry for this currency and day uses a different rate. Say why this one differs.",
-            "يوجد قيد بالعملة نفسها واليوم نفسه بسعر مختلف. يلزم ذكر سبب الاختلاف.")
-        case .errOldReading: ("This page was read again since. Go back and open it again.",
-            "قُرئت هذه الصفحة مرة أخرى بعد ذلك. يلزم الرجوع وفتحها من جديد.")
-        case .errAlreadyDone: ("This is already in the ledger",
-            "هذا موجود في الدفتر من قبل")
+        case .errRateReason: ("Give a short reason",
+            "اكتب سببًا قصيرًا")
+        case .errOldReading: ("This page was read again on another device. Open it again.",
+            "قُرئ هذا المستند مرة أخرى على جهاز آخر. افتحه من جديد.")
+        case .errAlreadyDone: ("This line is already in the ledger",
+            "هذا السطر موجود في الدفتر بالفعل")
         case .errFirstSaved: ("The entry was saved as you first sent it. Correct it in the ledger if it is wrong.",
-            "حُفظ القيد كما أُرسل أول مرة. يمكن تصحيحه في الدفتر إن كان فيه خطأ.")
+            "حُفظ القيد كما أرسلته أول مرة. صحّحه في الدفتر إن كان فيه خطأ.")
         case .errSecondPerson: ("Someone who did not lock the entry has to check it",
             "يراجع القيد شخص غير الذي قفله")
         case .errNoteNeeded: ("Say what the question is",
-            "يلزم كتابة السؤال")
+            "اكتب السؤال")
         case .errTooManyInvitations: ("Ten invitations are open already. Wait until one is used or a week has passed.",
-            "توجد عشر دعوات مفتوحة. يلزم الانتظار حتى تُستخدم إحداها أو يمر أسبوع.")
+            "توجد عشر دعوات مفتوحة. انتظر حتى تُستخدم إحداها أو يمر أسبوع.")
         case .errSuspended: ("This account is on hold. Contact support.",
-            "هذا الحساب موقوف. يُرجى التواصل مع الدعم.")
-        case .errAlreadyCorrected: ("This entry was already corrected. Correct the newest version of it.",
-            "صُحِّح هذا القيد من قبل. يُصحَّح أحدث قيد فقط.")
+            "هذا الحساب موقوف. تواصل مع الدعم.")
+        case .errAlreadyCorrected: ("This entry was corrected already. Correct the newest one.",
+            "صُحح هذا القيد من قبل. صحّح أحدث نسخة.")
         case .errEmpty: ("This file is empty",
             "الملف فارغ")
-        case .errTooLarge: ("This file is larger than 10 MB",
+        case .errTooLarge: ("This file is over 10 MB",
             "حجم الملف أكبر من 10 ميجابايت")
         case .errUnknownType: ("This kind of file is not accepted. Send a PDF, PNG, JPEG or CSV.",
             "هذا النوع غير مقبول. المقبول ملفات PDF وPNG وJPEG وCSV.")
-        case .errTypeMismatch: ("The name of this file does not match what is in it",
+        case .errTypeMismatch: ("The name and the content of this file do not match",
             "اسم الملف لا يطابق محتواه")
-        case .errEmailTaken: ("There is already an account with this email",
-            "يوجد حساب بهذا البريد من قبل")
-        case .errWrongSignIn: ("Email or password is wrong",
-            "البريد الإلكتروني أو كلمة المرور غير صحيحة")
+        case .errEmailTaken: ("There is already an account with this email. Sign in instead.",
+            "يوجد حساب بهذا البريد. سجّل الدخول به.")
+        case .errWrongSignIn: ("The email or the password is wrong",
+            "البريد أو كلمة المرور غير صحيحة")
         case .errWrongPassword: ("The password is wrong",
             "كلمة المرور غير صحيحة")
-        case .errWrongCode: ("Email or recovery code is wrong",
-            "البريد الإلكتروني أو رمز الاسترداد غير صحيح")
+        case .errWrongCode: ("The email or the recovery code is wrong",
+            "البريد أو رمز الاسترداد غير صحيح")
         case .errWrongInvitation: ("This invitation does not work. It may be mistyped, used already or too old.",
-            "هذه الدعوة لا تعمل. قد يكون الرمز مكتوبًا خطأ أو استُخدم من قبل أو انتهت مدته.")
-        case .errWait: ("Too many tries. Wait {n} seconds.",
-            "محاولات كثيرة. يلزم الانتظار {n} ثانية.")
+            "هذه الدعوة لا تعمل. ربما كُتبت خطأً أو استُخدمت أو انتهت مدتها.")
+        case .errWait: ("Too many tries. Wait {n} seconds, then try again.",
+            "محاولات كثيرة. انتظر {n} ثانية ثم حاول مرة أخرى.")
         case .errWaitLong: ("Too many tries. Wait about {n} minutes.",
             "محاولات كثيرة. يلزم الانتظار نحو {n} دقيقة.")
-        case .errBusy: ("The server is busy. Try again shortly.",
-            "الخادم مشغول. يمكن إعادة المحاولة بعد قليل.")
+        case .errBusy: ("Many people are signing in right now. Try again in a moment.",
+            "عدد كبير يسجل الدخول الآن. حاول بعد قليل.")
         case .errReadOnly: ("This account can look but not change anything",
             "هذا الحساب للاطلاع فقط")
-        case .errNotFound: ("This was not found",
-            "غير موجود")
-        case .errBadRequest: ("The server did not accept this. Check what was entered.",
-            "لم يقبل الخادم هذا. تلزم مراجعة ما أُدخل.")
+        case .errNotFound: ("This is not here any more",
+            "لم يعد هذا موجودًا")
+        case .errBadRequest: ("Something here is not in the right form. Check every field.",
+            "شيء هنا ليس بالشكل الصحيح. راجع كل خانة.")
         case .errOffline: ("No connection",
             "لا يوجد اتصال")
         case .errNoReply: ("No answer came from the server",

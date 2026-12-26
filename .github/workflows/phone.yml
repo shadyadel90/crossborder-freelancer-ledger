@@ -1,11 +1,20 @@
 name: Phone
 
-# Builds and tests the part of the iPhone app that does not need an iPhone. The screens need Xcode and
-# are not built here: a macOS runner costs money, and this project spends none.
+# Builds the iPhone app and tries it on a simulated iPhone, against the real server with its invented people.
+# The repository is public, so GitHub gives the Mac for free. Nothing is signed, published or deployed.
 on:
-  push:
+  pull_request:
     paths:
       - "mobile/**"
+      - "apps/api/**"
+      - "packages/**"
+      - ".github/workflows/phone.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "apps/api/**"
+      - "packages/**"
       - ".github/workflows/phone.yml"
 
 permissions:
@@ -28,3 +37,65 @@ jobs:
       - run: swift --version
       - run: swift build
       - run: swift test
+
+  screens:
+    name: On a simulated iPhone
+    # An Intel Mac: the arm ones were all taken, and a job that waits 15 minutes for one is cancelled.
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    env:
+      LEDGER_STORAGE: /tmp/ledger-storage
+      PG_DIR: /tmp/ledger-pgdata
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Homebrew would build all of these from their source on an Intel Mac. Here they are ready made.
+      - name: Get PostgreSQL, the readers of photos and PDF files, and XcodeGen
+        run: |
+          curl -fsSL --retry 3 https://micro.mamba.pm/api/micromamba/osx-64/latest | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -q -y -p "$RUNNER_TEMP/tools" -c conda-forge postgresql=16 tesseract poppler
+          curl -fsSL --retry 3 https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          for l in eng ara; do curl -fsSL --retry 3 https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/$l.traineddata -o "$RUNNER_TEMP/tools/share/tessdata/$l.traineddata"; done
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          echo "TESSDATA_PREFIX=$RUNNER_TEMP/tools/share/tessdata" >> "$GITHUB_ENV"
+      - name: Start the server with its invented people
+        run: |
+          # Only for the server: these tools bring their own copies of what Xcode needs from the system.
+          export PATH="$PATH:$RUNNER_TEMP/tools/bin" PG_BIN="$RUNNER_TEMP/tools/bin"
+          "$PG_BIN/initdb" -D "$PG_DIR" -U ledger_owner -A trust -E UTF8 --locale=C > /dev/null
+          npm run seed:demo
+          nohup npm run api > api.log 2>&1 &
+          for i in $(seq 30); do curl -s -o /dev/null http://127.0.0.1:8787/ && break; sleep 1; done
+          curl -s -o /dev/null http://127.0.0.1:8787/ || { cat api.log; exit 1; }
+      - name: Choose a simulated iPhone
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version; xcrun simctl list runtimes
+          id="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone 1[67] Pro$|^iPhone 17$"))] | last | .udid')"
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" > /dev/null
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+      - name: Build and try it
+        run: |
+          (cd mobile/ios/Ledger/App && xcodegen generate)
+          run() { xcodebuild "$1" -project mobile/ios/Ledger/App/Ledger.xcodeproj -scheme Ledger -destination "id=$PHONE" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2400 CODE_SIGN_IDENTITY=- 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*Sources/|Test Case|Executed|\*\* |Dark check"; }
+          set -o pipefail
+          run build-for-testing || { tail -60 xcodebuild.log; exit 1; }
+          # A phone that has just started can be too slow to answer the test runner. Then no test has run, and it is asked again. A test that fails is never run twice.
+          for try in 1 2 3; do
+            if run test-without-building; then exit 0; fi
+            grep -q "Failed to initialize for UI testing" xcodebuild.log || break
+            echo "The simulated iPhone did not answer, try $try"; sleep 60
+          done
+          tail -60 xcodebuild.log; exit 1
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pictures, path: docs/design/screenshots/iphone, retention-days: 7 }
+      - if: failure()
+        run: tail -40 api.log; grep -B2 -A12 "error:" xcodebuild.log | head -150
+      - name: Small pictures in the log
+        if: always()
+        run: cd docs/design/screenshots/iphone 2>/dev/null && for f in *.png; do sips -Z 1311 -s format jpeg -s formatOptions 70 "$f" --out /tmp/p.jpg > /dev/null && echo "PIC $f $(base64 -i /tmp/p.jpg | tr -d '\n')"; done || true

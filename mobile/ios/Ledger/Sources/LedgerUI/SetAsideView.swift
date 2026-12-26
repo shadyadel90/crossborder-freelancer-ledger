@@ -10,32 +10,35 @@ struct SetAsideView: View {
     var body: some View {
         Paper {
             Loaded(loader: workspace.setAside) { figures in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(t.amount(figures.setAside, figures.currency)).font(.largeTitle.weight(.semibold).monospacedDigit())
-                    Text(t(.setSub, ["year": t.taxYear(figures.taxYear), "n": String(figures.entries)])).foregroundStyle(Palette.soft)
-                    Text(t(.setRates)).font(.footnote).foregroundStyle(Palette.soft)
+                VStack(spacing: 4) {
+                    Text(t(.overAside)).font(.row).foregroundStyle(Palette.soft)
+                    BigAmount(figures.setAside, figures.currency)
+                    Text(t(.setSub, ["year": t.taxYear(figures.taxYear), "n": String(figures.entries)])).font(.note).foregroundStyle(Palette.soft)
                 }
-                .padding(.vertical, 8)
-                .accessibilityElement(children: .combine)
-                if figures.entries == 0 { Text(t(.overNothing)).foregroundStyle(Palette.soft) }
-                Pair(t(.setReceipts), t.amount(figures.receipts, figures.currency))
-                Pair(t(.setExpenses), t.amount(figures.expenses, figures.currency))
-                Pair(t(.setProfit), t.amount(figures.profit, figures.currency))
-                Pair(t(.setYours), t.amount(figures.yours, figures.currency), strong: true)
-                PartTitle(t(.setHow))
-                ForEach(figures.buckets) { bucket in
-                    Pair(t.label(bucket.labelKey), t.amount(bucket.amount, figures.currency), strong: true)
-                    ForEach(Array(bucket.bands.enumerated()), id: \.offset) { _, band in
-                        BandRow(band: band, currency: figures.currency)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 32)
+                Pairs(rows: figures.buckets.map { (t.label($0.labelKey), t.amount($0.amount, figures.currency)) } + [(t(.setYours), t.amount(figures.yours, figures.currency)), (t(.setExpenses), t.amount(figures.expenses, figures.currency))])
+                Text(t(.setRates)).font(.note).foregroundStyle(Palette.soft)
+                Fold(title: t(.setHow)) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Pair(t(.setReceipts), t.amount(figures.receipts, figures.currency))
+                        Pair(t(.setProfit), t.amount(figures.profit, figures.currency))
+                        ForEach(figures.buckets) { bucket in
+                            Rule()
+                            Pair(t.label(bucket.labelKey), t.amount(bucket.amount, figures.currency), strong: true)
+                            ForEach(Array(bucket.bands.enumerated()), id: \.offset) { _, band in
+                                BandRow(band: band, currency: figures.currency)
+                            }
+                        }
+                        Text(t(.setPack, ["id": Isolate.leftToRight(figures.pack.id), "version": Isolate.leftToRight(figures.pack.version)]))
+                            .font(.note).foregroundStyle(Palette.soft).padding(.horizontal, 20).padding(.top, 12)
                     }
                 }
-                Text(t(.setPack, ["id": Isolate.leftToRight(figures.pack.id), "version": Isolate.leftToRight(figures.pack.version)]))
-                    .font(.footnote).foregroundStyle(Palette.soft)
             }
             Notice()
         }
-        .navigationTitle(t(.overAside))
-        .navigationBarTitleDisplayMode(.inline)
+        .plainBar(t(.overAside))
         .refreshable { await workspace.setAside.load() }
         .task { await workspace.setAside.load() }
     }
@@ -52,8 +55,10 @@ private struct BandRow: View {
             Text(t(.setShare, ["rate": Isolate.leftToRight(Wording.percent(basisPoints: band.basisPoints)), "amount": t.amount(band.inBand, currency)]))
                 .foregroundStyle(Palette.soft)
         }
-        .font(.footnote.monospacedDigit())
-        .padding(.leading, 16)
+        .font(.note)
+        .monospacedDigit()
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
         .accessibilityElement(children: .combine)
     }
 

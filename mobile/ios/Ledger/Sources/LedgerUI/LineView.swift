@@ -16,7 +16,7 @@ struct LineView: View {
     @State private var editor: LineEditor? = nil
 
     var body: some View {
-        Paper {
+        Group {
             if let editor {
                 switch editor.phase {
                 case .editing: EditingPart(editor: editor)
@@ -24,11 +24,10 @@ struct LineView: View {
                 case .locked(let entry): LockedPart(entry: entry)
                 }
             } else {
-                ProblemText(t(.errNotFound))
+                Paper { ProblemText(t(.errNotFound)) }
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .plainBar(title)
         .onAppear {
             guard editor == nil else { return }
             switch source {
@@ -52,8 +51,39 @@ private struct EditingPart: View {
     @Bindable var editor: LineEditor
     @Environment(\.wording) private var t
 
+    /// Without a tap on "Edit", a line that the reader copied whole is one question: is this right?
+    @State private var isChanging = false
+
     var body: some View {
-        Text(t(editor.target == .byHand ? .lineByhandNote : .fieldsNote)).font(.footnote).foregroundStyle(Palette.soft)
+        let isWhole = editor.target != .byHand && editor.date != nil && editor.direction != nil && !editor.amount.isEmpty && editor.currency != nil
+        Paper {
+            if isWhole && !isChanging {
+                VStack(spacing: 4) {
+                    Text(t(.lineAsk)).font(.row).foregroundStyle(Palette.soft)
+                    BigAmount(editor.amount, editor.currency ?? "", out: editor.direction == .out).foregroundStyle(Palette.carbon)
+                    Text(t(.lineCopied)).font(.note).foregroundStyle(Palette.soft)
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 32)
+                Pairs(rows: [
+                    (t(.fieldDescription), Isolate.natural(editor.description)), (t(.fieldDate), editor.date.map { t.date($0.text) } ?? ""),
+                    (t(.fieldDirection), editor.direction.map { t($0.name) } ?? ""),
+                ])
+                if editor.needsRate { RatePart(editor: editor) }
+            } else {
+                Title(t(editor.target == .byHand ? .docsByhand : .lineAsk))
+                Text(t(editor.target == .byHand ? .lineByhandNote : .fieldsNote)).font(.note).foregroundStyle(Palette.soft)
+                fields
+            }
+        } foot: {
+            if let problem = editor.problem { ProblemText(problem.text(t)) }
+            TaskButton(t(isWhole && !isChanging ? .actRight : .actConfirm)) { await editor.confirm() }.buttonStyle(MainButton()).accessibilityIdentifier("confirm")
+            if isWhole && !isChanging { Button(t(.actEdit)) { isChanging = true }.buttonStyle(QuietButton()) }
+        }
+    }
+
+    @ViewBuilder private var fields: some View {
         DayField(label: .fieldDate, missing: .blankDate, day: $editor.date).inked(editor.isCopied(.date))
         RuledField(label: t(.fieldDescription)) {
             TextField(t(.fieldDescription), text: $editor.description, prompt: Text(verbatim: ""), axis: .vertical)
@@ -61,9 +91,10 @@ private struct EditingPart: View {
         .inked(editor.isCopied(.description))
         RuledField(label: t(.fieldDirection), note: editor.direction == nil ? t(.blankDirection) : nil) {
             Picker(t(.fieldDirection), selection: $editor.direction) {
+                if editor.direction == nil { Text(t(.fieldChoose)).tag(Direction?.none) }
                 ForEach(Direction.allCases, id: \.self) { Text(t($0.name)).tag(Direction?.some($0)) }
             }
-            .pickerStyle(.segmented)
+            .labelsHidden()
         }
         .inked(editor.isCopied(.direction))
         NumberField(label: t(.fieldAmount), note: editor.amount.isEmpty && editor.target != .byHand ? t(.blankAmount) : nil, text: $editor.amount)
@@ -77,11 +108,6 @@ private struct EditingPart: View {
         }
         .inked(editor.isCopied(.currency))
         if editor.needsRate { RatePart(editor: editor) }
-        VStack(alignment: .leading, spacing: 12) {
-            if let problem = editor.problem { ProblemText(problem.text(t)) }
-            TaskButton(t(.actConfirm)) { await editor.confirm() }.buttonStyle(MainButton())
-        }
-        .padding(.vertical, 8)
     }
 
     /// A page can name a currency the server does not take. It is shown, and the server refuses it.
@@ -99,14 +125,14 @@ private struct RatePart: View {
     var body: some View {
         PartTitle(t(.lineRateTitle))
         NumberField(
-            label: t(.lineRateValue, ["home": Isolate.leftToRight(editor.homeCurrency), "currency": Isolate.leftToRight(editor.currency ?? "")]),
+            label: t(.lineRateValue, ["quote": Isolate.leftToRight(editor.homeCurrency), "base": Isolate.leftToRight(editor.currency ?? "")]),
             text: $editor.rate)
         RuledField(label: t(.lineRateSource)) {
             TextField(t(.lineRateSource), text: $editor.rateSource, prompt: Text(verbatim: "")).autocorrectionDisabled()
         }
         DayField(label: .ledgerAsof, missing: .errBadRateDate, day: $editor.shownRateDay)
         if editor.needsReason { ReasonField(editor: editor) }
-        Text(t(.homeKeeps)).font(.footnote).foregroundStyle(Palette.soft)
+        Text(t(.homeKeeps)).font(.note).foregroundStyle(Palette.soft)
     }
 }
 
@@ -129,37 +155,34 @@ private struct ConfirmedPart: View {
     @Environment(\.wording) private var t
 
     var body: some View {
-        let isOut = input.direction == .out
-        VStack(alignment: .leading, spacing: 4) {
-            Label(t(.lineConfirmed), systemImage: "checkmark.circle").font(.footnote).foregroundStyle(Palette.soft)
-            Text(verbatim: Isolate.natural(input.description)).font(.title3)
-            Text(verbatim: "\(input.date.map(t.date) ?? "")\(t.comma)\(input.direction.map { t($0.name) } ?? "")").foregroundStyle(Palette.soft)
-            Text(t.amount(preview.amount, out: isOut)).font(.title2.weight(.semibold).monospacedDigit())
-        }
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
-        PartTitle(t(.homePreview))
-        Pair(t(.lineHome), t.amount(preview.home, out: isOut), strong: true)
-        if preview.amount.currency == preview.home.currency {
-            Text(t(.lineSame)).foregroundStyle(Palette.soft)
-        } else {
-            Text(t(.lineRate, ["amount": t.amount(preview.amount), "rate": Isolate.leftToRight(preview.rate)])).monospacedDigit().foregroundStyle(Palette.soft)
-        }
-        Text(t(.lineEffect, ["amount": t.amount(preview.change)])).monospacedDigit()
-        Pair(t(.lineSetaside), t.amount(preview.setAside))
-        Text(verbatim: "\(t(.calYear, ["year": t.taxYear(preview.taxYear)])). \(t(.setRates))").font(.footnote).foregroundStyle(Palette.soft)
-        Notice()
-        if editor.needsReason { ReasonField(editor: editor) }
-        VStack(alignment: .leading, spacing: 8) {
+        let isOut = input.direction == .out, isHome = preview.amount.currency == preview.home.currency
+        Paper {
+            VStack(spacing: 4) {
+                Text(t(.lineHome)).font(.row).foregroundStyle(Palette.soft)
+                BigAmount(preview.home, out: isOut)
+                Text(verbatim: Isolate.natural(input.description)).font(.note).foregroundStyle(Palette.soft)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 32)
+            PartTitle(t(.homePreview))
+            Pairs(rows: [
+                (t(.fieldDate), input.date.map(t.date) ?? ""), (t(.fieldDirection), input.direction.map { t($0.name) } ?? ""),
+                (t(.lineRateTitle), isHome ? t(.lineSame) : t(.lineRate, ["amount": t.amount(preview.amount), "rate": Isolate.leftToRight(preview.rate)])),
+                (t(.lineSetaside), t.amount(preview.setAside)),
+            ])
+            Text(verbatim: "\(t(.lineEffect, ["amount": t.amount(preview.change)])). \(t(.calYear, ["year": t.taxYear(preview.taxYear)])). \(t(.setRates))").font(.note).foregroundStyle(Palette.soft)
+            Notice()
+            if editor.needsReason { ReasonField(editor: editor) }
+        } foot: {
             if editor.mayBeLocked {
                 ProblemText(t(.lineUnsure))
             } else if let problem = editor.problem {
                 ProblemText(problem.text(t))
             }
-            TaskButton(t(.actLock)) { await editor.lock() }.buttonStyle(MainButton())
+            TaskButton(t(.actLock)) { await editor.lock() }.buttonStyle(MainButton()).accessibilityIdentifier("lock")
             Button(t(.actEdit)) { editor.change() }.buttonStyle(QuietButton()).disabled(editor.isBusy)
         }
-        .padding(.vertical, 8)
     }
 }
 
@@ -169,13 +192,10 @@ private struct LockedPart: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(t(.actLocked), systemImage: "checkmark").font(.title3.weight(.semibold))
-            Text(t.amount(entry.home)).font(.title2.weight(.semibold).monospacedDigit())
-        }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-        Button(t(.commonDone)) { dismiss() }.buttonStyle(MainButton())
+        Paper {
+            Middle(symbol: "checkmark", title: t(.actLocked))
+            BigAmount(entry.home).frame(maxWidth: .infinity)
+        } foot: { Button(t(.commonDone)) { dismiss() }.buttonStyle(MainButton()).accessibilityIdentifier("done") }
     }
 }
 
@@ -203,11 +223,9 @@ private struct Inked: ViewModifier {
         VStack(alignment: .leading, spacing: 2) {
             content
                 .foregroundStyle(isCopied ? Palette.carbon : Palette.ink)
-                .fontWeight(isCopied ? .regular : .semibold)
                 .tint(isCopied ? Palette.carbon : Palette.ink)
-            if isCopied { Text(t(.lineCopied)).font(.caption).foregroundStyle(Palette.soft) }
+            if isCopied { Text(t(.lineCopied)).font(.note).foregroundStyle(Palette.soft) }
         }
-        .listRowSeparator(.hidden)
     }
 }
 

@@ -13,16 +13,16 @@ struct Notice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if t.language == .arabic {
-                Text(t(.notice)).fontWeight(.semibold)
+                Text(t(.notice))
             }
             Text(verbatim: Isolate.leftToRight(disclaimer))
-                .fontWeight(t.language == .arabic ? .regular : .semibold)
                 .environment(\.locale, Locale(identifier: "en"))
             if showsSample {
-                Text(t(.appSample)).foregroundStyle(Palette.soft)
+                Text(t(.appSample))
             }
         }
-        .font(.footnote)
+        .font(.note)
+        .foregroundStyle(Palette.soft)
         .accessibilityElement(children: .combine)
     }
 }
@@ -33,18 +33,11 @@ struct Pair<Label: View, Value: View>: View {
     @ViewBuilder let value: Value
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                label
-                Spacer(minLength: 12)
-                value
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                label
-                value
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        Beside { label; value }
+        .font(.row)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -52,9 +45,125 @@ struct Pair<Label: View, Value: View>: View {
 extension Pair where Label == Text, Value == Text {
     init(_ label: String, _ value: String, strong: Bool = false) {
         self.init {
-            Text(label).foregroundStyle(Palette.soft)
+            Text(label).font(.note).foregroundStyle(Palette.soft)
         } value: {
-            Text(value).monospacedDigit().fontWeight(strong ? .semibold : .regular)
+            Text(value).monospacedDigit().font(strong ? .rowStrong : .row)
+        }
+    }
+}
+
+/// Several pairs in one card.
+struct Pairs: View {
+    let rows: [(label: String, value: String)]
+
+    var body: some View {
+        Card {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 { Rule() }
+                Pair(row.label, row.value)
+            }
+        }
+    }
+}
+
+/// The one large number of a screen. Its decimals are half as high and quiet, and so is the currency.
+struct BigAmount: View {
+    let amount: String
+    let currency: String
+    var isOut = false
+    @Environment(\.wording) private var t
+
+    init(_ amount: String, _ currency: String, out isOut: Bool = false) { (self.amount, self.currency, self.isOut) = (amount, currency, isOut) }
+    init(_ money: Money, out isOut: Bool = false) { self.init(money.amount, money.currency, out: isOut) }
+
+    var body: some View {
+        let parts = Wording.grouped(amount).split(separator: ".", maxSplits: 1).map(String.init)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: "\(isOut ? "\u{2212}" : "")\(parts.first ?? amount)").font(.figure)
+                + Text(verbatim: parts.count > 1 ? ".\(parts[1])" : "").font(.custom(Letters.regular, size: 26, relativeTo: .largeTitle)).foregroundStyle(Palette.soft)
+            Text(verbatim: currency).font(.note).foregroundStyle(Palette.soft).fixedSize()
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.4)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(t.amount(amount, currency, out: isOut))
+    }
+}
+
+/// The middle of a screen that says one thing: a small sign, a title and one line under it.
+struct Middle: View {
+    var symbol: String?
+    var isProblem = false
+    let title: String
+    var text: String?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 24, weight: .light)).foregroundStyle(isProblem ? Palette.warn : Palette.carbon)
+                    .frame(width: 56, height: 56)
+                    .background(isProblem ? Palette.warnFill : Palette.fill, in: .rect(cornerRadius: corner))
+                    .accessibilityHidden(true)
+                    .padding(.bottom, 8)
+            }
+            Title(title)
+            if let text { Text(text).font(.note).foregroundStyle(Palette.soft) }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 40)
+        .padding(.bottom, 16)
+    }
+}
+
+/// What is needed less often waits behind a line that opens.
+struct Fold<Content: View>: View {
+    let title: String
+    var note: String?
+    @ViewBuilder let content: Content
+    @State private var isOpen = false
+    @Environment(\.accessibilityReduceMotion) private var isStill
+
+    var body: some View {
+        Card {
+            Button { withAnimation(isStill ? nil : .easeInOut(duration: 0.24)) { isOpen.toggle() } } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.row)
+                        if let note { Text(note).font(.note).foregroundStyle(Palette.soft) }
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(.note).foregroundStyle(Palette.soft).rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .frame(minHeight: 64)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isOpen ? .isSelected : [])
+            if isOpen { content.padding(.bottom, 16) }
+        }
+    }
+}
+
+/// Two or three answers of equal width. With large text they go one under the other.
+struct Choices<Value: Hashable>: View {
+    let options: [(value: Value, text: String)]
+    @Binding var chosen: Value?
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                Button(option.text) { chosen = option.value }
+                    .buttonStyle(ChoiceButton(isChosen: chosen == option.value))
+                    .accessibilityAddTraits(chosen == option.value ? .isSelected : [])
+            }
         }
     }
 }
@@ -65,10 +174,14 @@ struct ProblemText: View {
 
     var body: some View {
         Label {
-            Text(text).foregroundStyle(Palette.ink)
+            Text(text).frame(maxWidth: .infinity, alignment: .leading)
         } icon: {
-            Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.stop)
+            Image(systemName: "exclamationmark.triangle")
         }
+        .font(.row)
+        .foregroundStyle(Palette.warn)
+        .padding(16)
+        .background(Palette.warnFill, in: .rect(cornerRadius: corner))
         .accessibilityElement(children: .combine)
     }
 }
@@ -98,9 +211,9 @@ struct LoadingRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ProgressView()
-            Text(t(.commonLoading)).foregroundStyle(Palette.soft)
+            Text(t(.commonLoading)).font(.note).foregroundStyle(Palette.soft)
         }
-        .frame(minHeight: targetSize)
+        .frame(maxWidth: .infinity, minHeight: 160)
         .accessibilityElement(children: .combine)
     }
 }
@@ -140,7 +253,7 @@ struct StaleRow: View {
             .foregroundStyle(Palette.soft)
             Button(t(.commonRetry)) { Task { await retry() } }.buttonStyle(QuietButton())
         }
-        .font(.footnote)
+        .font(.note)
     }
 }
 
@@ -172,22 +285,18 @@ struct TaskButton: View {
     }
 }
 
-/// A field that looks like writing on a ruled line.
+/// A field: its name above it, and a white box.
 struct RuledField<Control: View>: View {
     let label: String
     var note: String?
     @ViewBuilder let control: Control
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.subheadline).foregroundStyle(Palette.soft).accessibilityHidden(true)
-            control.frame(maxWidth: .infinity, minHeight: targetSize, alignment: .leading)
-            Rectangle().fill(note == nil ? Palette.edge : Palette.stop).frame(height: 1).accessibilityHidden(true)
-            if let note { Text(note).font(.footnote).foregroundStyle(Palette.stop) }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(label).font(.note).foregroundStyle(Palette.soft).accessibilityHidden(true)
+            control.box()
+            if let note { Text(note).font(.note).foregroundStyle(Palette.warn) }
         }
-        .padding(.vertical, 4)
-        // The field has a line of its own, and two lines would look like an empty row.
-        .listRowSeparator(.hidden)
     }
 }
 
@@ -200,10 +309,13 @@ struct OneTimeCode: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: Isolate.leftToRight(code))
-                .font(.title3.monospaced().weight(.semibold))
+                .font(.system(.title3, design: .monospaced))
                 // Read letter by letter, because it is not a word.
                 .speechSpellsOutCharacters()
                 .textSelection(.enabled)
+                .frame(maxWidth: .infinity)
+                .padding(20)
+                .background(Palette.sheet, in: .rect(cornerRadius: corner))
             Button(t(.commonCopy)) {
                 // Only on this device and not for long: any app that opens can read the clipboard.
                 UIPasteboard.general.setItems(
@@ -213,7 +325,7 @@ struct OneTimeCode: View {
                 AccessibilityNotification.Announcement(t(.commonCopied)).post()
             }
             .buttonStyle(QuietButton())
-            if isCopied { Text(t(.commonCopied)).font(.footnote).foregroundStyle(Palette.soft) }
+            if isCopied { Text(t(.commonCopied)).font(.note).foregroundStyle(Palette.soft) }
         }
         .privacySensitive()
     }
