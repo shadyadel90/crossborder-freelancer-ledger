@@ -211,7 +211,7 @@ final class LedgerUITests: XCTestCase {
     private func signIn(_ app: XCUIApplication, _ p: Person) {
         tap(app, "signIn")
         type(app, app.textFields["email"], p.email)
-        type(app, app.secureTextFields["password"], Self.password + "\n")
+        type(app, el(app, "password"), Self.password + "\n")
         tap(app, "go")
         closePasswordSheet(app)
     }
