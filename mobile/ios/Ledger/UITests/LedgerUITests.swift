@@ -56,7 +56,7 @@ final class LedgerUITests: XCTestCase {
         settle()
         shot("\(n)-06-check-a-line")
         let rate = app.textFields.element(boundBy: 0)
-        if rate.exists, app.textFields.count == 2 { type(rate, p.isRightToLeft ? "50" : "0.8"); type(app.textFields.element(boundBy: 1), "Bank\n") }
+        if rate.exists, app.textFields.count == 2 { type(app, rate, p.isRightToLeft ? "50" : "0.8"); type(app, app.textFields.element(boundBy: 1), "Bank\n") }
         confirm.tap()
         let lock = el(app, "lock")
         if !lock.waitForExistence(timeout: 20) { shot("failed-\(n)-confirm"); XCTFail("The line was not confirmed") }
@@ -72,7 +72,7 @@ final class LedgerUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 20))
         XCTAssertFalse(before.isEmpty)
-        app.tabBars.buttons[p.ledger].tap()
+        place(app, p.ledger)
         XCTAssertTrue(el(app, "entry").waitForExistence(timeout: 30), "The ledger is empty")
         settle()
         shot("\(n)-09-ledger")
@@ -80,12 +80,12 @@ final class LedgerUITests: XCTestCase {
         settle()
         shot("\(n)-10-entry")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.tabBars.buttons[p.dates].tap()
+        place(app, p.dates)
         settle()
         shot("\(n)-11-dates")
         XCTAssertEqual(app.tabBars.buttons.count, 3)
 
-        app.tabBars.buttons[p.home].tap()
+        place(app, p.home)
         tap(app, "account")
         XCTAssertTrue(el(app, "signOut").waitForExistence(timeout: 10))
         settle()
@@ -119,12 +119,12 @@ final class LedgerUITests: XCTestCase {
             audit(app, "\(p.language) home")
             app.swipeUp()
             audit(app, "\(p.language) home, moved up")
-            app.tabBars.buttons[p.ledger].tap()
+            place(app, p.ledger)
             XCTAssertTrue(el(app, "entry").waitForExistence(timeout: 30))
             audit(app, "\(p.language) ledger")
             app.swipeUp()
             audit(app, "\(p.language) ledger, moved up")
-            app.tabBars.buttons[p.dates].tap()
+            place(app, p.dates)
             audit(app, "\(p.language) dates")
             app.swipeUp()
             audit(app, "\(p.language) dates, moved up")
@@ -161,11 +161,11 @@ final class LedgerUITests: XCTestCase {
             shot("\(p.language)-42-dark-check-a-line")
             app.navigationBars.buttons.element(boundBy: 0).tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()
-            app.tabBars.buttons[p.ledger].tap()
+            place(app, p.ledger)
             XCTAssertTrue(el(app, "entry").waitForExistence(timeout: 30))
             audit(app, "\(p.language) dark ledger")
             shot("\(p.language)-43-dark-ledger")
-            app.tabBars.buttons[p.dates].tap()
+            place(app, p.dates)
             settle()
             shot("\(p.language)-44-dark-dates")
         }
@@ -210,21 +210,33 @@ final class LedgerUITests: XCTestCase {
     }
     private func signIn(_ app: XCUIApplication, _ p: Person) {
         tap(app, "signIn")
-        type(app.textFields["email"], p.email)
-        type(app.secureTextFields["password"], Self.password + "\n")
+        type(app, app.textFields["email"], p.email)
+        type(app, app.secureTextFields["password"], Self.password + "\n")
         tap(app, "go")
         closePasswordSheet(app)
     }
-    /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app.
+    /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app. On a slow Mac it can
+    /// come half a minute late, so whoever finds something covered looks for it again.
     private func closePasswordSheet(_ app: XCUIApplication) {
-        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard"), names = NSPredicate(format: "label IN %@", ["Not Now", "ليس الآن"])
-        let until = Date(timeIntervalSinceNow: 20) // on a slow Mac it takes its time
-        while Date() < until {
-            for owner in [app, system] {
-                let no = owner.buttons.matching(names).firstMatch
-                if no.exists, no.isHittable { no.tap(); _ = no.waitForNonExistence(timeout: 5); return }
-            }
-            Thread.sleep(forTimeInterval: 0.5)
+        let until = Date(timeIntervalSinceNow: 12)
+        while Date() < until { if closedPasswordSheet(app) { return }; Thread.sleep(forTimeInterval: 0.5) }
+    }
+    private func closedPasswordSheet(_ app: XCUIApplication) -> Bool {
+        let names = NSPredicate(format: "label IN %@", ["Not Now", "ليس الآن"])
+        for owner in [XCUIApplication(bundleIdentifier: "com.apple.springboard"), app] {
+            let no = owner.buttons.matching(names).firstMatch
+            if no.exists, no.isHittable { no.tap(); _ = no.waitForNonExistence(timeout: 5); return true }
+        }
+        return false
+    }
+    /// On a slow Mac the system's password sheet comes late and takes the first taps.
+    private func place(_ app: XCUIApplication, _ name: String) {
+        let button = app.tabBars.buttons[name]
+        for _ in 0..<5 {
+            _ = closedPasswordSheet(app)
+            button.tap()
+            Thread.sleep(forTimeInterval: 1)
+            if button.isSelected { return }
         }
     }
     private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
@@ -233,16 +245,27 @@ final class LedgerUITests: XCTestCase {
         reveal(app, element)
         element.tap()
     }
-    private func type(_ field: XCUIElement, _ text: String) {
+    private func type(_ app: XCUIApplication, _ field: XCUIElement, _ text: String) {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "There is no such field")
+        if !field.isHittable { _ = closedPasswordSheet(app) }
         field.tap()
+        // A keyboard that is still sliding in loses letters.
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
+        Thread.sleep(forTimeInterval: 1)
         field.typeText(text)
+        guard field.elementType != .secureTextField, !text.hasSuffix("\n") else { return }
+        for _ in 0..<3 {
+            guard let got = field.value as? String, got.count < text.count else { return }
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: got.count))
+            field.typeText(text)
+        }
     }
     /// Scrolls until the element can be tapped.
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
         if !element.waitForExistence(timeout: 20) { shot("failed-reveal") }
         XCTAssertTrue(element.exists, "\(element) is not on the screen")
         for _ in 0..<12 where !element.isHittable {
+            if closedPasswordSheet(app) { continue }
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
         }
     }
