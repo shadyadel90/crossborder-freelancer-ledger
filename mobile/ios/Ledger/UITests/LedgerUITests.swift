@@ -198,7 +198,7 @@ final class LedgerUITests: XCTestCase {
     }
     private func launch(_ p: Person, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-language", p.language] + extra
+        app.launchArguments = ["-language", p.language, "-noPasswordSheet", "YES"] + extra
         app.launch()
         return app
     }
@@ -218,7 +218,7 @@ final class LedgerUITests: XCTestCase {
     /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app. On a slow Mac it can
     /// come half a minute late, so whoever finds something covered looks for it again.
     private func closePasswordSheet(_ app: XCUIApplication) {
-        let until = Date(timeIntervalSinceNow: 12)
+        let until = Date(timeIntervalSinceNow: 3)
         while Date() < until { if closedPasswordSheet(app) { return }; Thread.sleep(forTimeInterval: 0.5) }
     }
     private func closedPasswordSheet(_ app: XCUIApplication) -> Bool {
@@ -275,6 +275,7 @@ final class LedgerUITests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: Self.shots.appendingPathComponent("\(name).png"))
     }
     private func audit(_ app: XCUIApplication, _ place: String) {
+        _ = closedPasswordSheet(app)
         settle()
         settle()
         // Text that is half under the clock, the bar or the buttons at the bottom cannot be measured. Such a screen is moved and audited again.

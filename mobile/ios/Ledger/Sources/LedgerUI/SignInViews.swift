@@ -57,12 +57,22 @@ private struct EmailField: View {
             TextField(t(.authEmail), text: $text, prompt: Text(verbatim: ""))
                 .accessibilityIdentifier("email")
                 .keyboardType(.emailAddress)
-                .textContentType(.username)
+                .textContentType(savesPasswords ? .username : nil)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         }
     }
 }
+
+/// iOS offers to save a password after a sign-in. A test asks it not to, because on a slow Mac that sheet comes at any moment and
+/// covers the screen that is being looked at. An app from the store always lets it.
+@MainActor let savesPasswords: Bool = {
+    #if DEBUG
+    return !UserDefaults.standard.bool(forKey: "noPasswordSheet")
+    #else
+    return true
+    #endif
+}()
 
 struct PasswordField: View {
     let label: Message
@@ -75,7 +85,7 @@ struct PasswordField: View {
             RuledField(label: t(label)) {
                 SecureField(t(label), text: $text, prompt: Text(verbatim: ""))
                     .accessibilityIdentifier("password")
-                    .textContentType(isNew ? .newPassword : .password)
+                    .textContentType(isNew ? .newPassword : savesPasswords ? .password : .oneTimeCode)
             }
             if isNew { Text(t(.authPasswordRule)).font(.note).foregroundStyle(Palette.soft) }
         }
