@@ -178,6 +178,7 @@ final class LedgerUITests: XCTestCase {
     nonisolated override func record(_ issue: XCTIssue) {
         let test = name.split(separator: " ").last.map { String($0.dropLast()) } ?? "test"
         if Thread.isMainThread { MainActor.assumeIsolated { LedgerUITests.keepFailure(test) } }
+        print("Noted: \(issue.compactDescription)")
         super.record(issue)
     }
     private static func keepFailure(_ test: String) {

@@ -70,7 +70,7 @@ The names are checked by a test, so a renamed test breaks the build until this t
 ## Known gaps
 
 - No live model has been called.
-- The screens of the iPhone app have never been compiled. The logic behind them has, and is tested on Linux.
+- The iPhone app has not been on a real iPhone, and the camera cannot be tried on a simulated one.
 - No screen reader has been tried. Contrast, text size and target size were measured on the built screens.
 - No load test, and no test of backups or of a restore.
 - The page walk runs in Chromium only.
