@@ -81,7 +81,7 @@ export function createViews(host: Host) {
     if (l.checked) {
       const c = l.checked, land = l.landing, same = land?.fx.source === "IDENTITY", read = [[esc(t("line.read")), amount(signed(c.amount, c.direction))]] as const;
       return `<li class="line ink">
-      ${land ? `<div class="lands"><p class="lab">${esc(t("line.home"))}</p><strong class="big">${grand(amount(signed(land.home, c.direction)))}</strong></div>
+      ${land ? `<div class="lands"><p class="lab">${esc(t(l.locked ? "line.home" : "home.preview"))}</p><strong class="big">${grand(amount(signed(land.home, c.direction)))}</strong></div>
         ${facts([...whoWhen(c.description, c.direction, c.date), ...(same ? [] : read), ...(same ? [] : [[esc(t("line.rate.row")), ltr(`1 ${land.fx.base} = ${rateToString(land.fx)} ${land.fx.quote}`)] as const])])}
         <p class="soft">${same ? esc(t("line.same")) : rateFrom(land.fx)}${land.effect ? `<br>${t("line.effect", { amount: amount(land.effect, true) })}` : ""}</p>`
         : said("line.ask", amount(signed(c.amount, c.direction)), whoWhen(c.description, c.direction, c.date))}

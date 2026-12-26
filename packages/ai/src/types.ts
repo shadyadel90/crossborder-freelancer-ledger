@@ -48,13 +48,18 @@ export interface Provider {
   complete(request: ProviderRequest, signal: AbortSignal): Promise<ProviderReply>;
 }
 
+/** What a failed call used: token counts, "unknown" when it may be billed and nobody can say how much, null when nothing is billed. */
+export type FailedUsage = Pick<ProviderReply, "inputTokens" | "outputTokens"> | "unknown" | null;
+
 /** `transient` failures move on to the next provider. `invalid-request` is our own bug, so it stops. */
 export class ProviderError extends Error {
   override name = "ProviderError";
   readonly kind: "transient" | "auth" | "refused" | "truncated" | "invalid-request";
-  constructor(kind: ProviderError["kind"], message: string) {
+  readonly usage: FailedUsage;
+  constructor(kind: ProviderError["kind"], message: string, usage: FailedUsage = null) {
     super(message);
     this.kind = kind;
+    this.usage = usage;
   }
 }
 

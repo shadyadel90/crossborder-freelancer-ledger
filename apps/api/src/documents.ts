@@ -127,7 +127,8 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     if ((await inScope(s, (db) => db.query("SELECT 1 FROM confirmations JOIN extractions USING (tenant_id, region_id, country_code, extraction_id) WHERE document_id = $1 LIMIT 1", [d.document_id]))).rowCount) throw settled();
     const kept = placeOf(s, d.storage_key);
     const text = await toText(d.media_type, new Uint8Array(await readFile(kept)));
-    const result = await gateway.extract({ ...s.scope, countryCode: s.country } as TenantScope, text);
+    const people = (await inScope(s, (db) => db.query("SELECT display_name FROM users WHERE anonymized_at IS NULL AND display_name IS NOT NULL"))).rows.map((u) => u.display_name as string);
+    const result = await gateway.extract({ ...s.scope, countryCode: s.country } as TenantScope, text, people);
     ctx.log("info", "page.read", { document: d.document_id, provider: result.provider, mode: result.mode, status: result.status, attempts: result.attempts, micro_usd: result.costMicroUsd, simulated: result.costSimulated, flags: result.flags.length });
     const proposal = result.extraction ?? { kind: "receipt", issuer: null, lines: [], questions: [] };
     // Saved by the role that can write proposals and nothing else.

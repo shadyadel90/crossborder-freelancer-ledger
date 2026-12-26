@@ -2,7 +2,9 @@
 
 Turns the text of a page into a proposal through any provider, and shows every step it took.
 
-Order of steps: scan for orders, cache, daily limit, provider, shape check, one repair, match with the page, cost.
+Order of steps: scan for orders, hide names and account numbers, cache, daily limit, provider, shape check, one repair, match with the page, cost.
+
+`quota.ts` holds an estimated cost before each call and puts the real one in its place afterwards. `hide.ts` takes names and account numbers out of the page and puts them back in the proposal. It finds a name by its label, title, column or place beside "from" and "to", or because the workspace knows it. **It misses a bare name anywhere else.** [Why it works this way](../../docs/adr/0024-the-model-does-not-see-who.md).
 
 `index.ts` holds what a browser can run, the offline mock included. `live.ts` holds the two real adapters, so no key code reaches the page. **The adapters have only met fake replies.** The mock is a small rule-based program, not a model.
 
