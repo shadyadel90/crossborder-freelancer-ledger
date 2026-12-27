@@ -3,8 +3,8 @@ import type { FastifyInstance } from "fastify";
 import { LedgerRefusal, MoneyError } from "@ledger/domain";
 import { COUNTRY_CODES } from "@ledger/domain/countries";
 import { Unreadable } from "@ledger/files";
+import { Busy } from "@ledger/files/bulkhead";
 import type { Log } from "./log.ts";
-import { Busy } from "./password.ts";
 
 /** A refusal with a code the clients translate. The message is for whoever reads the response by hand. */
 export class Refused extends Error {
@@ -43,7 +43,7 @@ export function answerInJson(app: FastifyInstance, log: Log): void {
     if (error instanceof Refused) { reply.headers(error.headers); return send(error.status, error.code, error.message); }
     if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
     if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
-    if (error instanceof Busy) return send(503, "BUSY", "Too many sign-ins at once, try again shortly");
+    if (error instanceof Busy) return send(503, "BUSY", "Too much is running at once, try again shortly");
     if (error instanceof Unreadable) return send(422, "UNREADABLE", error.message);
     if (error.code === "22003") return send(422, "BAD_AMOUNT", "The amount is larger than the ledger can hold");
     if (error.code === "22021" || error.code === "22P05") return send(400, "BAD_REQUEST", "A character in this text cannot be stored");

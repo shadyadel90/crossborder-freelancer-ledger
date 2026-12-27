@@ -41,7 +41,7 @@ test("a person in any country signs up, keeps a ledger in any currency, and is t
     assert.equal((await call("POST", "/v1/entries", entry(amount, home))).status, 201, country);
     const other = home === "MNT" ? "UZS" : "MNT", rated = { ...entry("5.00", other), rate: { rate: "2", source: "Bank", asOf: "2026-10-01" } };
     const p = (await call("POST", "/v1/preview", rated)).body;
-    assert.deepEqual([p.figure, p.why, p.change, p.level], [false, "NO_RULES", null, "basic"], country);
+    assert.deepEqual([p.figure, p.why, Number(p.change.amount), p.level], [false, "NO_RULES", 0, "basic"], country);
     assert.equal((await call("POST", "/v1/entries", rated)).status, 201, country);
     assert.deepEqual((await call("GET", "/v1/me")).body.currencies, [home, other]);
     const s = (await call("GET", "/v1/set-aside")).body;
@@ -76,7 +76,7 @@ test("a way of counting is chosen for a tax year, and one that is closed at this
   const chosen = (await call("POST", "/v1/tax-choice", { taxYear: 2026, scheme: "simplified" })).body;
   assert.deepEqual([chosen.setAside, chosen.scheme, chosen.buckets[0].labelKey, chosen.buckets[0].bands[0].basisPoints], ["3000.00", "simplified", "bucket.eg.income", 50]); // 0.5 percent of receipts
   const over = (await call("POST", "/v1/preview", entry("20000000.00", "EGP"))).body;
-  assert.deepEqual([over.figure, over.why, over.change, over.setAside.amount], [false, "CLOSED", null, "0.00"]);
+  assert.deepEqual([over.figure, over.why, over.change.amount, over.setAside.amount], [false, "CLOSED", "0.00", "0.00"]);
   await call("POST", "/v1/entries", entry("20000000.00", "EGP"));
   const closed = (await call("GET", "/v1/set-aside")).body;
   assert.deepEqual([closed.figure, closed.why, closed.setAside, closed.buckets], [false, "CLOSED", "0.00", []]);

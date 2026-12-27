@@ -92,7 +92,7 @@ private func placeholders(_ text: String) -> Set<String> { Set(text.matches(of: 
     }
 
     @Test func aWaitIsGivenInSecondsOrMinutes() {
-        #expect(Problem.refused(code: "WAIT", retryAfter: 60).text(english) == "Too many tries. Wait 60 seconds.")
+        #expect(Problem.refused(code: "WAIT", retryAfter: 60).text(english) == "Too many tries. Wait 60 seconds, then try again.")
         #expect(Problem.refused(code: "WAIT", retryAfter: 3541).text(english) == "Too many tries. Wait about 60 minutes.")
         #expect(Problem.refused(code: "SOMETHING_NEW", retryAfter: nil).text(english) == "Something went wrong")
     }

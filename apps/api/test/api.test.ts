@@ -7,7 +7,7 @@ import { MockProvider } from "@ledger/ai";
 import { createTestDatabase } from "@ledger/db";
 import { DISCLAIMER } from "@ledger/domain";
 import { RESIDENCY } from "@ledger/files";
-import { Bulkhead, Busy } from "../src/password.ts";
+import { Bulkhead, Busy } from "@ledger/files/bulkhead";
 import { seedAccount } from "../src/seed.ts";
 import { buildServer } from "../src/server.ts";
 

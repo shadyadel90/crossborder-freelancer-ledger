@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./bulkhead": "./src/bulkhead.ts",
     "./to-text": "./src/to-text.ts"
   },
   "dependencies": {

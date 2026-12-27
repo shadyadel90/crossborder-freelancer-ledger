@@ -2,9 +2,9 @@
 
 The code is in [mobile/ios/Ledger](../../mobile/ios/Ledger/README.md). That page says what is encrypted and why some things are as they are.
 
-## State on 23 December 2026
+## State on 25 December 2026
 
-`LedgerCore` builds and passes its tests with Swift 6 on a Linux runner. **The screens have never been compiled and the app has never run.** Expect the first build in Xcode to find mistakes.
+GitHub builds the app on a Mac for every change, runs the tests of `LedgerCore`, and walks through the screens on a simulated iPhone in English and in Arabic. See `.github/workflows/phone.yml`. **It has not run on a real iPhone.** The camera, a locked phone and a lost connection are untried.
 
 ## The first hour on a Mac
 
@@ -20,15 +20,13 @@ That is one Debug build with the tests. If the scheme has trouble with the tests
 
 Then start the server in the repository's root with `npm ci && npm run db:local && npm run api`, open `App/Ledger.xcodeproj` and press Run. Do not turn code signing off for that: the Keychain refuses an app without it.
 
-## What the screens should look like
+## What the screens look like
 
-[Fourteen screens in both languages](../design/iphone), drawn from the SwiftUI source with the answers of the real server. They are drawings: the app has not run. On the first run, compare each screen with its drawing. A difference in a list's spacing or in the bars is the system's and fine. A difference in words, order, colour or figures is a mistake in one of the two.
+[Pictures of the running app](../design/screenshots/iphone), with the sample people. The screens follow look 1, as the web app does: one thing on a screen, three places at the bottom, one button.
 
 | | | |
 |---|---|---|
-| <img src="../design/iphone/line-editing-en.webp" alt="A line that was copied and not checked" width="220"> | <img src="../design/iphone/line-confirmed-en.webp" alt="The line confirmed, with its rate, before it is locked" width="220"> | <img src="../design/iphone/set-aside-ar.webp" alt="Set aside, in Arabic" width="220"> |
-
-After a change to a screen, change its drawing in `mobile/ios/design/screens.ts` and run `npm run design:iphone`.
+| <img src="../design/screenshots/iphone/en-02-home.jpg" alt="Home, with what to set aside" width="220"> | <img src="../design/screenshots/iphone/en-06-check-a-line.jpg" alt="One copied line, and the question whether it is right" width="220"> | <img src="../design/screenshots/iphone/ar-02-home.jpg" alt="Home, in Arabic" width="220"> |
 
 ## Where things are
 

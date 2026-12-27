@@ -132,7 +132,7 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
     const figure = (t: TaxYear["totals"]) => figureOf(before.rules, before.choice, t.receipts, t.expenses), was = figure(before.totals).worked, is = figure(after);
     return {
       ...locked(entry), entryId: undefined, disclaimer: DISCLAIMER, taxYear, level: before.rules.level, figure: is.worked !== null, why: is.why,
-      setAside: moneyOut(is.worked?.total ?? zero(home)), change: is.worked && was ? moneyOut(subtract(is.worked.total, was.total)) : null,
+      setAside: moneyOut(is.worked?.total ?? zero(home)), change: moneyOut(is.worked && was ? subtract(is.worked.total, was.total) : zero(home)), // the phones need a number here, and `figure` says whether it means anything
     };
   });
 

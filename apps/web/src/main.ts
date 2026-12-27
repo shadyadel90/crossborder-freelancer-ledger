@@ -306,7 +306,7 @@ async function check(w: Work): Promise<void> {
     if (changed()) return; // typed on while waiting: the answer is about something else, so the fields stay open
     w.shown = shown;
     w.checked = { date: w.draft.date!, description: w.draft.description, direction: w.draft.direction!, amount: parseDecimal(p.amount.amount, p.amount.currency) };
-    w.landing = { fx: p.amount.currency === home() ? { ...fxIn(home(), home(), { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home(), { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home()), effect: changeIn(p.change) };
+    w.landing = { fx: p.amount.currency === home() ? { ...fxIn(home(), home(), { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home(), { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home()), effect: p.figure ? changeIn(p.change) : null };
     if (w.rate) state.lastSource = w.rate.source;
     w.rateUsed = w.rate; w.rate = null; w.error = null;
   } catch (e) {

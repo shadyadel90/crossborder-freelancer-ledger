@@ -67,7 +67,7 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 
 | Route | Send | Get |
 |---|---|---|
-| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`, `level`, `figure`, `why`. `change` is null when there is no figure before or after. Stores nothing |
+| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`, `level`, `figure`, `why`. `change` is 0.00 when there is no figure before or after. Stores nothing |
 | `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
 | `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |

@@ -2,13 +2,26 @@
 import LedgerCore
 import Network
 import SwiftUI
+import UIKit
 
 /// The whole app. The language is chosen inside it, so direction and wording are set here and not
 /// taken from the phone.
 public struct LedgerRoot: View {
     private let app: AppModel
 
-    public init(app: AppModel) { self.app = app }
+    public init(app: AppModel) {
+        self.app = app
+        Letters.register
+        paintBars()
+        Self.follow(app.language)
+    }
+
+    /// The layout direction of SwiftUI does not reach the parts made by UIKit: text fields, the bars and the back gesture. They
+    /// follow the phone unless told otherwise, so in Arabic on an English iPhone they would point the wrong way. Only views made
+    /// after this call follow it, so the screens are made again when the language changes.
+    private static func follow(_ language: Language) {
+        UIView.appearance().semanticContentAttribute = language.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
+    }
 
     public var body: some View {
         // A stack and not a Group: a task on a Group starts again with every screen inside it.
@@ -21,7 +34,10 @@ public struct LedgerRoot: View {
             case .signedIn(let workspace): TabsView(workspace: workspace).id(ObjectIdentifier(workspace))
             }
         }
+        .id(app.language)
+        .onChange(of: app.language, initial: true) { _, new in Self.follow(new) }
         .tint(Palette.carbon)
+        .font(.text)
         .environment(app)
         .environment(\.wording, app.wording)
         .environment(\.locale, app.wording.locale)
@@ -36,7 +52,7 @@ private struct StartingView: View {
     var body: some View {
         ProgressView(t(.authStarting))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.sheet)
+            .background(Palette.ground)
     }
 }
 
@@ -46,19 +62,19 @@ private struct StuckView: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ProblemText(t(reason))
+        Paper {
+            Middle(symbol: "exclamationmark.triangle", isProblem: true, title: t(reason))
+        } foot: {
             TaskButton(t(.commonRetry)) { await app.start() }.buttonStyle(MainButton())
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.sheet)
     }
 }
 
-enum AppTab: Hashable { case overview, documents, ledger, dates, account }
+enum AppTab: Hashable { case overview, ledger, dates }
 
 enum Route: Hashable {
+    case documents
+    case account
     case page(String)
     case line(document: String, index: Int)
     case byHand
@@ -74,17 +90,12 @@ private struct TabsView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Sheets { OverviewView(tab: $tab) }
-                .tabItem { Label(t(.navOverview), systemImage: "list.bullet.rectangle") }.tag(AppTab.overview)
-            Sheets { DocumentsView() }
-                .tabItem { Label(t(.navDocuments), systemImage: "doc.text") }.tag(AppTab.documents)
-                .badge(workspace.capture.items.count)
+            Sheets { OverviewView() }
+                .tabItem { Label(t(.navOverview), systemImage: "house") }.tag(AppTab.overview)
             Sheets { LedgerView() }
-                .tabItem { Label(t(.navLedger), systemImage: "book.closed") }.tag(AppTab.ledger)
+                .tabItem { Label(t(.navLedger), systemImage: "book") }.tag(AppTab.ledger)
             Sheets { DatesView() }
                 .tabItem { Label(t(.navCalendar), systemImage: "calendar") }.tag(AppTab.dates)
-            Sheets { AccountView() }
-                .tabItem { Label(t(.accountTitle), systemImage: "person") }.tag(AppTab.account)
         }
         .environment(workspace)
         .task {
@@ -111,13 +122,18 @@ private struct Sheets<First: View>: View {
     var body: some View {
         NavigationStack {
             first.navigationDestination(for: Route.self) { route in
+                Group {
                 switch route {
+                case .documents: DocumentsView()
+                case .account: AccountView()
                 case .page(let id): PageView(id: id)
                 case .line(let document, let index): LineView(source: .page(document: document, index: index))
                 case .byHand: LineView(source: .byHand)
                 case .setAside: SetAsideView()
                 case .entry(let entry): EntryView(opened: entry)
                 }
+                }
+                .toolbar(.hidden, for: .tabBar)
             }
         }
     }
