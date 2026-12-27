@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -199,6 +200,18 @@ test("an upload is answered only once it is stored, so the next request finds it
 test("a file over the limit is refused with a reason", async () => {
   const r = await upload("gb", "big.pdf", Buffer.alloc(11 * 1024 * 1024 + 1));
   assert.deepEqual([r.status, r.body.error.code], [413, "TOO_LARGE"]);
+});
+test("only an upload may be large, and only from somebody who is signed in", async () => {
+  const big = await call("POST", "/v1/sessions", null, { email: "eg@example.test", password: "x".repeat(200_000) });
+  assert.deepEqual([big.status, big.body.error.code], [413, "TOO_LARGE"]);
+  const { port } = new URL(await server.listen({ port: 0, host: "127.0.0.1" }));
+  assert.ok(server.server.requestTimeout > 0, "a request that never ends is closed");
+  // The head of an upload and not one byte of the file: the answer must not wait for it.
+  const status = await new Promise<string>((done, fail) => {
+    const s = connect(Number(port), "127.0.0.1", () => s.write("POST /v1/documents HTTP/1.1\r\nhost: x\r\ncontent-type: application/octet-stream\r\ncontent-length: 9000000\r\n\r\n"));
+    s.setTimeout(3_000, () => { s.destroy(); fail(new Error("it waited for the file")); }).once("data", (d) => { s.destroy(); done(String(d).split("\r\n")[0]!); }).on("error", fail);
+  });
+  assert.equal(status, "HTTP/1.1 401 Unauthorized");
 });
 test("the set-aside counts locked entries, adds up, and carries the disclaimer", async () => {
   const { body } = await call("GET", "/v1/set-aside", "eg");
