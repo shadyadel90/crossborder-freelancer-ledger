@@ -87,7 +87,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
         countries: (await db.query(
           `SELECT c.country_code AS country, count(u.user_id) FILTER (WHERE u.role = 'owner' AND u.anonymized_at IS NULL)::int AS owners, count(u.user_id) FILTER (WHERE u.role = 'viewer' AND u.anonymized_at IS NULL)::int AS viewers,
              count(u.user_id) FILTER (WHERE u.suspended_at IS NOT NULL AND u.anonymized_at IS NULL)::int AS suspended, count(u.user_id) FILTER (WHERE u.anonymized_at IS NOT NULL)::int AS closed
-           FROM countries c LEFT JOIN users u USING (country_code) GROUP BY 1 ORDER BY 1`)).rows,
+           FROM countries c LEFT JOIN users u USING (country_code) GROUP BY 1 HAVING count(u.user_id) > 0 ORDER BY 1`)).rows,
         days: (await db.query(
           `SELECT d::date::text AS day, coalesce(sum(a.calls), 0)::int AS calls, coalesce(sum(a.micro_usd), 0)::text AS "microUsd", coalesce(sum(a.simulated_micro_usd), 0)::text AS "simulatedMicroUsd"
            FROM generate_series($1::date - 13, $1::date, interval '1 day') d LEFT JOIN ai_usage a ON a.day = d::date GROUP BY 1 ORDER BY 1`, [ctx.now().toISOString().slice(0, 10)])).rows,

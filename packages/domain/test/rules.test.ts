@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { CURRENT, KEPT, readRules, ruleCounts, rulesFor, workOut } from "@ledger/domain/rules";
+import { CURRENT, KEPT, NO_CHOICE, clockOf, figureOf, fileOf, levelOf, readRules, ruleCounts, rulesFor, rulesOn, workOut } from "@ledger/domain/rules";
 import type { Rules } from "@ledger/domain/rules";
-import { DISCLAIMER, PACKS, deadlinesFor, money, parseDecimal, sum, toDecimal, zero } from "../src/index.ts";
+import { PACKS } from "../src/packs/index.ts";
+import { COUNTRIES, COUNTRY_CODES } from "../src/countries.ts";
+import { DISCLAIMER, deadlinesFor, isCurrency, money, parseDecimal, sum, toDecimal, zero } from "../src/index.ts";
 import { random } from "./random.ts";
 
 const folder = new URL("../rules/", import.meta.url);
@@ -67,7 +69,7 @@ test("every worked example, by hand", () => {
 });
 
 test("Egypt: a level, a disclaimer, two names and lines for the screen", () => {
-  const { rules } = rulesFor("EG", 2026)!;
+  const { rules } = rulesFor("EG", 2026);
   assert.equal(rules.level, "estimate"); // Social insurance is left out.
   assert.equal(rules.disclaimer, DISCLAIMER);
   const r = workOut(rules, "normal", parseDecimal("100000", "EGP"), parseDecimal("40000", "EGP")), b = r.buckets[0]!;
@@ -77,13 +79,13 @@ test("Egypt: a level, a disclaimer, two names and lines for the screen", () => {
   assert.equal(r.yours.minor, 5_775_000n);
 });
 test("Egypt: one pound above 600,000 pays 4,000 more, as the law has it", () => {
-  const { rules } = rulesFor("EG", 2026)!;
+  const { rules } = rulesFor("EG", 2026);
   const at = (s: string) => workOut(rules, "normal", parseDecimal(s, "EGP"), zero("EGP")).total.minor;
   assert.equal(at("600001") - at("600000"), 400_025n);
   assert.equal(at("600000.01") - at("600000"), 400_000n);
 });
 test("the United Kingdom: the shrinking allowance gives the same tax as the page's own way", () => {
-  const { rules } = rulesFor("GB", 2026)!;
+  const { rules } = rulesFor("GB", 2026);
   assert.equal(rules.level, "official");
   // The page's way: take the allowance off first, less 1 for every 2 above 100,000. Then 37,700 at 20%, 40% to 125,140, 45% above.
   for (let profit = 0n; profit <= 200_000n; profit += 1_234n) {
@@ -95,7 +97,7 @@ test("the United Kingdom: the shrinking allowance gives the same tax as the page
   }
 });
 test("the United States: an estimate, and nothing due under 400 of net earnings", () => {
-  const { rules } = rulesFor("US", 2026)!;
+  const { rules } = rulesFor("US", 2026);
   assert.equal(rules.level, "estimate"); // State tax is left out.
   const at = (s: string) => workOut(rules, "normal", parseDecimal(s, "USD"), zero("USD")).total.minor;
   // 433.13 at 92.35% = 399.9956.   433.14 at 92.35% = 400.0048, at 15.3% = 61.2007.
@@ -103,7 +105,7 @@ test("the United States: an estimate, and nothing due under 400 of net earnings"
 });
 test("the new files give the dates that the old packs give, with their holidays", () => {
   for (const country of ["GB", "US"] as const) {
-    const { rules } = rulesFor(country, 2026)!, old = PACKS[country];
+    const { rules } = rulesFor(country, 2026), old = PACKS[country];
     const pack = {
       ...old, timeZone: rules.timeZone, taxYearStart: rules.taxYearStart, holidays: rules.holidays.map((h) => ({ ...h, name: h.name.en, citation: h.cite })),
       deadlines: rules.deadlines.map((d) => ({ ...d, labelKey: d.id, appliesWhen: d.when.en, confidence: "confirmed" as const, citation: d.cite })),
@@ -112,7 +114,7 @@ test("the new files give the dates that the old packs give, with their holidays"
   }
 });
 test("the simplified system taxes turnover in a losing year, and gives no figure above its limit", () => {
-  const { rules } = rulesFor("EG", 2026)!;
+  const { rules } = rulesFor("EG", 2026);
   const loss = workOut(rules, "simplified", parseDecimal("100000", "EGP"), parseDecimal("150000", "EGP"));
   assert.equal(loss.total.minor, 40_000n);
   assert.equal(loss.yours.minor, -5_040_000n);
@@ -237,7 +239,7 @@ test("a published file never changes under the same version", () => {
   const published = JSON.parse(readFileSync(new URL("published.json", folder), "utf8")) as Record<string, string>;
   const kept = new URL("kept/", folder), seen: Record<string, string> = {};
   for (const dir of [folder, kept]) for (const name of existsSync(dir) ? readdirSync(dir) : []) {
-    if (!name.endsWith(".json") || name === "published.json") continue;
+    if (!/^[A-Z]{2}-/.test(name)) continue;
     const raw = readFileSync(new URL(name, dir)), f = JSON.parse(raw.toString());
     seen[`${f.country}-${f.taxYear}@${f.version}`] = createHash("sha256").update(raw).digest("hex");
   }
@@ -245,17 +247,60 @@ test("a published file never changes under the same version", () => {
   assert.deepEqual(seen, published);
 });
 test("a year without a file borrows the nearest earlier one", () => {
-  const year = (taxYear: number): Rules => ({ ...rulesFor("EG", 2026)!.rules, taxYear }), have = [year(2026), year(2024)];
-  const of = (y: number) => { const f = rulesFor("EG", y, have)!; return [f.rules.taxYear, f.borrowed]; };
+  const year = (taxYear: number): Rules => ({ ...rulesFor("EG", 2026).rules, taxYear }), have = [year(2026), year(2024)];
+  const of = (y: number) => { const f = rulesFor("EG", y, have); return [f.rules.taxYear, f.borrowed]; };
   assert.deepEqual([2023, 2024, 2025, 2026, 2027].map(of), [[2024, true], [2024, false], [2024, true], [2026, false], [2026, true]]);
-  assert.equal(rulesFor("QQ", 2026), null);
+  assert.throws(() => rulesFor("QQ", 2026), /no country/);
 });
 test("counts one level for each country, from its newest file", () => {
-  const eg = rulesFor("EG", 2026)!.rules;
-  assert.deepEqual(ruleCounts([eg, { ...eg, taxYear: 2025, level: "official" }, { ...eg, country: "ZZ", level: "basic" }]), { official: 0, estimate: 1, basic: 1 });
+  const eg = rulesFor("EG", 2026).rules;
+  assert.deepEqual(ruleCounts([eg, { ...eg, taxYear: 2025, level: "official" }, { ...eg, country: "FR", level: "official" }]), { official: 1, estimate: 1, basic: COUNTRY_CODES.length - 2 });
   const now = ruleCounts();
-  assert.equal(now.official + now.estimate + now.basic, new Set(CURRENT.map((r) => r.country)).size);
+  assert.equal(now.official + now.estimate + now.basic, COUNTRY_CODES.length);
 });
 test("nothing a screen needs imports from node", () => {
-  for (const name of ["format", "engine"]) assert.doesNotMatch(readFileSync(new URL(`../src/rules/${name}.ts`, import.meta.url), "utf8"), /["']node:/);
+  for (const name of ["format", "engine", "answer", "browser"]) assert.doesNotMatch(readFileSync(new URL(`../src/rules/${name}.ts`, import.meta.url), "utf8"), /["']node:/);
+});
+
+test("a country with no file has its money and its clock, no date and no figure", () => {
+  for (const c of COUNTRY_CODES) {
+    const { rules, borrowed } = rulesFor(c, 2026);
+    assert.deepEqual([rules.country, rules.currency, borrowed], [c, COUNTRIES[c]!.currency, false], c);
+    assert.equal(clockOf(c).timeZone, rules.timeZone, c);
+    assert.equal(rules.level, levelOf(c));
+    assert.equal((fileOf(rules) as { country: string }).country, c);
+    if (rules.level !== "basic") continue;
+    assert.equal(rules.timeZone, COUNTRIES[c]!.timeZone, c);
+    assert.deepEqual([rules.schemes.length, rules.deadlines.length, rules.sources.length], [0, 0, 0], c);
+    assert.deepEqual(figureOf(rules, NO_CHOICE, money(100n, rules.currency), zero(rules.currency)), { worked: null, why: "NO_RULES" }, c);
+  }
+});
+test("a percentage of your own is taken from the profit and rounded once, in 0, 2 and 3 decimals", () => {
+  const own = (c: string, receipts: string, expenses: string, bp: bigint) => {
+    const { rules } = rulesFor(c, 2026), f = figureOf(rules, { schemeId: null, own: bp }, parseDecimal(receipts, rules.currency), parseDecimal(expenses, rules.currency)).worked!;
+    return [toDecimal(f.total), toDecimal(f.yours), toDecimal(f.buckets[0]!.amount)];
+  };
+  assert.deepEqual(own("JP", "1005", "0", 1000n), ["101", "904", "101"]); // 100.5, half away from zero
+  assert.deepEqual(own("FR", "1000.00", "200.00", 2250n), ["180.00", "620.00", "180.00"]);
+  assert.deepEqual(own("KW", "1.111", "0", 3333n), ["0.370", "0.741", "0.370"]); // 0.3702963
+  assert.deepEqual(own("EG", "100", "150", 5000n), ["0.00", "-50.00", "0.00"]);
+});
+test("a chosen scheme is used, a scheme the file lost is not, and a closed one gives a reason", () => {
+  const { rules } = rulesFor("EG", 2026), at = (id: string, receipts: string) => figureOf(rules, { schemeId: id, own: null }, parseDecimal(receipts, "EGP"), zero("EGP"));
+  assert.equal(at("simplified", "100000").worked!.total.minor, 40_000n); // 0.4 percent
+  assert.equal(at("gone", "100000").worked!.schemeId, "normal");
+  assert.deepEqual(at("simplified", "20000000.01"), { worked: null, why: "CLOSED" });
+});
+test("a date finds the tax year of its own country", () => {
+  assert.deepEqual([rulesOn("GB", "2027-04-05"), rulesOn("GB", "2027-04-06"), rulesOn("FR", "2027-04-05")].map((x) => [x.taxYear, x.borrowed]), [[2026, false], [2027, true], [2027, false]]);
+});
+test("the list of countries: every one with a currency in use, a clock and a region", () => {
+  assert.equal(COUNTRY_CODES.length, 243);
+  assert.deepEqual([...COUNTRY_CODES], [...COUNTRY_CODES].sort());
+  for (const [c, r] of Object.entries(COUNTRIES)) {
+    assert.match(c, /^[A-Z]{2}$/); assert.ok(isCurrency(r.currency), c); assert.ok(["eu-central", "me-central", "us-east"].includes(r.region), c);
+    for (const lang of ["en", "ar"]) assert.ok(new Intl.DisplayNames(lang, { type: "region", fallback: "none" }).of(c), `${c} has no name in ${lang}`);
+  }
+  for (const uninhabited of ["AQ", "BV", "HM", "IO", "GS", "TF", "UM"]) assert.ok(!(uninhabited in COUNTRIES));
+  assert.deepEqual([COUNTRIES.BG!.currency, COUNTRIES.CW!.currency, COUNTRIES.ZW!.currency], ["EUR", "XCG", "ZWG"]);
 });

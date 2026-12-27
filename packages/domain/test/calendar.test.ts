@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PACKS, deadlinesFor, isIsoDate, reminderTimes, taxYearOf, taxYearRange, todayIn, upcomingDeadlines, zonedInstant } from "../src/index.ts";
+import { PACKS } from "../src/packs/index.ts";
+import { deadlinesFor, isIsoDate, reminderTimes, taxYearOf, taxYearRange, todayIn, upcomingDeadlines, zonedInstant } from "../src/index.ts";
 
 const dates = (c: "EG" | "GB" | "US", y: number) => Object.fromEntries(deadlinesFor(PACKS[c], y).map((d) => [d.rule.id, d.date]));
 

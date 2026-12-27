@@ -1,5 +1,6 @@
 import type { Currency } from "./money.ts";
 
+/** The three countries of the sample people and of the first packs. A person can be in any country of `rules/countries.json`. */
 export type CountryCode = "EG" | "GB" | "US";
 
 export const DISCLAIMER =

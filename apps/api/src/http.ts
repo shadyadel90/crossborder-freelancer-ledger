@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { LedgerRefusal, MoneyError } from "@ledger/domain";
+import { COUNTRY_CODES } from "@ledger/domain/countries";
 import { Unreadable } from "@ledger/files";
 import type { Log } from "./log.ts";
 import { Busy } from "./password.ts";
@@ -16,7 +17,7 @@ export const missing = (what: string) => new Refused(404, "NOT_FOUND", `No such 
 export const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest();
 
 export const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-export const COUNTRIES = ["EG", "GB", "US"] as const;
+export const COUNTRIES = COUNTRY_CODES;
 export const text = (maxLength: number, minLength = 1) => ({ type: "string", minLength, maxLength });
 export const id = { type: "string", pattern: UUID };
 export const body = (properties: Record<string, object>, required: string[]) => ({ body: { type: "object", additionalProperties: false, properties, required } });

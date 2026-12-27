@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
 import { createTestDatabase } from "@ledger/db";
-import { DISCLAIMER, PACKS } from "@ledger/domain";
+import { DISCLAIMER } from "@ledger/domain";
 import { RESIDENCY } from "@ledger/files";
 import { Bulkhead, Busy } from "../src/password.ts";
 import { seedAccount } from "../src/seed.ts";
@@ -205,6 +205,8 @@ test("the set-aside counts locked entries, adds up, and carries the disclaimer",
   assert.equal(body.disclaimer, DISCLAIMER);
   assert.equal(body.receipts, "90225.00");
   assert.equal(body.expenses, "250.00");
+  // Profit 89,975: 0 to 40,000 nothing, 15,000 at 10% = 1,500, 15,000 at 15% = 2,250, 19,975 at 20% = 3,995.
+  assert.deepEqual([body.setAside, body.level, body.figure, body.scheme, body.pack.id], ["7745.00", "estimate", true, "normal", "EG-2026"]);
   const cents = (s: string) => BigInt(s.replace(".", ""));
   assert.equal(body.buckets.reduce((t: bigint, b: any) => t + cents(b.amount), 0n), cents(body.setAside));
   assert.equal(cents(body.setAside) + cents(body.yours), cents(body.profit));
@@ -255,7 +257,7 @@ test("the audit names the person and the reader", async () => {
     ["fields.confirmed", "Synthetic Person", null], ["entry.corrected", "Synthetic Person", null]]);
   assert.equal(steps.at(-1).detail.home[0], "90225.00", "a correction says what was there before");
   assert.deepEqual(steps.at(-1).detail.changed, { amount: ["1800.00", "100.00"] }, "and which fields changed");
-  assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: `${PACKS.EG.id} ${PACKS.EG.version}` }], "the version of the rules is noted once");
+  assert.deepEqual(all.filter((e: any) => e.action === "rules.used").map((e: any) => e.detail), [{ was: null, is: "EG-2026 2026.1", year: 2026 }], "the version of the rules is noted once for a tax year");
   assert.equal(all.filter((e: any) => e.action === "rate.kept").length, 1);
   const check = (await call("GET", "/v1/audit/check", "viewer")).body;
   assert.deepEqual([check.intact, check.events, check.last], [true, all.length, events[0].sha256]);

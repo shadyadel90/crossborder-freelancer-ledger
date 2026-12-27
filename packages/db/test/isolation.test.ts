@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
-import { type FxSnapshot, convert, money, parseRate, type Currency, CURRENCIES } from "@ledger/domain";
+import { type FxSnapshot, convert, exponentOf, money, parseRate, type Currency, CURRENCIES } from "@ledger/domain";
+import { COUNTRIES } from "@ledger/domain/countries";
 import { type DbActor, type Scope, createTestDatabase, createWorkspace, findLogin, withScope } from "../src/index.ts";
 
 import { random } from "../../domain/test/random.ts";
@@ -15,7 +16,7 @@ const scopes = [eg, gb, other];
 const system: DbActor = { kind: "system" };
 const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
 const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
-const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks"];
+const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices"];
 const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
 const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
   const x = e as { code: string; message: string };
@@ -43,9 +44,10 @@ async function seed(s: Scope) {
     return { confirmation, fx, entry };
   });
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO invitations (tenant_id, region_id, country_code, code_sha256, invited_by, expires_at) VALUES ($1,$2,$3, sha256(convert_to($4,'UTF8')), $5, now() + interval '1 day')", [...cols(s), randomUUID(), user]));
+  await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO tax_choices (tenant_id, region_id, country_code, tax_year, own_basis_points, chosen_by) VALUES ($1,$2,$3,2026,1500,$4)", [...cols(s), user]));
   const viewer = await withScope(db.app, s, system, async (c) => (await c.query("INSERT INTO users (tenant_id, region_id, country_code, display_name, role) VALUES ($1,$2,$3,'Sample Accountant','viewer') RETURNING user_id", cols(s))).rows[0].user_id as string);
   await withScope(db.app, s, { kind: "human", userId: viewer }, (c) => c.query("INSERT INTO entry_checks (tenant_id, region_id, country_code, entry_id, state, checked_by) VALUES ($1,$2,$3,$4,'checked',$5)", [...cols(s), entry, viewer]));
-  return { user, doc, extraction, confirmation, fx, entry, home };
+  return { user, viewer, doc, extraction, confirmation, fx, entry, home };
 }
 type Q = { query: (sql: string, v?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
 const confirm = async (c: Q, s: Scope, user: string, extraction: string | null, line: number, minor: bigint, currency = "USD") =>
@@ -266,4 +268,42 @@ test("a void needs the person who makes it, stays for good, and keeps the entry 
   assert.equal(await withScope(db.app, eg, human(eg), async (c) => (await c.query("SELECT 1 FROM entry_voids")).rowCount), 0, "another scope sees none");
   assert.equal((await db.app.query("SELECT 1 FROM entry_voids")).rowCount, 0, "and no scope sees none");
   for (const sql of ["DELETE FROM entry_voids", "UPDATE entry_voids SET reason = 'x'", "TRUNCATE entry_voids"]) await assert.rejects(db.owner.query(sql), pgCode("55000", /APPEND_ONLY/), sql);
+});
+test("the database has the currencies and the countries of the files, and no others", async () => {
+  const currencies = (await db.owner.query("SELECT code, exponent FROM currencies ORDER BY code")).rows.map((r) => [r.code, r.exponent]);
+  assert.deepEqual(currencies, [...CURRENCIES].sort().map((c) => [c, exponentOf(c)]));
+  const countries = (await db.owner.query("SELECT country_code, region_id, home_currency FROM countries ORDER BY country_code")).rows.map((r) => [r.country_code, r.region_id, r.home_currency]);
+  assert.deepEqual(countries, Object.entries(COUNTRIES).sort(([a], [b]) => (a < b ? -1 : 1)).map(([c, r]) => [c, r.region, r.currency]));
+});
+test("a tax choice is the owner's own, is one thing at a time, and is never changed", async () => {
+  const me = seeded.get(eg)!, theirs = seeded.get(other)!;
+  const put = (actor: DbActor, by: string, scheme: string | null, own: number | null, s = eg) => withScope(db.app, eg, actor, (c) => c.query(
+    "INSERT INTO tax_choices (tenant_id, region_id, country_code, tax_year, scheme_id, own_basis_points, chosen_by) VALUES ($1,$2,$3,2025,$4,$5,$6)", [...cols(s), scheme, own, by]));
+  await put(human(eg), me.user, "simplified", null);
+  await put(human(eg), me.user, null, 0);
+  await put(human(eg), me.user, null, null);
+  await assert.rejects(put(human(eg), me.user, "simplified", 100), pgCode("23514"));
+  for (const own of [-1, 10_001]) await assert.rejects(put(human(eg), me.user, null, own), pgCode("23514"));
+  for (const [actor, by] of [[system, me.user], [{ kind: "ai" }, me.user], [human(eg), me.viewer], [{ kind: "human", userId: me.viewer }, me.viewer], [human(eg), theirs.user]] as [DbActor, string][]) await assert.rejects(put(actor, by, null, 100), /HUMAN_REQUIRED/);
+  await assert.rejects(put(human(eg), me.user, null, 100, other), pgCode("42501"));
+  for (const sql of ["UPDATE tax_choices SET own_basis_points = 1", "DELETE FROM tax_choices"]) {
+    await assert.rejects(withScope(db.app, eg, human(eg), (c) => c.query(sql)), pgCode("42501"));
+    await assert.rejects(withScope(db.owner, eg, human(eg), (c) => c.query(sql)), /APPEND_ONLY/);
+  }
+  const said = await withScope(db.app, eg, human(eg), async (c) => (await c.query("SELECT detail FROM audit_log WHERE action = 'tax.chosen' ORDER BY seq")).rows.map((r) => r.detail));
+  assert.deepEqual(said, [{ year: 2026, scheme: null, percent: "15" }, { year: 2025, scheme: "simplified", percent: null }, { year: 2025, scheme: null, percent: "0" }, { year: 2025, scheme: null, percent: null }]);
+});
+test("the rules are noted for each tax year, and an old note without a year counts for the years before it", async () => {
+  const s: Scope = { ...eg, tenantId: randomUUID() }, year = new Date().getUTCFullYear();
+  await createWorkspace(db.owner, s);
+  await withScope(db.app, s, system, async (c) => {
+    const noted = async (y: number) => (await c.query("SELECT app.noted_rules($1) AS v", [y])).rows[0].v;
+    const note = (v: string, y: number) => c.query("SELECT app.note_rules($1, $2)", [v, y]);
+    await c.query("SELECT app.note_rules('old 1')");
+    assert.deepEqual([await noted(year - 1), await noted(year), await noted(year + 1)], ["old 1", "old 1", null]);
+    await note("new 1", year); await note("new 1", year); await note("old 1", year - 1); await note("next 1", year + 1);
+    assert.deepEqual([await noted(year - 1), await noted(year), await noted(year + 1)], ["old 1", "new 1", "next 1"]);
+    const { rows } = await c.query("SELECT detail FROM audit_log WHERE action = 'rules.used' ORDER BY seq");
+    assert.deepEqual(rows.map((r) => r.detail), [{ was: null, is: "old 1" }, { was: "old 1", is: "new 1", year }, { was: null, is: "next 1", year: year + 1 }]);
+  });
 });

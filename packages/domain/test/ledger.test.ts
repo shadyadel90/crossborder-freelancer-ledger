@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { Ledger, PACKS, confirmFields, lockEntry, parseRate } from "../src/index.ts";
+import { rulesFor } from "@ledger/domain/rules";
+import { Ledger, confirmFields, lockEntry, parseRate } from "../src/index.ts";
 import type { Actor, FxSnapshot, ProposedFields } from "../src/index.ts";
 
 const human: Actor = { kind: "human", userId: "u1" };
@@ -41,7 +42,7 @@ test("a correction replaces the old amount and keeps the old entry", () => {
   const fixed = lockEntry(human, confirmFields(human, proposed, { ...proposed, amount: "900.00" }, { id: "c2", at }), fx, { id: "e2", at }, "e1");
   l.append(fixed);
   assert.equal(l.history.length, 2);
-  assert.equal(l.totals(PACKS.EG, 2026).receipts.minor, 4_500_000n);
+  assert.equal(l.totals(rulesFor("EG", 2026).rules, 2026).receipts.minor, 4_500_000n);
   assert.throws(() => l.append({ ...fixed, entryId: "e3" }), code("ALREADY_CORRECTED"));
   assert.throws(() => l.append(fixed), code("ENTRY_EXISTS"));
 });

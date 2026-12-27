@@ -10,6 +10,7 @@ import { logRequests } from "./log.ts";
 import { peopleRoutes } from "./people.ts";
 import { PgQuotaStore } from "./quota.ts";
 import { reportRoutes } from "./reports.ts";
+import { ruleRoutes } from "./rules.ts";
 
 export function buildServer(options: ServerOptions): FastifyInstance {
   const ctx = createContext(options), quota = new PgQuotaStore(options.extractor);
@@ -27,5 +28,6 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   documentRoutes(app, ctx, quota);
   entryRoutes(app, ctx);
   reportRoutes(app, ctx, quota);
+  ruleRoutes(app, ctx);
   return app;
 }

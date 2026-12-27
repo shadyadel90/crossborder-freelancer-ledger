@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CURRENCIES, MoneyError, add, allocate, convert, divideRounded, identitySnapshot, money, parseDecimal, parseRate, rateToString, sum, toDecimal } from "../src/index.ts";
+import { CURRENCIES, MoneyError, add, allocate, convert, divideRounded, exponentOf, identitySnapshot, money, parseDecimal, parseRate, rateToString, sum, toDecimal } from "../src/index.ts";
 import type { Currency, FxSnapshot } from "../src/index.ts";
 import { random } from "./random.ts";
 
@@ -59,4 +59,12 @@ test("a rate keeps the digits it was given", () => {
 });
 test("identity snapshot changes nothing", () => {
   assert.equal(convert(money(12345n, "GBP"), identitySnapshot("GBP", "2026-01-01")).minor, 12345n);
+});
+test("every currency in use has the decimals of ISO 4217, and funds, metals and test codes are left out", () => {
+  assert.equal(CURRENCIES.length, 155);
+  const with0 = CURRENCIES.filter((c) => exponentOf(c) === 0), with3 = CURRENCIES.filter((c) => exponentOf(c) === 3);
+  assert.deepEqual(with0, ["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"]);
+  assert.deepEqual(with3, ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
+  for (const c of CURRENCIES) assert.ok([0, 2, 3].includes(exponentOf(c)), c);
+  for (const c of ["XAU", "XDR", "CLF", "XTS", "XXX", "BGN", "constructor"]) assert.throws(() => money(1n, c), MoneyError);
 });
