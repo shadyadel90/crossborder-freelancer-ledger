@@ -28,3 +28,18 @@ One page for each decision that would be hard to reverse: what forced it, what w
 | [0022](0022-host-the-demo-page-alone.md) | Host the demo page alone |
 | [0023](0023-what-ends-when-someone-leaves.md) | What ends when someone leaves |
 | [0024](0024-the-model-does-not-see-who.md) | The model does not see who, and its cost is held first |
+| [0025](0025-ask-before-the-same-payment-counts-twice.md) | Ask before the same payment counts twice |
+| [0026](0026-a-rule-pack-belongs-to-a-tax-year.md) | A rule pack belongs to a tax year |
+| [0030](0030-a-country-earns-its-level.md) | A country earns its level |
+| [0031](0031-sourced-rates-can-load.md) | Sourced rates can load, and only with their source |
+| [0032](0032-more-shapes-of-law-still-data.md) | More shapes of law, still as data |
+| [0033](0033-a-percentage-of-your-own.md) | A percentage of your own |
+| [0034](0034-the-server-sends-the-rules.md) | The server sends the rules |
+| [0035](0035-rates-from-two-public-sources.md) | Exchange rates from two public sources |
+| [0036](0036-suggestions-are-rules-with-a-source.md) | Suggestions are rules with a source |
+| [0037](0037-ask-an-accountant.md) | Ask an accountant, and never invent one |
+| [0038](0038-reminders-that-leave-the-app.md) | Reminders that leave the app |
+| [0039](0039-every-currency-one-table.md) | Every currency, one table |
+| [0040](0040-the-panel-sees-countries-not-people.md) | The panel sees countries as counts |
+
+0027 to 0029 are kept for backups, the owner login and the second factor, which are proposed and not decided.

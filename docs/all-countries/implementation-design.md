@@ -1,0 +1,63 @@
+# Implementation design
+
+## A rule file
+
+`packages/domain/rules/EG-2026.json`. Percentages are text, so no digit is lost. Amounts are whole units of the home currency.
+
+```json
+{
+  "country": "EG", "taxYear": 2026, "version": "2026.1", "level": "official",
+  "currency": "EGP", "timeZone": "Africa/Cairo", "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [{
+    "id": "normal", "name": { "en": "Normal system", "ar": "النظام العادي" }, "when": null,
+    "buckets": [{
+      "id": "income-tax", "kind": "income", "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+      "base": "profit", "share": "100", "deduct": 0, "minus": [],
+      "tables": [{ "upTo": null, "bands": [[0, "0"], [40000, "10"]] }],
+      "cite": [0]
+    }]
+  }],
+  "notCounted": [{ "en": "...", "ar": "..." }],
+  "deadlines": [{ "id": "annual-return", "kind": "file", "month": 3, "day": 31, "yearOffset": 1, "weekend": "keep", "name": {}, "when": {}, "cite": 1 }],
+  "suggestions": [{ "id": "simplified", "if": { "receiptsUnder": 20000000 }, "text": {}, "cite": 2 }],
+  "sources": [{ "title": "...", "publisher": "...", "official": true, "taxYear": 2026, "url": "https://...", "checkedOn": "2026-12-27", "supports": "..." }],
+  "open": [{ "en": "...", "ar": "..." }],
+  "examples": [{ "scheme": "normal", "receipts": 600000, "expenses": 0, "expect": { "income-tax": "..." } }]
+}
+```
+
+## How a bucket is worked out
+
+1. Start from the year's profit, or from receipts.
+2. If `receiptsOver` is set and receipts are not above it, the bucket is zero.
+3. Take `share` percent, then `deduct`, then each `minus` (a percent of an earlier bucket). Not below zero.
+4. Pick the first table whose `upTo` holds the taxable amount, and apply its bands. Or apply the `curve`.
+5. Take off `credit`, not below zero. Raise to `minimum` when there is profit. Cap at `maximum`.
+
+Amounts are held in a fixed scale of 10^16 parts of a minor unit, which is exact for two shares and two rates in a row. The validator refuses a longer chain. The total is rounded once, half away from zero, and split over the buckets by largest remainder.
+
+A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandth of the amount above the zone's start. The amount and the result are cut down to whole units, as the German law says.
+
+## Which file is used
+
+`rulesFor(country, taxYear)` gives `{ pack, borrowed }`. It takes the file of that year, else the nearest earlier one with `borrowed: true`, else the earliest one. The history notes the version for each tax year. When the noted version differs, the answer adds `was: { version, setAside }`.
+
+## What a person chooses
+
+`tax_choices`: workspace, tax year, scheme or own percentage, who, when. Append only, row security, newest counts, each one in the history. Only the owner writes.
+
+## Same payment
+
+`likelySame` returns up to three entries that count, have the same direction and are not from the same page: same currency and amount within 45 days when the kind of page differs, within 3 days when it is the same kind, or home amounts within 3 percent within 45 days when both differ. The preview shows them, and a lock without an answer gets 409 `SAME_PAYMENT`.
+
+## Accountant requests
+
+`help_requests`: workspace, country, language, tax year, question, state (`open`, `offered`, `accepted`, `closed`). `accountants`: name, country, licence, issuer, checked by, checked on, sample mark. `rule_signatures`: accountant, country, tax year, version, SHA-256 of the file, day. The panel's role reads requests through functions that also write the staff log.
+
+## Reminders
+
+`reminder_settings`: days ahead, and which ways are on. `calendar_links`: the hash of the secret. `outbox`: person, way, duty, date, days ahead, state (`waiting`, `staged`, `sent`, `failed`), unique on the first five. One job each hour fills it for the dates that are near. The calendar file holds the duty, the date and the source, and no amount.
+
+## Exchange rates
+
+`public_rates`: source, day, base, quote, digits, scale, primary key on the first four. A daily job reads both sources. `GET /v1/rate?base=&day=` answers with the rate, its source and day, whether it is quarterly, and the path when it goes through a third currency.
