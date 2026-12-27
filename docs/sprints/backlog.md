@@ -6,7 +6,7 @@ In order. Each story is done when its conditions hold and a test or a recorded c
 
 | Story | Done when | Size |
 |---|---|---|
-| Build the iPhone app on a Mac | The app builds in Xcode 16 and runs on a simulator. The list in the [handoff](../handoff/iphone.md) is walked through, and each screen is compared with its [drawing](../design/iphone). A photo taken with no network is uploaded once the network returns, and only once | M |
+| Try the iPhone app on a real iPhone | It already builds and runs on a simulated one. The list in the [handoff](../handoff/iphone.md) is walked through. A photo taken with no network is uploaded once the network returns, and only once | M |
 | Call a real model | Both adapters read all 31 documents with a key from the environment. The report names model, date, cost and latency, next to the mock's scores. All eleven safety rules still hold | M |
 | Put the demo online | The owner has signed in at a host and run the one command in the [runbook](../runbook.md#put-the-demo-online). The page opens on a phone in both languages, and the browser shows that nothing is sent | S |
 | Try a screen reader | Reading, confirming and locking a line works in VoiceOver in both languages, from the keyboard. Problems found are listed and fixed | S |

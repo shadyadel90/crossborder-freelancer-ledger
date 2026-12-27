@@ -23,7 +23,7 @@ let package = Package(
         .target(name: "LedgerCore", dependencies: hashing),
         // Every file in it is inside `#if canImport(SwiftUI) && canImport(UIKit)`, so it is empty
         // except when it is built for a phone.
-        .target(name: "LedgerUI", dependencies: ["LedgerCore"]),
+        .target(name: "LedgerUI", dependencies: ["LedgerCore"], resources: [.process("Resources")]),
         .testTarget(name: "LedgerCoreTests", dependencies: ["LedgerCore"], resources: [.copy("Fixtures")]),
     ],
     swiftLanguageModes: [.v6]
