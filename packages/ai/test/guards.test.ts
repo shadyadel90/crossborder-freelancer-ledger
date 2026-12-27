@@ -91,7 +91,7 @@ test("the model never sees a name or an account number, and the person gets them
 });
 test("names are found by label, title, column, party and what the workspace knows, in English and Arabic", () => {
   const hides = (page: string, secret: string, known: string[] = []) => {
-    const h = hidePeople(page, known);
+    const h = hidePeople(page, known)!;
     assert.ok(!h.text.includes(secret), `${secret} in: ${h.text}`);
     assert.equal(h.restore(h.text), page);
   };
@@ -107,18 +107,18 @@ test("names are found by label, title, column, party and what the workspace know
   hides("card purchase, wobblethorpe", "wobblethorpe", ["Pim Wobblethorpe"]);
   hides("Shop run by Shady", "Shady", ["Shady"]);
   // A tag that the page prints itself is not mistaken for one of ours.
-  const odd = hidePeople("[NAME A]\nAccount holder: Pim Wobblethorpe");
+  const odd = hidePeople("[NAME A]\nAccount holder: Pim Wobblethorpe")!;
   assert.equal(odd.restore("[NAME A] and [NAME B]"), "[NAME A] and Pim Wobblethorpe");
 });
 test("an amount, a date, a currency and a business are never hidden", () => {
   for (const page of [
     "2026-11-02 Card 4800 JPY", "CARD,4800,JPY", "CARD 2026-11-02 45.99", "CARD 02-11-2026 45.99", "Account 1250.00", "TOTAL 1,250,000.00", "185000,JPY", "123456789.00", "Posted 20261102091422 5.00",
     "Payee,Amount,Currency", "Name;Amount;Date", "Statement for November 2026", "Payment from USD Account", "Received from Oxbow Lane Ltd", "تحويل من شركة سرابيل الرقمية", "تحويل من حساب دولار", "**** 4800 JPY", "Customer: USD",
-  ]) assert.equal(hidePeople(page).text, page);
+  ]) assert.equal(hidePeople(page)!.text, page);
   for (const set of ["fixtures", "holdout"]) {
     const dir = new URL(`../../../evals/${set}/`, import.meta.url);
     for (const f of readdirSync(dir).filter((x) => x.endsWith(".csv"))) {
-      const page = cleanText(readFileSync(new URL(f, dir), "utf8")), h = hidePeople(page);
+      const page = cleanText(readFileSync(new URL(f, dir), "utf8")), h = hidePeople(page)!;
       assert.equal(h.restore(h.text), page, f);
       assert.equal(h.text.split("\n").length, page.split("\n").length, f);
       const figures = (t: string) => t.match(/[\d٠-٩][\d٠-٩.,٫٬/:-]*/g);
