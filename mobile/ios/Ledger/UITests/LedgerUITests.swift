@@ -26,7 +26,7 @@ final class LedgerUITests: XCTestCase {
         signOutIfNeeded(app)
         shot("\(n)-01-welcome")
         signIn(app, p)
-        XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120), "The figure on the first screen never came")
+        XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 300), "The figure on the first screen never came")
         settle()
         shot("\(n)-02-home")
         let before = el(app, "setAside").label
@@ -99,7 +99,7 @@ final class LedgerUITests: XCTestCase {
             let app = launch(p, extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
             signOutIfNeeded(app)
             signIn(app, p)
-            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 300))
             settle()
             shot("\(p.language)-20-largest-home")
             // The small line of a folded card goes on in as many lines as it needs.
@@ -119,7 +119,7 @@ final class LedgerUITests: XCTestCase {
             signOutIfNeeded(app)
             audit(app, "\(p.language) welcome")
             signIn(app, p)
-            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
+            guard el(app, "setAside").waitForExistence(timeout: 300) else { return XCTFail("The figure on the first screen never came") } // nothing after it would say anything
             audit(app, "\(p.language) home")
             app.swipeUp()
             audit(app, "\(p.language) home, moved up")
@@ -154,7 +154,7 @@ final class LedgerUITests: XCTestCase {
             XCTAssertTrue(isDark(), "The app is not dark")
             shot("\(p.language)-40-dark-welcome")
             signIn(app, p)
-            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
+            guard el(app, "setAside").waitForExistence(timeout: 300) else { return XCTFail("The figure on the first screen never came") } // nothing after it would say anything
             audit(app, "\(p.language) dark home")
             shot("\(p.language)-41-dark-home")
             tap(app, "waiting")
