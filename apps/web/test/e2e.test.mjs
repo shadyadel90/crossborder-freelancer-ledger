@@ -103,7 +103,9 @@ test("an accountant is invited, asks about an entry, and cannot change it", asyn
   await go(owner.page, "overview", '.board a[href="#ledger"]'); await owner.page.click('.board a[href="#ledger"]'); await owner.page.waitForSelector(".entry small.question");
   assert.match(await owner.page.textContent(".entry details[open]"), /محاسب تجريبي[\s\S]*Which invoice is this\?/);
   await p.locator("[data-act=check]").first().click(); await p.waitForSelector(".entry small.checked");
-  await go(owner.page, "account", ".people"); await owner.page.locator("[data-act=end-access]").click(); await owner.page.waitForSelector("#invite");
+  await go(owner.page, "account", ".people"); await owner.page.locator("[data-act=end-access]").click();
+  // The button to invite is there before and after, so it says nothing. The person leaving the list does.
+  await owner.page.waitForSelector("[data-act=end-access]", { state: "detached" });
   await p.click("#n-overview"); await p.waitForSelector("#go");
   assert.deepEqual([...owner.errors, ...books.errors], []);
 });
