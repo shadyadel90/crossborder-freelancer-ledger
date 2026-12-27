@@ -595,8 +595,8 @@ public enum Message: String, CaseIterable, Sendable {
             "فوق {from}")
         case .setPack: ("Rule pack {id}, version {version}",
             "حزمة القواعد {id}، الإصدار {version}")
-        case .setChecked: ("Checked {date}",
-            "رُوجع في {date}")
+        case .setChecked: ("Read {date}",
+            "قُرئ في {date}")
         case .setShare: ("{rate} of {amount}",
             "{rate} من {amount}")
         case .bucketEgIncome: ("Income tax",
@@ -731,8 +731,8 @@ public enum Message: String, CaseIterable, Sendable {
             "المُجنَّب للضريبة")
         case .overOf: ("of {amount} received in {year}",
             "من {amount} وارد في {year}")
-        case .overDetail: ("The rates, and where they come from",
-            "النسب ومصدرها")
+        case .overDetail: ("The rates",
+            "النسب")
         case .overIncome: ("Income by currency",
             "الدخل حسب العملة")
         case .overDot: ("A line read for this month waits for you",
@@ -851,8 +851,8 @@ public enum Message: String, CaseIterable, Sendable {
             "محاولات كثيرة. انتظر {n} ثانية ثم حاول مرة أخرى.")
         case .errWaitLong: ("Too many tries. Wait about {n} minutes.",
             "محاولات كثيرة. يلزم الانتظار نحو {n} دقيقة.")
-        case .errBusy: ("Many people are signing in right now. Try again in a moment.",
-            "عدد كبير يسجل الدخول الآن. حاول بعد قليل.")
+        case .errBusy: ("Many people are using this right now. Try again in a moment.",
+            "عدد كبير يستخدم الخدمة الآن. حاول بعد قليل.")
         case .errReadOnly: ("This account can look but not change anything",
             "هذا الحساب للاطلاع فقط")
         case .errNotFound: ("This is not here any more",
