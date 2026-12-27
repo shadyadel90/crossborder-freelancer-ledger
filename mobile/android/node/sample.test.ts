@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createContext, runInContext } from "node:vm";
 import type { CountryCode } from "@ledger/domain";
-import { pages } from "./build.ts";
+import { pages, sample as bundle } from "./build.ts";
 import { SampleServer } from "./sample.ts";
 
 const all = await pages();
@@ -38,4 +39,16 @@ test("the accountant reads and checks, and changes nothing", async () => {
   for (const [path, body] of [["documents"], ["preview", {}], ["entries", {}], [`entries/${id}/correct`, { amount: "1.00" }]] as const) assert.equal((await call("POST", path, body)).body.error.code, "READ_ONLY");
   assert.equal((await call("POST", `entries/${id}/checks`, { state: "question", note: " " })).body.error.code, "NOTE_NEEDED"); assert.equal((await call("POST", `entries/${id}/checks`, { state: "checked", note: null })).status, 201);
   assert.equal((await call("POST", `entries/${id}/checks`, { state: "checked", note: null }, "owner")).body.error.code, "SECOND_PERSON");
+});
+
+test("the sample starts in a web view of 2023, which has no Node and not every newer part of the language", async () => {
+  const answers: string[] = [], old = class extends URL {};
+  Object.defineProperty(old, "canParse", { value: undefined });
+  const view = createContext({ URL: old, TextEncoder, crypto: globalThis.crypto, Bridge: { answer: (_: string, json: string) => answers.push(json) } });
+  // As it was before Chrome 114.
+  runInContext("delete Object.groupBy; delete Map.groupBy; delete Promise.withResolvers; delete Array.fromAsync; delete Set.prototype.union; delete Iterator.prototype.map;", view);
+  runInContext(await bundle(), view);
+  runInContext('sample("1", "GB", "GET", "/v1/overview", "owner", null)', view);
+  for (let i = 0; i < 100 && !answers.length; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(JSON.parse(answers[0]!).status, 200);
 });

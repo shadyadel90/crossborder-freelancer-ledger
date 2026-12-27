@@ -189,7 +189,7 @@ export function readRules(json: unknown): Rules {
   const sources = list(f.sources, "sources").map((v, i): Source => {
     const at = `sources[${i}]`, s = bag(v, at, ["title", "publisher", "official", "taxYear", "url", "checkedOn", "supports"]);
     const url = text(s.url, `${at}.url`), checkedOn = text(s.checkedOn, `${at}.checkedOn`);
-    if (!url.startsWith("https://") || !URL.canParse(url)) fail(`${at}.url`, "needs an https address");
+    if (!url.startsWith("https://") || !isAddress(url)) fail(`${at}.url`, "needs an https address");
     if (!isIsoDate(checkedOn)) fail(`${at}.checkedOn`, "needs the date it was read");
     return {
       title: text(s.title, `${at}.title`), publisher: text(s.publisher, `${at}.publisher`), official: yes(s.official, `${at}.official`),
@@ -369,3 +369,5 @@ export function readRules(json: unknown): Rules {
     open: list(f.open, "open").map((v, i) => words(v, `open[${i}]`)), examples,
   };
 }
+/** `URL.canParse` is missing in browsers of 2023, and in the web view of phones from that year. */
+function isAddress(text: string): boolean { try { return new URL(text).hostname !== ""; } catch { return false; } }
