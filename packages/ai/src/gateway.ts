@@ -79,9 +79,8 @@ export class ExtractionGateway {
     const step = (s: TraceStep) => { trace.push(s); };
     // The length is checked before anything looks for a pattern, because that work holds up everyone else on the server.
     const documentText = rawText.length > MAX_CHARS ? rawText : cleanText(rawText);
-    const tooLong = documentText.length > MAX_CHARS;
-    const flags = tooLong ? [] : scanForInstructions(rawText);
-    const hidden = tooLong ? null : hidePeople(documentText, people);
+    const hidden = documentText.length > MAX_CHARS ? null : hidePeople(documentText, people);
+    const flags = hidden ? scanForInstructions(rawText) : [];
     let attempts = 0;
     let cost = 0n;
     let served: Provider = this.#providers[0]!;
@@ -95,8 +94,8 @@ export class ExtractionGateway {
       return { status, extraction, reason, flags, provider: served.name, mode: served.mode, attempts, costMicroUsd: cost, costSimulated: simulated, cached: false, trace };
     };
 
-    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden?.names ?? 0} name(s) and ${hidden?.numbers ?? 0} account number(s) hidden from the model`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
-    if (!tooLong) step(flags.length
+    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden ? `${hidden.names} name(s) and ${hidden.numbers} account number(s) hidden from the model` : "not sent"}`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
+    if (hidden) step(flags.length
       ? { stage: "injection", status: "warn", summary: `${new Set(flags.map((f) => f.line)).size} line(s) address the machine and are treated as text only`, detail: { flags } }
       : { stage: "injection", status: "ok", summary: "No known instruction pattern found" });
 
