@@ -26,7 +26,7 @@
 }
 ```
 
-A few fields came with the first file. A table may say `under` in place of `upTo`, for a law that says "less than". A scheme says `steps: true` when its law has a step where more profit leaves less, and `receiptsUpTo` when it is closed above some receipts. An entry in `notCounted` says `most: true` when most freelancers pay it, and then the level is `estimate`. A suggestion may add a question in `ask`. A field left out means none, and a field the reader does not know is refused.
+A few fields came with the first file. A table may say `under` in place of `upTo`, for a law that says "less than". A scheme says `steps: true` when its law has a step where more profit leaves less, and `receiptsUpTo` when it is closed above some receipts. An entry in `notCounted` says `most: true` when most freelancers pay it, and then the level is `estimate`. A suggestion may add a question in `ask`. `holidays` lists days that a `next-weekday` date also moves past, as a month with a `day` or with a `weekday` and its `nth`, each with a source. A field left out means none, and a field the reader does not know is refused.
 
 ## How a bucket is worked out
 

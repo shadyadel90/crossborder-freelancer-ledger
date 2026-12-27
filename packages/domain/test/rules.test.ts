@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { CURRENT, KEPT, readRules, ruleCounts, rulesFor, workOut } from "@ledger/domain/rules";
 import type { Rules } from "@ledger/domain/rules";
-import { DISCLAIMER, money, parseDecimal, sum, toDecimal, zero } from "../src/index.ts";
+import { DISCLAIMER, PACKS, deadlinesFor, money, parseDecimal, sum, toDecimal, zero } from "../src/index.ts";
 import { random } from "./random.ts";
 
 const folder = new URL("../rules/", import.meta.url);
@@ -38,13 +38,32 @@ test("every worked example, by hand", () => {
   //   499,999 at 0.4% = 1,999.996, so 2,000.00.   500,000 at 0.5% = 2,500, whatever the expenses.
   //   2,000,000 at 0.75% = 15,000.   3,000,000 at 1% = 30,000.   9,999,999 at 1% = 99,999.99.
   //   10,000,000 at 1.5% = 150,000.   20,000,000 at 1.5% = 300,000.
+  //
+  // United Kingdom 2026 to 2027. Income tax: 37,700 at 20% = 7,540. 49,730 at 40% = 19,892, so 27,432 at 100,000.
+  //   Then 25,140 at 60% = 15,084, so 42,516 at 125,140. The page's own way agrees: no allowance, 37,700 at 20% + 87,440 at 40% = 42,516.
+  // Class 4: 37,700 at 6% = 2,262, then 2%.
+  //   12,000 (15,000 less 3,000): nothing.   30,000: 17,430 at 20% = 3,486, and at 6% = 1,045.80.
+  //   60,000: 7,540 + 9,730 at 40% = 11,432. 2,262 + 9,730 at 2% = 2,456.60.
+  //   110,000: 27,432 + 10,000 at 60% = 33,432. 2,262 + 59,730 at 2% = 3,456.60.
+  //   125,140: 42,516. 2,262 + 74,870 at 2% = 3,759.40.
+  //   150,000: 42,516 + 24,860 at 45% = 53,703. 2,262 + 99,730 at 2% = 4,256.60.
+  //
+  // United States 2026, single. Net earnings are 92.35% of profit. The full 15.3% on 184,500 = 28,228.50.
+  //   433: 399.8755 is under 400, nothing.   434: 400.799 at 15.3% = 61.322..., so 61.32.
+  //   50,000: 46,175 at 15.3% = 7,064.775. Taxable 50,000 - 16,100 - 3,532.3875 = 30,367.6125: 1,240 + 17,967.6125 at 12% = 3,396.1135.
+  //     Together 10,460.8885, so 10,460.89, and the last cent goes to the larger remainder: 7,064.78 and 3,396.11.
+  //   100,000: 92,350 at 15.3% = 14,129.55. Taxable 76,835.225: 5,800 + 26,435.225 at 22% = 11,615.7495.
+  //   240,000: 221,640. 28,228.50 + 37,140 at 2.9% = 29,305.56. 21,640 at 0.9% = 194.76.
+  //     Taxable 240,000 - 16,100 - 14,652.78 = 209,247.22: 41,024 + 7,472.22 at 32% = 43,415.1104.
+  //   700,000: 646,450. 28,228.50 + 461,950 at 2.9% = 41,625.05. 446,450 at 0.9% = 4,018.05.
+  //     Taxable 700,000 - 16,100 - 20,812.525 = 663,087.475: 192,979.25 + 22,487.475 at 37% = 201,299.61575.
   let ran = 0;
   for (const rules of [...CURRENT, ...KEPT]) for (const e of rules.examples) {
     const r = workOut(rules, e.scheme, parseDecimal(e.receipts, rules.currency), parseDecimal(e.expenses, rules.currency));
     for (const b of r.buckets) assert.equal(b.amount.minor, parseDecimal(e.expect[b.bucketId]!, rules.currency).minor, `${rules.country} ${e.scheme} ${e.receipts} ${b.bucketId}`);
     ran += 1;
   }
-  assert.ok(ran >= 15);
+  assert.ok(ran >= 27);
 });
 
 test("Egypt: a level, a disclaimer, two names and lines for the screen", () => {
@@ -62,6 +81,35 @@ test("Egypt: one pound above 600,000 pays 4,000 more, as the law has it", () => 
   const at = (s: string) => workOut(rules, "normal", parseDecimal(s, "EGP"), zero("EGP")).total.minor;
   assert.equal(at("600001") - at("600000"), 400_025n);
   assert.equal(at("600000.01") - at("600000"), 400_000n);
+});
+test("the United Kingdom: the shrinking allowance gives the same tax as the page's own way", () => {
+  const { rules } = rulesFor("GB", 2026)!;
+  assert.equal(rules.level, "official");
+  // The page's way: take the allowance off first, less 1 for every 2 above 100,000. Then 37,700 at 20%, 40% to 125,140, 45% above.
+  for (let profit = 0n; profit <= 200_000n; profit += 1_234n) {
+    const lost = profit > 100_000n ? (profit - 100_000n) * 100n / 2n : 0n, allowance = lost > 1_257_000n ? 0n : 1_257_000n - lost;
+    const taxable = profit * 100n > allowance ? profit * 100n - allowance : 0n, least = (a: bigint, b: bigint) => (a < b ? a : b);
+    const over = profit > 125_140n ? (profit - 125_140n) * 100n : 0n, basic = least(taxable, 3_770_000n), higher = taxable - basic - over;
+    const w = workOut(rules, "normal", money(profit * 100n, "GBP"), zero("GBP"));
+    assert.equal(w.buckets[0]!.amount.minor, (basic * 20n + higher * 40n + over * 45n) / 100n, `${profit}`);
+  }
+});
+test("the United States: an estimate, and nothing due under 400 of net earnings", () => {
+  const { rules } = rulesFor("US", 2026)!;
+  assert.equal(rules.level, "estimate"); // State tax is left out.
+  const at = (s: string) => workOut(rules, "normal", parseDecimal(s, "USD"), zero("USD")).total.minor;
+  // 433.13 at 92.35% = 399.9956.   433.14 at 92.35% = 400.0048, at 15.3% = 61.2007.
+  assert.deepEqual([at("433.13"), at("433.14")], [0n, 6_120n]);
+});
+test("the new files give the dates that the old packs give, with their holidays", () => {
+  for (const country of ["GB", "US"] as const) {
+    const { rules } = rulesFor(country, 2026)!, old = PACKS[country];
+    const pack = {
+      ...old, timeZone: rules.timeZone, taxYearStart: rules.taxYearStart, holidays: rules.holidays.map((h) => ({ ...h, name: h.name.en, citation: h.cite })),
+      deadlines: rules.deadlines.map((d) => ({ ...d, labelKey: d.id, appliesWhen: d.when.en, confidence: "confirmed" as const, citation: d.cite })),
+    };
+    for (let year = 2010; year <= 2040; year++) assert.deepEqual(deadlinesFor(pack, year).map((d) => [d.rule.id, d.rule.kind, d.date]), deadlinesFor(old, year).map((d) => [d.rule.id, d.rule.kind, d.date]));
+  }
 });
 test("the simplified system taxes turnover in a losing year, and gives no figure above its limit", () => {
   const { rules } = rulesFor("EG", 2026)!;
@@ -170,6 +218,15 @@ test("refuses each kind of bad file, and says where", () => {
   bad((f) => { f.currency = "XXX"; }, /XXX is not supported/);
   bad((f) => { f.timeZone = "Africa/Nowhere"; }, /timeZone/);
   bad((f) => { f.version = "2025.1"; }, /must look like 2026\.1/);
+  // Holidays.
+  const us = (): Json => JSON.parse(readFileSync(new URL("US-2026.json", folder), "utf8"));
+  for (const [change, why] of [
+    [(f: Json) => { f.holidays[0].cite = 99; }, /holidays\[0\]\.cite: source 99/],
+    [(f: Json) => { f.holidays[0].nth = 5; }, /holidays\[0\]\.nth/],
+    [(f: Json) => { f.holidays[1].day = 31; }, /holidays\[1\]: is not a day/],
+    [(f: Json) => { f.holidays[1].weekday = 1; }, /holidays\[1\]: does not know "weekday"/],
+    [(f: Json) => { for (const d of f.deadlines) d.weekend = "keep"; }, /holidays: move no date/],
+  ] as const) { const f = us(); change(f); assert.throws(() => readRules(f), why); }
   const chain = chained(); chain.schemes[0].buckets.push({ ...chain.schemes[0].buckets[1], id: "b2", minus: [{ bucket: "b1", share: "50" }] });
   assert.throws(() => readRules(chain), /more than four percentages/);
   assert.throws(() => readRules(invented({ curve: [curve[0], { ...curve[1], plus: "9" }, curve[2]] })), /does not meet the zone before/);

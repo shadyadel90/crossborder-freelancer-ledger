@@ -56,6 +56,8 @@ export interface RuleDeadline {
   readonly when: Words;
   readonly cite: number;
 }
+/** A day that a `next-weekday` date also moves past: the nth weekday of a month, or a fixed day kept on the nearest weekday. */
+export type RuleHoliday = { readonly name: Words; readonly month: number; readonly cite: number } & ({ readonly day: number } | { readonly weekday: number; readonly nth: number });
 export interface Suggestion {
   readonly id: string;
   /** All of them must hold. An empty condition always holds. */
@@ -90,6 +92,7 @@ export interface Rules {
   readonly schemes: readonly Scheme[];
   readonly notCounted: readonly NotCounted[];
   readonly deadlines: readonly RuleDeadline[];
+  readonly holidays: readonly RuleHoliday[];
   readonly suggestions: readonly Suggestion[];
   readonly sources: readonly Source[];
   readonly open: readonly Words[];
@@ -172,7 +175,7 @@ export function readRules(json: unknown): Rules {
   };
   claim(json, "file");
 
-  const f = bag(json, "file", ["country", "taxYear", "version", "level", "currency", "timeZone", "taxYearStart", "schemes", "notCounted", "deadlines", "suggestions", "sources", "open", "examples"]);
+  const f = bag(json, "file", ["country", "taxYear", "version", "level", "currency", "timeZone", "taxYearStart", "schemes", "notCounted", "deadlines", "suggestions", "sources", "open", "examples"], ["holidays"]);
   const country = text(f.country, "country"), taxYear = whole(f.taxYear, "taxYear", 2000, 2100), version = text(f.version, "version");
   if (!/^[A-Z]{2}$/.test(country)) fail("country", "must be two capital letters");
   if (!new RegExp(`^${taxYear}\\.[1-9]\\d*$`).test(version)) fail("version", `must look like ${taxYear}.1`);
@@ -329,6 +332,16 @@ export function readRules(json: unknown): Rules {
   });
   unique(deadlines.map((d) => d.id), "deadlines");
 
+  const holidays = f.holidays === undefined ? [] : list(f.holidays, "holidays").map((v, i): RuleHoliday => {
+    const at = `holidays[${i}]`, fixed = typeof v === "object" && v !== null && Object.hasOwn(v, "day");
+    const h = bag(v, at, fixed ? ["name", "month", "day", "cite"] : ["name", "month", "weekday", "nth", "cite"]);
+    const name = words(h.name, `${at}.name`), cite = cited(h.cite, `${at}.cite`);
+    // Not every month has a fifth Monday. Weekdays count from Sunday, which is 0.
+    return fixed ? { name, ...day(h, at), cite }
+      : { name, month: whole(h.month, `${at}.month`, 1, 12), weekday: whole(h.weekday, `${at}.weekday`, 0, 6), nth: whole(h.nth, `${at}.nth`, 1, 4), cite };
+  });
+  if (holidays.length > 0 && !deadlines.some((d) => d.weekend === "next-weekday")) fail("holidays", "move no date in this file");
+
   const suggestions = list(f.suggestions, "suggestions").map((v, i): Suggestion => {
     const at = `suggestions[${i}]`, s = bag(v, at, ["id", "if", "text", "cite"], ["ask"]);
     const c = bag(s.if, `${at}.if`, [], ["receiptsUnder", "receiptsUpTo", "receiptsFrom", "receiptsOver"]);
@@ -352,7 +365,7 @@ export function readRules(json: unknown): Rules {
   for (const s of schemes) if (!examples.some((e) => e.scheme === s.id)) fail("examples", `${s.id} has no worked example`);
 
   return {
-    country, taxYear, version, level, currency, timeZone, taxYearStart, disclaimer: DISCLAIMER, schemes, notCounted, deadlines, suggestions, sources,
+    country, taxYear, version, level, currency, timeZone, taxYearStart, disclaimer: DISCLAIMER, schemes, notCounted, deadlines, holidays, suggestions, sources,
     open: list(f.open, "open").map((v, i) => words(v, `open[${i}]`)), examples,
   };
 }

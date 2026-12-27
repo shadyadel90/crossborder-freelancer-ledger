@@ -61,6 +61,19 @@ The income tax law was changed again in July 2026. [A lawyer's copy of law 151 o
 
 An HMRC forum reply asks for a "just and reasonable" exchange rate and names no single one. **Not confirmed:** current bands, allowance and National Insurance rates.
 
+### United Kingdom, from 27 December 2026
+
+`packages/domain/rules/GB-2026.json` holds real rates for 6 April 2026 to 5 April 2027. **The app still shows the old illustration until the next step**, and the table above describes it. Pages were read through the same kind of tool, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| 0 percent to 12,570 GBP, 20 to 50,270, 40 to 125,140, 45 above. The allowance falls by 1 for every 2 above 100,000 | [GOV.UK, Income Tax rates](https://www.gov.uk/income-tax-rates) |
+| Class 4: 6 percent from 12,570 to 50,270 GBP, then 2. Class 2 treated as paid from 7,105 of profit | [GOV.UK, Self-employed National Insurance rates](https://www.gov.uk/self-employed-national-insurance-rates) |
+| VAT registration above 90,000 GBP over 12 months | [GOV.UK, When to register for VAT](https://www.gov.uk/vat-registration/when-to-register) |
+| Trading allowance of up to 1,000 GBP, as a suggestion only | [GOV.UK, Tax-free allowances](https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income) |
+
+**Level: official.** Both parts come from the authority's pages for this year. The bands are written on profit, so the shrinking allowance shows as 60 percent from 100,000 to 125,140. A test works the tax out the page's own way and gets the same. Scotland's bands are left out.
+
 ## United States
 
 | What the pack uses | Source |
@@ -86,3 +99,15 @@ States differ in more than rates. [California](https://www.ftb.ca.gov/pay/estima
 4. Days worked in another state, which can be taxed there. This needs an accountant before any code.
 
 **Not confirmed:** current brackets, the self-employment rate, city taxes, and dates that the IRS moves for one year after a disaster.
+
+### United States, from 27 December 2026
+
+`packages/domain/rules/US-2026.json` holds real federal rates for 2026, for a single person with the standard deduction. **The app still shows the old illustration until the next step.** Pages were read through the same kind of tool, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| Seven bands from 10 to 37 percent, the standard deduction of 16,100 USD, 92.35 percent of profit as net earnings, and half of the self-employment tax deducted | [IRS, Form 1040-ES for 2026](https://www.irs.gov/pub/irs-pdf/f1040es.pdf) |
+| 15.3 percent, of which 12.4 stops at 184,500 USD. Nothing under 400 USD of net earnings | [IRS, Self-employment tax](https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes) |
+| 0.9 percent more above 200,000 USD of net earnings | [IRS, Form 8959 for 2026](https://www.irs.gov/pub/irs-pdf/f8959.pdf) |
+
+**Level: general estimate.** State tax is left out, and most people pay one. The deduction for qualified business income is left out too, so the federal figure can be too high.
