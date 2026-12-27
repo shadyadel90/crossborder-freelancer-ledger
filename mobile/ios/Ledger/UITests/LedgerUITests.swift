@@ -102,7 +102,10 @@ final class LedgerUITests: XCTestCase {
             XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 300))
             settle()
             shot("\(p.language)-20-largest-home")
-            // The small line of a folded card goes on in as many lines as it needs.
+            // The small line in the card that opens goes on in as many lines as it needs.
+            let card = app.buttons.matching(NSPredicate(format: "label == %@", p.isRightToLeft ? "الدخل حسب العملة" : "Income by currency")).firstMatch
+            reveal(app, card)
+            card.tap()
             let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", p.isRightToLeft ? "من القيود المقفلة" : "from locked entries only")).firstMatch
             reveal(app, note)
             XCTAssertGreaterThan(note.frame.height, 90, "This line has no room to go on")
@@ -178,6 +181,7 @@ final class LedgerUITests: XCTestCase {
     // MARK: Helpers
 
     private static var failures: [String: Int] = [:]
+    private static var hasSignedIn = false
     /// The first two failures of a test leave a picture of the screen they happened on.
     nonisolated override func record(_ issue: XCTIssue) {
         let test = name.split(separator: " ").last.map { String($0.dropLast()) } ?? "test"
@@ -220,6 +224,8 @@ final class LedgerUITests: XCTestCase {
         type(app, el(app, "password"), Self.password)
         el(app, "password").typeText("\n")
         tap(app, "go")
+        // The first tab bar that a new simulated iPhone draws takes it up to a minute, and a question asked meanwhile ends the test. The next ones take a second.
+        if !Self.hasSignedIn { Self.hasSignedIn = true; Thread.sleep(forTimeInterval: 90) }
         closePasswordSheet(app)
     }
     /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app. On a slow Mac it can

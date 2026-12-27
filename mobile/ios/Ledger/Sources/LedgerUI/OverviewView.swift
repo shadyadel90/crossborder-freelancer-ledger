@@ -91,8 +91,9 @@ private struct IncomePart: View {
 
     var body: some View {
         let home = overview.setAside.currency, income = overview.income
-        Fold(title: t(.overIncome), note: t(.overIncomeHome, ["currency": Isolate.leftToRight(home)])) {
+        Fold(title: t(.overIncome)) {
             VStack(alignment: .leading, spacing: 0) {
+                Text(t(.overIncomeHome, ["currency": Isolate.leftToRight(home)])).font(.note).foregroundStyle(Palette.soft).padding(.horizontal, 20).padding(.bottom, 8)
                 if income.rows.isEmpty { Text(t(.overNothing)).font(.row).padding(.horizontal, 20) }
                 ForEach(income.rows) { row in
                     if row.original.isSomeMoney {
