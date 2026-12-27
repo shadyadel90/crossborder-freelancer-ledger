@@ -1,0 +1,20 @@
+# Tests
+
+| What | How |
+|---|---|
+| Every rule file loads | One test reads the folder. A bad file fails it with the reason |
+| Every figure is right | Worked examples in each file, made by hand from the source, run by one test |
+| Published files do not change | SHA-256 of each file in a list. A changed file with the same version fails |
+| The engine | Total equals its parts for random amounts. A higher profit never lowers what is left, except at a step the law itself has, and those are named in the file |
+| Levels | The level is worked out again from the sources and compared with the file |
+| Currencies | The code's list equals the table in the database, code by code |
+| Old versions | An entry of 2025 keeps its figure when a 2026 file is added |
+| Row security | New tables are in the isolation test: another workspace sees nothing |
+| Same payment | Two pages with one payment ask. Two equal payments with an answer both count |
+| Requests | The panel never gets an amount. An accountant comes in only after the owner agrees |
+| Reminders | A clock in the test. One message for each date, way and day. Nothing leaves without settings |
+| Exchange rates | Saved answers of both sources. No test calls out |
+| Screens | Arabic and English, phone and computer, light and dark, axe-core and keyboard, as before |
+| Phones | The answers of the server are saved and read by both apps' tests |
+
+A person still has to try: a real phone, a screen reader, and a calendar app following the address.
