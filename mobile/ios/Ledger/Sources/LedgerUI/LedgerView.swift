@@ -155,7 +155,7 @@ private struct CheckPart: View {
         if !workspace.canChange {
             Choices(options: Entry.Check.State.allCases.map { ($0, t($0.name)) }, chosen: $state)
             RuledField(label: t(.checkNote)) {
-                TextField(t(.checkNote), text: $note, prompt: Text(verbatim: ""), axis: .vertical)
+                TextField(t(.checkNote), text: $note, prompt: Text(verbatim: ""), axis: .vertical).accessibilityLabel(t(.checkNote))
             }
             FormButton(title: .checkSave) {
                 let problem = await workspace.check(entry, state: state ?? .checked, note: note)

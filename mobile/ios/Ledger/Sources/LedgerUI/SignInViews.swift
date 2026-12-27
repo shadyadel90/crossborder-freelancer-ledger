@@ -55,7 +55,7 @@ private struct EmailField: View {
 
     var body: some View {
         RuledField(label: t(.authEmail)) {
-            TextField(t(.authEmail), text: $text, prompt: Text(verbatim: ""))
+            TextField(t(.authEmail), text: $text, prompt: Text(verbatim: "")).accessibilityLabel(t(.authEmail))
                 .accessibilityIdentifier("email")
                 .keyboardType(.emailAddress)
                 .textContentType(.username)
@@ -81,7 +81,7 @@ struct SecretField: View {
         #endif
     }
     var body: some View {
-        if isHidden { SecureField(name, text: $text, prompt: prompt).textContentType(type) } else { TextField(name, text: $text, prompt: prompt).textInputAutocapitalization(.never).autocorrectionDisabled() }
+        if isHidden { SecureField(name, text: $text, prompt: prompt).textContentType(type) } else { TextField(name, text: $text, prompt: prompt).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityLabel(name) }
     }
 }
 
@@ -108,7 +108,7 @@ private struct NameField: View {
 
     var body: some View {
         RuledField(label: t(.authName)) {
-            TextField(t(.authName), text: $text, prompt: Text(verbatim: "")).textContentType(.name)
+            TextField(t(.authName), text: $text, prompt: Text(verbatim: "")).accessibilityLabel(t(.authName)).textContentType(.name)
         }
     }
 }
@@ -120,7 +120,7 @@ struct CodeField: View {
 
     var body: some View {
         RuledField(label: t(label)) {
-            TextField(t(label), text: $text, prompt: Text(verbatim: ""))
+            TextField(t(label), text: $text, prompt: Text(verbatim: "")).accessibilityLabel(t(label))
                 .font(.system(.body, design: .monospaced))
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()

@@ -63,7 +63,7 @@ private struct WaitingPart: View {
                 Go(value: Route.page(first.documentId)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t(count == 1 ? .overWaitOne : .overWaitOther, ["n": String(count)])).font(.row)
-                        Text(verbatim: Isolate.natural(first.fields.description)).font(.note).foregroundStyle(Palette.soft).lineLimit(2)
+                        Text(verbatim: Isolate.natural(first.fields.description)).font(.note).foregroundStyle(Palette.soft)
                     }
                 }
                 .accessibilityIdentifier("waiting")

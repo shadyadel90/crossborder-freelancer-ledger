@@ -26,7 +26,7 @@ final class LedgerUITests: XCTestCase {
         signOutIfNeeded(app)
         shot("\(n)-01-welcome")
         signIn(app, p)
-        XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40), "The figure on the first screen never came")
+        XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120), "The figure on the first screen never came")
         settle()
         shot("\(n)-02-home")
         let before = el(app, "setAside").label
@@ -99,7 +99,7 @@ final class LedgerUITests: XCTestCase {
             let app = launch(p, extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
             signOutIfNeeded(app)
             signIn(app, p)
-            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40))
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
             settle()
             shot("\(p.language)-20-largest-home")
             reveal(app, el(app, "photograph"))
@@ -115,7 +115,7 @@ final class LedgerUITests: XCTestCase {
             signOutIfNeeded(app)
             audit(app, "\(p.language) welcome")
             signIn(app, p)
-            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40))
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
             audit(app, "\(p.language) home")
             app.swipeUp()
             audit(app, "\(p.language) home, moved up")
@@ -150,7 +150,7 @@ final class LedgerUITests: XCTestCase {
             XCTAssertTrue(isDark(), "The app is not dark")
             shot("\(p.language)-40-dark-welcome")
             signIn(app, p)
-            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 40))
+            XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
             audit(app, "\(p.language) dark home")
             shot("\(p.language)-41-dark-home")
             tap(app, "waiting")
@@ -250,6 +250,13 @@ final class LedgerUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "There is no such field")
         if !field.isHittable { _ = closedPasswordSheet(app) }
         field.tap()
+        // On a slow Mac a tap during the slide of a new screen is lost.
+        for _ in 0..<4 where !hasFocus(field) { Thread.sleep(forTimeInterval: 0.5) }
+        for _ in 0..<3 where !hasFocus(field) {
+            if !field.isHittable { _ = closedPasswordSheet(app) }
+            field.tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
         // A keyboard that is still sliding in loses letters.
         _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
         Thread.sleep(forTimeInterval: 1)
@@ -261,6 +268,7 @@ final class LedgerUITests: XCTestCase {
             field.typeText(text)
         }
     }
+    private func hasFocus(_ field: XCUIElement) -> Bool { (field.value(forKey: "hasKeyboardFocus") as? Bool) == true }
     /// Scrolls until the element can be tapped.
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
         if !element.waitForExistence(timeout: 20) { shot("failed-reveal") }

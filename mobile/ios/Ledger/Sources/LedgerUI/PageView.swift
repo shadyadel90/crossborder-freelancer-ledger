@@ -27,7 +27,7 @@ struct PageView: View {
                 LoadingRow()
             }
         } foot: { if let store, let detail = store.detail.value { ReadPart(store: store, detail: detail) } }
-        .plainBar(Isolate.natural(store?.detail.value?.fileName ?? t(.docsPaper)))
+        .plainBar(t(.docsPaper)) // the way back is read out by this name, and a file name is not one
         .refreshable { await store?.load() }
         .task {
             let page = store ?? workspace.page(id)

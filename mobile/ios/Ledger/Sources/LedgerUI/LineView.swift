@@ -86,7 +86,7 @@ private struct EditingPart: View {
     @ViewBuilder private var fields: some View {
         DayField(label: .fieldDate, missing: .blankDate, day: $editor.date).inked(editor.isCopied(.date))
         RuledField(label: t(.fieldDescription)) {
-            TextField(t(.fieldDescription), text: $editor.description, prompt: Text(verbatim: ""), axis: .vertical)
+            TextField(t(.fieldDescription), text: $editor.description, prompt: Text(verbatim: ""), axis: .vertical).accessibilityLabel(t(.fieldDescription))
         }
         .inked(editor.isCopied(.description))
         RuledField(label: t(.fieldDirection), note: editor.direction == nil ? t(.blankDirection) : nil) {
@@ -128,7 +128,7 @@ private struct RatePart: View {
             label: t(.lineRateValue, ["quote": Isolate.leftToRight(editor.homeCurrency), "base": Isolate.leftToRight(editor.currency ?? "")]),
             text: $editor.rate)
         RuledField(label: t(.lineRateSource)) {
-            TextField(t(.lineRateSource), text: $editor.rateSource, prompt: Text(verbatim: "")).autocorrectionDisabled()
+            TextField(t(.lineRateSource), text: $editor.rateSource, prompt: Text(verbatim: "")).accessibilityLabel(t(.lineRateSource)).autocorrectionDisabled()
         }
         DayField(label: .ledgerAsof, missing: .errBadRateDate, day: $editor.shownRateDay)
         if editor.needsReason { ReasonField(editor: editor) }
@@ -142,7 +142,7 @@ private struct ReasonField: View {
 
     var body: some View {
         RuledField(label: t(.lineRateReason)) {
-            TextField(t(.lineRateReason), text: $editor.reason, prompt: Text(verbatim: ""), axis: .vertical)
+            TextField(t(.lineRateReason), text: $editor.reason, prompt: Text(verbatim: ""), axis: .vertical).accessibilityLabel(t(.lineRateReason))
         }
     }
 }
@@ -236,7 +236,7 @@ struct NumberField: View {
 
     var body: some View {
         RuledField(label: label, note: note) {
-            TextField(label, text: $text, prompt: Text(verbatim: ""))
+            TextField(label, text: $text, prompt: Text(verbatim: "")).accessibilityLabel(label)
                 // Not the decimal pad: in some regions it has a comma and no dot, and the server
                 // takes a dot.
                 .keyboardType(.numbersAndPunctuation)

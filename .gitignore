@@ -9,3 +9,4 @@ mobile/android/**/build/
 mobile/android/.gradle/
 mobile/android/.kotlin/
 mobile/android/local.properties
+docs/design/screenshots/iphone/*.png
