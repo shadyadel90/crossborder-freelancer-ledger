@@ -285,7 +285,7 @@ final class LedgerUITests: XCTestCase {
     private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
         if !element.waitForExistence(timeout: 20) { shot("failed-reveal") }
         XCTAssertTrue(element.exists, "\(element) is not on the screen")
-        for _ in 0..<12 where !element.isHittable {
+        for _ in 0..<40 where !element.isHittable {
             if closedPasswordSheet(app) { continue }
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
         }

@@ -117,7 +117,7 @@ export async function drawScreens(lang: Lang): Promise<Record<ScreenId, string>>
       ...o.waiting.lines.map((w: any) => row(proposed(k, w.fields), true)), ...(o.waiting.count > o.waiting.lines.length ? [row(soft(t("overMore", { n: String(o.waiting.count - o.waiting.lines.length) })))] : []),
       ...(o.questions ? [row(k.label("circle-question-mark", t("overQuestions", { n: String(o.questions) }), "stop"))] : []), ...(o.pages.unreadable ? [row(k.problem(t("overUnreadable", { n: String(o.pages.unreadable) })))] : []),
       row(`${title(t("overAside"))}<p class="huge">${amount(s.setAside, s.currency)}</p>${soft(t("overOf", { amount: amount(s.receipts, s.currency) }))}${soft(t("setRates"), "foot")}`), link(t("overDetail")),
-      row(`${title(t("overIncome"))}${soft(t("overIncomeHome", { currency: ltr(home) }), "foot")}`),
+      row(title(t("overIncome"))),
       ...o.income.rows.map((r: any) => row(`<div class="pair"><span>${amount(r.original, r.currency)}</span>${r.currency === home ? "" : `<span class="strong">${amount(r.home, home)}</span>`}</div><p class="fold">${t("overFigures")}${icon("chevron-down")}</p>`)),
       row(title(t("overDates"))), ...o.deadlines.map((x: any) => row(deadline(k, x, today))), row(k.quiet(t("overDatesAll"))),
       row(`${title(t("overFx"))}${soft(t("overFxNote"), "foot")}`), ...o.conversions.map((c: any) => row(`<div class="pair"><span>${amount(c.amount.amount, c.amount.currency, c.direction === "out")}</span><span class="strong">${amount(c.home.amount, c.home.currency, c.direction === "out")}</span></div>${soft(`${day(c.date)}${k.comma}${ltr(c.rate)}${k.comma}${natural(c.source)}`, "foot")}`)), row(k.quiet(t("overFxAll"))), k.notice(true)]),

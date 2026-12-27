@@ -1,6 +1,6 @@
 # The iPhone app
 
-Taken by the UI tests on a simulated iPhone on 26 December 2026, with invented people, companies and money. The app was told to be dark for the dark pictures.
+Taken by the UI tests on a simulated iPhone on 26 December 2026, with invented people, companies and money. The app was told to be dark for the dark pictures. Since then one line moved: "In GBP, from locked entries only" is now inside the card "Income by currency" on the home screen, and not under its title.
 
 | | English | Arabic |
 |---|---|---|
