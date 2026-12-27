@@ -851,8 +851,8 @@ public enum Message: String, CaseIterable, Sendable {
             "محاولات كثيرة. انتظر {n} ثانية ثم حاول مرة أخرى.")
         case .errWaitLong: ("Too many tries. Wait about {n} minutes.",
             "محاولات كثيرة. يلزم الانتظار نحو {n} دقيقة.")
-        case .errBusy: ("Many people are signing in right now. Try again in a moment.",
-            "عدد كبير يسجل الدخول الآن. حاول بعد قليل.")
+        case .errBusy: ("Many people are using this right now. Try again in a moment.",
+            "عدد كبير يستخدم الخدمة الآن. حاول بعد قليل.")
         case .errReadOnly: ("This account can look but not change anything",
             "هذا الحساب للاطلاع فقط")
         case .errNotFound: ("This is not here any more",
