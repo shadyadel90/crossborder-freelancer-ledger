@@ -212,7 +212,9 @@ final class LedgerUITests: XCTestCase {
     private func signIn(_ app: XCUIApplication, _ p: Person) {
         tap(app, "signIn")
         type(app, app.textFields["email"], p.email)
-        type(app, el(app, "password"), Self.password + "\n")
+        // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away.
+        type(app, el(app, "password"), Self.password)
+        el(app, "password").typeText("\n")
         tap(app, "go")
         closePasswordSheet(app)
     }
