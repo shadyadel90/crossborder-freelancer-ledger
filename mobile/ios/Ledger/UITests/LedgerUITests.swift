@@ -102,6 +102,10 @@ final class LedgerUITests: XCTestCase {
             XCTAssertTrue(el(app, "setAside").waitForExistence(timeout: 120))
             settle()
             shot("\(p.language)-20-largest-home")
+            // The small line of a folded card goes on in as many lines as it needs.
+            let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", p.isRightToLeft ? "من القيود المقفلة" : "from locked entries only")).firstMatch
+            reveal(app, note)
+            XCTAssertGreaterThan(note.frame.height, 90, "This line has no room to go on")
             reveal(app, el(app, "photograph"))
             shot("\(p.language)-21-largest-home-lower")
         }
@@ -293,16 +297,33 @@ final class LedgerUITests: XCTestCase {
         let edges = [app.tabBars.firstMatch, el(app, "foot")].filter { $0.exists }.map { $0.frame.minY }, bottom = (edges.min() ?? app.frame.maxY) - 20
         // One kind at a time: all at once takes a slow Mac longer than the audit may take.
         for kind in [XCUIAccessibilityAuditType.contrast, .dynamicType, .textClipped, .all.subtracting([.contrast, .dynamicType, .textClipped])] {
+            var cut: [String: String] = [:]
             func run() throws {
                 try app.performAccessibilityAudit(for: kind) { issue in
                     if issue.auditType == .contrast, let element = issue.element, element.frame.maxY > bottom || element.frame.minY < 64 || !element.isHittable { return true }
-                    XCTFail("\(place): \(issue.compactDescription). \(issue.detailedDescription) (\(issue.element?.debugDescription.prefix(160) ?? "no element"))")
-                    return true // recorded above, with the place it was found
+                    let text = "\(place): \(issue.compactDescription). \(issue.detailedDescription) (\(issue.element?.debugDescription.prefix(160) ?? "no element"))"
+                    if issue.auditType == .textClipped, let label = issue.element?.label, !label.isEmpty { cut[label] = text } else { XCTFail(text) }
+                    return true // recorded here, with the place it was found
                 }
             }
             do { try run() } catch {
                 settle()
                 do { try run() } catch { XCTFail("\(place): the audit did not run: \(error)") }
+            }
+            // The audit makes the text grow, and then a text can end up half under the buttons, where it looks cut. So a text that looks cut is
+            // looked at again in two other places on the screen. One that has too little room looks cut wherever it is, and fails.
+            guard !cut.isEmpty else { continue }
+            var times = cut.mapValues { _ in 1 }, found = cut
+            for way in [(0.45, 0.57), (0.6, 0.36)] {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: way.0)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: way.1)))
+                settle()
+                cut = [:]
+                do { try run() } catch { XCTFail("\(place): the audit did not run again: \(error)") }
+                for (label, text) in cut { times[label, default: 0] += 1; found[label] = text }
+            }
+            for (label, n) in times {
+                print("Noted: \(place): \(label) looked cut in \(n) of 3 places")
+                if n > 1 { XCTFail(found[label] ?? label) }
             }
         }
     }
