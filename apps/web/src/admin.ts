@@ -1,7 +1,6 @@
 import icons from "virtual:icons";
 import { microUsdToText } from "@ledger/ai";
-import type { CountryCode } from "@ledger/domain";
-import { type Lang, type MessageKey, formatDate, hasMessage, localeFor } from "@ledger/i18n";
+import { type Lang, type MessageKey, countryName, formatDate, hasMessage, localeFor } from "@ledger/i18n";
 import { createViews, esc, share } from "@ledger/ui";
 import { ApiError, api, speakFor } from "./api.ts";
 
@@ -37,20 +36,20 @@ const rowError = (id: string) => (state.rowError?.id === id ? `<p class="alert" 
 
 const SCREENS: Record<View, () => string> = {
   numbers() {
-    const { countries, days } = state.data as { countries: { country: CountryCode; owners: number; viewers: number; suspended: number; closed: number }[]; days: { day: string; calls: number; microUsd: string; simulatedMicroUsd: string }[] };
+    const { countries, days } = state.data as { countries: { country: string; owners: number; viewers: number; suspended: number; closed: number }[]; days: { day: string; calls: number; microUsd: string; simulatedMicroUsd: string }[] };
     const calls = days.reduce((n, d) => n + d.calls, 0), most = Math.max(1, ...days.map((d) => d.calls)), simulated = days.reduce((n, d) => n + BigInt(d.simulatedMicroUsd), 0n);
     const columns = [["adm.owners", "owners"], ["adm.viewers", "viewers"], ["adm.suspended", "suspended"], ["adm.closed", "closed"]] as const;
     return `${head("adm.n.numbers", "adm.numbers.sub")}
-    <section class="card"><div class="pan" tabindex="0"><table class="counts"><thead><tr><th>${esc(t("adm.country"))}</th>${columns.map(([k]) => `<th class="n">${esc(t(k))}</th>`).join("")}</tr></thead><tbody>${countries.map((c) => `<tr><th scope="row">${esc(t(`country.${c.country}`))}</th>${columns.map(([, k]) => `<td class="n">${c[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
+    <section class="card"><div class="pan" tabindex="0"><table class="counts"><thead><tr><th>${esc(t("adm.country"))}</th>${columns.map(([k]) => `<th class="n">${esc(t(k))}</th>`).join("")}</tr></thead><tbody>${countries.map((c) => `<tr><th scope="row">${esc(countryName(localeFor(state.lang, "GB"), c.country))}</th>${columns.map(([, k]) => `<td class="n">${c[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
     <section class="card"><h2>${esc(t("adm.calls"))}</h2><p class="soft">${t("adm.calls.sum", { n: calls, usd: ltr(microUsdToText(simulated)) })}</p>
       <ol class="daily">${days.map((d) => `<li title="${esc(formatDate(localeFor(state.lang, "GB"), d.day))}: ${d.calls}"><i style="height:${share(BigInt(d.calls), BigInt(most))}%"></i><span class="sr">${day(d.day)}: ${d.calls}</span></li>`).join("")}</ol>
       <p class="soft ends"><span>${day(days[0]!.day)}</span><span>${day(days.at(-1)!.day)}</span></p></section>`;
   },
   people() {
-    const { people, next } = state.data as { people: { userId: string; name: string; email: string; role: "owner" | "viewer"; country: CountryCode; joinedAt: string; suspendedAt: string | null }[]; next: string | null };
+    const { people, next } = state.data as { people: { userId: string; name: string; email: string; role: "owner" | "viewer"; country: string; joinedAt: string; suspendedAt: string | null }[]; next: string | null };
     return `${head("adm.n.people", "adm.hold.why")}
     <form class="tools" data-send="search" role="search"><div class="f"><label for="search">${esc(t("adm.search"))}</label><input id="search" data-form="search" type="search" dir="auto" maxlength="80" autocomplete="off"></div><button id="find" class="plainbtn">${esc(t("adm.find"))}</button></form>
-    ${people.length ? `<ul class="rows-list">${people.map((p) => `<li><div><strong>${data(p.name)}</strong><small>${ltr(p.email)}<br>${esc(t(p.role === "owner" ? "adm.owners" : "adm.viewers"))}. ${esc(t(`country.${p.country}`))}. ${t("adm.joined", { date: day(p.joinedAt) })}</small>${p.suspendedAt ? `<small class="question">${t("adm.held", { date: day(p.suspendedAt) })}</small>` : ""}${rowError(p.userId)}</div>
+    ${people.length ? `<ul class="rows-list">${people.map((p) => `<li><div><strong>${data(p.name)}</strong><small>${ltr(p.email)}<br>${esc(t(p.role === "owner" ? "adm.owners" : "adm.viewers"))}. ${esc(countryName(localeFor(state.lang, "GB"), p.country))}. ${t("adm.joined", { date: day(p.joinedAt) })}</small>${p.suspendedAt ? `<small class="question">${t("adm.held", { date: day(p.suspendedAt) })}</small>` : ""}${rowError(p.userId)}</div>
       ${may() ? (p.suspendedAt ? `<button id="p-${p.userId}" class="plainbtn" data-act="restore" data-v="${p.userId}">${esc(t("adm.release"))}</button>` : `<button id="p-${p.userId}" class="plainbtn stop" data-act="suspend" data-v="${p.userId}">${esc(t("adm.hold"))}</button>`) : ""}</li>`).join("")}</ul>` : `<div class="state"><p>${esc(t("adm.nobody"))}</p></div>`}
     ${next ? `<button id="older" class="plainbtn" data-act="more-people">${esc(t("docs.older"))}</button>` : ""}`;
   },

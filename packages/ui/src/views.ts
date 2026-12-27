@@ -1,10 +1,11 @@
 import { type TraceStep, microUsdToText } from "@ledger/ai";
-import { CURRENCIES, type Deadline, DISCLAIMER, type LockedEntry, type Money, type RulePack, type SetAside, addDays, exponentOf, isIsoDate, money, rateToString, reminderTimes, toDecimal } from "@ledger/domain";
+import { CURRENCIES, type Currency, DISCLAIMER, type LockedEntry, type Money, addDays, exponentOf, isIsoDate, money, rateToString, toDecimal } from "@ledger/domain";
+import type { DeadlineOut, Rules, SetAsideOut, Words } from "@ledger/domain/rules/browser";
 import { type MessageKey, formatAmount, formatDate, plural } from "@ledger/i18n";
 import { type Host, createKit, esc, share } from "./kit.ts";
-import type { EntryModel, Income, LineModel, RateDraft, ReadingModel, WaitingModel } from "./models.ts";
+import type { DatesModel, EntryModel, FigureModel, Income, LineModel, RateDraft, ReadingModel, RuleNotes, WaitingModel } from "./models.ts";
 
-const FIELD_ERROR: Record<string, string> = { BAD_DATE: "date", FUTURE_DATE: "date", BAD_CURRENCY: "currency", BAD_AMOUNT: "amount", BAD_DIRECTION: "direction" };
+const FIELD_ERROR: Record<string, string> = { BAD_DATE: "date", FUTURE_DATE: "date", BAD_CURRENCY: "currency", NO_SAMPLE: "currency", BAD_AMOUNT: "amount", BAD_DIRECTION: "direction" };
 const RATE_ERROR: Record<string, string> = { BAD_RATE: "rate", RATE_SOURCE: "source", BAD_RATE_DATE: "asOf", RATE_REASON: "reason" };
 
 /** The line a page opens on: the one asked for, or the first that is not in the ledger yet. */
@@ -16,8 +17,11 @@ export function createViews(host: Host) {
   const comma = () => (host.lang() === "ar" ? "،" : ",");
   const signed = (m: Money, direction: "in" | "out") => (direction === "out" ? money(-m.minor, m.currency) : m);
   /** A tax year that crosses January is written with both years. */
-  const yearName = (pack: RulePack, y: number) => (pack.taxYearStart.month === 1 ? String(y) : `${y}/${String(y + 1).slice(2)}`);
-  const daysLeft = (d: Deadline, today: string) => {
+  const yearName = (pack: Pick<Rules, "taxYearStart">, y: number) => (pack.taxYearStart.month === 1 ? String(y) : `${y}/${String(y + 1).slice(2)}`);
+  /** Text that a rule file has in both languages. */
+  const words = (w: Words) => data(w[host.lang()]);
+  const percent = (basisPoints: number) => ltr(`${basisPoints / 100}%`);
+  const daysLeft = (d: { date: string }, today: string) => {
     const n = Math.round((Date.parse(d.date) - Date.parse(today)) / 86_400_000);
     return n === 0 ? t("cal.today") : t(`cal.days.${plural(host.locale(), n)}`, { n });
   };
@@ -110,6 +114,8 @@ export function createViews(host: Host) {
   }
   const rateFrom = (fx: { isSample: boolean; source: string; asOf: string }) => (fx.isSample ? t("line.sample", { date: day(fx.asOf) }) : t("line.from", { source: data(fx.source), date: day(fx.asOf) }));
 
+  /** Home first, then the ones already in the ledger, then every other by its code. */
+  const currencies = () => [...new Set<Currency>([...(host.currencies?.() ?? []), ...CURRENCIES])];
   type Asked = "date" | "direction" | "amount" | "currency";
   /** One field with its label, and why it was refused or left blank. When it is the only question, the question already says it is blank. */
   function control(l: LineModel, name: Asked | "description", act: string): string {
@@ -121,7 +127,7 @@ export function createViews(host: Host) {
       date: () => `<input ${attrs} dir="ltr" inputmode="numeric" autocomplete="off" placeholder="YYYY-MM-DD" value="${esc(f.date ?? "")}">`,
       direction: () => `<select ${attrs}>${f.direction === null ? `<option value="">${esc(t("field.choose"))}</option>` : ""}<option value="in" ${f.direction === "in" ? "selected" : ""}>${esc(t("field.in"))}</option><option value="out" ${f.direction === "out" ? "selected" : ""}>${esc(t("field.out"))}</option></select>`,
       amount: () => `<input ${attrs} dir="ltr" inputmode="decimal" autocomplete="off" value="${esc(f.amount ?? "")}">`,
-      currency: () => `<select ${attrs} dir="ltr">${f.currency === null ? `<option value="">${esc(t("field.choose"))}</option>` : ""}${CURRENCIES.map((c) => `<option ${c === f.currency ? "selected" : ""}>${c}</option>`).join("")}</select>`,
+      currency: () => `<select ${attrs} dir="ltr">${f.currency === null ? `<option value="">${esc(t("field.choose"))}</option>` : ""}${currencies().map((c) => `<option ${c === f.currency ? "selected" : ""}>${c}</option>`).join("")}</select>`,
       description: () => `<input ${attrs} dir="auto" autocomplete="off" value="${esc(f.description)}">`,
     };
     return `<div class="f f-${name} ${bad || (blank && asks) ? "need" : f[name] !== l.proposed[name] || !asks ? "mine" : ""}"><label for="${name}-${key}">${esc(t(`field.${name}`))}</label>${inputs[name]()}${text ? `<small id="h-${name}-${key}">${esc(text)}</small>` : ""}</div>`;
@@ -184,23 +190,44 @@ export function createViews(host: Host) {
     return `${toDecimal(e.amount)} ${e.amount.currency} x ${rateToString(fx)} = ${toDecimal(e.home)} ${e.home.currency}\n${e.amount.minor} x ${fx.rateDigits} x 10^${up} / 10^${down} = ${e.home.minor}, rounded once\n${e.entryId}`;
   }
 
-  const partsOf = (s: SetAside) => [
-    ...s.buckets.map((b) => ({ label: t(b.labelKey as MessageKey), m: b.amount })),
-    { label: t("set.yours"), m: s.yours },
-    { label: t("set.expenses"), m: s.expenses },
-  ];
-  const aside = (s: SetAside, year: string) => `<h1><span class="lab">${esc(t("over.aside"))}</span><span class="figure">${grand(amount(s.total))}</span></h1>
-    <p class="soft">${t("over.of", { amount: amount(s.receipts), year: ltr(year) })}</p>`;
-
-  function setAsideView({ pack, setAside: s, taxYear, used }: { pack: RulePack; setAside: SetAside; taxYear: number; used: number }): string {
+  /** The one large figure. Without a tax figure it is the income, and one quiet line says how to get one. */
+  function aside(f: FigureModel, link = true): string {
+    const a = f.answer, year = ltr(yearName(a, a.taxYear)), figure = (label: string, m: Money) => `<h1><span class="lab">${label}</span><span class="figure">${grand(amount(m))}</span></h1>`;
+    if (f.total) return `${figure(esc(t("over.aside")), f.total)}<p class="soft">${t("over.of", { amount: amount(f.receipts), year })}</p>${a.own === null ? "" : `<p class="soft own">${t("tax.own.on", { percent: percent(a.own) })}</p>`}`;
+    const why = a.why === "CLOSED" ? (["tax.closed", "tax.closed.go"] as const) : (["tax.none", "tax.none.go"] as const);
+    return `${figure(t("tax.received", { year }), f.receipts)}<p class="soft none">${esc(t(why[0]))}${link ? ` <a href="#setaside">${esc(t(why[1]))}</a>` : ""}</p>`;
+  }
+  /** How sure the figure is, and what it does not say by itself. */
+  function levelLines(f: FigureModel): string {
+    const a = f.answer, lines = [a.level === "official" && a.readOn ? t("level.official", { date: day(a.readOn, "full") }) : a.level === "estimate" ? esc(t("level.estimate")) : ""];
+    if (a.own !== null || !f.total) lines[0] = "";
+    if (a.borrowed !== null && a.own === null) lines.push(t("tax.borrowed", { year: ltr(yearName(a, a.borrowed)), asked: ltr(yearName(a, a.taxYear)) }));
+    if (a.level === "basic") lines.push(esc(t("tax.grouping")));
+    if (a.was) lines.push(f.was ? t("tax.was", { amount: amount(f.was) }) : esc(t("tax.was.gone")));
+    return lines.filter(Boolean).map((x) => `<p class="soft level">${x}</p>`).join("");
+  }
+  /** The ways of counting a country has, and the person's own percentage. Only the owner gets this. */
+  function choiceView(a: SetAsideOut, error: string | null): string {
+    const ways = a.schemes.length > 1 ? a.schemes.map((s) => `<div class="way"><h3>${words(s.name)}</h3>${s.when ? `<p class="soft">${words(s.when)}</p>` : ""}${s.id === a.scheme ? `<p class="checked">${icon("check")}<span>${esc(t("tax.inuse"))}</span></p>` : `<button id="way-${esc(s.id)}" class="plainbtn" data-act="scheme" data-v="${esc(s.id)}">${esc(t("tax.use"))}</button>`}</div>`).join("") : "";
+    return `${ways}<div class="way"><div class="f ${error ? "need" : ""}"><label for="percent">${esc(t("tax.own"))} (%)</label><input id="percent" data-form="percent" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="6" value="${a.own === null ? "" : a.own / 100}" aria-describedby="h-percent" ${error ? 'aria-invalid="true"' : ""}><small id="h-percent">${esc(error ? kit.problem(error) : t("tax.own.hint"))}</small></div>
+      <div class="acts"><button id="own-use" class="plainbtn" data-act="own">${esc(t("tax.own.go"))}</button>${a.own === null ? "" : `<button id="own-off" class="quiet" data-act="own-off">${esc(t("tax.own.off"))}</button>`}</div></div>`;
+  }
+  /** `choice` is null for a person who may only look. Without a figure the choice stands in plain view, because it is the one thing to do here. */
+  function setAsideView({ figure: f, rules, choice }: { figure: FigureModel; rules: RuleNotes; choice: { error: string | null } | null }): string {
+    const a = f.answer, year = yearName(a, a.taxYear);
+    const parts = [...(f.total ? [...f.buckets.map((b) => [words(b.name), amount(b.amount)] as const), [esc(t("set.yours")), amount(f.yours)] as const] : []), [esc(t("set.expenses")), amount(f.expenses)] as const, ...(f.total ? [] : [[esc(t("set.profit")), amount(f.profit)] as const])];
+    const choose = choice && `<div class="ways">${choiceView(a, choice.error)}</div>`;
     return `${back("overview", "nav.overview")}
-  <section class="slip">${aside(s, yearName(pack, taxYear))}
-    ${facts(partsOf(s).map((p) => [esc(p.label), amount(p.m)] as const))}<p class="soft">${esc(t("set.rates"))}.</p></section>
-  ${drawer("work", t("over.detail"), `<div class="work">${s.buckets.map((b) => `<div class="bucket"><h3>${esc(t(b.labelKey as MessageKey))} <span>${amount(b.amount)}</span></h3><table><tbody>${b.bands.map((x) => `<tr><td>${x.to ? t("set.band", { from: amount(x.from), to: amount(x.to) }) : t("set.bandtop", { from: amount(x.from) })}</td><td class="n">${amount(x.inBand)}</td><td class="n">${ltr(`${x.basisPoints / 100n}%`)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
-    <p>${t("set.exact", { amount: amount(s.total) })} ${t("set.sub", { year: ltr(yearName(pack, taxYear)), n: used })}.</p></div>
-    <section class="sources"><h3>${esc(t("set.sources"))}</h3><p class="soft">${t("set.pack", { id: ltr(pack.id), version: ltr(pack.version) })}</p>
-    <ul>${pack.citations.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.title)}${icon("external-link")}</a><br>${data(c.publisher)}. ${note(c.supports)} ${t("set.checked", { date: day(c.checkedOn) })}</li>`).join("")}</ul>
-    <h3>${esc(t("set.unconfirmed"))}</h3><ul class="dashes">${pack.notConfirmed.map((x) => `<li>${note(x)}</li>`).join("")}</ul></section>`)}`;
+  <section class="slip">${aside(f, false)}
+    ${facts(parts)}${levelLines(f)}</section>
+  ${!choose ? "" : f.total ? drawer("choose", t("tax.choose"), choose, a.own === null ? a.schemes.length > 1 ? a.schemes.find((s) => s.id === a.scheme)!.name[host.lang()] : "" : "") : `<section class="tile chosen">${choose}</section>`}
+  ${f.total ? drawer("work", t("over.detail"), `<div class="work">${f.buckets.map((b) => `<div class="bucket"><h3>${words(b.name)} <span>${amount(b.amount)}</span></h3>${b.bands.length ? `<table><tbody>${b.bands.map((x) => `<tr><td>${x.to ? t("set.band", { from: amount(x.from), to: amount(x.to) }) : t("set.bandtop", { from: amount(x.from) })}</td><td class="n">${amount(x.inBand)}</td><td class="n">${percent(x.basisPoints)}</td></tr>`).join("")}</tbody></table>` : ""}</div>`).join("")}
+    <p>${t("set.exact", { amount: amount(f.total) })} ${t("set.sub", { year: ltr(year), n: a.entries })}.</p></div>`) : ""}
+  <section class="left-out"><h2>${esc(t("tax.missing"))}</h2><ul class="dashes">${a.notCounted.map((x) => `<li>${words(x)}</li>`).join("")}</ul></section>
+  ${rules.sources.length ? drawer("sources", t("set.sources"), `<section class="sources"><p class="soft">${t("set.pack", { id: ltr(a.pack.id), version: ltr(a.pack.version) })}</p>
+    <ul>${rules.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${data(s.title)}${icon("external-link")}</a><br>${data(s.publisher)}<br>${data(s.supports)}<br>${t("set.checked", { date: day(s.checkedOn) })}</li>`).join("")}</ul>
+    ${rules.open.length ? `<h3>${esc(t("tax.open"))}</h3><ul class="dashes">${rules.open.map((x) => `<li>${words(x)}</li>`).join("")}</ul>` : ""}</section>`) : ""}
+  ${rules.sources.length ? `<p class="soft">${esc(t("tax.unchecked"))}</p>` : ""}`;
   }
 
   /** Neighbours of one month under one heading, in the order they came. */
@@ -242,47 +269,43 @@ export function createViews(host: Host) {
       : `<button id="fx-${e.entryId}" class="plainbtn" data-act="fix" data-v="${e.entryId}">${esc(t("ledger.correct"))}</button>`;
   }
 
-  function calendarView({ pack, today, now, deadlines }: { pack: RulePack; today: string; now: string; deadlines: readonly Deadline[] }, sub: string): string {
-    const [first, ...rest] = deadlines;
-    if (!first) return `<div class="head"><h1>${esc(t("cal.title"))}</h1></div>`;
-    const unsure = (d: Deadline) => (d.rule.confidence === "unconfirmed" ? `<span class="mode">${esc(t("cal.unconfirmed"))}</span>` : "");
-    const reminders = (d: Deadline) => {
-      const next = reminderTimes(d, pack).filter((r) => r.at > now);
+  function calendarView({ today, now, taxYearStart, deadlines }: DatesModel, sub: string): string {
+    const [first, ...rest] = deadlines, year = (y: number) => ltr(yearName({ taxYearStart }, y));
+    if (!first) return `<div class="head"><h1>${esc(t("cal.title"))}</h1></div><div class="state"><p>${esc(t("cal.none"))}</p></div>`;
+    const unsure = (d: DeadlineOut) => (d.confidence === "unconfirmed" ? `<span class="mode">${esc(t("cal.unconfirmed"))}</span>` : "");
+    const reminders = (d: DeadlineOut) => {
+      const next = d.reminders.filter((r) => r.at > now);
       return next.length ? `<div class="remind">${next.map((r, i) => `<p>${esc(t(next.length > 1 && i === next.length - 1 ? "cal.last" : "cal.reminder"))}<b>${esc(part(addDays(d.date, -r.days), { day: "numeric", month: "short" }))}</b></p>`).join("")}</div>` : "";
     };
-    const about = (d: Deadline) => {
-      const c = pack.citations[d.rule.citation]!;
-      return `<p>${note(d.rule.appliesWhen)}</p>${d.movedFrom ? `<p class="soft">${t("cal.moved", { date: day(d.movedFrom) })}</p>` : ""}
-        <p class="soft">${t("cal.year", { year: ltr(yearName(pack, d.taxYear)) })}. ${esc(t("cal.source"))}: <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></p>`;
-    };
-    const fold = (d: Deadline, title: string, small: string, body: string) => `<details class="drawer" data-fold="date-${d.date}-${esc(d.rule.labelKey)}" ${host.open.has(`date-${d.date}-${d.rule.labelKey}`) ? "open" : ""}><summary><span><span class="name">${title}</span><small>${small}</small></span>${icon("chevron-right", "chev flip")}</summary><div class="drawn">${body}</div></details>`;
+    const about = (d: DeadlineOut) => `<p>${words(d.when)}</p>${d.movedFrom ? `<p class="soft">${t("cal.moved", { date: day(d.movedFrom) })}</p>` : ""}
+        <p class="soft">${t("cal.year", { year: year(d.taxYear) })}. ${esc(t("cal.source"))}: <a href="${esc(d.source.url)}" target="_blank" rel="noopener">${data(d.source.publisher)}${icon("external-link")}</a></p>`;
+    const fold = (d: DeadlineOut, title: string, small: string, body: string) => `<details class="drawer" data-fold="date-${d.date}-${esc(d.id)}" ${host.open.has(`date-${d.date}-${d.id}`) ? "open" : ""}><summary><span><span class="name">${title}</span><small>${small}</small></span>${icon("chevron-right", "chev flip")}</summary><div class="drawn">${body}</div></details>`;
     return `
   <div class="head"><h1><span class="lab">${esc(t("cal.next", { when: daysLeft(first, today) }))}</span><time class="figure" datetime="${first.date}">${esc(part(first.date, { day: "numeric", month: "long" }))}</time></h1></div>
-  <ol class="dates tile"><li class="first"><h2>${esc(t(first.rule.labelKey as MessageKey))}</h2>${unsure(first)}${reminders(first)}
-      ${fold(first, esc(t("cal.who")), t("cal.year", { year: ltr(yearName(pack, first.taxYear)) }), about(first))}</li>
-    ${rest.map((d) => `<li>${fold(d, esc(t(d.rule.labelKey as MessageKey)), `${day(d.date)}${comma()} ${esc(daysLeft(d, today))}`, `${unsure(d)}${about(d)}${reminders(d)}`)}</li>`).join("")}</ol>
-  ${drawer("cal-notes", t("cal.notes"), `<ul class="dashes">${pack.notes.map((n) => { const c = pack.citations[n.citation]!; return `<li>${note(n.text)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${data(c.publisher)}${icon("external-link")}</a></li>`; }).join("")}</ul><p class="soft">${esc(t("cal.notes.why"))}</p>`, t("cal.notes.n", { n: pack.notes.length }))}
+  <ol class="dates tile"><li class="first"><h2>${words(first.name)}</h2>${unsure(first)}${reminders(first)}
+      ${fold(first, esc(t("cal.who")), t("cal.year", { year: year(first.taxYear) }), about(first))}</li>
+    ${rest.map((d) => `<li>${fold(d, words(d.name), `${day(d.date)}${comma()} ${esc(daysLeft(d, today))}`, `${unsure(d)}${about(d)}${reminders(d)}`)}</li>`).join("")}</ol>
   <p class="soft">${sub ? `${sub}. ` : ""}${esc(t("cal.remind.note"))}</p>`;
   }
 
-  interface Overview { pack: RulePack; taxYear: number; setAside: SetAside; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
+  interface Overview { figure: FigureModel; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
   /** The home screen: one figure, what waits, and one button. Every figure comes from the same ledger the other screens use. `act` is that button, for a person who may add a page, and `more` the quiet way to the pages already here. */
   function overviewView(o: Overview, act = "", more = ""): string {
-    const { pack, waitingCount: n } = o, fresh = !n && !o.unread && !o.unreadable && !o.conversions.length && o.setAside.receipts.minor === 0n, w = o.waiting[0];
+    const { figure, waitingCount: n } = o, fresh = !n && !o.unread && !o.unreadable && !o.conversions.length && figure.receipts.minor === 0n, w = o.waiting[0];
     const row = (title: string, small = "") => `<span><b>${title}</b>${small ? `<small>${small}</small>` : ""}</span>${icon("chevron-right", "chev flip")}`;
     const link = (to: string, title: string, small = "", id = "") => `<li><a ${id ? `id="${id}"` : ""} class="row" href="#${to}">${row(title, small)}</a></li>`;
     const first = w && (w.name ? esc(w.name) : `${data(w.fields.description)}${w.fields.date && isIsoDate(w.fields.date) ? `${comma()} ${day(w.fields.date)}` : ""}`);
     if (fresh) return `<div class="board fresh"><div class="state alone">${leaf()}<h1>${esc(t("home.none"))}</h1><p class="soft">${esc(t("over.fresh"))}</p></div>${act ? `<div class="acts">${act}</div>` : ""}</div>`;
     return `
   <div class="board">
-    <section class="slip">${aside(o.setAside, yearName(pack, o.taxYear))}</section>
+    <section class="slip">${aside(figure)}</section>
     <div class="tile">
       ${n && w ? `<ul class="todo-list" aria-label="${esc(t("over.waiting"))}"><li><button id="w-${w.docId}" class="row" data-act="open-doc" data-v="${w.docId}">${row(esc(t(n === 1 ? "over.wait.one" : "over.wait.other", { n })), first!)}</button></li></ul>` : ""}
       <ul class="other">${o.questions ? link("ledger", esc(t("over.questions", { n: o.questions }))) : ""}
       ${o.unreadable ? link("documents", esc(t("over.unreadable", { n: o.unreadable }))) : ""}
       ${o.unread && !n ? link("documents", esc(t("over.unread", { n: o.unread })), esc(t("over.nowait"))) : ""}
       ${link("setaside", esc(t("home.made")), "", "n-setaside")}</ul>
-      ${drawer("income", t("over.income"), `${incomeView(o.income, pack.homeCurrency)}
+      ${drawer("income", t("over.income"), `${incomeView(o.income, figure.answer.currency)}
       ${o.conversions.length ? `<section class="rates"><h3>${esc(t("over.fx"))}</h3>
       <ul>${o.conversions.map((e) => `<li><button id="r-${e.entryId}" data-act="open-entry" data-v="${e.entryId}"><span class="date">${day(e.date)}</span><strong class="n">${amount(signed(e.home, e.direction))}</strong>${icon("chevron-right", "chev flip")}</button></li>`).join("")}</ul></section>` : ""}`)}</div>
     ${act || more ? `<div class="acts">${act}${more}</div>` : ""}

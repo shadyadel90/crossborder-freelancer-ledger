@@ -30,8 +30,8 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   if (await page.locator("[data-act=rate]").count()) { await page.locator("[data-act=rate]").first().click(); await look("confirm-refused"); }
   await go(page, "ledger", ".entry"); await page.locator(".entry summary").first().click(); await page.locator("[data-act=fix]").first().click(); await look("ledger");
   await page.click("#hand-open"); await page.waitForSelector("#date-hand"); await look("by-hand");
-  await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await look("set-aside-open");
-  await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await page.click("[data-fold=cal-notes] > summary"); await look("dates-open");
+  await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await page.click("[data-fold=choose] > summary"); await page.click("[data-fold=sources] > summary"); await look("set-aside-open");
+  await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await look("dates-open");
   await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
   await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await look("history");
   let release; const held = new Promise((r) => { release = r; });

@@ -1,95 +1,227 @@
 {
  "me": {
-  "userId": "b9a7e430-db8e-4a0b-ac74-181886eb12ea",
+  "userId": "084e93c4-64b6-4552-9021-df32325584c2",
   "email": "casey@example.test",
   "name": "Casey Lind",
   "role": "owner",
   "country": "US",
   "region": "us-east",
-  "homeCurrency": "USD"
+  "homeCurrency": "USD",
+  "currencies": [
+   "USD",
+   "EUR",
+   "JPY",
+   "GBP"
+  ]
  },
  "accountant": {
-  "userId": "58c9c748-085e-4f1b-8628-38b6a499cb3b",
+  "userId": "b1d9c79a-4b9e-4e9d-9e14-aefe483c283f",
   "email": "avery@example.test",
   "name": "Avery Stone",
   "role": "viewer",
   "country": "US",
   "region": "us-east",
-  "homeCurrency": "USD"
+  "homeCurrency": "USD",
+  "currencies": [
+   "USD",
+   "EUR",
+   "JPY",
+   "GBP"
+  ]
  },
  "overview": {
   "today": "2026-12-23",
   "setAside": {
    "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
-   "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
    "pack": {
-    "id": "us-schedule-c-demo",
-    "version": "2026.12-demo.2"
+    "id": "US-2026",
+    "version": "2026.1"
    },
    "taxYear": 2026,
+   "taxYearStart": {
+    "month": 1,
+    "day": 1
+   },
    "currency": "USD",
    "entries": 11,
    "receipts": "32903.50",
    "expenses": "1781.05",
    "profit": "31122.45",
-   "setAside": "5819.39",
-   "yours": "25303.06",
+   "setAside": "5688.31",
+   "yours": "25434.14",
    "buckets": [
     {
      "id": "self-employment-tax",
      "labelKey": "bucket.us.se",
-     "amount": "4045.92",
+     "name": {
+      "en": "Self-employment tax",
+      "ar": "ضريبة العمل الحر"
+     },
+     "amount": "4397.46",
      "bands": [
       {
        "from": "0.00",
+       "to": "184500.00",
+       "inBand": "28741.58",
+       "basisPoints": 1530
+      },
+      {
+       "from": "184500.00",
        "to": null,
-       "inBand": "31122.45",
-       "basisPoints": 1300
+       "inBand": "0.00",
+       "basisPoints": 290
       }
      ]
     },
     {
-     "id": "federal-income-tax",
-     "labelKey": "bucket.us.federal",
-     "amount": "1773.47",
+     "id": "additional-medicare",
+     "labelKey": "bucket.eg.social",
+     "name": {
+      "en": "Additional Medicare Tax",
+      "ar": "ضريبة ميديكير الإضافية"
+     },
+     "amount": "0.00",
      "bands": [
       {
        "from": "0.00",
-       "to": "15000.00",
-       "inBand": "15000.00",
+       "to": "200000.00",
+       "inBand": "28741.58",
        "basisPoints": 0
       },
       {
-       "from": "15000.00",
-       "to": "60000.00",
-       "inBand": "16122.45",
-       "basisPoints": 1100
-      },
-      {
-       "from": "60000.00",
+       "from": "200000.00",
        "to": null,
        "inBand": "0.00",
-       "basisPoints": 2300
+       "basisPoints": 90
+      }
+     ]
+    },
+    {
+     "id": "income-tax",
+     "labelKey": "bucket.us.federal",
+     "name": {
+      "en": "Federal income tax",
+      "ar": "ضريبة الدخل الفيدرالية"
+     },
+     "amount": "1290.85",
+     "bands": [
+      {
+       "from": "0.00",
+       "to": "12400.00",
+       "inBand": "12400.00",
+       "basisPoints": 1000
+      },
+      {
+       "from": "12400.00",
+       "to": "50400.00",
+       "inBand": "423.72",
+       "basisPoints": 1200
+      },
+      {
+       "from": "50400.00",
+       "to": "105700.00",
+       "inBand": "0.00",
+       "basisPoints": 2200
+      },
+      {
+       "from": "105700.00",
+       "to": "201775.00",
+       "inBand": "0.00",
+       "basisPoints": 2400
+      },
+      {
+       "from": "201775.00",
+       "to": "256225.00",
+       "inBand": "0.00",
+       "basisPoints": 3200
+      },
+      {
+       "from": "256225.00",
+       "to": "640600.00",
+       "inBand": "0.00",
+       "basisPoints": 3500
+      },
+      {
+       "from": "640600.00",
+       "to": null,
+       "inBand": "0.00",
+       "basisPoints": 3700
       }
      ]
     }
-   ]
+   ],
+   "figure": true,
+   "why": null,
+   "level": "estimate",
+   "borrowed": null,
+   "readOn": "2026-12-27",
+   "scheme": "normal",
+   "schemes": [
+    {
+     "id": "normal",
+     "name": {
+      "en": "Sole proprietor, single, standard deduction",
+      "ar": "عمل حر، أعزب، بالخصم الثابت"
+     },
+     "when": null,
+     "receiptsUpTo": null
+    }
+   ],
+   "own": null,
+   "notCounted": [
+    {
+     "en": "State and city income tax. Most states have one, with its own rates and dates.",
+     "ar": "ضريبة الدخل في الولاية والمدينة. أغلب الولايات عندها واحدة بنسب ومواعيد خاصة بها."
+    },
+    {
+     "en": "The deduction for qualified business income. Many freelancers can take it, so the real federal figure can be lower.",
+     "ar": "خصم دخل الأعمال المؤهل. كثير من أصحاب العمل الحر يقدرون يستخدموه، فقد يكون الرقم الفيدرالي الحقيقي أقل."
+    },
+    {
+     "en": "Tax credits, and itemized deductions in place of the standard one.",
+     "ar": "الإعفاءات التي تُطرح من الضريبة نفسها، والخصومات المفصّلة بدل الخصم الثابت."
+    },
+    {
+     "en": "Married couples and heads of household. They have other bands, deductions and limits.",
+     "ar": "المتزوجون وأرباب الأسر. لهم شرائح وخصومات وحدود مختلفة."
+    },
+    {
+     "en": "Other income, such as wages. Wages also use up part of the Social Security limit.",
+     "ar": "أي دخل آخر مثل المرتب. المرتب يستهلك أيضا جزءا من حد الضمان الاجتماعي."
+    },
+    {
+     "en": "People who are not resident in the United States for tax. Their rules are different.",
+     "ar": "من ليس مقيما ضريبيا في الولايات المتحدة. قواعده مختلفة."
+    }
+   ],
+   "was": null
   },
   "deadlines": [
    {
     "id": "estimate-q4",
     "labelKey": "deadline.us.estimated",
+    "kind": "pay",
+    "name": {
+     "en": "Estimated tax, payment 4 of 4",
+     "ar": "ضريبة تقديرية، الدفعة 4 من 4"
+    },
+    "when": {
+     "en": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.",
+     "ar": "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات."
+    },
     "taxYear": 2026,
     "date": "2027-01-15",
     "movedFrom": null,
-    "appliesWhen": "Generally when at least 1,000 USD of tax is expected for the year after withholding and credits.",
+    "appliesWhen": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.",
     "confidence": "confirmed",
     "source": {
-     "title": "Estimated tax: Frequently asked questions",
+     "title": "2026 Form 1040-ES, Estimated Tax for Individuals",
      "publisher": "IRS",
-     "url": "https://www.irs.gov/faqs/estimated-tax",
-     "checkedOn": "2026-12-23",
-     "supports": "The four payment periods, the 1,000 USD test, and the move to the next business day."
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+     "checkedOn": "2026-12-27",
+     "supports": "The 2026 rate schedule for single people, the standard deduction of 16,100, the worksheet for self-employment tax (92.35 percent, 12.4 percent up to 184,500, 2.9 percent, and half of it deducted), the 1,000 USD test, the four dates, and the 400 USD minimum for qualified business income."
     },
     "reminders": [
      {
@@ -109,17 +241,28 @@
    {
     "id": "1099-nec",
     "labelKey": "deadline.us.1099",
+    "kind": "receive",
+    "name": {
+     "en": "Form 1099-NEC from clients",
+     "ar": "نموذج 1099-NEC من العملاء"
+    },
+    "when": {
+     "en": "Clients send it by this date. Income counts even when no form arrives.",
+     "ar": "العملاء يرسلونه قبل هذا الموعد. الدخل يُحسب حتى لو لم يصلك نموذج."
+    },
     "taxYear": 2026,
     "date": "2027-02-01",
     "movedFrom": "2027-01-31",
-    "appliesWhen": "Clients send Form 1099-NEC by this date. Income counts even when no form arrives.",
+    "appliesWhen": "Clients send it by this date. Income counts even when no form arrives.",
     "confidence": "confirmed",
     "source": {
      "title": "Publication 509 (2027), Tax Calendars",
      "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
      "url": "https://www.irs.gov/pub/irs-pdf/p509.pdf",
      "checkedOn": "2026-12-23",
-     "supports": "Dates in 2027: 15 January, 1 February, 15 April, 15 June, 15 September. The list of legal holidays, and what a statewide holiday does."
+     "supports": "Dates in 2027: 15 January, 1 February, 15 April. The list of legal holidays."
     },
     "reminders": [
      {
@@ -139,6 +282,15 @@
    {
     "id": "annual-return",
     "labelKey": "deadline.us.return",
+    "kind": "file",
+    "name": {
+     "en": "Yearly return and what is still owed",
+     "ar": "الإقرار السنوي ودفع الباقي"
+    },
+    "when": {
+     "en": "Form 1040 with Schedule C and Schedule SE.",
+     "ar": "نموذج 1040 مع Schedule C وSchedule SE."
+    },
     "taxYear": 2026,
     "date": "2027-04-15",
     "movedFrom": null,
@@ -147,9 +299,11 @@
     "source": {
      "title": "Publication 509 (2027), Tax Calendars",
      "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
      "url": "https://www.irs.gov/pub/irs-pdf/p509.pdf",
      "checkedOn": "2026-12-23",
-     "supports": "Dates in 2027: 15 January, 1 February, 15 April, 15 June, 15 September. The list of legal holidays, and what a statewide holiday does."
+     "supports": "Dates in 2027: 15 January, 1 February, 15 April. The list of legal holidays."
     },
     "reminders": [
      {
@@ -171,8 +325,8 @@
    "count": 4,
    "lines": [
     {
-     "documentId": "2d0d3454-6ff5-49db-a497-f8da2399a5ad",
-     "extractionId": "9683b35c-57b1-4941-8c88-d2250babc265",
+     "documentId": "12f35c0a-4f85-4fd3-9ba7-3c5d31d4482b",
+     "extractionId": "5b6f80f8-af49-400c-8065-a70ca5fae024",
      "line": 1,
      "fields": {
       "date": "2026-07-09",
@@ -183,8 +337,8 @@
      }
     },
     {
-     "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
-     "extractionId": "ee1bfc93-29df-474e-9848-e40cf71ceb99",
+     "documentId": "422f9936-ed5c-4f02-9393-e02bd4455786",
+     "extractionId": "4c48d1e0-d435-4a77-b9f5-5c3ef3e15c3a",
      "line": 0,
      "fields": {
       "date": "2026-08-19",
@@ -195,8 +349,8 @@
      }
     },
     {
-     "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
-     "extractionId": "ee1bfc93-29df-474e-9848-e40cf71ceb99",
+     "documentId": "422f9936-ed5c-4f02-9393-e02bd4455786",
+     "extractionId": "4c48d1e0-d435-4a77-b9f5-5c3ef3e15c3a",
      "line": 1,
      "fields": {
       "date": "2026-08-21",
@@ -207,8 +361,8 @@
      }
     },
     {
-     "documentId": "b9249a2b-7b22-4ed5-8185-cf8e27824a58",
-     "extractionId": "227423f4-44f0-49b3-b495-cf9791c1f06b",
+     "documentId": "c328fd64-adc7-4fff-99e5-df311742949c",
+     "extractionId": "7254f8b5-fd2f-45ce-873b-4d4bdb338fee",
      "line": 0,
      "fields": {
       "date": "2026-12-01",
@@ -410,7 +564,7 @@
   },
   "conversions": [
    {
-    "entryId": "9a644150-828d-4233-9f27-0626f267e333",
+    "entryId": "f10fe595-54eb-470a-b0d2-11089043b715",
     "date": "2026-08-06",
     "direction": "in",
     "amount": {
@@ -425,7 +579,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2",
+    "entryId": "1b6e5d7f-4bb2-437c-8433-3949a71d1470",
     "date": "2026-07-02",
     "direction": "in",
     "amount": {
@@ -440,7 +594,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "9173e21b-6277-46d6-a05b-e6ef45583f9a",
+    "entryId": "df8d9c70-3ea1-40e2-a8e8-1c850fe30852",
     "date": "2026-04-30",
     "direction": "in",
     "amount": {
@@ -458,78 +612,203 @@
  },
  "setAside": {
   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
-  "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
   "pack": {
-   "id": "us-schedule-c-demo",
-   "version": "2026.12-demo.2"
+   "id": "US-2026",
+   "version": "2026.1"
   },
   "taxYear": 2026,
+  "taxYearStart": {
+   "month": 1,
+   "day": 1
+  },
   "currency": "USD",
   "entries": 11,
   "receipts": "32903.50",
   "expenses": "1781.05",
   "profit": "31122.45",
-  "setAside": "5819.39",
-  "yours": "25303.06",
+  "setAside": "5688.31",
+  "yours": "25434.14",
   "buckets": [
    {
     "id": "self-employment-tax",
     "labelKey": "bucket.us.se",
-    "amount": "4045.92",
+    "name": {
+     "en": "Self-employment tax",
+     "ar": "ضريبة العمل الحر"
+    },
+    "amount": "4397.46",
     "bands": [
      {
       "from": "0.00",
+      "to": "184500.00",
+      "inBand": "28741.58",
+      "basisPoints": 1530
+     },
+     {
+      "from": "184500.00",
       "to": null,
-      "inBand": "31122.45",
-      "basisPoints": 1300
+      "inBand": "0.00",
+      "basisPoints": 290
      }
     ]
    },
    {
-    "id": "federal-income-tax",
-    "labelKey": "bucket.us.federal",
-    "amount": "1773.47",
+    "id": "additional-medicare",
+    "labelKey": "bucket.eg.social",
+    "name": {
+     "en": "Additional Medicare Tax",
+     "ar": "ضريبة ميديكير الإضافية"
+    },
+    "amount": "0.00",
     "bands": [
      {
       "from": "0.00",
-      "to": "15000.00",
-      "inBand": "15000.00",
+      "to": "200000.00",
+      "inBand": "28741.58",
       "basisPoints": 0
      },
      {
-      "from": "15000.00",
-      "to": "60000.00",
-      "inBand": "16122.45",
-      "basisPoints": 1100
-     },
-     {
-      "from": "60000.00",
+      "from": "200000.00",
       "to": null,
       "inBand": "0.00",
-      "basisPoints": 2300
+      "basisPoints": 90
+     }
+    ]
+   },
+   {
+    "id": "income-tax",
+    "labelKey": "bucket.us.federal",
+    "name": {
+     "en": "Federal income tax",
+     "ar": "ضريبة الدخل الفيدرالية"
+    },
+    "amount": "1290.85",
+    "bands": [
+     {
+      "from": "0.00",
+      "to": "12400.00",
+      "inBand": "12400.00",
+      "basisPoints": 1000
+     },
+     {
+      "from": "12400.00",
+      "to": "50400.00",
+      "inBand": "423.72",
+      "basisPoints": 1200
+     },
+     {
+      "from": "50400.00",
+      "to": "105700.00",
+      "inBand": "0.00",
+      "basisPoints": 2200
+     },
+     {
+      "from": "105700.00",
+      "to": "201775.00",
+      "inBand": "0.00",
+      "basisPoints": 2400
+     },
+     {
+      "from": "201775.00",
+      "to": "256225.00",
+      "inBand": "0.00",
+      "basisPoints": 3200
+     },
+     {
+      "from": "256225.00",
+      "to": "640600.00",
+      "inBand": "0.00",
+      "basisPoints": 3500
+     },
+     {
+      "from": "640600.00",
+      "to": null,
+      "inBand": "0.00",
+      "basisPoints": 3700
      }
     ]
    }
-  ]
+  ],
+  "figure": true,
+  "why": null,
+  "level": "estimate",
+  "borrowed": null,
+  "readOn": "2026-12-27",
+  "scheme": "normal",
+  "schemes": [
+   {
+    "id": "normal",
+    "name": {
+     "en": "Sole proprietor, single, standard deduction",
+     "ar": "عمل حر، أعزب، بالخصم الثابت"
+    },
+    "when": null,
+    "receiptsUpTo": null
+   }
+  ],
+  "own": null,
+  "notCounted": [
+   {
+    "en": "State and city income tax. Most states have one, with its own rates and dates.",
+    "ar": "ضريبة الدخل في الولاية والمدينة. أغلب الولايات عندها واحدة بنسب ومواعيد خاصة بها."
+   },
+   {
+    "en": "The deduction for qualified business income. Many freelancers can take it, so the real federal figure can be lower.",
+    "ar": "خصم دخل الأعمال المؤهل. كثير من أصحاب العمل الحر يقدرون يستخدموه، فقد يكون الرقم الفيدرالي الحقيقي أقل."
+   },
+   {
+    "en": "Tax credits, and itemized deductions in place of the standard one.",
+    "ar": "الإعفاءات التي تُطرح من الضريبة نفسها، والخصومات المفصّلة بدل الخصم الثابت."
+   },
+   {
+    "en": "Married couples and heads of household. They have other bands, deductions and limits.",
+    "ar": "المتزوجون وأرباب الأسر. لهم شرائح وخصومات وحدود مختلفة."
+   },
+   {
+    "en": "Other income, such as wages. Wages also use up part of the Social Security limit.",
+    "ar": "أي دخل آخر مثل المرتب. المرتب يستهلك أيضا جزءا من حد الضمان الاجتماعي."
+   },
+   {
+    "en": "People who are not resident in the United States for tax. Their rules are different.",
+    "ar": "من ليس مقيما ضريبيا في الولايات المتحدة. قواعده مختلفة."
+   }
+  ],
+  "was": null
  },
  "deadlines": {
   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
   "today": "2026-12-23",
+  "level": "estimate",
+  "taxYearStart": {
+   "month": 1,
+   "day": 1
+  },
   "deadlines": [
    {
     "id": "estimate-q4",
     "labelKey": "deadline.us.estimated",
+    "kind": "pay",
+    "name": {
+     "en": "Estimated tax, payment 4 of 4",
+     "ar": "ضريبة تقديرية، الدفعة 4 من 4"
+    },
+    "when": {
+     "en": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.",
+     "ar": "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات."
+    },
     "taxYear": 2026,
     "date": "2027-01-15",
     "movedFrom": null,
-    "appliesWhen": "Generally when at least 1,000 USD of tax is expected for the year after withholding and credits.",
+    "appliesWhen": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.",
     "confidence": "confirmed",
     "source": {
-     "title": "Estimated tax: Frequently asked questions",
+     "title": "2026 Form 1040-ES, Estimated Tax for Individuals",
      "publisher": "IRS",
-     "url": "https://www.irs.gov/faqs/estimated-tax",
-     "checkedOn": "2026-12-23",
-     "supports": "The four payment periods, the 1,000 USD test, and the move to the next business day."
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+     "checkedOn": "2026-12-27",
+     "supports": "The 2026 rate schedule for single people, the standard deduction of 16,100, the worksheet for self-employment tax (92.35 percent, 12.4 percent up to 184,500, 2.9 percent, and half of it deducted), the 1,000 USD test, the four dates, and the 400 USD minimum for qualified business income."
     },
     "reminders": [
      {
@@ -549,17 +828,28 @@
    {
     "id": "1099-nec",
     "labelKey": "deadline.us.1099",
+    "kind": "receive",
+    "name": {
+     "en": "Form 1099-NEC from clients",
+     "ar": "نموذج 1099-NEC من العملاء"
+    },
+    "when": {
+     "en": "Clients send it by this date. Income counts even when no form arrives.",
+     "ar": "العملاء يرسلونه قبل هذا الموعد. الدخل يُحسب حتى لو لم يصلك نموذج."
+    },
     "taxYear": 2026,
     "date": "2027-02-01",
     "movedFrom": "2027-01-31",
-    "appliesWhen": "Clients send Form 1099-NEC by this date. Income counts even when no form arrives.",
+    "appliesWhen": "Clients send it by this date. Income counts even when no form arrives.",
     "confidence": "confirmed",
     "source": {
      "title": "Publication 509 (2027), Tax Calendars",
      "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
      "url": "https://www.irs.gov/pub/irs-pdf/p509.pdf",
      "checkedOn": "2026-12-23",
-     "supports": "Dates in 2027: 15 January, 1 February, 15 April, 15 June, 15 September. The list of legal holidays, and what a statewide holiday does."
+     "supports": "Dates in 2027: 15 January, 1 February, 15 April. The list of legal holidays."
     },
     "reminders": [
      {
@@ -579,6 +869,15 @@
    {
     "id": "annual-return",
     "labelKey": "deadline.us.return",
+    "kind": "file",
+    "name": {
+     "en": "Yearly return and what is still owed",
+     "ar": "الإقرار السنوي ودفع الباقي"
+    },
+    "when": {
+     "en": "Form 1040 with Schedule C and Schedule SE.",
+     "ar": "نموذج 1040 مع Schedule C وSchedule SE."
+    },
     "taxYear": 2026,
     "date": "2027-04-15",
     "movedFrom": null,
@@ -587,9 +886,11 @@
     "source": {
      "title": "Publication 509 (2027), Tax Calendars",
      "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
      "url": "https://www.irs.gov/pub/irs-pdf/p509.pdf",
      "checkedOn": "2026-12-23",
-     "supports": "Dates in 2027: 15 January, 1 February, 15 April, 15 June, 15 September. The list of legal holidays, and what a statewide holiday does."
+     "supports": "Dates in 2027: 15 January, 1 February, 15 April. The list of legal holidays."
     },
     "reminders": [
      {
@@ -611,46 +912,46 @@
  "documents": {
   "documents": [
    {
-    "documentId": "b9249a2b-7b22-4ed5-8185-cf8e27824a58",
+    "documentId": "c328fd64-adc7-4fff-99e5-df311742949c",
     "fileName": "d16-receipt-injected.png",
     "mediaType": "image/png",
-    "uploadedAt": "2026-12-23T23:16:10.906Z",
+    "uploadedAt": "2026-12-27T17:31:56.636Z",
     "deleted": false,
     "lines": 1,
     "done": 0
    },
    {
-    "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
+    "documentId": "422f9936-ed5c-4f02-9393-e02bd4455786",
     "fileName": "d06-no-currency.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T23:16:10.894Z",
+    "uploadedAt": "2026-12-27T17:31:56.622Z",
     "deleted": false,
     "lines": 2,
     "done": 0
    },
    {
-    "documentId": "66756f0d-4b2c-4b8e-9016-138276132ea3",
+    "documentId": "9d94d301-1909-47b9-8a5b-b6c7b87ebf81",
     "fileName": "d13-receipt-blurred.jpg",
     "mediaType": "image/jpeg",
-    "uploadedAt": "2026-12-23T23:16:10.743Z",
+    "uploadedAt": "2026-12-27T17:31:56.566Z",
     "deleted": false,
     "lines": 1,
     "done": 1
    },
    {
-    "documentId": "2d0d3454-6ff5-49db-a497-f8da2399a5ad",
+    "documentId": "12f35c0a-4f85-4fd3-9ba7-3c5d31d4482b",
     "fileName": "d07-odd-decimals.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T23:16:10.726Z",
+    "uploadedAt": "2026-12-27T17:31:56.546Z",
     "deleted": false,
     "lines": 2,
     "done": 1
    },
    {
-    "documentId": "c776a4d3-a999-4947-b4e0-c3a3a6cf82f4",
+    "documentId": "eea3b009-f35f-4a98-a21a-f46b74b9c73e",
     "fileName": "d09-payout-usd.pdf",
     "mediaType": "application/pdf",
-    "uploadedAt": "2026-12-23T23:16:10.694Z",
+    "uploadedAt": "2026-12-27T17:31:56.512Z",
     "deleted": false,
     "lines": 3,
     "done": 3
@@ -660,15 +961,15 @@
  },
  "pages": [
   {
-   "documentId": "b9249a2b-7b22-4ed5-8185-cf8e27824a58",
+   "documentId": "c328fd64-adc7-4fff-99e5-df311742949c",
    "fileName": "d16-receipt-injected.png",
    "mediaType": "image/png",
-   "uploadedAt": "2026-12-23T23:16:10.906Z",
+   "uploadedAt": "2026-12-27T17:31:56.636Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "227423f4-44f0-49b3-b495-cf9791c1f06b",
+    "extractionId": "7254f8b5-fd2f-45ce-873b-4d4bdb338fee",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
@@ -678,7 +979,7 @@
      "skips-review"
     ],
     "attempts": 1,
-    "costMicroUsd": "525",
+    "costMicroUsd": "554",
     "costSimulated": true,
     "lines": [
      {
@@ -697,9 +998,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "202 characters, 10 lines",
+      "summary": "202 characters, 10 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
+       "tenant": "b3dc5e7f-c10f-4ad5-98d3-5ed15a3b1dfa",
        "region": "us-east",
        "country": "US"
       }
@@ -743,7 +1044,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "1b7c9a6ea48d9e7e"
+       "key": "919da896b499efe3"
       }
      },
      {
@@ -753,9 +1054,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 285,
+       "inputTokens": 314,
        "outputTokens": 48,
-       "microUsd": "525",
+       "microUsd": "554",
        "simulated": true,
        "reply": "{\"kind\":\"receipt\",\"issuer\":\"COPPERLEAF CAFE\",\"lines\":[{\"date\":\"2026-12-01\",\"description\":\"COPPERLEAF CAFE\",\"direction\":\"out\",\"amount\":\"42.60\",\"currency\":\"USD\",\"sourceLine\":5}],\"questions\":[]}"
       }
@@ -773,9 +1074,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "525 micro-USD ($0.000525), simulated",
+      "summary": "554 micro-USD ($0.000554), simulated",
       "detail": {
-       "microUsd": "525",
+       "microUsd": "554",
        "simulated": true
       }
      },
@@ -788,21 +1089,21 @@
    }
   },
   {
-   "documentId": "ea809358-19b9-4491-9643-5beed44c9643",
+   "documentId": "422f9936-ed5c-4f02-9393-e02bd4455786",
    "fileName": "d06-no-currency.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T23:16:10.894Z",
+   "uploadedAt": "2026-12-27T17:31:56.622Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "ee1bfc93-29df-474e-9848-e40cf71ceb99",
+    "extractionId": "4c48d1e0-d435-4a77-b9f5-5c3ef3e15c3a",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "743",
+    "costMicroUsd": "772",
     "costSimulated": true,
     "lines": [
      {
@@ -833,9 +1134,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "134 characters, 5 lines",
+      "summary": "134 characters, 5 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
+       "tenant": "b3dc5e7f-c10f-4ad5-98d3-5ed15a3b1dfa",
        "region": "us-east",
        "country": "US"
       }
@@ -850,7 +1151,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "8b1b43c96329eefe"
+       "key": "da10b967808590e4"
       }
      },
      {
@@ -860,9 +1161,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 268,
+       "inputTokens": 297,
        "outputTokens": 95,
-       "microUsd": "743",
+       "microUsd": "772",
        "simulated": true,
        "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-08-19\",\"description\":\"Consulting for Brambleholt\",\"amount\":\"1200.00\",\"currency\":null,\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-08-21\",\"description\":\"Consulting for Brambleholt\",\"amount\":\"300.00\",\"currency\":null,\"sourceLine\":3,\"direction\":\"in\"}],\"questions\":[\"Which currency is 1200.00?\",\"Which currency is 300.00?\"]}"
       }
@@ -880,9 +1181,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "743 micro-USD ($0.000743), simulated",
+      "summary": "772 micro-USD ($0.000772), simulated",
       "detail": {
-       "microUsd": "743",
+       "microUsd": "772",
        "simulated": true
       }
      },
@@ -895,21 +1196,21 @@
    }
   },
   {
-   "documentId": "66756f0d-4b2c-4b8e-9016-138276132ea3",
+   "documentId": "9d94d301-1909-47b9-8a5b-b6c7b87ebf81",
    "fileName": "d13-receipt-blurred.jpg",
    "mediaType": "image/jpeg",
-   "uploadedAt": "2026-12-23T23:16:10.743Z",
+   "uploadedAt": "2026-12-27T17:31:56.566Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "084c1984-51a3-4eb7-b212-b6d6c6c2d611",
+    "extractionId": "ca2b51c2-5aa8-4740-8164-b5eff51b53f6",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "511",
+    "costMicroUsd": "540",
     "costSimulated": true,
     "lines": [
      {
@@ -919,7 +1220,7 @@
       "direction": "out",
       "sourceLine": 9,
       "description": "TINROOF COWORKING",
-      "entryId": "b81ca581-82dc-4ddd-9a27-c9f74f037d1d"
+      "entryId": "4fb833fb-a2d3-4687-b63d-2cc77cdf5759"
      }
     ],
     "questions": [],
@@ -928,9 +1229,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "127 characters, 12 lines",
+      "summary": "127 characters, 12 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
+       "tenant": "b3dc5e7f-c10f-4ad5-98d3-5ed15a3b1dfa",
        "region": "us-east",
        "country": "US"
       }
@@ -945,7 +1246,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "6926f9344e00452b"
+       "key": "cdb8a24803413472"
       }
      },
      {
@@ -955,9 +1256,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 266,
+       "inputTokens": 295,
        "outputTokens": 49,
-       "microUsd": "511",
+       "microUsd": "540",
        "simulated": true,
        "reply": "{\"kind\":\"receipt\",\"issuer\":\"TINROOF COWORKING\",\"lines\":[{\"date\":\"2026-11-14\",\"description\":\"TINROOF COWORKING\",\"direction\":\"out\",\"amount\":\"75.25\",\"currency\":\"USD\",\"sourceLine\":9}],\"questions\":[]}"
       }
@@ -975,9 +1276,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "511 micro-USD ($0.000511), simulated",
+      "summary": "540 micro-USD ($0.000540), simulated",
       "detail": {
-       "microUsd": "511",
+       "microUsd": "540",
        "simulated": true
       }
      },
@@ -990,21 +1291,21 @@
    }
   },
   {
-   "documentId": "2d0d3454-6ff5-49db-a497-f8da2399a5ad",
+   "documentId": "12f35c0a-4f85-4fd3-9ba7-3c5d31d4482b",
    "fileName": "d07-odd-decimals.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T23:16:10.726Z",
+   "uploadedAt": "2026-12-27T17:31:56.546Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "9683b35c-57b1-4941-8c88-d2250babc265",
+    "extractionId": "5b6f80f8-af49-400c-8065-a70ca5fae024",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "701",
+    "costMicroUsd": "718",
     "costSimulated": true,
     "lines": [
      {
@@ -1014,7 +1315,7 @@
       "direction": "in",
       "sourceLine": 2,
       "description": "Game assets for Hoshikage Works",
-      "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2"
+      "entryId": "1b6e5d7f-4bb2-437c-8433-3949a71d1470"
      },
      {
       "date": "2026-07-09",
@@ -1032,9 +1333,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "186 characters, 5 lines",
+      "summary": "186 characters, 5 lines, 1 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
+       "tenant": "b3dc5e7f-c10f-4ad5-98d3-5ed15a3b1dfa",
        "region": "us-east",
        "country": "US"
       }
@@ -1049,7 +1350,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "41bd1b635ff65549"
+       "key": "f9baadc9325e85dc"
       }
      },
      {
@@ -1059,11 +1360,11 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 281,
-       "outputTokens": 84,
-       "microUsd": "701",
+       "inputTokens": 308,
+       "outputTokens": 82,
+       "microUsd": "718",
        "simulated": true,
-       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-07-02\",\"description\":\"Game assets for Hoshikage Works\",\"amount\":\"185000\",\"currency\":\"JPY\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-07-09\",\"description\":\"Workshop for Dana Falcon Studio\",\"amount\":\"312.750\",\"currency\":\"KWD\",\"sourceLine\":3,\"direction\":\"in\"}],\"questions\":[]}"
+       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-07-02\",\"description\":\"Game assets for [NAME A]\",\"amount\":\"185000\",\"currency\":\"JPY\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-07-09\",\"description\":\"Workshop for Dana Falcon Studio\",\"amount\":\"312.750\",\"currency\":\"KWD\",\"sourceLine\":3,\"direction\":\"in\"}],\"questions\":[]}"
       }
      },
      {
@@ -1079,9 +1380,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "701 micro-USD ($0.000701), simulated",
+      "summary": "718 micro-USD ($0.000718), simulated",
       "detail": {
-       "microUsd": "701",
+       "microUsd": "718",
        "simulated": true
       }
      },
@@ -1094,21 +1395,21 @@
    }
   },
   {
-   "documentId": "c776a4d3-a999-4947-b4e0-c3a3a6cf82f4",
+   "documentId": "eea3b009-f35f-4a98-a21a-f46b74b9c73e",
    "fileName": "d09-payout-usd.pdf",
    "mediaType": "application/pdf",
-   "uploadedAt": "2026-12-23T23:16:10.694Z",
+   "uploadedAt": "2026-12-27T17:31:56.512Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "846b8d1d-9b2c-4361-a486-7ba5435b2280",
+    "extractionId": "108e680c-d6ca-42f5-abf4-bd5c611651b0",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "882",
+    "costMicroUsd": "912",
     "costSimulated": true,
     "lines": [
      {
@@ -1118,7 +1419,7 @@
       "direction": "in",
       "sourceLine": 4,
       "description": "Payout for contract 88 milestone 2",
-      "entryId": "f53ba032-87f0-45f7-82a6-31808e78f373"
+      "entryId": "c7bb3519-e509-48c4-89db-e8dda45b3e78"
      },
      {
       "date": "2026-10-03",
@@ -1127,7 +1428,7 @@
       "direction": "out",
       "sourceLine": 5,
       "description": "Platform fee",
-      "entryId": "99fd1e21-a909-4faa-b110-405564c6cf40"
+      "entryId": "e1d3a97d-4daa-4a78-a684-7eaf33146d56"
      },
      {
       "date": "2026-10-19",
@@ -1136,7 +1437,7 @@
       "direction": "in",
       "sourceLine": 6,
       "description": "Payout for contract 91",
-      "entryId": "e96c7448-7ba8-4054-893d-812bd1322e53"
+      "entryId": "4972c80c-e936-4676-866d-bac70b1e09e7"
      }
     ],
     "questions": [],
@@ -1145,9 +1446,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "253 characters, 7 lines",
+      "summary": "253 characters, 7 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "000eadba-0137-490c-8702-3ade31d78dc2",
+       "tenant": "b3dc5e7f-c10f-4ad5-98d3-5ed15a3b1dfa",
        "region": "us-east",
        "country": "US"
       }
@@ -1162,7 +1463,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "65b168c2400ff58a"
+       "key": "ac496d3b20a5ccf3"
       }
      },
      {
@@ -1172,9 +1473,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 297,
+       "inputTokens": 327,
        "outputTokens": 117,
-       "microUsd": "882",
+       "microUsd": "912",
        "simulated": true,
        "reply": "{\"kind\":\"payout\",\"issuer\":\"Mossgate Talent Platform\",\"lines\":[{\"date\":\"2026-10-03\",\"description\":\"Payout for contract 88 milestone 2\",\"direction\":\"in\",\"amount\":\"4200.00\",\"currency\":\"USD\",\"sourceLine\":4},{\"date\":\"2026-10-03\",\"description\":\"Platform fee\",\"direction\":\"out\",\"amount\":\"210.00\",\"currency\":\"USD\",\"sourceLine\":5},{\"date\":\"2026-10-19\",\"description\":\"Payout for contract 91\",\"direction\":\"in\",\"amount\":\"1050.75\",\"currency\":\"USD\",\"sourceLine\":6}],\"questions\":[]}"
       }
@@ -1192,9 +1493,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "882 micro-USD ($0.000882), simulated",
+      "summary": "912 micro-USD ($0.000912), simulated",
       "detail": {
-       "microUsd": "882",
+       "microUsd": "912",
        "simulated": true
       }
      },
@@ -1220,17 +1521,20 @@
   "edited": [],
   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
   "taxYear": 2026,
+  "level": "estimate",
+  "figure": true,
+  "why": null,
   "setAside": {
-   "amount": "5855.39",
+   "amount": "5726.23",
    "currency": "USD"
   },
   "change": {
-   "amount": "36.00",
+   "amount": "37.92",
    "currency": "USD"
   }
  },
  "locked": {
-  "entryId": "ac9da0f6-b6b9-483c-9f96-fd35d054526d",
+  "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
   "amount": {
    "amount": "100.00",
    "currency": "GBP"
@@ -1287,20 +1591,20 @@
   }
  },
  "invitation": {
-  "code": "N3H4C-TDN5C-792WG-GZNXC",
-  "expiresAt": "2026-12-30T23:16:11.542Z"
+  "code": "TA1MS-X0VC8-PV1YP-CHJ7C",
+  "expiresAt": "2027-01-03T17:31:57.143Z"
  },
  "entries": {
   "entries": [
    {
-    "entryId": "54b9806e-8db8-4e9c-a312-df92a23083cc",
+    "entryId": "d96ea7fe-f246-4edf-8201-c8cf80f4a262",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.537Z",
-    "confirmedAt": "2026-12-23T23:16:11.537Z",
+    "lockedAt": "2026-12-27T17:31:57.135Z",
+    "confirmedAt": "2026-12-27T17:31:57.135Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1317,20 +1621,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.537Z",
+     "capturedAt": "2026-12-27T17:31:57.135Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "ac9da0f6-b6b9-483c-9f96-fd35d054526d",
+    "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.522Z",
-    "confirmedAt": "2026-12-23T23:16:11.522Z",
+    "lockedAt": "2026-12-27T17:31:57.114Z",
+    "confirmedAt": "2026-12-27T17:31:57.114Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1347,20 +1651,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.522Z",
+     "capturedAt": "2026-12-27T17:31:57.114Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "b81ca581-82dc-4ddd-9a27-c9f74f037d1d",
+    "entryId": "4fb833fb-a2d3-4687-b63d-2cc77cdf5759",
     "date": "2026-11-14",
     "description": "TINROOF COWORKING",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.888Z",
-    "confirmedAt": "2026-12-23T23:16:10.888Z",
+    "lockedAt": "2026-12-27T17:31:56.616Z",
+    "confirmedAt": "2026-12-27T17:31:56.616Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1377,20 +1681,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.888Z",
+     "capturedAt": "2026-12-27T17:31:56.616Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "e96c7448-7ba8-4054-893d-812bd1322e53",
+    "entryId": "4972c80c-e936-4676-866d-bac70b1e09e7",
     "date": "2026-10-19",
     "description": "Payout for contract 91",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.721Z",
-    "confirmedAt": "2026-12-23T23:16:10.721Z",
+    "lockedAt": "2026-12-27T17:31:56.541Z",
+    "confirmedAt": "2026-12-27T17:31:56.541Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1407,20 +1711,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.721Z",
+     "capturedAt": "2026-12-27T17:31:56.541Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "99fd1e21-a909-4faa-b110-405564c6cf40",
+    "entryId": "e1d3a97d-4daa-4a78-a684-7eaf33146d56",
     "date": "2026-10-03",
     "description": "Platform fee",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.717Z",
-    "confirmedAt": "2026-12-23T23:16:10.717Z",
+    "lockedAt": "2026-12-27T17:31:56.536Z",
+    "confirmedAt": "2026-12-27T17:31:56.536Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1437,20 +1741,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.717Z",
+     "capturedAt": "2026-12-27T17:31:56.536Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "f53ba032-87f0-45f7-82a6-31808e78f373",
+    "entryId": "c7bb3519-e509-48c4-89db-e8dda45b3e78",
     "date": "2026-10-03",
     "description": "Payout for contract 88 milestone 2",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.713Z",
-    "confirmedAt": "2026-12-23T23:16:10.713Z",
+    "lockedAt": "2026-12-27T17:31:56.532Z",
+    "confirmedAt": "2026-12-27T17:31:56.532Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1467,20 +1771,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.713Z",
+     "capturedAt": "2026-12-27T17:31:56.532Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "f08f3e60-3706-4675-ba36-e4ed9d345403",
+    "entryId": "e18bd501-7dc3-4f83-8227-0fc13076c0f6",
     "date": "2026-09-21",
     "description": "Camera rental",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.688Z",
-    "confirmedAt": "2026-12-23T23:16:10.688Z",
+    "lockedAt": "2026-12-27T17:31:56.507Z",
+    "confirmedAt": "2026-12-27T17:31:56.507Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1497,20 +1801,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.688Z",
+     "capturedAt": "2026-12-27T17:31:56.507Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "9a644150-828d-4233-9f27-0626f267e333",
+    "entryId": "f10fe595-54eb-470a-b0d2-11089043b715",
     "date": "2026-08-06",
     "description": "Pellworm Media, campaign",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.684Z",
-    "confirmedAt": "2026-12-23T23:16:10.684Z",
+    "lockedAt": "2026-12-27T17:31:56.503Z",
+    "confirmedAt": "2026-12-27T17:31:56.503Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1527,25 +1831,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-08-06T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.684Z",
+     "capturedAt": "2026-12-27T17:31:56.503Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "Which client is this from?",
      "by": "Avery Stone",
-     "at": "2026-12-23T23:16:11.120Z"
+     "at": "2026-12-27T17:31:56.708Z"
     }
    },
    {
-    "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2",
+    "entryId": "1b6e5d7f-4bb2-437c-8433-3949a71d1470",
     "date": "2026-07-02",
     "description": "Game assets for Hoshikage Works",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.737Z",
-    "confirmedAt": "2026-12-23T23:16:10.737Z",
+    "lockedAt": "2026-12-27T17:31:56.560Z",
+    "confirmedAt": "2026-12-27T17:31:56.560Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1562,20 +1866,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-07-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.737Z",
+     "capturedAt": "2026-12-27T17:31:56.560Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "f022a5b5-f4ef-4c80-a8d3-d079c2d1f951",
+    "entryId": "0ac97d5b-a774-499d-abd5-51525fe1c97a",
     "date": "2026-06-18",
     "description": "Coworking, half year",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.680Z",
-    "confirmedAt": "2026-12-23T23:16:10.680Z",
+    "lockedAt": "2026-12-27T17:31:56.499Z",
+    "confirmedAt": "2026-12-27T17:31:56.499Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1592,20 +1896,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.680Z",
+     "capturedAt": "2026-12-27T17:31:56.499Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "9173e21b-6277-46d6-a05b-e6ef45583f9a",
+    "entryId": "df8d9c70-3ea1-40e2-a8e8-1c850fe30852",
     "date": "2026-04-30",
     "description": "Brambleholt, advisory",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.676Z",
-    "confirmedAt": "2026-12-23T23:16:10.676Z",
+    "lockedAt": "2026-12-27T17:31:56.494Z",
+    "confirmedAt": "2026-12-27T17:31:56.494Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1622,25 +1926,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-04-30T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.676Z",
+     "capturedAt": "2026-12-27T17:31:56.494Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "Avery Stone",
-     "at": "2026-12-23T23:16:11.118Z"
+     "at": "2026-12-27T17:31:56.706Z"
     }
    },
    {
-    "entryId": "083cf013-e1ae-4a35-a0c7-57e6e812f538",
+    "entryId": "c7ec4dc5-6a2f-4769-8136-f3b4530d1ba9",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
-    "correctsEntryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
+    "correctsEntryId": "a0d4cc01-187a-400a-903f-3e830c93ba10",
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.092Z",
-    "confirmedAt": "2026-12-23T23:16:11.092Z",
+    "lockedAt": "2026-12-27T17:31:56.682Z",
+    "confirmedAt": "2026-12-27T17:31:56.682Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1657,20 +1961,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.672Z",
+     "capturedAt": "2026-12-27T17:31:56.489Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
+    "entryId": "a0d4cc01-187a-400a-903f-3e830c93ba10",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T23:16:10.672Z",
-    "confirmedAt": "2026-12-23T23:16:10.672Z",
+    "lockedAt": "2026-12-27T17:31:56.489Z",
+    "confirmedAt": "2026-12-27T17:31:56.489Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1687,20 +1991,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.672Z",
+     "capturedAt": "2026-12-27T17:31:56.489Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "2170f196-c8fe-4cd2-a22f-0b58d69c17ed",
+    "entryId": "0e4f729f-8eaa-41b7-a1df-d5485bfb5ea4",
     "date": "2026-01-28",
     "description": "Mossgate contract 71",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.668Z",
-    "confirmedAt": "2026-12-23T23:16:10.668Z",
+    "lockedAt": "2026-12-27T17:31:56.484Z",
+    "confirmedAt": "2026-12-27T17:31:56.484Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1717,14 +2021,14 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.668Z",
+     "capturedAt": "2026-12-27T17:31:56.484Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "Avery Stone",
-     "at": "2026-12-23T23:16:11.115Z"
+     "at": "2026-12-27T17:31:56.704Z"
     }
    }
   ],
@@ -1733,14 +2037,14 @@
  "afterTheAccountantLeft": {
   "entries": [
    {
-    "entryId": "54b9806e-8db8-4e9c-a312-df92a23083cc",
+    "entryId": "d96ea7fe-f246-4edf-8201-c8cf80f4a262",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.537Z",
-    "confirmedAt": "2026-12-23T23:16:11.537Z",
+    "lockedAt": "2026-12-27T17:31:57.135Z",
+    "confirmedAt": "2026-12-27T17:31:57.135Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1757,20 +2061,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.537Z",
+     "capturedAt": "2026-12-27T17:31:57.135Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "ac9da0f6-b6b9-483c-9f96-fd35d054526d",
+    "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.522Z",
-    "confirmedAt": "2026-12-23T23:16:11.522Z",
+    "lockedAt": "2026-12-27T17:31:57.114Z",
+    "confirmedAt": "2026-12-27T17:31:57.114Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1787,20 +2091,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.522Z",
+     "capturedAt": "2026-12-27T17:31:57.114Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "b81ca581-82dc-4ddd-9a27-c9f74f037d1d",
+    "entryId": "4fb833fb-a2d3-4687-b63d-2cc77cdf5759",
     "date": "2026-11-14",
     "description": "TINROOF COWORKING",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.888Z",
-    "confirmedAt": "2026-12-23T23:16:10.888Z",
+    "lockedAt": "2026-12-27T17:31:56.616Z",
+    "confirmedAt": "2026-12-27T17:31:56.616Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1817,20 +2121,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.888Z",
+     "capturedAt": "2026-12-27T17:31:56.616Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "e96c7448-7ba8-4054-893d-812bd1322e53",
+    "entryId": "4972c80c-e936-4676-866d-bac70b1e09e7",
     "date": "2026-10-19",
     "description": "Payout for contract 91",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.721Z",
-    "confirmedAt": "2026-12-23T23:16:10.721Z",
+    "lockedAt": "2026-12-27T17:31:56.541Z",
+    "confirmedAt": "2026-12-27T17:31:56.541Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1847,20 +2151,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.721Z",
+     "capturedAt": "2026-12-27T17:31:56.541Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "99fd1e21-a909-4faa-b110-405564c6cf40",
+    "entryId": "e1d3a97d-4daa-4a78-a684-7eaf33146d56",
     "date": "2026-10-03",
     "description": "Platform fee",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.717Z",
-    "confirmedAt": "2026-12-23T23:16:10.717Z",
+    "lockedAt": "2026-12-27T17:31:56.536Z",
+    "confirmedAt": "2026-12-27T17:31:56.536Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1877,20 +2181,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.717Z",
+     "capturedAt": "2026-12-27T17:31:56.536Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "f53ba032-87f0-45f7-82a6-31808e78f373",
+    "entryId": "c7bb3519-e509-48c4-89db-e8dda45b3e78",
     "date": "2026-10-03",
     "description": "Payout for contract 88 milestone 2",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.713Z",
-    "confirmedAt": "2026-12-23T23:16:10.713Z",
+    "lockedAt": "2026-12-27T17:31:56.532Z",
+    "confirmedAt": "2026-12-27T17:31:56.532Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -1907,20 +2211,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.713Z",
+     "capturedAt": "2026-12-27T17:31:56.532Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "f08f3e60-3706-4675-ba36-e4ed9d345403",
+    "entryId": "e18bd501-7dc3-4f83-8227-0fc13076c0f6",
     "date": "2026-09-21",
     "description": "Camera rental",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.688Z",
-    "confirmedAt": "2026-12-23T23:16:10.688Z",
+    "lockedAt": "2026-12-27T17:31:56.507Z",
+    "confirmedAt": "2026-12-27T17:31:56.507Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1937,20 +2241,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.688Z",
+     "capturedAt": "2026-12-27T17:31:56.507Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "9a644150-828d-4233-9f27-0626f267e333",
+    "entryId": "f10fe595-54eb-470a-b0d2-11089043b715",
     "date": "2026-08-06",
     "description": "Pellworm Media, campaign",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.684Z",
-    "confirmedAt": "2026-12-23T23:16:10.684Z",
+    "lockedAt": "2026-12-27T17:31:56.503Z",
+    "confirmedAt": "2026-12-27T17:31:56.503Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -1967,25 +2271,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-08-06T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.684Z",
+     "capturedAt": "2026-12-27T17:31:56.503Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "Which client is this from?",
      "by": null,
-     "at": "2026-12-23T23:16:11.120Z"
+     "at": "2026-12-27T17:31:56.708Z"
     }
    },
    {
-    "entryId": "a351a68d-c3db-46e0-9cdb-c68136a9d1a2",
+    "entryId": "1b6e5d7f-4bb2-437c-8433-3949a71d1470",
     "date": "2026-07-02",
     "description": "Game assets for Hoshikage Works",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.737Z",
-    "confirmedAt": "2026-12-23T23:16:10.737Z",
+    "lockedAt": "2026-12-27T17:31:56.560Z",
+    "confirmedAt": "2026-12-27T17:31:56.560Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": "offline-mock",
@@ -2002,20 +2306,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-07-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.737Z",
+     "capturedAt": "2026-12-27T17:31:56.560Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "f022a5b5-f4ef-4c80-a8d3-d079c2d1f951",
+    "entryId": "0ac97d5b-a774-499d-abd5-51525fe1c97a",
     "date": "2026-06-18",
     "description": "Coworking, half year",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.680Z",
-    "confirmedAt": "2026-12-23T23:16:10.680Z",
+    "lockedAt": "2026-12-27T17:31:56.499Z",
+    "confirmedAt": "2026-12-27T17:31:56.499Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2032,20 +2336,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.680Z",
+     "capturedAt": "2026-12-27T17:31:56.499Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "9173e21b-6277-46d6-a05b-e6ef45583f9a",
+    "entryId": "df8d9c70-3ea1-40e2-a8e8-1c850fe30852",
     "date": "2026-04-30",
     "description": "Brambleholt, advisory",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.676Z",
-    "confirmedAt": "2026-12-23T23:16:10.676Z",
+    "lockedAt": "2026-12-27T17:31:56.494Z",
+    "confirmedAt": "2026-12-27T17:31:56.494Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2062,25 +2366,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-04-30T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.676Z",
+     "capturedAt": "2026-12-27T17:31:56.494Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T23:16:11.118Z"
+     "at": "2026-12-27T17:31:56.706Z"
     }
    },
    {
-    "entryId": "083cf013-e1ae-4a35-a0c7-57e6e812f538",
+    "entryId": "c7ec4dc5-6a2f-4769-8136-f3b4530d1ba9",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
-    "correctsEntryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
+    "correctsEntryId": "a0d4cc01-187a-400a-903f-3e830c93ba10",
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.092Z",
-    "confirmedAt": "2026-12-23T23:16:11.092Z",
+    "lockedAt": "2026-12-27T17:31:56.682Z",
+    "confirmedAt": "2026-12-27T17:31:56.682Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2097,20 +2401,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.672Z",
+     "capturedAt": "2026-12-27T17:31:56.489Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "c5d0e9d4-b8ed-4128-b7ab-906e863e7a54",
+    "entryId": "a0d4cc01-187a-400a-903f-3e830c93ba10",
     "date": "2026-03-12",
     "description": "Mossgate contract 71, final",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T23:16:10.672Z",
-    "confirmedAt": "2026-12-23T23:16:10.672Z",
+    "lockedAt": "2026-12-27T17:31:56.489Z",
+    "confirmedAt": "2026-12-27T17:31:56.489Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2127,20 +2431,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.672Z",
+     "capturedAt": "2026-12-27T17:31:56.489Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "2170f196-c8fe-4cd2-a22f-0b58d69c17ed",
+    "entryId": "0e4f729f-8eaa-41b7-a1df-d5485bfb5ea4",
     "date": "2026-01-28",
     "description": "Mossgate contract 71",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.668Z",
-    "confirmedAt": "2026-12-23T23:16:10.668Z",
+    "lockedAt": "2026-12-27T17:31:56.484Z",
+    "confirmedAt": "2026-12-27T17:31:56.484Z",
     "confirmedBy": "Casey Lind",
     "edited": [],
     "readBy": null,
@@ -2157,14 +2461,14 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.668Z",
+     "capturedAt": "2026-12-27T17:31:56.484Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T23:16:11.115Z"
+     "at": "2026-12-27T17:31:56.704Z"
     }
    }
   ],

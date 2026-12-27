@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { CURRENCIES, type CountryCode, exponentOf, lockEntry } from "@ledger/domain";
-import { HISTORY } from "../../../evals/story.ts";
+import { HISTORY, hasSampleRate } from "../../../evals/story.ts";
 import { DEMO_NOW, DOCUMENTS } from "../src/data.ts";
 import { type Line, MODEL, Workspace, refusal } from "../src/store.ts";
 
@@ -11,7 +11,7 @@ const csv = (id: string) => readFileSync(new URL(`../../../evals/fixtures/${id}`
 
 test("every country opens with a ledger that adds up", () => {
   for (const c of COUNTRIES) {
-    const w = new Workspace(c), s = w.setAside();
+    const w = new Workspace(c), s = w.figure().worked!;
     assert.equal(w.ledger.history.length, HISTORY[c].length);
     assert.ok(s.total.minor > 0n, c);
     assert.equal(s.buckets.reduce((t, b) => t + b.amount.minor, 0n), s.total.minor);
@@ -23,13 +23,13 @@ test("every country has a document with a hidden order", () => {
 test("read, confirm, preview, lock: the preview is what happens", async () => {
   const w = new Workspace("EG");
   const { lines } = await w.read("d01", csv("d01-wallet-usd.csv"));
-  const line = lines[0]!, before = w.setAside().total.minor;
+  const line = lines[0]!, before = w.figure().worked!.total.minor;
   w.confirm(line);
   const { effect, entry } = w.preview(line);
   assert.equal(entry.home.minor, 12_060_000n);
-  assert.equal(w.setAside().total.minor, before, "a preview stores nothing");
+  assert.equal(w.figure().worked!.total.minor, before, "a preview stores nothing");
   w.lock(line);
-  assert.equal(w.setAside().total.minor - before, effect!.minor);
+  assert.equal(w.figure().worked!.total.minor - before, effect!.minor);
 });
 test("an unconfirmed line and the model are both refused", async () => {
   const w = new Workspace("US");
@@ -57,7 +57,7 @@ test("income by currency adds up to the receipts the set-aside uses", () => {
     const w = new Workspace(c), { months, rows } = w.income();
     assert.equal(months.length, 12);
     const all = rows.reduce((t, r) => t + r.home.minor, 0n);
-    assert.equal(all, w.setAside().receipts.minor, c);
+    assert.equal(all, w.figure().worked!.receipts.minor, c);
     for (const r of rows) assert.equal(r.byMonth.reduce((t, m) => t + m.minor, 0n), r.home.minor);
   }
 });
@@ -113,11 +113,25 @@ test("money out and other years leave no mark and no income", async () => {
   for (const l of lines.slice(2)) l.draft = { ...l.draft, direction: "out" };
   assert.deepEqual(rows(), before, "last year, a future date and money out");
 });
-test("every currency on offer has a sample rate, whatever its decimals", () => {
+test("a currency with a sample rate lands, whatever its decimals, and any other is refused beside its field", () => {
+  let known = 0;
   for (const c of COUNTRIES) for (const currency of CURRENCIES) {
-    const w = new Workspace(c), amount = exponentOf(currency) === 0 ? "10000" : "100.00";
+    const w = new Workspace(c), amount = exponentOf(currency) === 0 ? "10000" : "100.00", home = w.rules.currency;
+    if (currency !== home && !hasSampleRate(home as "EGP", currency)) { assert.equal(refusal(() => w.snapshot({ currency, date: "2026-11-02" })), "NO_SAMPLE"); continue; }
+    known++;
     assert.ok(put(w, "2026-11-02", amount, currency).entry!.home.minor > 0n, `${currency} in ${c}`);
   }
+  assert.equal(known, 33);
+});
+test("a chosen way of counting and a percentage of your own change the figure, and taking them off brings it back", () => {
+  const w = new Workspace("EG"), first = w.answer(), receipts = w.figure().worked!.receipts.minor;
+  w.choice = { schemeId: "simplified", own: null };
+  assert.equal(w.answer().scheme, "simplified");
+  assert.ok(w.figure().worked!.total.minor * 200n <= receipts + 200n, "a small share of what came in");
+  w.choice = { schemeId: null, own: 1000n };
+  assert.deepEqual([w.answer().own, w.answer().buckets.length, w.answer().scheme], [1000, 1, null]);
+  w.choice = { schemeId: null, own: null };
+  assert.deepEqual(w.answer(), first);
 });
 test("a page with a locked line is not read again", async () => {
   const w = new Workspace("EG"), text = csv("d01-wallet-usd.csv");

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import type { CountryCode } from "@ledger/domain";
 import { type Lang, localeFor } from "@ledger/i18n";
+import { CURRENT } from "@ledger/domain/rules";
 import { notesAr } from "../../../packages/i18n/src/notes-ar.ts";
 import { toText } from "@ledger/files/to-text";
 
@@ -28,7 +29,7 @@ const ANDROID: Record<Lang, Record<string, string>> = {
 };
 export function words(lang: Lang): Record<string, string> { return { ...phoneWords()[lang], ...localeFor(lang, "GB").messages, ...ANDROID[lang] }; }
 /** The notes that the rules carry in English, in Arabic. */
-export const notes = (): Record<string, string> => notesAr;
+export const notes = (): Record<string, string> => ({ ...notesAr, ...Object.fromEntries(CURRENT.flatMap((r) => r.deadlines.map((d) => [d.when.en, d.when.ar]))) });
 
 export interface SamplePage { readonly id: string; readonly country: CountryCode; readonly file: string; readonly type: string; readonly text: string }
 /** In the order they open. A photo needs a reader that is not on every machine, so the sample has files only. */

@@ -12,6 +12,7 @@ import { APP_NAME } from "@ledger/i18n";
 import { readFonts, readIcons, readStyles } from "@ledger/ui/assets";
 import type { EvalCase } from "../../evals/score.ts";
 import { DOCUMENTS, type DemoDocument } from "./src/data.ts";
+import { REGIONS, RULES } from "./src/rules.ts";
 
 const run = promisify(execFile);
 const root = new URL("../../", import.meta.url);
@@ -50,9 +51,17 @@ const documents = await Promise.all([...dev.map((c) => load(c, "fixtures", shown
 const [fonts, icons, styles] = await Promise.all([readFonts(), readIcons(), readStyles()]);
 const faces = fonts.map((f) => f.css(`data:font/woff2;base64,${f.bytes.toString("base64")}`)).join("\n");
 
+/** Words that only the web app says: signing in, the account, the accountant, the history, the panel. The page has no such screens, and a test asks for every other word it uses. */
+const ELSEWHERE = /^\s*"(?:adm|acct|hist|ev|people|join|code|up|back|in|check|pick)\.[\w.]+": (?:"(?:[^"\\]|\\.)*"|`[^`]*`),$/gm;
+/** Like JSON, with whole numbers of any size. */
+const literal = (v: unknown): string => typeof v === "bigint" ? `${v}n` : Array.isArray(v) ? `[${v.map(literal).join()}]` : v && typeof v === "object" ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}:${literal(x)}`).join()}}` : JSON.stringify(v);
 const bundle = await build({
   entryPoints: [at("apps/demo/src/main.ts").pathname], bundle: true, minify: true, format: "iife", target: "es2022", write: false, charset: "utf8", legalComments: "inline",
-  plugins: [{ name: "demo-data", setup(b) {
+  plugins: [{ name: "less", setup(b) {
+    b.onLoad({ filter: /i18n\/src\/(en|ar)\.ts$/ }, async ({ path }) => ({ loader: "ts", contents: (await readFile(path, "utf8")).replace(ELSEWHERE, "") }));
+    // The files are read and checked here, so the page carries what came out and not the reader. It shows no suggestion yet and tests no example.
+    b.onLoad({ filter: /demo\/src\/rules\.ts$/ }, () => ({ loader: "js", contents: `export const REGIONS = ${literal(REGIONS)}; export const RULES = ${literal(Object.fromEntries(Object.entries(RULES).map(([c, r]) => [c, { ...r, suggestions: [], examples: [] }])))};` }));
+  } }, { name: "demo-data", setup(b) {
     b.onResolve({ filter: /^virtual:demo$/ }, () => ({ path: "demo", namespace: "demo" }));
     b.onLoad({ filter: /.*/, namespace: "demo" }, () => ({ loader: "json", contents: JSON.stringify({ documents, dev, holdout, report, icons }) }));
   } }],

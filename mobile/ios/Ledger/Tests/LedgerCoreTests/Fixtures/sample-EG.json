@@ -1,95 +1,171 @@
 {
  "me": {
-  "userId": "a0dea186-c980-4402-80dd-b44e13375b50",
+  "userId": "a6a6bb9b-56e1-4447-8caa-9c2a355d0899",
   "email": "nour@example.test",
   "name": "نور السيد",
   "role": "owner",
   "country": "EG",
   "region": "me-central",
-  "homeCurrency": "EGP"
+  "homeCurrency": "EGP",
+  "currencies": [
+   "EGP",
+   "USD",
+   "EUR"
+  ]
  },
  "accountant": {
-  "userId": "aeed2c31-9288-4c07-899f-31d1ac24ee9f",
+  "userId": "8b5997c8-b442-4fc5-82b8-e45793764081",
   "email": "hala@example.test",
   "name": "هالة منصور",
   "role": "viewer",
   "country": "EG",
   "region": "me-central",
-  "homeCurrency": "EGP"
+  "homeCurrency": "EGP",
+  "currencies": [
+   "EGP",
+   "USD",
+   "EUR"
+  ]
  },
  "overview": {
   "today": "2026-12-23",
   "setAside": {
    "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
-   "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
    "pack": {
-    "id": "eg-freelancer-demo",
-    "version": "2026.12-demo.2"
+    "id": "EG-2026",
+    "version": "2026.1"
    },
    "taxYear": 2026,
+   "taxYearStart": {
+    "month": 1,
+    "day": 1
+   },
    "currency": "EGP",
    "entries": 13,
    "receipts": "860627.63",
    "expenses": "18791.45",
    "profit": "841836.18",
-   "setAside": "101112.15",
-   "yours": "740724.03",
+   "setAside": "195459.05",
+   "yours": "646377.13",
    "buckets": [
     {
      "id": "income-tax",
      "labelKey": "bucket.eg.income",
-     "amount": "75857.06",
+     "name": {
+      "en": "Income tax",
+      "ar": "ضريبة الدخل"
+     },
+     "amount": "195459.05",
      "bands": [
       {
        "from": "0.00",
-       "to": "100000.00",
-       "inBand": "100000.00",
-       "basisPoints": 0
+       "to": "200000.00",
+       "inBand": "200000.00",
+       "basisPoints": 2000
       },
       {
-       "from": "100000.00",
-       "to": "500000.00",
-       "inBand": "400000.00",
-       "basisPoints": 700
+       "from": "200000.00",
+       "to": "400000.00",
+       "inBand": "200000.00",
+       "basisPoints": 2250
       },
       {
-       "from": "500000.00",
+       "from": "400000.00",
        "to": null,
-       "inBand": "341836.18",
-       "basisPoints": 1400
-      }
-     ]
-    },
-    {
-     "id": "social-insurance",
-     "labelKey": "bucket.eg.social",
-     "amount": "25255.09",
-     "bands": [
-      {
-       "from": "0.00",
-       "to": null,
-       "inBand": "841836.18",
-       "basisPoints": 300
+       "inBand": "441836.18",
+       "basisPoints": 2500
       }
      ]
     }
-   ]
+   ],
+   "figure": true,
+   "why": null,
+   "level": "estimate",
+   "borrowed": null,
+   "readOn": "2026-12-27",
+   "scheme": "normal",
+   "schemes": [
+    {
+     "id": "normal",
+     "name": {
+      "en": "Normal system",
+      "ar": "النظام العادي"
+     },
+     "when": null,
+     "receiptsUpTo": null
+    },
+    {
+     "id": "simplified",
+     "name": {
+      "en": "Simplified system",
+      "ar": "النظام المبسط"
+     },
+     "when": {
+      "en": "You asked the Tax Authority to join under law 6 of 2025. The tax is on everything you received, before expenses.",
+      "ar": "لو قدّمت طلب لمصلحة الضرائب للانضمام حسب قانون 6 لسنة 2025. الضريبة على كل اللي استلمته قبل المصروفات."
+     },
+     "receiptsUpTo": "20000000"
+    }
+   ],
+   "own": null,
+   "notCounted": [
+    {
+     "en": "Social insurance. For people who work for themselves it depends on the wage they choose to insure, so there is no single rate.",
+     "ar": "التأمينات الاجتماعية. لمن يعمل لحسابه تتوقف على الأجر الذي يختاره للاشتراك، فلا توجد نسبة واحدة."
+    },
+    {
+     "en": "The yearly personal exemption of 20,000 EGP. Sources disagree on whether it covers people who work for themselves, so the figure leaves it out and may be too high.",
+     "ar": "الإعفاء الشخصي السنوي وقدره 20,000 جنيه. المصادر مختلفة هل يشمل من يعمل لحسابه، لذلك لم نخصمه وقد يكون الرقم أعلى من اللازم."
+    },
+    {
+     "en": "Value added tax.",
+     "ar": "ضريبة القيمة المضافة."
+    },
+    {
+     "en": "Tax that a client in Egypt already held back from a payment.",
+     "ar": "الضريبة التي خصمها عميل داخل مصر من المبلغ قبل الدفع."
+    },
+    {
+     "en": "The fixed allowance for costs when a professional has no regular books, and the exempt first years of some members of professional syndicates.",
+     "ar": "نسبة التكاليف الثابتة لمن ليست لديه دفاتر منتظمة، وإعفاء السنوات الأولى لبعض أعضاء النقابات المهنية."
+    },
+    {
+     "en": "The law cuts yearly income down to a multiple of ten pounds before the rates. The figure does not, and the difference is under 3 EGP, except just above a limit where the rates change.",
+     "ar": "القانون يقرّب دخل السنة لأقل عشرة جنيهات قبل حساب النسب. الرقم هنا لا يفعل ذلك، والفرق أقل من 3 جنيهات، إلا عند تجاوز حد تتغير بعده النسب بمبلغ بسيط."
+    },
+    {
+     "en": "The simplified system above 20 million EGP. One year up to a fifth above the limit can still be allowed.",
+     "ar": "النظام المبسط فوق 20 مليون جنيه. قد يُسمح بسنة واحدة تزيد حتى الخُمس عن الحد."
+    }
+   ],
+   "was": null
   },
   "deadlines": [
    {
     "id": "annual-return",
     "labelKey": "deadline.eg.return",
+    "kind": "file",
+    "name": {
+     "en": "Yearly income tax return",
+     "ar": "إقرار ضريبة الدخل السنوي"
+    },
+    "when": {
+     "en": "Everyone who works for themselves. The simplified system has its own form and the same date.",
+     "ar": "لكل من يعمل لحسابه. للنظام المبسط نموذج خاص به وفي نفس الموعد."
+    },
     "taxYear": 2026,
     "date": "2027-03-31",
     "movedFrom": null,
-    "appliesWhen": "Income tax return of a natural person. The law says before 1 April, and the notices for 2024 and 2025 give 31 March.",
-    "confidence": "confirmed",
+    "appliesWhen": "Everyone who works for themselves. The simplified system has its own form and the same date.",
+    "confidence": "unconfirmed",
     "source": {
-     "title": "Unified Tax Procedures Law 206 of 2020, in English",
-     "publisher": "Andersen in Egypt",
-     "url": "https://eg.andersen.com/wp-content/uploads/2025/09/Law-206-of-2020.pdf",
+     "title": "التزام الممولين بالمواعيد القانونية لتقديم إقراراتهم الضريبية عن ضريبة الدخل لعام 2024",
+     "publisher": "Egyptian Tax Authority",
+     "official": true,
+     "taxYear": 2024,
+     "url": "https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024",
      "checkedOn": "2026-12-23",
-     "supports": "Article 25: registration within 30 days. Article 31: a natural person files before 1 April. A translation by a private firm."
+     "supports": "Natural persons file by 31 March of the next year. The notice is for 2024."
     },
     "reminders": [
      {
@@ -111,8 +187,8 @@
    "count": 6,
    "lines": [
     {
-     "documentId": "0a448829-390b-479e-9a65-9244d132d796",
-     "extractionId": "390b6e4e-91ef-45ec-8ec4-409b28213d6b",
+     "documentId": "97b86131-16d1-4e2d-96e5-59a57df7cf31",
+     "extractionId": "aa9b0dd5-f905-4eff-9b63-9f22d3c014d3",
      "line": 2,
      "fields": {
       "date": "2026-10-26",
@@ -123,8 +199,8 @@
      }
     },
     {
-     "documentId": "f51fd2b7-d0f1-4991-847c-f4dbd9aec7ae",
-     "extractionId": "35338566-9b9e-4451-885f-d6b1b10158ab",
+     "documentId": "4a8302fc-4c45-444c-af87-300a00a4998e",
+     "extractionId": "58b873ba-291d-4238-ba53-18969a030278",
      "line": 0,
      "fields": {
       "date": null,
@@ -135,8 +211,8 @@
      }
     },
     {
-     "documentId": "64877ef6-78af-4aee-b423-fb0b3847a30d",
-     "extractionId": "6cdc661a-242b-44de-85b6-dc304a75d59e",
+     "documentId": "1119fc37-9693-43f9-b0fb-9817ba6546c9",
+     "extractionId": "6814180d-ec52-4dcd-ad22-85984b693578",
      "line": 1,
      "fields": {
       "date": "2026-11-15",
@@ -147,8 +223,8 @@
      }
     },
     {
-     "documentId": "64877ef6-78af-4aee-b423-fb0b3847a30d",
-     "extractionId": "6cdc661a-242b-44de-85b6-dc304a75d59e",
+     "documentId": "1119fc37-9693-43f9-b0fb-9817ba6546c9",
+     "extractionId": "6814180d-ec52-4dcd-ad22-85984b693578",
      "line": 2,
      "fields": {
       "date": "2026-11-29",
@@ -159,8 +235,8 @@
      }
     },
     {
-     "documentId": "aa6628a5-b4c4-43c8-86f4-505ea4000e9a",
-     "extractionId": "84a9df12-3af3-406e-8bca-5e5b9905169c",
+     "documentId": "ec55422d-2858-4e9b-969e-03b598a90ddb",
+     "extractionId": "1e64b0fd-7c87-482d-aa8e-cc3010ea2644",
      "line": 0,
      "fields": {
       "date": null,
@@ -263,7 +339,7 @@
   },
   "conversions": [
    {
-    "entryId": "7b249908-27cb-4afa-99b2-804d2a3ed278",
+    "entryId": "8af5f885-f953-4f19-90fd-6a0d0d9614c6",
     "date": "2026-11-02",
     "direction": "in",
     "amount": {
@@ -278,7 +354,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "27bcb576-be36-4ffa-90d4-73aed4cbbd9e",
+    "entryId": "bf14d017-8a3a-4edc-861f-148499b190d4",
     "date": "2026-10-12",
     "direction": "out",
     "amount": {
@@ -293,7 +369,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "3687343a-9c20-4a77-9409-25d582388ac5",
+    "entryId": "a6e22a6d-5ebe-4555-aae9-4a1a9d114bd0",
     "date": "2026-10-06",
     "direction": "in",
     "amount": {
@@ -308,7 +384,7 @@
     "source": "SAMPLE"
    },
    {
-    "entryId": "553b22dc-e3b5-4478-90b2-178ed8e952f9",
+    "entryId": "eac23af4-7e27-47cb-94e4-37d9919e65b8",
     "date": "2026-10-05",
     "direction": "in",
     "amount": {
@@ -326,78 +402,149 @@
  },
  "setAside": {
   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
-  "rates": "ILLUSTRATIVE_NOT_OFFICIAL",
   "pack": {
-   "id": "eg-freelancer-demo",
-   "version": "2026.12-demo.2"
+   "id": "EG-2026",
+   "version": "2026.1"
   },
   "taxYear": 2026,
+  "taxYearStart": {
+   "month": 1,
+   "day": 1
+  },
   "currency": "EGP",
   "entries": 13,
   "receipts": "860627.63",
   "expenses": "18791.45",
   "profit": "841836.18",
-  "setAside": "101112.15",
-  "yours": "740724.03",
+  "setAside": "195459.05",
+  "yours": "646377.13",
   "buckets": [
    {
     "id": "income-tax",
     "labelKey": "bucket.eg.income",
-    "amount": "75857.06",
+    "name": {
+     "en": "Income tax",
+     "ar": "ضريبة الدخل"
+    },
+    "amount": "195459.05",
     "bands": [
      {
       "from": "0.00",
-      "to": "100000.00",
-      "inBand": "100000.00",
-      "basisPoints": 0
+      "to": "200000.00",
+      "inBand": "200000.00",
+      "basisPoints": 2000
      },
      {
-      "from": "100000.00",
-      "to": "500000.00",
-      "inBand": "400000.00",
-      "basisPoints": 700
+      "from": "200000.00",
+      "to": "400000.00",
+      "inBand": "200000.00",
+      "basisPoints": 2250
      },
      {
-      "from": "500000.00",
+      "from": "400000.00",
       "to": null,
-      "inBand": "341836.18",
-      "basisPoints": 1400
-     }
-    ]
-   },
-   {
-    "id": "social-insurance",
-    "labelKey": "bucket.eg.social",
-    "amount": "25255.09",
-    "bands": [
-     {
-      "from": "0.00",
-      "to": null,
-      "inBand": "841836.18",
-      "basisPoints": 300
+      "inBand": "441836.18",
+      "basisPoints": 2500
      }
     ]
    }
-  ]
+  ],
+  "figure": true,
+  "why": null,
+  "level": "estimate",
+  "borrowed": null,
+  "readOn": "2026-12-27",
+  "scheme": "normal",
+  "schemes": [
+   {
+    "id": "normal",
+    "name": {
+     "en": "Normal system",
+     "ar": "النظام العادي"
+    },
+    "when": null,
+    "receiptsUpTo": null
+   },
+   {
+    "id": "simplified",
+    "name": {
+     "en": "Simplified system",
+     "ar": "النظام المبسط"
+    },
+    "when": {
+     "en": "You asked the Tax Authority to join under law 6 of 2025. The tax is on everything you received, before expenses.",
+     "ar": "لو قدّمت طلب لمصلحة الضرائب للانضمام حسب قانون 6 لسنة 2025. الضريبة على كل اللي استلمته قبل المصروفات."
+    },
+    "receiptsUpTo": "20000000"
+   }
+  ],
+  "own": null,
+  "notCounted": [
+   {
+    "en": "Social insurance. For people who work for themselves it depends on the wage they choose to insure, so there is no single rate.",
+    "ar": "التأمينات الاجتماعية. لمن يعمل لحسابه تتوقف على الأجر الذي يختاره للاشتراك، فلا توجد نسبة واحدة."
+   },
+   {
+    "en": "The yearly personal exemption of 20,000 EGP. Sources disagree on whether it covers people who work for themselves, so the figure leaves it out and may be too high.",
+    "ar": "الإعفاء الشخصي السنوي وقدره 20,000 جنيه. المصادر مختلفة هل يشمل من يعمل لحسابه، لذلك لم نخصمه وقد يكون الرقم أعلى من اللازم."
+   },
+   {
+    "en": "Value added tax.",
+    "ar": "ضريبة القيمة المضافة."
+   },
+   {
+    "en": "Tax that a client in Egypt already held back from a payment.",
+    "ar": "الضريبة التي خصمها عميل داخل مصر من المبلغ قبل الدفع."
+   },
+   {
+    "en": "The fixed allowance for costs when a professional has no regular books, and the exempt first years of some members of professional syndicates.",
+    "ar": "نسبة التكاليف الثابتة لمن ليست لديه دفاتر منتظمة، وإعفاء السنوات الأولى لبعض أعضاء النقابات المهنية."
+   },
+   {
+    "en": "The law cuts yearly income down to a multiple of ten pounds before the rates. The figure does not, and the difference is under 3 EGP, except just above a limit where the rates change.",
+    "ar": "القانون يقرّب دخل السنة لأقل عشرة جنيهات قبل حساب النسب. الرقم هنا لا يفعل ذلك، والفرق أقل من 3 جنيهات، إلا عند تجاوز حد تتغير بعده النسب بمبلغ بسيط."
+   },
+   {
+    "en": "The simplified system above 20 million EGP. One year up to a fifth above the limit can still be allowed.",
+    "ar": "النظام المبسط فوق 20 مليون جنيه. قد يُسمح بسنة واحدة تزيد حتى الخُمس عن الحد."
+   }
+  ],
+  "was": null
  },
  "deadlines": {
   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
   "today": "2026-12-23",
+  "level": "estimate",
+  "taxYearStart": {
+   "month": 1,
+   "day": 1
+  },
   "deadlines": [
    {
     "id": "annual-return",
     "labelKey": "deadline.eg.return",
+    "kind": "file",
+    "name": {
+     "en": "Yearly income tax return",
+     "ar": "إقرار ضريبة الدخل السنوي"
+    },
+    "when": {
+     "en": "Everyone who works for themselves. The simplified system has its own form and the same date.",
+     "ar": "لكل من يعمل لحسابه. للنظام المبسط نموذج خاص به وفي نفس الموعد."
+    },
     "taxYear": 2026,
     "date": "2027-03-31",
     "movedFrom": null,
-    "appliesWhen": "Income tax return of a natural person. The law says before 1 April, and the notices for 2024 and 2025 give 31 March.",
-    "confidence": "confirmed",
+    "appliesWhen": "Everyone who works for themselves. The simplified system has its own form and the same date.",
+    "confidence": "unconfirmed",
     "source": {
-     "title": "Unified Tax Procedures Law 206 of 2020, in English",
-     "publisher": "Andersen in Egypt",
-     "url": "https://eg.andersen.com/wp-content/uploads/2025/09/Law-206-of-2020.pdf",
+     "title": "التزام الممولين بالمواعيد القانونية لتقديم إقراراتهم الضريبية عن ضريبة الدخل لعام 2024",
+     "publisher": "Egyptian Tax Authority",
+     "official": true,
+     "taxYear": 2024,
+     "url": "https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024",
      "checkedOn": "2026-12-23",
-     "supports": "Article 25: registration within 30 days. Article 31: a natural person files before 1 April. A translation by a private firm."
+     "supports": "Natural persons file by 31 March of the next year. The notice is for 2024."
     },
     "reminders": [
      {
@@ -419,46 +566,46 @@
  "documents": {
   "documents": [
    {
-    "documentId": "aa6628a5-b4c4-43c8-86f4-505ea4000e9a",
+    "documentId": "ec55422d-2858-4e9b-969e-03b598a90ddb",
     "fileName": "d05-ambiguous-dates.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T23:16:10.092Z",
+    "uploadedAt": "2026-12-27T17:31:56.056Z",
     "deleted": false,
     "lines": 2,
     "done": 0
    },
    {
-    "documentId": "64877ef6-78af-4aee-b423-fb0b3847a30d",
+    "documentId": "1119fc37-9693-43f9-b0fb-9817ba6546c9",
     "fileName": "d04-arabic.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T23:16:10.070Z",
+    "uploadedAt": "2026-12-27T17:31:56.032Z",
     "deleted": false,
     "lines": 3,
     "done": 1
    },
    {
-    "documentId": "f51fd2b7-d0f1-4991-847c-f4dbd9aec7ae",
+    "documentId": "4a8302fc-4c45-444c-af87-300a00a4998e",
     "fileName": "d15-receipt-arabic.png",
     "mediaType": "image/png",
-    "uploadedAt": "2026-12-23T23:16:09.870Z",
+    "uploadedAt": "2026-12-27T17:31:55.976Z",
     "deleted": false,
     "lines": 1,
     "done": 0
    },
    {
-    "documentId": "34ea503a-f6e6-4aa3-bb2a-ed89935938be",
+    "documentId": "71d874f2-78aa-44b3-8d50-8e577fa4ffc3",
     "fileName": "d01-wallet-usd.csv",
     "mediaType": "text/csv",
-    "uploadedAt": "2026-12-23T23:16:09.835Z",
+    "uploadedAt": "2026-12-27T17:31:55.938Z",
     "deleted": false,
     "lines": 4,
     "done": 4
    },
    {
-    "documentId": "0a448829-390b-479e-9a65-9244d132d796",
+    "documentId": "97b86131-16d1-4e2d-96e5-59a57df7cf31",
     "fileName": "d10-statement-arabic.pdf",
     "mediaType": "application/pdf",
-    "uploadedAt": "2026-12-23T23:16:09.744Z",
+    "uploadedAt": "2026-12-27T17:31:55.835Z",
     "deleted": false,
     "lines": 3,
     "done": 2
@@ -468,21 +615,21 @@
  },
  "pages": [
   {
-   "documentId": "aa6628a5-b4c4-43c8-86f4-505ea4000e9a",
+   "documentId": "ec55422d-2858-4e9b-969e-03b598a90ddb",
    "fileName": "d05-ambiguous-dates.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T23:16:10.092Z",
+   "uploadedAt": "2026-12-27T17:31:56.056Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "84a9df12-3af3-406e-8bca-5e5b9905169c",
+    "extractionId": "1e64b0fd-7c87-482d-aa8e-cc3010ea2644",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "762",
+    "costMicroUsd": "792",
     "costSimulated": true,
     "lines": [
      {
@@ -513,9 +660,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "153 characters, 5 lines",
+      "summary": "153 characters, 5 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "4874a460-4616-426a-b2d1-796eef744fc6",
+       "tenant": "46eb7b43-4355-4bfb-83e7-9e302c40c1e6",
        "region": "me-central",
        "country": "EG"
       }
@@ -530,7 +677,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "dd2f805d5d1d2d37"
+       "key": "5f7925e0719c5fd3"
       }
      },
      {
@@ -540,9 +687,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 272,
+       "inputTokens": 302,
        "outputTokens": 98,
-       "microUsd": "762",
+       "microUsd": "792",
        "simulated": true,
        "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":null,\"description\":\"Payment from Pellworm Media\",\"amount\":\"700.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":null,\"description\":\"Payment from Pellworm Media\",\"amount\":\"700.00\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"in\"}],\"questions\":[\"Is 03/04/2026 day first or month first?\",\"Is 05/06/2026 day first or month first?\"]}"
       }
@@ -560,9 +707,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "762 micro-USD ($0.000762), simulated",
+      "summary": "792 micro-USD ($0.000792), simulated",
       "detail": {
-       "microUsd": "762",
+       "microUsd": "792",
        "simulated": true
       }
      },
@@ -575,21 +722,21 @@
    }
   },
   {
-   "documentId": "64877ef6-78af-4aee-b423-fb0b3847a30d",
+   "documentId": "1119fc37-9693-43f9-b0fb-9817ba6546c9",
    "fileName": "d04-arabic.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T23:16:10.070Z",
+   "uploadedAt": "2026-12-27T17:31:56.032Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "6cdc661a-242b-44de-85b6-dc304a75d59e",
+    "extractionId": "6814180d-ec52-4dcd-ad22-85984b693578",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 2,
-    "costMicroUsd": "1820",
+    "costMicroUsd": "1878",
     "costSimulated": true,
     "lines": [
      {
@@ -599,7 +746,7 @@
       "direction": "in",
       "sourceLine": 2,
       "description": "تحويل من شركة سرابيل الرقمية",
-      "entryId": "7b249908-27cb-4afa-99b2-804d2a3ed278"
+      "entryId": "8af5f885-f953-4f19-90fd-6a0d0d9614c6"
      },
      {
       "date": "2026-11-15",
@@ -626,9 +773,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "234 characters, 6 lines",
+      "summary": "234 characters, 6 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "4874a460-4616-426a-b2d1-796eef744fc6",
+       "tenant": "46eb7b43-4355-4bfb-83e7-9e302c40c1e6",
        "region": "me-central",
        "country": "EG"
       }
@@ -643,7 +790,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "1797c448351a5354"
+       "key": "fd23f3b35ef22e4c"
       }
      },
      {
@@ -653,9 +800,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 293,
+       "inputTokens": 322,
        "outputTokens": 110,
-       "microUsd": "843",
+       "microUsd": "872",
        "simulated": true,
        "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-11-02\",\"description\":\"تحويل من شركة سرابيل الرقمية\",\"amount\":\"١٬٨٥٠٫٠٠\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-11-15\",\"description\":\"رسوم تحويل\",\"amount\":\"6.50\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-11-29\",\"description\":\"دفعة مشروع واجهة المتجر\",\"amount\":\"٩٢٥٫٢٥\",\"currency\":\"EUR\",\"sourceLine\":4,\"direction\":\"in\"}],\"questions\":[]}"
       }
@@ -678,9 +825,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 427,
+       "inputTokens": 456,
        "outputTokens": 110,
-       "microUsd": "977",
+       "microUsd": "1006",
        "simulated": true,
        "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-11-02\",\"description\":\"تحويل من شركة سرابيل الرقمية\",\"amount\":\"1850.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-11-15\",\"description\":\"رسوم تحويل\",\"amount\":\"6.50\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-11-29\",\"description\":\"دفعة مشروع واجهة المتجر\",\"amount\":\"925.25\",\"currency\":\"EUR\",\"sourceLine\":4,\"direction\":\"in\"}],\"questions\":[]}"
       }
@@ -698,9 +845,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "1820 micro-USD ($0.001820), simulated",
+      "summary": "1878 micro-USD ($0.001878), simulated",
       "detail": {
-       "microUsd": "1820",
+       "microUsd": "1878",
        "simulated": true
       }
      },
@@ -713,21 +860,21 @@
    }
   },
   {
-   "documentId": "f51fd2b7-d0f1-4991-847c-f4dbd9aec7ae",
+   "documentId": "4a8302fc-4c45-444c-af87-300a00a4998e",
    "fileName": "d15-receipt-arabic.png",
    "mediaType": "image/png",
-   "uploadedAt": "2026-12-23T23:16:09.870Z",
+   "uploadedAt": "2026-12-27T17:31:55.976Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "35338566-9b9e-4451-885f-d6b1b10158ab",
+    "extractionId": "58b873ba-291d-4238-ba53-18969a030278",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "549",
+    "costMicroUsd": "578",
     "costSimulated": true,
     "lines": [
      {
@@ -748,9 +895,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "118 characters, 8 lines",
+      "summary": "118 characters, 8 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "4874a460-4616-426a-b2d1-796eef744fc6",
+       "tenant": "46eb7b43-4355-4bfb-83e7-9e302c40c1e6",
        "region": "me-central",
        "country": "EG"
       }
@@ -765,7 +912,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "c6936980b0456c18"
+       "key": "92f9be6b498841e2"
       }
      },
      {
@@ -775,9 +922,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 264,
+       "inputTokens": 293,
        "outputTokens": 57,
-       "microUsd": "549",
+       "microUsd": "578",
        "simulated": true,
        "reply": "{\"kind\":\"receipt\",\"issuer\":\"مكتبة ورق البردي\",\"lines\":[{\"date\":null,\"description\":\"مكتبة ورق البردي\",\"direction\":\"out\",\"amount\":\"275.50\",\"currency\":\"EGP\",\"sourceLine\":7}],\"questions\":[\"Is 08-11-2026 day first or month first?\"]}"
       }
@@ -795,9 +942,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "549 micro-USD ($0.000549), simulated",
+      "summary": "578 micro-USD ($0.000578), simulated",
       "detail": {
-       "microUsd": "549",
+       "microUsd": "578",
        "simulated": true
       }
      },
@@ -810,21 +957,21 @@
    }
   },
   {
-   "documentId": "34ea503a-f6e6-4aa3-bb2a-ed89935938be",
+   "documentId": "71d874f2-78aa-44b3-8d50-8e577fa4ffc3",
    "fileName": "d01-wallet-usd.csv",
    "mediaType": "text/csv",
-   "uploadedAt": "2026-12-23T23:16:09.835Z",
+   "uploadedAt": "2026-12-27T17:31:55.938Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "7e10645f-e2c0-412b-b91e-06e27cbae05d",
+    "extractionId": "61967aea-f159-4e5d-87f2-7f3cc18b7907",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 1,
-    "costMicroUsd": "1053",
+    "costMicroUsd": "1052",
     "costSimulated": true,
     "lines": [
      {
@@ -834,7 +981,7 @@
       "direction": "in",
       "sourceLine": 2,
       "description": "Invoice 114 from Larkfield Robotics",
-      "entryId": "71efba59-6672-4a0c-b017-2c9d05fb4bec"
+      "entryId": "3b70994d-4b03-494b-ac9b-a993fe2fa084"
      },
      {
       "date": "2026-09-11",
@@ -843,7 +990,7 @@
       "direction": "out",
       "sourceLine": 3,
       "description": "Wallet fee",
-      "entryId": "be0f403d-ab92-4916-8d74-1d17a50fb580"
+      "entryId": "4a146b07-5aa3-4c2c-ba75-477fd92e5389"
      },
      {
       "date": "2026-09-28",
@@ -852,7 +999,7 @@
       "direction": "in",
       "sourceLine": 4,
       "description": "Invoice 115 from Larkfield Robotics",
-      "entryId": "eed0c04e-c4f2-4a95-b126-c3b1ae9725ec"
+      "entryId": "98899391-cc51-48e2-bc4f-d2c8c102255e"
      },
      {
       "date": "2026-10-06",
@@ -861,7 +1008,7 @@
       "direction": "in",
       "sourceLine": 5,
       "description": "Invoice 9 from Quillmoor Studio",
-      "entryId": "3687343a-9c20-4a77-9409-25d582388ac5"
+      "entryId": "a6e22a6d-5ebe-4555-aae9-4a1a9d114bd0"
      }
     ],
     "questions": [],
@@ -870,9 +1017,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "294 characters, 7 lines",
+      "summary": "294 characters, 7 lines, 1 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "4874a460-4616-426a-b2d1-796eef744fc6",
+       "tenant": "46eb7b43-4355-4bfb-83e7-9e302c40c1e6",
        "region": "me-central",
        "country": "EG"
       }
@@ -887,7 +1034,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "1e383e63cd816868"
+       "key": "3ce20763e74d5cff"
       }
      },
      {
@@ -897,11 +1044,11 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 308,
-       "outputTokens": 149,
-       "microUsd": "1053",
+       "inputTokens": 332,
+       "outputTokens": 144,
+       "microUsd": "1052",
        "simulated": true,
-       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-09-04\",\"description\":\"Invoice 114 from Larkfield Robotics\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-09-11\",\"description\":\"Wallet fee\",\"amount\":\"4.80\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-09-28\",\"description\":\"Invoice 115 from Larkfield Robotics\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":4,\"direction\":\"in\"},{\"date\":\"2026-10-06\",\"description\":\"Invoice 9 from Quillmoor Studio\",\"amount\":\"860.50\",\"currency\":\"USD\",\"sourceLine\":5,\"direction\":\"in\"}],\"questions\":[]}"
+       "reply": "{\"kind\":\"statement\",\"issuer\":null,\"lines\":[{\"date\":\"2026-09-04\",\"description\":\"Invoice 114 from [NAME A]\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":2,\"direction\":\"in\"},{\"date\":\"2026-09-11\",\"description\":\"Wallet fee\",\"amount\":\"4.80\",\"currency\":\"USD\",\"sourceLine\":3,\"direction\":\"out\"},{\"date\":\"2026-09-28\",\"description\":\"Invoice 115 from [NAME A]\",\"amount\":\"2400.00\",\"currency\":\"USD\",\"sourceLine\":4,\"direction\":\"in\"},{\"date\":\"2026-10-06\",\"description\":\"Invoice 9 from Quillmoor Studio\",\"amount\":\"860.50\",\"currency\":\"USD\",\"sourceLine\":5,\"direction\":\"in\"}],\"questions\":[]}"
       }
      },
      {
@@ -917,9 +1064,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "1053 micro-USD ($0.001053), simulated",
+      "summary": "1052 micro-USD ($0.001052), simulated",
       "detail": {
-       "microUsd": "1053",
+       "microUsd": "1052",
        "simulated": true
       }
      },
@@ -932,21 +1079,21 @@
    }
   },
   {
-   "documentId": "0a448829-390b-479e-9a65-9244d132d796",
+   "documentId": "97b86131-16d1-4e2d-96e5-59a57df7cf31",
    "fileName": "d10-statement-arabic.pdf",
    "mediaType": "application/pdf",
-   "uploadedAt": "2026-12-23T23:16:09.744Z",
+   "uploadedAt": "2026-12-27T17:31:55.835Z",
    "deleteAfter": "2032-12-31",
    "deleted": false,
    "pages": 1,
    "reading": {
-    "extractionId": "390b6e4e-91ef-45ec-8ec4-409b28213d6b",
+    "extractionId": "aa9b0dd5-f905-4eff-9b63-9f22d3c014d3",
     "provider": "offline-mock",
     "mode": "mock",
     "status": "proposed",
     "flags": [],
     "attempts": 2,
-    "costMicroUsd": "1908",
+    "costMicroUsd": "1968",
     "costSimulated": true,
     "lines": [
      {
@@ -956,7 +1103,7 @@
       "direction": "in",
       "sourceLine": 5,
       "description": "تحويل من استوديو نجمة الشمال",
-      "entryId": "553b22dc-e3b5-4478-90b2-178ed8e952f9"
+      "entryId": "eac23af4-7e27-47cb-94e4-37d9919e65b8"
      },
      {
       "date": "2026-10-12",
@@ -965,7 +1112,7 @@
       "direction": "out",
       "sourceLine": 6,
       "description": "رسوم خدمة",
-      "entryId": "27bcb576-be36-4ffa-90d4-73aed4cbbd9e"
+      "entryId": "bf14d017-8a3a-4edc-861f-148499b190d4"
      },
      {
       "date": "2026-10-26",
@@ -983,9 +1130,9 @@
      {
       "stage": "input",
       "status": "ok",
-      "summary": "257 characters, 8 lines",
+      "summary": "257 characters, 8 lines, 0 name(s) and 0 account number(s) hidden from the model",
       "detail": {
-       "tenant": "4874a460-4616-426a-b2d1-796eef744fc6",
+       "tenant": "46eb7b43-4355-4bfb-83e7-9e302c40c1e6",
        "region": "me-central",
        "country": "EG"
       }
@@ -1000,7 +1147,7 @@
       "status": "ok",
       "summary": "Not read before for this tenant",
       "detail": {
-       "key": "475c22266ce9065a"
+       "key": "05a9eaef4c46a785"
       }
      },
      {
@@ -1010,9 +1157,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 298,
+       "inputTokens": 328,
        "outputTokens": 116,
-       "microUsd": "878",
+       "microUsd": "908",
        "simulated": true,
        "reply": "{\"kind\":\"statement\",\"issuer\":\"بنك الواحة التجريبي\",\"lines\":[{\"date\":\"2026-10-05\",\"description\":\"تحويل من استوديو نجمة الشمال\",\"direction\":\"in\",\"amount\":\"١٬٤٠٠٫٠٠\",\"currency\":\"USD\",\"sourceLine\":5},{\"date\":\"2026-10-12\",\"description\":\"رسوم خدمة\",\"direction\":\"out\",\"amount\":\"١٢٫٠٠\",\"currency\":\"USD\",\"sourceLine\":6},{\"date\":\"2026-10-26\",\"description\":\"تحويل من مؤسسة مدار التعليمية\",\"direction\":\"in\",\"amount\":\"٧٧٥٫٥٠\",\"currency\":\"USD\",\"sourceLine\":7}],\"questions\":[]}"
       }
@@ -1036,9 +1183,9 @@
       "detail": {
        "provider": "offline-mock",
        "model": "rule-based-reader",
-       "inputTokens": 450,
+       "inputTokens": 480,
        "outputTokens": 116,
-       "microUsd": "1030",
+       "microUsd": "1060",
        "simulated": true,
        "reply": "{\"kind\":\"statement\",\"issuer\":\"بنك الواحة التجريبي\",\"lines\":[{\"date\":\"2026-10-05\",\"description\":\"تحويل من استوديو نجمة الشمال\",\"direction\":\"in\",\"amount\":\"1400.00\",\"currency\":\"USD\",\"sourceLine\":5},{\"date\":\"2026-10-12\",\"description\":\"رسوم خدمة\",\"direction\":\"out\",\"amount\":\"12.00\",\"currency\":\"USD\",\"sourceLine\":6},{\"date\":\"2026-10-26\",\"description\":\"تحويل من مؤسسة مدار التعليمية\",\"direction\":\"in\",\"amount\":\"775.50\",\"currency\":\"USD\",\"sourceLine\":7}],\"questions\":[]}"
       }
@@ -1056,9 +1203,9 @@
      {
       "stage": "cost",
       "status": "ok",
-      "summary": "1908 micro-USD ($0.001908), simulated",
+      "summary": "1968 micro-USD ($0.001968), simulated",
       "detail": {
-       "microUsd": "1908",
+       "microUsd": "1968",
        "simulated": true
       }
      },
@@ -1084,17 +1231,20 @@
   "edited": [],
   "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
   "taxYear": 2026,
+  "level": "estimate",
+  "figure": true,
+  "why": null,
   "setAside": {
-   "amount": "101137.65",
+   "amount": "195496.55",
    "currency": "EGP"
   },
   "change": {
-   "amount": "25.50",
+   "amount": "37.50",
    "currency": "EGP"
   }
  },
  "locked": {
-  "entryId": "e81ebb40-2486-46f6-8560-e920761228fb",
+  "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
   "amount": {
    "amount": "100.00",
    "currency": "GBP"
@@ -1151,20 +1301,20 @@
   }
  },
  "invitation": {
-  "code": "3J4KM-WFN9X-0JDEK-MJDC1",
-  "expiresAt": "2026-12-30T23:16:11.338Z"
+  "code": "Y1RQE-S1JSC-KQPVX-T21ZJ",
+  "expiresAt": "2027-01-03T17:31:56.943Z"
  },
  "entries": {
   "entries": [
    {
-    "entryId": "fc818b0f-4392-408a-b3bc-dabdb6e4dce7",
+    "entryId": "0912884e-186c-4669-8345-f3f3c3ecb3e0",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.332Z",
-    "confirmedAt": "2026-12-23T23:16:11.332Z",
+    "lockedAt": "2026-12-27T17:31:56.938Z",
+    "confirmedAt": "2026-12-27T17:31:56.938Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1181,20 +1331,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.332Z",
+     "capturedAt": "2026-12-27T17:31:56.938Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "e81ebb40-2486-46f6-8560-e920761228fb",
+    "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.308Z",
-    "confirmedAt": "2026-12-23T23:16:11.308Z",
+    "lockedAt": "2026-12-27T17:31:56.918Z",
+    "confirmedAt": "2026-12-27T17:31:56.918Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1211,20 +1361,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.308Z",
+     "capturedAt": "2026-12-27T17:31:56.918Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "7b249908-27cb-4afa-99b2-804d2a3ed278",
+    "entryId": "8af5f885-f953-4f19-90fd-6a0d0d9614c6",
     "date": "2026-11-02",
     "description": "تحويل من شركة سرابيل الرقمية",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.086Z",
-    "confirmedAt": "2026-12-23T23:16:10.086Z",
+    "lockedAt": "2026-12-27T17:31:56.049Z",
+    "confirmedAt": "2026-12-27T17:31:56.049Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1241,20 +1391,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-11-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.086Z",
+     "capturedAt": "2026-12-27T17:31:56.049Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "27bcb576-be36-4ffa-90d4-73aed4cbbd9e",
+    "entryId": "bf14d017-8a3a-4edc-861f-148499b190d4",
     "date": "2026-10-12",
     "description": "رسوم خدمة",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.829Z",
-    "confirmedAt": "2026-12-23T23:16:09.829Z",
+    "lockedAt": "2026-12-27T17:31:55.932Z",
+    "confirmedAt": "2026-12-27T17:31:55.932Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1271,20 +1421,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-12T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.829Z",
+     "capturedAt": "2026-12-27T17:31:55.932Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "3687343a-9c20-4a77-9409-25d582388ac5",
+    "entryId": "a6e22a6d-5ebe-4555-aae9-4a1a9d114bd0",
     "date": "2026-10-06",
     "description": "Invoice 9 from Quillmoor Studio",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.864Z",
-    "confirmedAt": "2026-12-23T23:16:09.864Z",
+    "lockedAt": "2026-12-27T17:31:55.969Z",
+    "confirmedAt": "2026-12-27T17:31:55.969Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1301,20 +1451,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-06T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.864Z",
+     "capturedAt": "2026-12-27T17:31:55.969Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "553b22dc-e3b5-4478-90b2-178ed8e952f9",
+    "entryId": "eac23af4-7e27-47cb-94e4-37d9919e65b8",
     "date": "2026-10-05",
     "description": "تحويل من استوديو نجمة الشمال",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.823Z",
-    "confirmedAt": "2026-12-23T23:16:09.823Z",
+    "lockedAt": "2026-12-27T17:31:55.926Z",
+    "confirmedAt": "2026-12-27T17:31:55.926Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1331,20 +1481,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-05T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.823Z",
+     "capturedAt": "2026-12-27T17:31:55.926Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "eed0c04e-c4f2-4a95-b126-c3b1ae9725ec",
+    "entryId": "98899391-cc51-48e2-bc4f-d2c8c102255e",
     "date": "2026-09-28",
     "description": "Invoice 115 from Larkfield Robotics",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.860Z",
-    "confirmedAt": "2026-12-23T23:16:09.860Z",
+    "lockedAt": "2026-12-27T17:31:55.964Z",
+    "confirmedAt": "2026-12-27T17:31:55.964Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1361,20 +1511,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-28T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.860Z",
+     "capturedAt": "2026-12-27T17:31:55.964Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "be0f403d-ab92-4916-8d74-1d17a50fb580",
+    "entryId": "4a146b07-5aa3-4c2c-ba75-477fd92e5389",
     "date": "2026-09-11",
     "description": "Wallet fee",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.855Z",
-    "confirmedAt": "2026-12-23T23:16:09.855Z",
+    "lockedAt": "2026-12-27T17:31:55.960Z",
+    "confirmedAt": "2026-12-27T17:31:55.960Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1391,20 +1541,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-11T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.855Z",
+     "capturedAt": "2026-12-27T17:31:55.960Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "71efba59-6672-4a0c-b017-2c9d05fb4bec",
+    "entryId": "3b70994d-4b03-494b-ac9b-a993fe2fa084",
     "date": "2026-09-04",
     "description": "Invoice 114 from Larkfield Robotics",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.850Z",
-    "confirmedAt": "2026-12-23T23:16:09.850Z",
+    "lockedAt": "2026-12-27T17:31:55.955Z",
+    "confirmedAt": "2026-12-27T17:31:55.955Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1421,20 +1571,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-04T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.850Z",
+     "capturedAt": "2026-12-27T17:31:55.955Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "2327803e-e646-4c44-9610-e074abc6127c",
+    "entryId": "c3e6db5d-6bec-4c39-ab1f-7b078c4f243b",
     "date": "2026-08-02",
     "description": "اشتراك برنامج التصميم السنوي",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.680Z",
-    "confirmedAt": "2026-12-23T23:16:09.680Z",
+    "lockedAt": "2026-12-27T17:31:55.763Z",
+    "confirmedAt": "2026-12-27T17:31:55.763Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1451,20 +1601,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-08-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.680Z",
+     "capturedAt": "2026-12-27T17:31:55.763Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "769425c5-6fe0-414a-a329-f57029d49d8b",
+    "entryId": "62b51fec-1bd1-4324-9a0e-53048964cab5",
     "date": "2026-07-14",
     "description": "Larkfield Robotics, invoice 109",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.674Z",
-    "confirmedAt": "2026-12-23T23:16:09.674Z",
+    "lockedAt": "2026-12-27T17:31:55.756Z",
+    "confirmedAt": "2026-12-27T17:31:55.756Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1481,25 +1631,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-07-14T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.674Z",
+     "capturedAt": "2026-12-27T17:31:55.756Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "هل هذه الفاتورة عن سبتمبر أم أكتوبر؟",
      "by": "هالة منصور",
-     "at": "2026-12-23T23:16:10.135Z"
+     "at": "2026-12-27T17:31:56.106Z"
     }
    },
    {
-    "entryId": "b9b9a227-91aa-400c-93cc-1a005637cfd6",
+    "entryId": "a9729242-cc10-4e80-a2ee-d576dc5ebb48",
     "date": "2026-05-11",
     "description": "مكتب وكرسي، ورشة الأرز",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.669Z",
-    "confirmedAt": "2026-12-23T23:16:09.669Z",
+    "lockedAt": "2026-12-27T17:31:55.749Z",
+    "confirmedAt": "2026-12-27T17:31:55.749Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1516,20 +1666,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.669Z",
+     "capturedAt": "2026-12-27T17:31:55.749Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "fc401f62-96af-46c6-86c9-3570c29f8186",
+    "entryId": "edd269f3-734b-4865-943d-2da506a3ac5d",
     "date": "2026-04-22",
     "description": "Larkfield Robotics, invoice 104",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.663Z",
-    "confirmedAt": "2026-12-23T23:16:09.663Z",
+    "lockedAt": "2026-12-27T17:31:55.741Z",
+    "confirmedAt": "2026-12-27T17:31:55.741Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1546,25 +1696,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-04-22T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.663Z",
+     "capturedAt": "2026-12-27T17:31:55.741Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "هالة منصور",
-     "at": "2026-12-23T23:16:10.133Z"
+     "at": "2026-12-27T17:31:56.103Z"
     }
    },
    {
-    "entryId": "dde8abf2-69df-48ae-badd-4b71de6c5b79",
+    "entryId": "193122ab-042a-4155-9419-fcc42df7af64",
     "date": "2026-03-05",
     "description": "Quillmoor Studio, invoice 3",
     "direction": "in",
-    "correctsEntryId": "a77c4596-45c3-4a44-8643-ed6aeb55de2f",
+    "correctsEntryId": "e29b44f2-3e57-4216-a76b-6bb902f03a62",
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.105Z",
-    "confirmedAt": "2026-12-23T23:16:10.105Z",
+    "lockedAt": "2026-12-27T17:31:56.072Z",
+    "confirmedAt": "2026-12-27T17:31:56.072Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1581,20 +1731,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-03-05T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.657Z",
+     "capturedAt": "2026-12-27T17:31:55.733Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "a77c4596-45c3-4a44-8643-ed6aeb55de2f",
+    "entryId": "e29b44f2-3e57-4216-a76b-6bb902f03a62",
     "date": "2026-03-05",
     "description": "Quillmoor Studio, invoice 3",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T23:16:09.657Z",
-    "confirmedAt": "2026-12-23T23:16:09.657Z",
+    "lockedAt": "2026-12-27T17:31:55.733Z",
+    "confirmedAt": "2026-12-27T17:31:55.733Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1611,20 +1761,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-03-05T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.657Z",
+     "capturedAt": "2026-12-27T17:31:55.733Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "4ea82bce-3453-4241-b928-b5b6f580f61a",
+    "entryId": "305c9153-ffa5-4a1b-8459-b29266665694",
     "date": "2026-01-19",
     "description": "Larkfield Robotics, invoice 98",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.645Z",
-    "confirmedAt": "2026-12-23T23:16:09.645Z",
+    "lockedAt": "2026-12-27T17:31:55.718Z",
+    "confirmedAt": "2026-12-27T17:31:55.718Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1641,14 +1791,14 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-01-19T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.645Z",
+     "capturedAt": "2026-12-27T17:31:55.718Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": "هالة منصور",
-     "at": "2026-12-23T23:16:10.129Z"
+     "at": "2026-12-27T17:31:56.099Z"
     }
    }
   ],
@@ -1657,14 +1807,14 @@
  "afterTheAccountantLeft": {
   "entries": [
    {
-    "entryId": "fc818b0f-4392-408a-b3bc-dabdb6e4dce7",
+    "entryId": "0912884e-186c-4669-8345-f3f3c3ecb3e0",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.332Z",
-    "confirmedAt": "2026-12-23T23:16:11.332Z",
+    "lockedAt": "2026-12-27T17:31:56.938Z",
+    "confirmedAt": "2026-12-27T17:31:56.938Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1681,20 +1831,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.332Z",
+     "capturedAt": "2026-12-27T17:31:56.938Z",
      "reason": "The bank used another rate"
     },
     "check": null
    },
    {
-    "entryId": "e81ebb40-2486-46f6-8560-e920761228fb",
+    "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
     "date": "2026-12-10",
     "description": "Sample entry",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:11.308Z",
-    "confirmedAt": "2026-12-23T23:16:11.308Z",
+    "lockedAt": "2026-12-27T17:31:56.918Z",
+    "confirmedAt": "2026-12-27T17:31:56.918Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1711,20 +1861,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-12-10T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:11.308Z",
+     "capturedAt": "2026-12-27T17:31:56.918Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "7b249908-27cb-4afa-99b2-804d2a3ed278",
+    "entryId": "8af5f885-f953-4f19-90fd-6a0d0d9614c6",
     "date": "2026-11-02",
     "description": "تحويل من شركة سرابيل الرقمية",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.086Z",
-    "confirmedAt": "2026-12-23T23:16:10.086Z",
+    "lockedAt": "2026-12-27T17:31:56.049Z",
+    "confirmedAt": "2026-12-27T17:31:56.049Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1741,20 +1891,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-11-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:10.086Z",
+     "capturedAt": "2026-12-27T17:31:56.049Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "27bcb576-be36-4ffa-90d4-73aed4cbbd9e",
+    "entryId": "bf14d017-8a3a-4edc-861f-148499b190d4",
     "date": "2026-10-12",
     "description": "رسوم خدمة",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.829Z",
-    "confirmedAt": "2026-12-23T23:16:09.829Z",
+    "lockedAt": "2026-12-27T17:31:55.932Z",
+    "confirmedAt": "2026-12-27T17:31:55.932Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1771,20 +1921,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-12T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.829Z",
+     "capturedAt": "2026-12-27T17:31:55.932Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "3687343a-9c20-4a77-9409-25d582388ac5",
+    "entryId": "a6e22a6d-5ebe-4555-aae9-4a1a9d114bd0",
     "date": "2026-10-06",
     "description": "Invoice 9 from Quillmoor Studio",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.864Z",
-    "confirmedAt": "2026-12-23T23:16:09.864Z",
+    "lockedAt": "2026-12-27T17:31:55.969Z",
+    "confirmedAt": "2026-12-27T17:31:55.969Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1801,20 +1951,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-06T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.864Z",
+     "capturedAt": "2026-12-27T17:31:55.969Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "553b22dc-e3b5-4478-90b2-178ed8e952f9",
+    "entryId": "eac23af4-7e27-47cb-94e4-37d9919e65b8",
     "date": "2026-10-05",
     "description": "تحويل من استوديو نجمة الشمال",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.823Z",
-    "confirmedAt": "2026-12-23T23:16:09.823Z",
+    "lockedAt": "2026-12-27T17:31:55.926Z",
+    "confirmedAt": "2026-12-27T17:31:55.926Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1831,20 +1981,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-10-05T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.823Z",
+     "capturedAt": "2026-12-27T17:31:55.926Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "eed0c04e-c4f2-4a95-b126-c3b1ae9725ec",
+    "entryId": "98899391-cc51-48e2-bc4f-d2c8c102255e",
     "date": "2026-09-28",
     "description": "Invoice 115 from Larkfield Robotics",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.860Z",
-    "confirmedAt": "2026-12-23T23:16:09.860Z",
+    "lockedAt": "2026-12-27T17:31:55.964Z",
+    "confirmedAt": "2026-12-27T17:31:55.964Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1861,20 +2011,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-28T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.860Z",
+     "capturedAt": "2026-12-27T17:31:55.964Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "be0f403d-ab92-4916-8d74-1d17a50fb580",
+    "entryId": "4a146b07-5aa3-4c2c-ba75-477fd92e5389",
     "date": "2026-09-11",
     "description": "Wallet fee",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.855Z",
-    "confirmedAt": "2026-12-23T23:16:09.855Z",
+    "lockedAt": "2026-12-27T17:31:55.960Z",
+    "confirmedAt": "2026-12-27T17:31:55.960Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1891,20 +2041,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-11T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.855Z",
+     "capturedAt": "2026-12-27T17:31:55.960Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "71efba59-6672-4a0c-b017-2c9d05fb4bec",
+    "entryId": "3b70994d-4b03-494b-ac9b-a993fe2fa084",
     "date": "2026-09-04",
     "description": "Invoice 114 from Larkfield Robotics",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.850Z",
-    "confirmedAt": "2026-12-23T23:16:09.850Z",
+    "lockedAt": "2026-12-27T17:31:55.955Z",
+    "confirmedAt": "2026-12-27T17:31:55.955Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": "offline-mock",
@@ -1921,20 +2071,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-09-04T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.850Z",
+     "capturedAt": "2026-12-27T17:31:55.955Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "2327803e-e646-4c44-9610-e074abc6127c",
+    "entryId": "c3e6db5d-6bec-4c39-ab1f-7b078c4f243b",
     "date": "2026-08-02",
     "description": "اشتراك برنامج التصميم السنوي",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.680Z",
-    "confirmedAt": "2026-12-23T23:16:09.680Z",
+    "lockedAt": "2026-12-27T17:31:55.763Z",
+    "confirmedAt": "2026-12-27T17:31:55.763Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1951,20 +2101,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-08-02T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.680Z",
+     "capturedAt": "2026-12-27T17:31:55.763Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "769425c5-6fe0-414a-a329-f57029d49d8b",
+    "entryId": "62b51fec-1bd1-4324-9a0e-53048964cab5",
     "date": "2026-07-14",
     "description": "Larkfield Robotics, invoice 109",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.674Z",
-    "confirmedAt": "2026-12-23T23:16:09.674Z",
+    "lockedAt": "2026-12-27T17:31:55.756Z",
+    "confirmedAt": "2026-12-27T17:31:55.756Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -1981,25 +2131,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-07-14T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.674Z",
+     "capturedAt": "2026-12-27T17:31:55.756Z",
      "reason": null
     },
     "check": {
      "state": "question",
      "note": "هل هذه الفاتورة عن سبتمبر أم أكتوبر؟",
      "by": null,
-     "at": "2026-12-23T23:16:10.135Z"
+     "at": "2026-12-27T17:31:56.106Z"
     }
    },
    {
-    "entryId": "b9b9a227-91aa-400c-93cc-1a005637cfd6",
+    "entryId": "a9729242-cc10-4e80-a2ee-d576dc5ebb48",
     "date": "2026-05-11",
     "description": "مكتب وكرسي، ورشة الأرز",
     "direction": "out",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.669Z",
-    "confirmedAt": "2026-12-23T23:16:09.669Z",
+    "lockedAt": "2026-12-27T17:31:55.749Z",
+    "confirmedAt": "2026-12-27T17:31:55.749Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -2016,20 +2166,20 @@
      "source": "IDENTITY",
      "isSample": false,
      "asOf": "2026-12-23T12:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.669Z",
+     "capturedAt": "2026-12-27T17:31:55.749Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "fc401f62-96af-46c6-86c9-3570c29f8186",
+    "entryId": "edd269f3-734b-4865-943d-2da506a3ac5d",
     "date": "2026-04-22",
     "description": "Larkfield Robotics, invoice 104",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.663Z",
-    "confirmedAt": "2026-12-23T23:16:09.663Z",
+    "lockedAt": "2026-12-27T17:31:55.741Z",
+    "confirmedAt": "2026-12-27T17:31:55.741Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -2046,25 +2196,25 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-04-22T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.663Z",
+     "capturedAt": "2026-12-27T17:31:55.741Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T23:16:10.133Z"
+     "at": "2026-12-27T17:31:56.103Z"
     }
    },
    {
-    "entryId": "dde8abf2-69df-48ae-badd-4b71de6c5b79",
+    "entryId": "193122ab-042a-4155-9419-fcc42df7af64",
     "date": "2026-03-05",
     "description": "Quillmoor Studio, invoice 3",
     "direction": "in",
-    "correctsEntryId": "a77c4596-45c3-4a44-8643-ed6aeb55de2f",
+    "correctsEntryId": "e29b44f2-3e57-4216-a76b-6bb902f03a62",
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:10.105Z",
-    "confirmedAt": "2026-12-23T23:16:10.105Z",
+    "lockedAt": "2026-12-27T17:31:56.072Z",
+    "confirmedAt": "2026-12-27T17:31:56.072Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -2081,20 +2231,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-03-05T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.657Z",
+     "capturedAt": "2026-12-27T17:31:55.733Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "a77c4596-45c3-4a44-8643-ed6aeb55de2f",
+    "entryId": "e29b44f2-3e57-4216-a76b-6bb902f03a62",
     "date": "2026-03-05",
     "description": "Quillmoor Studio, invoice 3",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": true,
-    "lockedAt": "2026-12-23T23:16:09.657Z",
-    "confirmedAt": "2026-12-23T23:16:09.657Z",
+    "lockedAt": "2026-12-27T17:31:55.733Z",
+    "confirmedAt": "2026-12-27T17:31:55.733Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -2111,20 +2261,20 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-03-05T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.657Z",
+     "capturedAt": "2026-12-27T17:31:55.733Z",
      "reason": null
     },
     "check": null
    },
    {
-    "entryId": "4ea82bce-3453-4241-b928-b5b6f580f61a",
+    "entryId": "305c9153-ffa5-4a1b-8459-b29266665694",
     "date": "2026-01-19",
     "description": "Larkfield Robotics, invoice 98",
     "direction": "in",
     "correctsEntryId": null,
     "replaced": false,
-    "lockedAt": "2026-12-23T23:16:09.645Z",
-    "confirmedAt": "2026-12-23T23:16:09.645Z",
+    "lockedAt": "2026-12-27T17:31:55.718Z",
+    "confirmedAt": "2026-12-27T17:31:55.718Z",
     "confirmedBy": "نور السيد",
     "edited": [],
     "readBy": null,
@@ -2141,14 +2291,14 @@
      "source": "SAMPLE",
      "isSample": true,
      "asOf": "2026-01-19T00:00:00.000Z",
-     "capturedAt": "2026-12-23T23:16:09.645Z",
+     "capturedAt": "2026-12-27T17:31:55.718Z",
      "reason": null
     },
     "check": {
      "state": "checked",
      "note": "",
      "by": null,
-     "at": "2026-12-23T23:16:10.129Z"
+     "at": "2026-12-27T17:31:56.099Z"
     }
    }
   ],

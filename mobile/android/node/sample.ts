@@ -1,7 +1,8 @@
 import {
-  type CountryCode, type Currency, DISCLAIMER, type FxSnapshot, LedgerRefusal, type LockedEntry, type Money, PACKS, type ProposedFields,
-  calculateSetAside, confirmFields, identitySnapshot, isIsoDate, lockEntry, parseRate, rateToString, reminderTimes, subtract, taxYearOf, toDecimal, upcomingDeadlines,
+  type CountryCode, type Currency, DISCLAIMER, type FxSnapshot, LedgerRefusal, type LockedEntry, type Money, type ProposedFields,
+  confirmFields, identitySnapshot, isIsoDate, lockEntry, parseRate, rateToString, subtract, taxYearOf, toDecimal, zero,
 } from "@ledger/domain";
+import { deadlinesOut, figureOf } from "@ledger/domain/rules/browser";
 import { type Line, PERSON, Workspace } from "../../../apps/demo/src/store.ts";
 import { DEMO_NOW, DEMO_TODAY } from "../../../apps/demo/src/data.ts";
 import type { SamplePage } from "./build.ts";
@@ -28,7 +29,7 @@ export class SampleServer {
     const past = this.#ws.ledger.history, by = PEOPLE.viewer[this.#lang];
     this.#checks.set(past[0]!.entryId, { state: "checked", note: null, by, at: DEMO_NOW }); this.#checks.set(past[4]!.entryId, { state: "question", note: QUESTION[this.#lang], by, at: DEMO_NOW });
   }
-  get #home() { return this.#ws.pack.homeCurrency; }
+  get #home() { return this.#ws.rules.currency; }
 
   /** The rate that the person typed. The sample has a rate for every day of its own, marked as a sample, so nobody has to look one up to try the app. */
   #rate(currency: Currency, date: string, given?: Rate): FxSnapshot {
@@ -45,18 +46,7 @@ export class SampleServer {
     const c = confirmFields(PERSON, proposed, { date, description, direction, amount, currency }, { id: this.#ws.id("c"), at: DEMO_NOW });
     return lockEntry(PERSON, c, this.#rate(c.amount.currency, c.date, rate), { id, at: DEMO_NOW });
   }
-  #setAside(taxYear = this.#ws.taxYear) {
-    const pack = this.#ws.pack, t = this.#ws.ledger.totals(pack, taxYear), r = calculateSetAside(pack, t.receipts, t.expenses);
-    return {
-      disclaimer: DISCLAIMER, pack: { id: pack.id, version: pack.version }, taxYear, currency: this.#home, entries: this.#ws.ledger.effective.filter((e) => taxYearOf(pack, e.date) === taxYear).length,
-      receipts: toDecimal(r.receipts), expenses: toDecimal(r.expenses), profit: toDecimal(r.profit), setAside: toDecimal(r.total), yours: toDecimal(r.yours),
-      buckets: r.buckets.map((b) => ({ id: b.bucketId, labelKey: b.labelKey, amount: toDecimal(b.amount), bands: b.bands.map((x) => ({ from: toDecimal(x.from), to: x.to && toDecimal(x.to), inBand: toDecimal(x.inBand), basisPoints: Number(x.basisPoints) })) })),
-    };
-  }
-  #deadlines() {
-    const pack = this.#ws.pack;
-    return upcomingDeadlines(pack, DEMO_TODAY).map((d) => ({ id: d.rule.id, labelKey: d.rule.labelKey, taxYear: d.taxYear, date: d.date, movedFrom: d.movedFrom, appliesWhen: d.rule.appliesWhen, confidence: d.rule.confidence, source: pack.citations[d.rule.citation], reminders: reminderTimes(d, pack) }));
-  }
+  #deadlines() { return deadlinesOut(this.#ws.rules, DEMO_TODAY); }
   #entryOut = (e: LockedEntry) => ({
     entryId: e.entryId, date: e.date, description: e.description, direction: e.direction, correctsEntryId: e.correctsEntryId, replaced: !this.#ws.ledger.effective.includes(e), lockedAt: e.lockedAt, confirmedAt: DEMO_NOW, edited: e.edited,
     readBy: this.#ws.readBy.get(e.entryId) ?? null, amount: moneyOut(e.amount), home: moneyOut(e.home), fx: { rate: rateToString(e.fx), source: e.fx.source, isSample: e.fx.isSample, asOf: e.fx.asOf, capturedAt: e.fx.capturedAt, reason: null }, check: this.#checks.get(e.entryId) ?? null,
@@ -79,14 +69,14 @@ export class SampleServer {
     const role = token as Role, name = PEOPLE[role][this.#lang], call = `${method} ${path}`, [kind, id, what, n, last] = path.split("/");
     if (call === "GET me") return ok({ userId: role, email: `${role}@example.test`, name, role, country: this.#country, region: this.#ws.scope.regionId, homeCurrency: this.#home });
     if (call === "DELETE sessions") return ok(null, 204);
-    if (call === "GET set-aside") return ok(this.#setAside());
+    if (call === "GET set-aside") return ok(this.#ws.answer());
     if (call === "GET deadlines") return ok({ disclaimer: DISCLAIMER, today: DEMO_TODAY, deadlines: this.#deadlines() });
     if (call === "GET entries") return ok({ entries: [...this.#ws.ledger.history].map((e, i) => [e, i] as const).sort(([a, i], [b, j]) => b.date.localeCompare(a.date) || j - i).map(([e]) => this.#entryOut(e)), next: null });
     if (call === "GET documents") return ok({ documents: this.#pages.map((p) => ({ documentId: p.id, fileName: p.file, mediaType: p.type, uploadedAt: DEMO_NOW, deleted: false, lines: this.#ws.readings.has(p.id) ? this.#lines(p.id).length : null, done: this.#ws.readings.has(p.id) ? this.#lines(p.id).filter((l) => l.entry).length : null })), next: null });
     if (call === "GET overview") {
       const w = this.#ws.waiting(), income = this.#ws.income();
       return ok({
-        today: DEMO_TODAY, setAside: this.#setAside(), deadlines: this.#deadlines().slice(0, 3), questions: this.#ws.ledger.effective.filter((e) => this.#checks.get(e.entryId)?.state === "question").length,
+        today: DEMO_TODAY, setAside: this.#ws.answer(), deadlines: this.#deadlines().slice(0, 3), questions: this.#ws.ledger.effective.filter((e) => this.#checks.get(e.entryId)?.state === "question").length,
         waiting: { count: w.length, lines: w.slice(0, 5).map((x) => ({ documentId: x.docId, extractionId: `read-${x.docId}`, line: x.index, fields: x.line.proposed })) },
         pages: { unread: this.#pages.filter((p) => !this.#ws.readings.has(p.id)).length, unreadable: this.#pages.filter((p) => this.#ws.readings.has(p.id) && !this.#lines(p.id).length).length },
         income: { months: income.months, rows: income.rows.map((r) => ({ currency: r.currency, original: toDecimal(r.original), home: toDecimal(r.home), byMonth: r.byMonth.map(toDecimal), waiting: r.waiting })) },
@@ -109,8 +99,8 @@ export class SampleServer {
       }
       if (call === `POST documents/${id}/extract`) { if (!page) return no(404, "NOT_FOUND"); if (this.#ws.isSettled(page.id)) return no(409, "PAGE_SETTLED"); await this.#ws.read(page.id, page.text); return ok({ extractionId: `read-${page.id}` }, 201); }
       if (call === "POST preview") {
-        const sent = body as Sent, entry = this.#entry(sent, sent, "preview"), pack = this.#ws.pack, taxYear = taxYearOf(pack, entry.date), before = this.#ws.ledger.totals(pack, taxYear), key = entry.direction === "in" ? "receipts" : "expenses";
-        const after = { ...before, [key]: { ...before[key], minor: before[key].minor + entry.home.minor } }, total = (t: typeof before) => calculateSetAside(pack, t.receipts, t.expenses).total;
+        const sent = body as Sent, entry = this.#entry(sent, sent, "preview"), pack = this.#ws.rules, taxYear = taxYearOf(pack, entry.date), before = this.#ws.ledger.totals(pack, taxYear), key = entry.direction === "in" ? "receipts" : "expenses";
+        const after = { ...before, [key]: { ...before[key], minor: before[key].minor + entry.home.minor } }, total = (t: typeof before) => figureOf(pack, this.#ws.choice, t.receipts, t.expenses).worked?.total ?? zero(this.#home);
         return ok({ ...this.#locked(entry), disclaimer: DISCLAIMER, taxYear, setAside: moneyOut(total(after)), change: moneyOut(subtract(total(after), total(before))) });
       }
       if (kind === "extractions" && what === "lines" && last === "lock") {

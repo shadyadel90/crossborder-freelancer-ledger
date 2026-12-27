@@ -1,5 +1,6 @@
 import type { TraceStep } from "@ledger/ai";
-import type { Currency, FxSnapshot, Money, ProposedFields } from "@ledger/domain";
+import { type Currency, type FxSnapshot, type Money, type ProposedFields, parseDecimal } from "@ledger/domain";
+import type { DeadlineOut, Rules, SetAsideOut, Words } from "@ledger/domain/rules/browser";
 
 /** What the screens draw. The demo fills these from memory, the web app from the server. */
 export interface Checked { date: string; description: string; direction: "in" | "out"; amount: Money }
@@ -33,3 +34,23 @@ export interface WaitingModel { docId: string; index: number; fields: ProposedFi
 export interface IncomeRow { currency: Currency; original: Money; home: Money; byMonth: Money[]; waiting: number[] }
 export interface Income { months: string[]; rows: IncomeRow[] }
 export interface ReadingModel { text: string; flags: readonly { line: number; rule: string }[]; trace: readonly TraceStep[]; lines: readonly LineModel[]; /** The line on the screen. */ at?: number | null; /** Set aside for the year, shown once every line is in the ledger. */ total?: Money | null }
+
+/** One year of figures. `total` is null when there is no figure, and then nothing on a screen may look like a sum of zero. */
+export interface FigureModel {
+  answer: SetAsideOut;
+  receipts: Money; expenses: Money; profit: Money; total: Money | null; yours: Money;
+  buckets: { name: Words; amount: Money; bands: { from: Money; to: Money | null; inBand: Money; basisPoints: number }[] }[];
+  was: Money | null;
+}
+/** Text becomes whole numbers here, once, for the demo and for the web app. */
+export function figureIn(answer: SetAsideOut): FigureModel {
+  const m = (text: string): Money => parseDecimal(text, answer.currency);
+  return {
+    answer, receipts: m(answer.receipts), expenses: m(answer.expenses), profit: m(answer.profit), total: answer.figure ? m(answer.setAside) : null, yours: m(answer.yours),
+    buckets: answer.buckets.map((b) => ({ name: b.name, amount: m(b.amount), bands: b.bands.map((x) => ({ from: m(x.from), to: x.to === null ? null : m(x.to), inBand: m(x.inBand), basisPoints: x.basisPoints })) })),
+    was: answer.was?.setAside == null ? null : m(answer.was.setAside),
+  };
+}
+/** The part of a rule file that a screen shows as it is. */
+export type RuleNotes = Pick<Rules, "sources" | "open">;
+export interface DatesModel { today: string; now: string; taxYearStart: Rules["taxYearStart"]; deadlines: readonly DeadlineOut[] }

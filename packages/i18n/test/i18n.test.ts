@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PACKS, money } from "@ledger/domain";
-import { formatAmount, formatDate, localeFor, packNote, translate } from "../src/index.ts";
+import { money } from "@ledger/domain";
+import { deadlinesOut, rulesFor, setAsideOut } from "@ledger/domain/rules";
+import { GATES } from "../../../evals/gates.ts";
+import { formatAmount, formatDate, countryName, localeFor, packNote, translate } from "../src/index.ts";
 import { ar } from "../src/ar.ts";
 import { en, type MessageKey } from "../src/en.ts";
 
@@ -23,9 +25,6 @@ test("Arabic text uses Arabic punctuation and one digit style", () => {
 test("no em dash in any message", () => {
   for (const v of [...Object.values(en), ...Object.values(ar)]) assert.doesNotMatch(v, /\u2014/);
 });
-test("every label a rule pack uses has words", () => {
-  for (const p of Object.values(PACKS)) for (const x of [...p.buckets, ...p.deadlines]) assert.ok(x.labelKey in en, x.labelKey);
-});
 test("amounts are grouped exactly, past what a float can hold", () => {
   assert.equal(formatAmount(money(123456789012345678901n, "USD")), "1,234,567,890,123,456,789.01");
   assert.equal(formatAmount(money(-5n, "EGP")), "\u22120.05");
@@ -38,6 +37,17 @@ test("dates follow the country", () => {
   assert.match(formatDate(localeFor("ar", "EG"), "2026-11-03", "full"), /نوفمبر/);
   assert.equal(translate(localeFor("en", "US"), "evals.of", { a: 1, b: 2 }), "1 of 2");
 });
-test("every note a pack shows has Arabic", () => {
-  for (const p of Object.values(PACKS)) for (const x of [...p.citations.map((c) => c.supports), ...p.notConfirmed, ...p.notes.map((n) => n.text), ...p.deadlines.map((d) => d.appliesWhen)]) assert.notEqual(packNote("ar", x), x, x);
+test("every safety rule has Arabic", () => {
+  for (const g of GATES) assert.notEqual(packNote("ar", g.claim), g.claim, g.claim);
+});
+test("every key that a phone app needs for a bucket or a date has words", () => {
+  for (const c of ["EG", "GB", "US"]) {
+    const { rules } = rulesFor(c, 2026), nothing = { receipts: money(0n, rules.currency), expenses: money(0n, rules.currency), used: 0 };
+    for (const s of rules.schemes) for (const b of setAsideOut(rules, 2026, nothing, { schemeId: s.id, own: null }).buckets) assert.ok(b.labelKey in en, b.labelKey);
+    for (const d of deadlinesOut(rules, "2026-12-27")) assert.ok(d.labelKey in en, d.labelKey);
+  }
+});
+test("a country has its name in the language on screen", () => {
+  assert.deepEqual(["FR", "XK"].map((c) => countryName(localeFor("en", "FR"), c)), ["France", "Kosovo"]);
+  assert.equal(countryName(localeFor("ar", "FR"), "FR"), "فرنسا");
 });

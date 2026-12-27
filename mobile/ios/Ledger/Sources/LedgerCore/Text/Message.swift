@@ -553,8 +553,8 @@ public enum Message: String, CaseIterable, Sendable {
             "لم ينجح")
         case .setSub: ("Tax year {year}, from {n} locked entries",
             "السنة الضريبية {year}، القيود المقفلة {n}")
-        case .setRates: ("Illustrative rates, not the official ones",
-            "نسب توضيحية وليست النسب الرسمية")
+        case .setRates: ("No accountant has checked these rules",
+            "لم يراجع أي محاسب هذه القواعد")
         case .setReceipts: ("Money in",
             "الوارد")
         case .setExpenses: ("Expenses",
@@ -565,10 +565,10 @@ public enum Message: String, CaseIterable, Sendable {
             "المتبقي لك")
         case .setHow: ("How each part was worked out",
             "طريقة حساب كل جزء")
-        case .setBand: ("Profit from {from} to {to}",
-            "الربح من {from} إلى {to}")
-        case .setBandtop: ("Profit above {from}",
-            "الربح فوق {from}")
+        case .setBand: ("From {from} to {to}",
+            "من {from} إلى {to}")
+        case .setBandtop: ("Above {from}",
+            "فوق {from}")
         case .setPack: ("Rule pack {id}, version {version}",
             "حزمة القواعد {id}، الإصدار {version}")
         case .setChecked: ("Checked {date}",

@@ -7,6 +7,8 @@ export interface Host {
   readonly locale: () => LocalePack;
   readonly icons: Readonly<Record<string, string>>;
   readonly open: ReadonlySet<string>;
+  /** The currencies this person uses, home first. The picker starts with them. */
+  readonly currencies?: () => readonly string[];
 }
 
 /** Everything that did not come from the source goes through here before it meets markup. */
@@ -33,7 +35,7 @@ export function createKit(host: Host) {
     copied: (value: string, currency: string, minus = false) => `<bdi dir="ltr" class="amt">${minus ? "\u2212" : ""}${esc(value.replace(/^\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, ",")))} <span class="cur">${esc(currency)}</span></bdi>`,
     day: (d: string, style?: "full" | "short") => esc(formatDate(host.locale(), d, style)),
     data: (s: string) => `<bdi>${esc(s)}</bdi>`,
-    /** Text that rule packs and rules carry in English, in the language on screen. */
+    /** Text that the safety rules carry in English, in the language on screen. */
     note: (s: string) => esc(packNote(host.lang(), s)),
     part: (date: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(host.locale().tag, { timeZone: "UTC", ...o }).format(new Date(`${date}T00:00:00Z`)),
     list: (items: readonly string[]) => `<ul class="plain" dir="ltr">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`,

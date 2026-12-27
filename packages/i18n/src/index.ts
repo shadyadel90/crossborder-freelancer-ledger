@@ -18,12 +18,15 @@ export interface LocalePack {
  * Arabic uses Western digits on purpose. Amounts sit beside currency codes, inputs and file
  * content, and one digit style on a screen is easier to check than two.
  */
-export function localeFor(lang: Lang, country: CountryCode): LocalePack {
+export function localeFor(lang: Lang, country: string): LocalePack {
   if (lang === "ar") return { tag: "ar-EG-u-nu-latn", dir: "rtl", messages: ar };
   return { tag: country === "US" ? "en-US" : "en-GB", dir: "ltr", messages: en };
 }
 
 export const DEFAULT_LANG: Readonly<Record<CountryCode, Lang>> = { EG: "ar", GB: "en", US: "en" };
+
+/** The name of a country as the system writes it, so no list of names is kept here. */
+export const countryName = (locale: LocalePack, code: string): string => new Intl.DisplayNames(locale.tag, { type: "region" }).of(code) ?? code;
 
 export const hasMessage = (key: string): key is MessageKey => Object.hasOwn(en, key);
 
@@ -52,7 +55,7 @@ export function plural(locale: LocalePack, n: number): "one" | "two" | "few" | "
   return rule === "one" || rule === "two" || rule === "few" ? rule : "other";
 }
 
-/** Rule packs are written in English. This gives their notes in Arabic where a translation exists. */
+/** The safety rules are written in English. This gives them in Arabic where a translation exists. */
 export function packNote(lang: Lang, english: string): string {
   return lang === "ar" ? notesAr[english] ?? english : english;
 }

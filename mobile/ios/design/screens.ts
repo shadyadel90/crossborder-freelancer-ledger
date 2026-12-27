@@ -4,7 +4,8 @@
  * sample people. The type and the icons are the web app's, because Apple's may be used only in Apple's own tools.
  */
 import { readFile } from "node:fs/promises";
-import { type CountryCode, type Currency, PACKS, calculateSetAside, convert, money, parseDecimal, parseRate, subtract, toDecimal } from "@ledger/domain";
+import { type CountryCode, type Currency, convert, money, parseDecimal, parseRate, subtract, toDecimal } from "@ledger/domain";
+import { NO_CHOICE, figureOf, rulesFor } from "@ledger/domain/rules";
 import { pageImage } from "@ledger/files/to-text";
 
 export type Lang = "ar" | "en";
@@ -79,10 +80,10 @@ const checked = (k: Kit, c: any) => k.label(c.state === "checked" ? "badge-check
 /** One line of the sample pages that waits and needs a rate, and what the server's own arithmetic makes of it. */
 const EXAMPLE = { ar: { file: "d10-statement-arabic.pdf", line: 2, rate: "50.25" }, en: { file: "d02-semicolon-eur.csv", line: 2, rate: "0.868" } } as const;
 function preview(country: CountryCode, setAside: any, line: any, rate: string) {
-  const pack = PACKS[country], home = pack.homeCurrency, amount = parseDecimal(line.amount, line.currency as Currency);
+  const { rules } = rulesFor(country, setAside.taxYear), home = rules.currency, amount = parseDecimal(line.amount, line.currency as Currency);
   const fx = { id: "", base: amount.currency, quote: home, ...parseRate(rate), source: "SAMPLE", isSample: true, asOf: line.date, capturedAt: line.date };
   const landed = convert(amount, fx), receipts = parseDecimal(setAside.receipts, home), expenses = parseDecimal(setAside.expenses, home);
-  const before = calculateSetAside(pack, receipts, expenses).total, after = calculateSetAside(pack, money(receipts.minor + landed.minor, home), expenses).total;
+  const before = figureOf(rules, NO_CHOICE, receipts, expenses).worked!.total, after = figureOf(rules, NO_CHOICE, money(receipts.minor + landed.minor, home), expenses).worked!.total;
   return { home: toDecimal(landed), change: toDecimal(subtract(after, before)), total: toDecimal(after), currency: home };
 }
 
