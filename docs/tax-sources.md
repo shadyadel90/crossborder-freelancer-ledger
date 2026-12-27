@@ -32,6 +32,22 @@ Shown beside the dates, and not part of any figure:
 
 Egypt is still the weakest pack.
 
+### Egypt, from 27 December 2026
+
+`packages/domain/rules/EG-2026.json` holds real rates with their source. **The app still shows the old illustration until the next step.** Everything above describes that illustration. Pages were read on 27 December 2026 through the same kind of tool, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| Bands from 0 to 27.5 percent, and the tables that take lower bands away above 600,000 EGP | [Law 7 of 2024 in the Official Gazette](https://manshurat.org/sites/default/files/alamiria_2024_7.pdf), a copy kept by Manshurat. The tool returned its table as loose cells, so each limit was matched to its rate with [Andersen](https://eg.andersen.com/personal-income-tax/) |
+| Simplified system: 0.4, 0.5, 0.75, 1 and 1.5 percent of turnover, up to 20 million EGP | [Law 6 of 2025 at the Tax Authority](https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf), article 10. It speaks of a share of the turnover and of no slices, so the rate is applied to all of it |
+| Regular books for professionals | [Law 150 of 2026 at the Tax Authority](https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf) |
+
+**Level: general estimate.** The rates come from the laws, and social insurance is left out.
+
+**The personal exemption of 20,000 EGP is not in the figure.** The [Tax Authority's page](https://eta.gov.eg/ar/node/1382) describes it for salaries, and in the law it stands in the part on salaries. [PwC](https://taxsummaries.pwc.com/egypt/individual/taxes-on-personal-income) calls it one for salaries, and [Deloitte](https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html) gives it to professionals too. Leaving it out can only make the figure higher. An accountant can answer it.
+
+The income tax law was changed again in July 2026. [A lawyer's copy of law 151 of 2026](https://lawyeregypt.net/%d9%82%d8%a7%d9%86%d9%88%d9%86-%d8%b1%d9%82%d9%85-%db%b1%d9%a5%db%b1-%d9%84%d8%b3%d9%86%d8%a9-%db%b2%db%b0%db%b2%d9%a6/) names no change to the bands. The Tax Authority's own copy was not found.
+
 ## United Kingdom
 
 | What the pack uses | Source |

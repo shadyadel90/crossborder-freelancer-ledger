@@ -26,6 +26,8 @@
 }
 ```
 
+A few fields came with the first file. A table may say `under` in place of `upTo`, for a law that says "less than". A scheme says `steps: true` when its law has a step where more profit leaves less, and `receiptsUpTo` when it is closed above some receipts. An entry in `notCounted` says `most: true` when most freelancers pay it, and then the level is `estimate`. A suggestion may add a question in `ask`. A field left out means none, and a field the reader does not know is refused.
+
 ## How a bucket is worked out
 
 1. Start from the year's profit, or from receipts.
@@ -40,7 +42,7 @@ A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandt
 
 ## Which file is used
 
-`rulesFor(country, taxYear)` gives `{ pack, borrowed }`. It takes the file of that year, else the nearest earlier one with `borrowed: true`, else the earliest one. The history notes the version for each tax year. When the noted version differs, the answer adds `was: { version, setAside }`.
+`rulesFor(country, taxYear)` gives `{ rules, borrowed }`. It takes the file of that year, else the nearest earlier one with `borrowed: true`, else the earliest one. The history notes the version for each tax year. When the noted version differs, the answer adds `was: { version, setAside }`.
 
 ## What a person chooses
 
