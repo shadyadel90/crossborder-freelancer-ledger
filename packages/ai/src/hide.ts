@@ -16,7 +16,6 @@ export interface Hidden {
 
 /** Every name is tried at every place of the page, so their number is limited. The page is then not sent at all. */
 export const MAX_NAMES = 500;
-export class TooManyNames extends Error { override name = "TooManyNames"; }
 
 const D = "[0-9٠-٩۰-۹]";
 const CURRENCY = "USD|EUR|GBP|EGP|JPY|KWD|BHD|JOD|TND|SAR|AED|[$€£¥]|دولار|يورو|جنيه|دينار|ريال|درهم";
@@ -77,7 +76,6 @@ function findNames(lines: readonly string[], known: readonly string[]): Set<stri
   for (const k of known) person(leadingName(cleanText(k), false, 1));
   let columns: { sep: string; at: number[] } | null = null;
   for (const line of lines) {
-    if (names.size > MAX_NAMES) throw new TooManyNames();
     const cells = line.split(/[:,;|\t"]+|\s{2,}/).map((c) => c.trim()).filter(Boolean);
     if (cells.some((c) => HEADING.test(c))) {
       const sep = [",", ";", "\t", "|"].find((s) => splitRow(line, s).length > 2);
@@ -99,12 +97,11 @@ function findNames(lines: readonly string[], known: readonly string[]): Set<stri
       if (name && !BUSINESS.test(name)) names.add(name);
     }
   }
-  if (names.size > MAX_NAMES) throw new TooManyNames();
   return names;
 }
 
-/** Throws `TooManyNames` rather than leave any of them on the page. */
-export function hidePeople(text: string, known: readonly string[] = []): Hidden {
+/** Null when there are too many names to hide, so that none of them is ever left on the page. */
+export function hidePeople(text: string, known: readonly string[] = []): Hidden | null {
   const tagOf = new Map<string, string>(), realOf = new Map<string, string>();
   const count = { NAME: 0, NUMBER: 0 }, next = { NAME: 0, NUMBER: 0 };
   const page = text.toUpperCase();
@@ -129,6 +126,7 @@ export function hidePeople(text: string, known: readonly string[] = []): Hidden 
     .replace(LONG, (m) => (TIMESTAMP.test(m) ? m : tag("NUMBER", m)));
 
   const names = [...findNames(out.split("\n"), known)].sort((a, b) => b.length - a.length);
+  if (names.length > MAX_NAMES) return null;
   if (names.length) {
     const any = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll(" ", " +")).join("|");
     // The first half steps over tags, ours and any the page prints, so a surname can never break one.

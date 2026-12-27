@@ -1,7 +1,7 @@
 import { isCurrency, isIsoDate } from "@ledger/domain";
 import { CircuitBreaker } from "./breaker.ts";
 import { costMicroUsd, holdMicroUsd, microUsdToText } from "./cost.ts";
-import { type Hidden, TooManyNames, hidePeople } from "./hide.ts";
+import { hidePeople } from "./hide.ts";
 import { type InjectionFlag, scanForInstructions } from "./injection.ts";
 import { isPrinted } from "./printed.ts";
 import { MemoryQuotaStore, type QuotaLimits, type QuotaStore } from "./quota.ts";
@@ -81,7 +81,7 @@ export class ExtractionGateway {
     const documentText = rawText.length > MAX_CHARS ? rawText : cleanText(rawText);
     const tooLong = documentText.length > MAX_CHARS;
     const flags = tooLong ? [] : scanForInstructions(rawText);
-    const hidden = tooLong ? null : hideOrRefuse(documentText, people);
+    const hidden = tooLong ? null : hidePeople(documentText, people);
     let attempts = 0;
     let cost = 0n;
     let served: Provider = this.#providers[0]!;
@@ -95,14 +95,12 @@ export class ExtractionGateway {
       return { status, extraction, reason, flags, provider: served.name, mode: served.mode, attempts, costMicroUsd: cost, costSimulated: simulated, cached: false, trace };
     };
 
-    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden ? `${hidden.names} name(s) and ${hidden.numbers} account number(s) hidden from the model` : "too long to read, so nothing goes to the model"}`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
-    step(flags.length
+    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden?.names ?? 0} name(s) and ${hidden?.numbers ?? 0} account number(s) hidden from the model`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
+    if (!tooLong) step(flags.length
       ? { stage: "injection", status: "warn", summary: `${new Set(flags.map((f) => f.line)).size} line(s) address the machine and are treated as text only`, detail: { flags } }
-      : tooLong
-      ? { stage: "injection", status: "warn", summary: "Not searched, because the document is not read" }
       : { stage: "injection", status: "ok", summary: "No known instruction pattern found" });
 
-    if (!tooLong && !documentText.trim()) return finish("abstained", null, "the document has no readable text");
+    if (!documentText.trim()) return finish("abstained", null, "the document has no readable text");
     if (!hidden) return finish("abstained", null, "the document is too long for one read");
 
     const key = await cacheKey(scope, rawText, this.#providers);
@@ -217,16 +215,6 @@ export class ExtractionGateway {
 }
 
 class QuotaExceeded extends Error {}
-
-/** Null when the page holds more names than can be hidden. It is then treated as too long, and never sent with names on it. */
-function hideOrRefuse(text: string, people: readonly string[]): Hidden | null {
-  try {
-    return hidePeople(text, people);
-  } catch (error) {
-    if (error instanceof TooManyNames) return null;
-    throw error;
-  }
-}
 
 /** The hidden words go back only into what a person reads, and only here. The trace keeps what the provider saw and said. */
 function putBack(value: Extraction, restore: (s: string) => string): Extraction {
