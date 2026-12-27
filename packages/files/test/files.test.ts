@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { paintedToReading } from "../src/to-text.ts";
+import { paintedToReading } from "../src/pdf.ts";
 import { LIMITS, REGION_OF, RESIDENCY, deleteAfter, inspect, sniff, storageKey } from "../src/index.ts";
 
 const bytes = (...b: number[]) => new Uint8Array(b);

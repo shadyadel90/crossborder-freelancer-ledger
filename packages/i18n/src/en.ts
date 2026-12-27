@@ -230,7 +230,7 @@ export const en = {
   "err.WRONG_CODE": "The email or the recovery code is wrong",
   "err.EMAIL_TAKEN": "There is already an account with this email. Sign in instead.",
   "err.WAIT": "Too many tries. Wait {n} seconds, then try again.",
-  "err.BUSY": "Many people are signing in right now. Try again in a moment.",
+  "err.BUSY": "Many people are using this right now. Try again in a moment.",
   "err.SIGN_IN": "Your session has ended. Sign in again.",
   "err.BAD_REQUEST": "Something here is not in the right form. Check every field.",
   "err.RATE_NEEDED": "This currency needs a rate",
