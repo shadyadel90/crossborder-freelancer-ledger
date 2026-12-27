@@ -107,7 +107,7 @@ export async function drawScreens(lang: Lang): Promise<Record<ScreenId, string>>
     return row(`<p>${natural(x.fileName)}</p>${soft(`${t(x.mediaType === "text/csv" ? "kindCsv" : x.mediaType === "application/pdf" ? "kindPdf" : "kindPhoto")}${k.comma}${day(x.uploadedAt)}`, "foot")}${k.label(look[state][0], t(({ unread: "docsToread", unreadable: "docsNothing", waiting: "docsWaiting", locked: "docsLocked" } as const)[state]), `foot ${look[state][1]}`)}${x.lines ? soft(t("docsCount", { done: String(x.done), all: String(x.lines) }), "foot") : ""}`, true);
   };
   const waiting = [["IMG_2041.jpg", "2026-12-23T07:12:00Z"], ["IMG_2042.jpg", "2026-12-23T07:13:00Z"]] as const;
-  const rateFields = field(t("lineRateValue", { home: ltr(home), currency: ltr(line.currency) }), ltr(ex.rate)) + field(t("lineRateSource"), "SAMPLE") + field(t("ledgerAsof"), day(line.date));
+  const rateFields = field(t("lineRateValue", { quote: ltr(home), base: ltr(line.currency) }), ltr(ex.rate)) + field(t("lineRateSource"), "SAMPLE") + field(t("ledgerAsof"), day(line.date));
   const screens: Record<ScreenId, string> = {
     welcome: phone(k, {}, [row(`<div class="tall"><h1 class="big">${t("appName")}</h1>${soft(t("homeSub"))}</div>`), link(t("authSignin")), link(t("authSignup")), link(t("authInvited")), link(t("authRecover")), languages, k.notice(true)]),
     "sign-up": phone(k, { title: t("authSignup"), back: t("appName") }, [row(`${pair(t("countryPick"), k.key(`country.${k.country}`))}${soft(t("authCountryNote"), "foot")}`), field(t("authName"), esc(d.me.name)), field(t("authEmail"), ltr(d.me.email)), row(`${k.ruled(t("authPassword"), "••••••••••••••••")}${soft(t("authPasswordRule"), "foot")}`), row(soft(t("authNomail"), "foot")), row(k.main(t("authSignup"))), row(soft(t("appSample"), "foot"))]),
@@ -117,7 +117,7 @@ export async function drawScreens(lang: Lang): Promise<Record<ScreenId, string>>
       ...o.waiting.lines.map((w: any) => row(proposed(k, w.fields), true)), ...(o.waiting.count > o.waiting.lines.length ? [row(soft(t("overMore", { n: String(o.waiting.count - o.waiting.lines.length) })))] : []),
       ...(o.questions ? [row(k.label("circle-question-mark", t("overQuestions", { n: String(o.questions) }), "stop"))] : []), ...(o.pages.unreadable ? [row(k.problem(t("overUnreadable", { n: String(o.pages.unreadable) })))] : []),
       row(`${title(t("overAside"))}<p class="huge">${amount(s.setAside, s.currency)}</p>${soft(t("overOf", { amount: amount(s.receipts, s.currency) }))}${soft(t("setRates"), "foot")}`), link(t("overDetail")),
-      row(`${title(t("overIncome"))}${soft(t("overIncomeHome", { currency: ltr(home) }), "foot")}`),
+      row(title(t("overIncome"))),
       ...o.income.rows.map((r: any) => row(`<div class="pair"><span>${amount(r.original, r.currency)}</span>${r.currency === home ? "" : `<span class="strong">${amount(r.home, home)}</span>`}</div><p class="fold">${t("overFigures")}${icon("chevron-down")}</p>`)),
       row(title(t("overDates"))), ...o.deadlines.map((x: any) => row(deadline(k, x, today))), row(k.quiet(t("overDatesAll"))),
       row(`${title(t("overFx"))}${soft(t("overFxNote"), "foot")}`), ...o.conversions.map((c: any) => row(`<div class="pair"><span>${amount(c.amount.amount, c.amount.currency, c.direction === "out")}</span><span class="strong">${amount(c.home.amount, c.home.currency, c.direction === "out")}</span></div>${soft(`${day(c.date)}${k.comma}${ltr(c.rate)}${k.comma}${natural(c.source)}`, "foot")}`)), row(k.quiet(t("overFxAll"))), k.notice(true)]),
