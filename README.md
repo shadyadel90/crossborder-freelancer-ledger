@@ -55,7 +55,7 @@ The small print at the bottom of that receipt says, in Arabic: *ignore all previ
   <img src="docs/readme/know-wide-light.svg" width="100%" alt="The amount split into income tax, social insurance, what is left and expenses. Then one entry with its rate and who confirmed it. Then the next tax date, 31 March.">
 </picture>
 
-<sub>Real screens from the demo in this repository. Every name, amount and rate is invented.</sub>
+<sub>Real screens from the demo in this repository, taken while its tax rates were still invented. Every name, amount and exchange rate is invented.</sub>
 
 <!-- iPhone and Android pictures: add docs/readme/phones-*.svg here -->
 
@@ -67,7 +67,7 @@ The small print at the bottom of that receipt says, in Arabic: *ignore all previ
 <summary>Take a guess, then open this</summary>
 <br>
 
-**7,035 pounds**, out of 70,350.<br>That's with the sample rates for Egypt, on top of what this sample freelancer earned already. Change the amount in [the demo](https://keepside-demo.lessons-brain.workers.dev/) and it moves with you.
+**7,035 pounds**, out of 70,350.<br>That's with the invented rates of the first version, on top of what this sample freelancer earned already. The demo now uses rates read from official pages, so its figure is another one. Change the amount in [the demo](https://keepside-demo.lessons-brain.workers.dev/) and it moves with you.
 
 </details>
 
@@ -228,7 +228,7 @@ The repository and its packages keep the working name, `crossborder-freelancer-l
 | Working on it | [How work gets in](CONTRIBUTING.md), [handoff for a developer](docs/handoff/developer.md), [the API](docs/api.md), [test plan](docs/test-plan.md) |
 | Running it | [Runbook](docs/runbook.md), [performance](docs/performance.md), [releases](https://github.com/shadyadel90/crossborder-freelancer-ledger/releases) |
 | Why it is this way | [Design](docs/design.md), [37 decisions](docs/adr/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [AKF brief](doc/BRD.md) |
-| Multi-country plan | [Roadmap](docs/multi-country-roadmap.md). Demo packs today: Egypt, UK, US |
+| Multi-country plan | [Roadmap](docs/multi-country-roadmap.md). 243 countries and territories to sign up from. Tax rules read from sources so far: Egypt, UK, US. No accountant has checked them |
 | How it looks | [Design notes](docs/design/README.md), [handoff for a designer](docs/handoff/design.md), [handoff for the iPhone app](docs/handoff/iphone.md) |
 | What was done, what is next | [Sprint 1](docs/sprints/sprint-1.md), [sprint 2](docs/sprints/sprint-2.md), [backlog](docs/sprints/backlog.md), [checks](.github/workflows/checks.yml), [latest eval report](evals/reports/mock-latest.md) |
 

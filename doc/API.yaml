@@ -512,7 +512,7 @@ paths:
   /v1/set-aside:
     get:
       tags: [figures]
-      summary: Year set-aside from the demo pack
+      summary: Year set-aside by the rules or the percentage that counts
       security: [{ bearer: [] }, { cookie: [] }]
       parameters:
         - in: query
@@ -520,7 +520,50 @@ paths:
           schema: { type: integer }
       responses:
         "200":
-          description: Figures plus disclaimer
+          description: Figures plus disclaimer. When `figure` is false, `setAside` is a zero for older apps and not a tax of zero
+  /v1/tax-choice:
+    post:
+      tags: [figures]
+      summary: Choose a way of counting or a percentage for a tax year. Owner only
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [taxYear]
+              description: Send scheme or percent, or neither to go back to the first way of the country
+              properties:
+                taxYear: { type: integer, minimum: 2000, maximum: 2100 }
+                scheme: { type: string, maxLength: 40 }
+                percent: { type: string, examples: ["22.5"] }
+      responses:
+        "201":
+          description: The new set-aside
+        "422":
+          description: UNKNOWN_SCHEME or BAD_PERCENT
+  /v1/countries:
+    get:
+      tags: [figures]
+      summary: Every country with its currency and the level of its rules. No session
+      security: []
+      responses:
+        "200":
+          description: code, currency and level of each. May be kept for an hour
+  /v1/rules:
+    get:
+      tags: [figures]
+      summary: The rule file of the person's country
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: taxYear
+          schema: { type: integer, minimum: 2000, maximum: 2100 }
+      responses:
+        "200":
+          description: The file as it is, plus askedYear, borrowed and disclaimer
   /v1/deadlines:
     get:
       tags: [figures]
@@ -695,7 +738,8 @@ components:
       examples: ["1850.00"]
     Country:
       type: string
-      enum: [EG, GB, US]
+      pattern: "^[A-Z]{2}$"
+      description: One of the codes that /v1/countries gives
     Device:
       type: string
       enum: [browser, phone]
@@ -769,7 +813,7 @@ components:
             recoveryCode: { type: string }
     Me:
       type: object
-      required: [userId, email, name, role, country, region, homeCurrency]
+      required: [userId, email, name, role, country, region, homeCurrency, currencies]
       properties:
         userId: { $ref: "#/components/schemas/Uuid" }
         email: { type: string }
@@ -778,6 +822,7 @@ components:
         country: { $ref: "#/components/schemas/Country" }
         region: { type: string }
         homeCurrency: { type: string }
+        currencies: { type: array, items: { type: string }, description: Home first, then the ones used lately }
     WorkspacePerson:
       type: object
       required: [userId, name, email, role, joinedAt]

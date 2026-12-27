@@ -6,22 +6,23 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 - **Dates** are `YYYY-MM-DD`. Times are UTC in ISO form.
 - **Refusals** look like `{ "error": { "code": "RATE_NEEDED", "message": "..." } }`. Clients translate the code. The message is for a person reading the response by hand.
 - **Unknown fields** in a request are refused, and so is an empty body that claims to be JSON.
-- **Currencies:** AED, BHD, EGP, EUR, GBP, JOD, JPY, KWD, SAR, TND, USD.
+- **Currencies:** the 155 of [currencies.json](../packages/domain/rules/currencies.json), each with the decimals of ISO 4217.
+- **Countries:** the 243 codes that `GET /v1/countries` gives.
 - **Any route** can answer `BAD_REQUEST` (400), `SIGN_IN` (401), `NOT_FOUND` (404) or `INTERNAL` (500). After the last one nothing was saved.
 - **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed. It may also send `x-ledger-person` with the `userId` it was opened for, and gets 409 `OTHER_PERSON` when someone else is signed in by now.
-- **Nothing is kept:** every answer says `cache-control: no-store`.
+- **Nothing is kept:** every answer says `cache-control: no-store`, except `GET /v1/countries`, which is the same for everyone and may be kept for an hour.
 - **A viewer** can read everything in its workspace. Routes that change something answer 403 `READ_ONLY`.
 
 ## People
 
 | Route | Send | Get |
 |---|---|---|
-| `POST /v1/accounts` | `email`, `password` (10 to 200), `name`, `country` (`EG`, `GB`, `US`), `device` (`browser` or `phone`) | `token`, `expiresAt`, `recoveryCode`, shown once |
+| `POST /v1/accounts` | `email`, `password` (10 to 200), `name`, `country`, two letters, `device` (`browser` or `phone`) | `token`, `expiresAt`, `recoveryCode`, shown once |
 | `POST /v1/sessions` | `email`, `password`, `device` | `token`, `expiresAt` |
 | `POST /v1/sessions/renew` | nothing | A new `token`. The old one stops working |
 | `DELETE /v1/sessions` | nothing | 204. Ends this session |
 | `POST /v1/recovery` | `email`, `code`, `password`, `device` | `token`, `expiresAt`, the next `recoveryCode`. Every other session ends |
-| `GET /v1/me` | | `userId`, `email`, `name`, `role`, `country`, `region`, `homeCurrency` |
+| `GET /v1/me` | | `userId`, `email`, `name`, `role`, `country`, `region`, `homeCurrency`, `currencies` (home first, then the ones used lately) |
 | `POST /v1/me/password` | `current`, `password` | 204. Other sessions end |
 | `POST /v1/me/recovery-code` | `password` | A new `recoveryCode`. The old one stops working |
 | `POST /v1/me/close` | `password` | 204. The person is cleared and the ledger stays. When it is the owner, everyone they let in loses access and open invitations end |
@@ -66,7 +67,7 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 
 | Route | Send | Get |
 |---|---|---|
-| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`. Stores nothing |
+| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`, `level`, `figure`, `why`. `change` is null when there is no figure before or after. Stores nothing |
 | `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
 | `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |
@@ -82,8 +83,11 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | Route | Get |
 |---|---|
 | `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `questions`, entries an accountant asked about, `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
-| `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
-| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with `name` (`en`, `ar`) and their bands, `entries` counted, `pack`, `taxYearStart`, `disclaimer`, and how the figure came about: `level` (`official`, `estimate`, `basic`), `figure`, `why` (`NO_RULES`, `CLOSED` or null), `scheme`, `schemes`, `own` in hundredths of a percent, `borrowed` (the year of the rules when it is not this one), `readOn`, `notCounted`, `was` (the version the last entry used, when the rules changed since). **When `figure` is false, `setAside` is a zero for older apps and must not be shown as "no tax"** |
+| `POST /v1/tax-choice`, owner only, with `taxYear` and `scheme` or `percent` (`"22.5"`), or neither to go back | 201 with the new `set-aside`. Codes: `UNKNOWN_SCHEME`, `BAD_PERCENT` |
+| `GET /v1/countries`, no session | `countries`: `code`, `currency`, `level`. Names come from the system of whoever shows them |
+| `GET /v1/rules?taxYear=` | The rule file of the person's country as it is, with `askedYear`, `borrowed` and `disclaimer`. A country without a file gets one with no scheme and no date |
+| `GET /v1/deadlines` | `today`, `level`, `taxYearStart`, `deadlines`: `id`, `kind`, `name` and `when` in both languages, `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
 | `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
 | `GET /v1/audit/check` | `events`, `intact`, `brokenAt`, and `last`, the newest hash. Every hash is computed again |

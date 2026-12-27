@@ -2,7 +2,7 @@
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-All pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **No pack holds an official rate.** The rates and bands are round numbers made up for the demo and chosen to differ from the real ones.
+All pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27 December 2026, described at the end of each country.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
 
 ## Egypt
 
@@ -34,7 +34,7 @@ Egypt is still the weakest pack.
 
 ### Egypt, from 27 December 2026
 
-`packages/domain/rules/EG-2026.json` holds real rates with their source. **The app still shows the old illustration until the next step.** Everything above describes that illustration. Pages were read on 27 December 2026 through the same kind of tool, and no accountant has checked the file.
+`packages/domain/rules/EG-2026.json` holds real rates with their source. The app uses it since then. Everything above describes the first pack, with its invented rates. Pages were read on 27 December 2026 through the same kind of tool, and no accountant has checked the file.
 
 | What the file uses | Source |
 |---|---|
@@ -63,7 +63,7 @@ An HMRC forum reply asks for a "just and reasonable" exchange rate and names no 
 
 ### United Kingdom, from 27 December 2026
 
-`packages/domain/rules/GB-2026.json` holds real rates for 6 April 2026 to 5 April 2027. **The app still shows the old illustration until the next step**, and the table above describes it. Pages were read through the same kind of tool, and no accountant has checked the file.
+`packages/domain/rules/GB-2026.json` holds real rates for 6 April 2026 to 5 April 2027. The app uses it since then, and the table above describes the first pack. Pages were read through the same kind of tool, and no accountant has checked the file.
 
 | What the file uses | Source |
 |---|---|

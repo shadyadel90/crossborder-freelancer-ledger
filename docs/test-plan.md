@@ -19,7 +19,7 @@
 
 **Synthetic data only.** No real statement, name or account goes into a fixture.
 
-**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 596 KB.
+**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is about 596 KB.
 
 **When the image could have changed** GitHub also builds it, starts it with PostgreSQL, opens an account and checks that it is not root, in `.github/workflows/container.yml`.
 
