@@ -49,6 +49,11 @@ test("the domain package imports nothing from outside itself", () => {
   const dir = new URL("../src/", import.meta.url);
   for (const f of readdirSync(dir, { recursive: true }) as string[]) {
     if (!f.endsWith(".ts")) continue;
-    for (const m of readFileSync(new URL(f, dir), "utf8").matchAll(/from\s+"([^"]+)"/g)) assert.match(m[1]!, /^\.\.?\//, `${f} imports ${m[1]}`);
+    for (const m of readFileSync(new URL(f, dir), "utf8").matchAll(/from\s+"([^"]+)"/g)) {
+      // The one file that reads the rules from disk. It has its own way in, and nothing else here may lead to it.
+      if (f === "rules/files.ts" && m[1] === "node:fs") continue;
+      assert.match(m[1]!, /^\.\.?\//, `${f} imports ${m[1]}`);
+      assert.doesNotMatch(m[1]!, /files\.ts$/, `${f} imports ${m[1]}`);
+    }
   }
 });
