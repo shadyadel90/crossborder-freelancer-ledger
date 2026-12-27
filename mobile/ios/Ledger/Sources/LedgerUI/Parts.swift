@@ -135,6 +135,7 @@ struct Fold<Content: View>: View {
                         if let note { Text(note).font(.note).foregroundStyle(Palette.soft) }
                     }
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true) // as many lines as large text needs
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down").font(.note).foregroundStyle(Palette.soft).rotationEffect(.degrees(isOpen ? 180 : 0)).accessibilityHidden(true)
                 }
