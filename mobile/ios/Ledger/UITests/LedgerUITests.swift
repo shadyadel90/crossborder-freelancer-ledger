@@ -220,9 +220,9 @@ final class LedgerUITests: XCTestCase {
     private func signIn(_ app: XCUIApplication, _ p: Person) {
         tap(app, "signIn")
         type(app, app.textFields["email"], p.email)
-        // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away.
+        // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away, if it is still there.
         type(app, el(app, "password"), Self.password)
-        el(app, "password").typeText("\n")
+        if hasFocus(el(app, "password")) { el(app, "password").typeText("\n") }
         tap(app, "go")
         // The first tab bar that a new simulated iPhone draws takes it up to a minute, and a question asked meanwhile ends the test. The next ones take a second.
         if !Self.hasSignedIn { Self.hasSignedIn = true; Thread.sleep(forTimeInterval: 90) }
