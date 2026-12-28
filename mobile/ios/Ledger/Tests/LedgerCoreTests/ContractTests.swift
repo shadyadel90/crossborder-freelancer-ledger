@@ -30,7 +30,7 @@ import Testing
         #expect(Set(list.map(\.id)).count == list.count)
         for deadline in list {
             #expect(Message(rawValue: deadline.labelKey) != nil, "\(deadline.labelKey)")
-            #expect(Wording(.arabic).ruleNote(deadline.appliesWhen) != deadline.appliesWhen, "\(deadline.appliesWhen)")
+            #expect(Wording(.arabic).whom(deadline) != deadline.appliesWhen, "\(deadline.id)")
             #expect(URL(string: deadline.source.url)?.scheme == "https")
         }
     }
@@ -67,7 +67,7 @@ import Testing
 
     /// Everything the server sends about the sample people, saved by `npm run phone:answers`. A test over
     /// there compares these files with what it sends today.
-    @Test(arguments: Country.allCases) func everyAnswerAboutTheSamplePeopleIsRead(country: Country) throws {
+    @Test(arguments: [Country.EG, .GB, .US]) func everyAnswerAboutTheSamplePeopleIsRead(country: Country) throws {
         struct Answers: Decodable {
             struct Documents: Decodable { let documents: [DocumentSummary]; let next: String? }
             struct Entries: Decodable { let entries: [Entry]; let next: String? }
@@ -82,9 +82,11 @@ import Testing
             let locked: LockedEntry
             let invitation: Invitation
             let refusals: [String: Refused]
+            let countries: [Place]
+            let rules: RuleNotes
         }
         struct Refused: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
-        let all = try fixture("sample-\(country.rawValue)", as: Answers.self)
+        let all = try fixture("sample-\(country.code)", as: Answers.self)
         #expect(all.me.country == country && all.me.role == .owner && all.accountant.role == .viewer)
         #expect(all.overview.questions == 1 && !all.overview.waiting.lines.isEmpty)
         #expect(all.pages.count == all.documents.documents.count)
@@ -98,6 +100,11 @@ import Testing
         }
         for deadline in all.deadlines.deadlines { #expect(Message(rawValue: deadline.labelKey) != nil, "\(deadline.labelKey)") }
         for bucket in all.setAside.buckets { #expect(Message(rawValue: bucket.labelKey) != nil, "\(bucket.labelKey)") }
+        #expect(all.setAside.figure && all.setAside.canChoose && all.preview.hasFigure)
+        #expect(all.setAside.buckets.allSatisfy { $0.name != nil } && all.deadlines.deadlines.allSatisfy { $0.name != nil && $0.when != nil })
+        #expect(Set(all.deadlines.deadlines.map(\.id)).count == all.deadlines.deadlines.count)
+        #expect(!all.rules.sources.isEmpty && !Wording(.arabic, country: country).levelLines(all.setAside).isEmpty)
+        #expect(all.countries.contains { $0.code == country && $0.currency == all.me.homeCurrency })
     }
 
     @Test func aPageIsAPictureOrText() async throws {

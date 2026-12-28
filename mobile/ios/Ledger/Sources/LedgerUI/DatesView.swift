@@ -14,20 +14,22 @@ struct DatesView: View {
                     VStack(spacing: 8) {
                         Text(t(.calNext, ["when": left])).font(.row).foregroundStyle(Palette.soft)
                         Text(t.date(first.date)).font(.custom(Letters.regular, size: 40, relativeTo: .largeTitle)).minimumScaleFactor(0.5).lineLimit(1).accessibilityAddTraits(.isHeader)
-                        Text(t.label(first.labelKey)).font(.part)
+                        Text(t.named(first.name, first.labelKey)).font(.part)
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 56)
                     .padding(.bottom, 24)
-                    // No notice from the Egyptian authority covers the coming year. The web page says the same.
-                    if t.country == .EG { ProblemText(t(.calUnconfirmed)) }
+                    // The source speaks of an earlier year. The web page says the same.
+                    if first.confidence == "unconfirmed" { ProblemText(t(.calUnconfirmed)) }
                     VStack(spacing: 8) {
-                        Fold(title: t(.calSource), note: t(.calYear, ["year": t.taxYear(first.taxYear)])) { DeadlineFacts(deadline: first) }
+                        Fold(title: t(.calSource), note: t(.calYear, ["year": t.taxYear(first.taxYear, from: list.taxYearStart)])) { DeadlineFacts(deadline: first, start: list.taxYearStart) }
                         ForEach(list.deadlines.dropFirst()) { next in
-                            Fold(title: t.label(next.labelKey), note: "\(t.date(next.date))\(t.comma)\(t.daysLeft(from: list.today, to: next.date) ?? "")") { DeadlineFacts(deadline: next) }
+                            Fold(title: t.named(next.name, next.labelKey), note: "\(t.date(next.date))\(t.comma)\(t.daysLeft(from: list.today, to: next.date) ?? "")") { DeadlineFacts(deadline: next, start: list.taxYearStart, saysUnconfirmed: true) }
                         }
                     }
+                } else if list.level != nil {
+                    Middle(symbol: "calendar", title: t(.calTitle), text: t(.calNone))
                 } else {
                     Middle(symbol: "calendar", title: t(.calEmpty))
                 }
@@ -44,13 +46,17 @@ struct DatesView: View {
 /// Whom a date is for, and where it comes from.
 private struct DeadlineFacts: View {
     let deadline: Deadline
+    let start: YearStart?
+    /// The first date says it above, where it is seen without opening anything.
+    var saysUnconfirmed = false
     @Environment(\.wording) private var t
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(t.ruleNote(deadline.appliesWhen))
+            Text(t.whom(deadline))
+            if saysUnconfirmed, deadline.confidence == "unconfirmed" { Text(t(.calUnconfirmed)).foregroundStyle(Palette.warn) }
             if let moved = deadline.movedFrom { Text(t(.calMoved, ["date": t.date(moved)])) }
-            Text(t(.calYear, ["year": t.taxYear(deadline.taxYear)])).foregroundStyle(Palette.soft)
+            Text(t(.calYear, ["year": t.taxYear(deadline.taxYear, from: start)])).foregroundStyle(Palette.soft)
             SourceLink(source: deadline.source)
         }
         .font(.note)
@@ -59,8 +65,8 @@ private struct DeadlineFacts: View {
     }
 }
 
-private struct SourceLink: View {
-    let source: Deadline.Source
+struct SourceLink: View {
+    let source: RuleSource
     @Environment(\.wording) private var t
 
     var body: some View {
@@ -78,6 +84,7 @@ private struct SourceLink: View {
                 .frame(minHeight: targetSize)
             }
             Text(verbatim: Isolate.natural(source.title)).foregroundStyle(Palette.soft)
+            if let supports = source.supports, !supports.isEmpty { Text(verbatim: Isolate.natural(supports)).foregroundStyle(Palette.soft) }
             Text(t(.setChecked, ["date": t.date(source.checkedOn)])).foregroundStyle(Palette.soft)
         }
         .font(.note)

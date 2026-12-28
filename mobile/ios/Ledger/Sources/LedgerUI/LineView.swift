@@ -153,6 +153,7 @@ private struct ConfirmedPart: View {
     let input: EntryInput
     let preview: EntryPreview
     @Environment(\.wording) private var t
+    @Environment(Workspace.self) private var workspace
 
     var body: some View {
         let isOut = input.direction == .out, isHome = preview.amount.currency == preview.home.currency
@@ -166,12 +167,8 @@ private struct ConfirmedPart: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 32)
             PartTitle(t(.homePreview))
-            Pairs(rows: [
-                (t(.fieldDate), input.date.map(t.date) ?? ""), (t(.fieldDirection), input.direction.map { t($0.name) } ?? ""),
-                (t(.lineRateTitle), isHome ? t(.lineSame) : t(.lineRate, ["amount": t.amount(preview.amount), "rate": Isolate.leftToRight(preview.rate)])),
-                (t(.lineSetaside), t.amount(preview.setAside)),
-            ])
-            Text(verbatim: "\(t(.lineEffect, ["amount": t.amount(preview.change)])). \(t(.calYear, ["year": t.taxYear(preview.taxYear)])). \(t(.setRates))").font(.note).foregroundStyle(Palette.soft)
+            Pairs(rows: rows(isHome: isHome))
+            Text(verbatim: notes.joined(separator: ". ")).font(.note).foregroundStyle(Palette.soft)
             Notice()
             if editor.needsReason { ReasonField(editor: editor) }
         } foot: {
@@ -183,6 +180,27 @@ private struct ConfirmedPart: View {
             TaskButton(t(.actLock)) { await editor.lock() }.buttonStyle(MainButton()).accessibilityIdentifier("lock")
             Button(t(.actEdit)) { editor.change() }.buttonStyle(QuietButton()).disabled(editor.isBusy)
         }
+    }
+}
+
+private extension ConfirmedPart {
+    func rows(isHome: Bool) -> [(label: String, value: String)] {
+        var all: [(label: String, value: String)] = [
+            (label: t(.fieldDate), value: input.date.map { t.date($0) } ?? ""),
+            (label: t(.fieldDirection), value: input.direction.map { t($0.name) } ?? ""),
+            (label: t(.lineRateTitle), value: isHome ? t(.lineSame) : t(.lineRate, ["amount": t.amount(preview.amount), "rate": Isolate.leftToRight(preview.rate)])),
+        ]
+        if preview.hasFigure, let total = preview.setAside { all.append((label: t(.lineSetaside), value: t.amount(total))) }
+        return all
+    }
+
+    /// Without a tax figure there is nothing that this entry changes, so nothing is said of it.
+    var notes: [String] {
+        var all: [String] = []
+        if preview.hasFigure, let change = preview.change { all.append(t(.lineEffect, ["amount": t.amount(change)])) }
+        all.append(t(.calYear, ["year": t.taxYear(preview.taxYear, from: workspace.overview.value?.setAside.taxYearStart)]))
+        if preview.level != "basic" { all.append(t(.setRates)) }
+        return all
     }
 }
 

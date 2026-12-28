@@ -37,6 +37,8 @@ public final class AppModel {
     }
 
     public private(set) var phase = Phase.starting
+    /// For the sign-up page. It stays for as long as the app is open.
+    public let countries: Loader<[Place]>
     /// The server ended the session, so the person should hear why they see the sign-in screen.
     public private(set) var wasEnded = false
     public var language: Language {
@@ -57,6 +59,7 @@ public final class AppModel {
     ) {
         let accounts = AccountAPI(transport: transport)
         (self.transport, self.accounts, self.vault, self.settings, self.outbox, self.now) = (transport, accounts, vault, settings, outbox, now)
+        countries = Loader { try await accounts.countries() }
         keeper = SessionKeeper(vault: vault, now: now, renew: { try await accounts.renew($0) }, end: { await accounts.end($0) })
         language = settings.language ?? Language.preferred(from: systemLanguages)
     }

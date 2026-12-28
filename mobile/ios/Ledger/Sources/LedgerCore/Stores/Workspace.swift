@@ -10,6 +10,7 @@ public final class Workspace {
     public let overview: Loader<Overview>
     public let setAside: Loader<SetAside>
     public let deadlines: Loader<DeadlineList>
+    public let rules: Loader<RuleNotes>
     public let documents: PagedLoader<DocumentSummary>
     public let entries: PagedLoader<Entry>
     public let capture: CaptureStore
@@ -23,6 +24,7 @@ public final class Workspace {
         overview = Loader { try await api.overview() }
         setAside = Loader { try await api.setAside() }
         deadlines = Loader { try await api.deadlines() }
+        rules = Loader { try await api.rules() }
         documents = PagedLoader { try await api.documents(before: $0) }
         entries = PagedLoader { try await api.entries(before: $0) }
         capture = CaptureStore(store: outbox, now: now) { try await api.upload($0, fileName: $1) }
@@ -77,6 +79,18 @@ public final class Workspace {
         return nil
     }
 
+    /// Changes how the tax of this year is counted. The first screen shows the same figure, so it is loaded again.
+    public func choose(_ way: TaxWay) async -> Problem? {
+        guard let year = (setAside.value ?? overview.value?.setAside)?.taxYear else { return .failed }
+        do {
+            setAside.show(try await api.choose(way, taxYear: year))
+        } catch {
+            return Problem(error).aboutPercent
+        }
+        await overview.load()
+        return nil
+    }
+
     public func invite() async -> Result<Invitation, Problem> {
         do { return .success(try await api.invite()) } catch { return .failure(Problem(error)) }
     }
@@ -115,6 +129,11 @@ extension Problem {
     /// The server uses one code for a wrong sign-in and a wrong password. Here only the password was asked.
     var aboutPassword: Problem {
         if case .refused("WRONG_SIGN_IN", let wait) = self { .refused(code: "WRONG_PASSWORD", retryAfter: wait) } else { self }
+    }
+
+    /// A percentage that is too long is refused before the server looks at it.
+    var aboutPercent: Problem {
+        if case .refused("BAD_REQUEST", let wait) = self { .refused(code: "BAD_PERCENT", retryAfter: wait) } else { self }
     }
 
     /// The contract names no codes for an invitation that does not work.
