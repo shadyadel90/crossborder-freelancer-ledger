@@ -8,9 +8,9 @@ On 23 December 2026. GitHub repeats all of it on every pull request, except the 
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 102 of 102 pass | Node 22 |
-| Server and database tests | 136 of 136 pass | A real PostgreSQL 16, through the unprivileged roles |
-| Web app, end to end | 19 of 19 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| Unit tests | 163 of 163 pass | Node 22 |
+| Server and database tests | 172, all but the one for the iPhone answers pass on the machine this was written on with a stand-in for the text reader | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 23 of 23 pass, with the same stand-in. No axe-core violation on 46 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
 | iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. The screens are walked through on a simulated iPhone |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -39,8 +39,10 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Android app: the same, for a freelancer and an accountant | Real. Built on every change, and run on an emulator with the sample and with the API. Not on a real phone, and in no store |
 | StoreKit | **Stub.** No product, no price, no billing |
 | Accountant access, checks and questions | Built and tested |
+| Suggestions from the rule files, each with its source | Built and tested on the web. Not on the phones, and not in the demo |
+| Asking for an accountant, and signatures on rule files | Built and tested, with staged accountants. **Nobody real is listed, and no file is signed.** The app sends nothing: the code is passed on by hand |
 | Audit history, chained by hash | Built and tested. It cannot see events cut off its end without a copy of the last hash |
-| Admin panel | Built and tested. **No second factor yet** |
+| Admin panel, with countries, requests and accountants | Built and tested. **No second factor yet** |
 | Exchange rates | Typed by the person, with its source. The demo has **samples**, marked as such on every entry |
 | Tax rates | From sourced files. The United Kingdom and the United Arab Emirates `official`, Egypt, the United States, Saudi Arabia and Germany `estimate`, the other 237 countries `basic`: a ledger, no tax figure and no dates. **No accountant has checked any of them** |
 | Countries and currencies | Sign-up in 243 countries and territories, entries in 155 currencies. The demo page has three countries. **The phone apps still offer three countries and eleven currencies**, and cannot open an account from another country |

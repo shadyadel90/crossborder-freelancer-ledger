@@ -54,7 +54,7 @@ A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandt
 
 ## Accountant requests
 
-`help_requests`: workspace, country, language, tax year, question, state (`open`, `offered`, `accepted`, `closed`). `accountants`: name, country, licence, issuer, checked by, checked on, sample mark. `rule_signatures`: accountant, country, tax year, version, SHA-256 of the file, day. The panel's role reads requests through functions that also write the staff log.
+`help_requests`: workspace, country, language, tax year, question, state (`open`, `offered`, `accepted`, `closed`). `accountants`: name, country, licence, issuer, checked by, checked on, sample mark. `rule_signatures`: accountant, country, tax year, version, SHA-256 of the file, day. The panel's role reads requests through functions that also write the staff log. `suggestions_away`: tax year and suggestion, append only. A request also keeps whom the person turned down, so nobody is offered twice. The words of a question go when its owner closes the account, and the team no longer sees them once a request is closed.
 
 ## Reminders
 

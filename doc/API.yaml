@@ -521,6 +521,120 @@ paths:
       responses:
         "200":
           description: Figures plus disclaimer. When `figure` is false, `setAside` is a zero for older apps and not a tax of zero
+  /v1/suggestions:
+    get:
+      tags: [figures]
+      summary: What the law of the country may ask at this income. General information, not advice
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: taxYear
+          schema: { type: integer, minimum: 2000, maximum: 2100 }
+      responses:
+        "200":
+          description: Suggestions with text, question, source and whether they were put away
+  /v1/suggestions/{id}/away:
+    post:
+      tags: [figures]
+      summary: Owner puts a suggestion away for a tax year
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, maxLength: 40 }
+        - in: query
+          name: taxYear
+          schema: { type: integer, minimum: 2000, maximum: 2100 }
+      responses:
+        "204":
+          description: Put away
+        "404":
+          description: Not a suggestion of this country
+  /v1/help:
+    get:
+      tags: [accountant]
+      summary: The request that is not closed, with the accountant who was offered
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: listed and request, which can be null
+    post:
+      tags: [accountant]
+      summary: Owner asks the team for an accountant. No figure is attached
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [question, language]
+              properties:
+                question: { type: string, minLength: 1, maxLength: 1000 }
+                language: { type: string, enum: [en, ar] }
+      responses:
+        "201":
+          description: The open request
+        "409":
+          description: ONE_REQUEST
+        "429":
+          description: TOO_MANY_REQUESTS
+  /v1/help/{id}/accept:
+    post:
+      tags: [accountant]
+      summary: Owner lets the offered accountant in. Makes an invitation code
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accountantId]
+              properties:
+                accountantId: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "201":
+          description: code, shown once, and expiresAt
+        "409":
+          description: HELP_STEP
+  /v1/help/{id}/decline:
+    post:
+      tags: [accountant]
+      summary: Owner says no, and the request is open again
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accountantId]
+              properties:
+                accountantId: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "204":
+          description: Open again
+        "409":
+          description: HELP_STEP
+  /v1/help/{id}/close:
+    post:
+      tags: [accountant]
+      summary: Owner closes the request
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Closed
   /v1/tax-choice:
     post:
       tags: [figures]
@@ -652,6 +766,9 @@ paths:
           name: search
           schema: { type: string, maxLength: 80 }
         - in: query
+          name: country
+          schema: { $ref: "#/components/schemas/Country" }
+        - in: query
           name: before
           schema: { $ref: "#/components/schemas/Uuid" }
       responses:
@@ -674,6 +791,116 @@ paths:
         - $ref: "#/components/parameters/Id"
       responses:
         "204": { description: Restored }
+  /admin/v1/countries:
+    get:
+      tags: [admin]
+      summary: Level, version, signature, workspaces and waiting requests of each country. Writes countries.read
+      responses:
+        "200":
+          description: Counts only
+  /admin/v1/requests:
+    get:
+      tags: [admin]
+      summary: Questions for an accountant, the longest wait first. Writes requests.listed
+      parameters:
+        - in: query
+          name: state
+          schema: { type: string, enum: [open, offered, accepted, closed] }
+        - in: query
+          name: country
+          schema: { $ref: "#/components/schemas/Country" }
+        - in: query
+          name: after
+          schema: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "200":
+          description: The words, and nobody's name
+  /admin/v1/requests/{id}/offer:
+    post:
+      tags: [admin]
+      summary: Admin offers an accountant of the same country
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accountantId]
+              properties:
+                accountantId: { $ref: "#/components/schemas/Uuid" }
+      responses:
+        "204":
+          description: Offered
+        "422":
+          description: WRONG_ACCOUNTANT
+  /admin/v1/accountants:
+    get:
+      tags: [admin]
+      summary: The list the team keeps. Writes accountants.listed
+      responses:
+        "200":
+          description: Accountants
+    post:
+      tags: [admin]
+      summary: Admin adds an accountant whose licence they checked
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, country, licence, issuer, languages, checkedOn]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+                country: { $ref: "#/components/schemas/Country" }
+                licence: { type: string, minLength: 1, maxLength: 60 }
+                issuer: { type: string, minLength: 1, maxLength: 120 }
+                languages: { type: array, minItems: 1, maxItems: 10, items: { type: string, pattern: "^[a-z]{2}$" } }
+                checkedOn: { type: string, format: date }
+      responses:
+        "201":
+          description: accountantId
+        "409":
+          description: ALREADY_LISTED
+  /admin/v1/accountants/{id}/disable:
+    post:
+      tags: [admin]
+      summary: Admin stops offering an accountant and takes back open offers
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Disabled
+  /admin/v1/accountants/{id}/signatures:
+    post:
+      tags: [admin]
+      summary: Admin records that an accountant signed a rule file
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [country, taxYear, version, signedOn]
+              properties:
+                country: { $ref: "#/components/schemas/Country" }
+                taxYear: { type: integer, minimum: 2000, maximum: 2100 }
+                version: { type: string, minLength: 1, maxLength: 20 }
+                signedOn: { type: string, format: date }
+      responses:
+        "204":
+          description: Recorded
+        "409":
+          description: ALREADY_SIGNED
+        "422":
+          description: WRONG_ACCOUNTANT or UNKNOWN_RULES
   /admin/v1/staff:
     get:
       tags: [admin]

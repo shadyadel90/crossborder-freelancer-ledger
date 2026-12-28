@@ -41,7 +41,21 @@ An owner invites someone to look. That person reads the whole workspace, leaves 
 | `POST /v1/people/:id/remove` | Owner | nothing | 204. Signs the accountant out for good. Their checks stay without a name |
 | `POST /v1/entries/:id/checks` | Accountant | `state` (`checked` or `question`), `note`, needed for a question | `state`, `note`, `by`, `at`. The newest check of an entry counts |
 
-Codes: `WRONG_INVITATION`, `TOO_MANY_INVITATIONS`, `EMAIL_TAKEN`, `WAIT`, `SECOND_PERSON`, `NOTE_NEEDED`.
+## Suggestions, and asking an accountant
+
+| Route | Who | Send | Get |
+|---|---|---|---|
+| `GET /v1/suggestions?taxYear=` | Both | | `taxYear`, `borrowed`, `disclaimer`, `suggestions`: `id`, `text`, `ask` (a question the app cannot answer, or null), `source`, `away`. Only those whose condition fits what came in that year. Empty for a country without a file |
+| `POST /v1/suggestions/:id/away?taxYear=` | Owner | nothing | 204. It stays away for that tax year |
+| `GET /v1/help` | Both | | `listed`, whether the team knows a real accountant for the country, and `request`, or null: `id`, `question`, `language`, `taxYear`, `state` (`open`, `offered`, `accepted`), `askedAt`, `accountant` (`id`, `name`, `country`, `licence`, `issuer`, `languages`, `checkedBy`, `checkedOn`, `sample`) once one is offered |
+| `POST /v1/help` | Owner | `question`, up to 1000 characters, `language` | 201, as above. One request at a time and five a day |
+| `POST /v1/help/:id/accept` | Owner | `accountantId`, the one that was shown | 201 with an invitation: `code`, shown once, and `expiresAt`. Nothing is sent |
+| `POST /v1/help/:id/decline` | Owner | `accountantId` | 204. The request is open again, and that accountant is not offered twice |
+| `POST /v1/help/:id/close` | Owner | nothing | 204, from any state |
+
+Codes: `ONE_REQUEST`, `TOO_MANY_REQUESTS` (429), `HELP_STEP`, `NOTE_NEEDED`. The history of the workspace gets ids and never the words of the question.
+
+Codes of invitations and checks: `WRONG_INVITATION`, `TOO_MANY_INVITATIONS`, `EMAIL_TAKEN`, `WAIT`, `SECOND_PERSON`, `NOTE_NEEDED`.
 
 ## Pages
 
@@ -86,7 +100,7 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with `name` (`en`, `ar`) and their bands, `entries` counted, `pack`, `taxYearStart`, `disclaimer`, and how the figure came about: `level` (`official`, `estimate`, `basic`), `figure`, `why` (`NO_RULES`, `CLOSED` or null), `scheme`, `schemes`, `own` in hundredths of a percent, `borrowed` (the year of the rules when it is not this one), `readOn`, `notCounted`, `was` (the version the last entry used, when the rules changed since). **When `figure` is false, `setAside` is a zero for older apps and must not be shown as "no tax"** |
 | `POST /v1/tax-choice`, owner only, with `taxYear` and `scheme` or `percent` (`"22.5"`), or neither to go back | 201 with the new `set-aside`. Codes: `UNKNOWN_SCHEME`, `BAD_PERCENT` |
 | `GET /v1/countries`, no session | `countries`: `code`, `currency`, `level`. Names come from the system of whoever shows them |
-| `GET /v1/rules?taxYear=` | The rule file of the person's country as it is, with `askedYear`, `borrowed` and `disclaimer`. A country without a file gets one with no scheme and no date |
+| `GET /v1/rules?taxYear=` | The rule file of the person's country as it is, with `askedYear`, `borrowed`, `disclaimer` and `signed`: null, or `name`, `licence`, `on` and `sample` of the accountant who signed exactly this file. A country without a file gets one with no scheme and no date |
 | `GET /v1/deadlines` | `today`, `level`, `taxYearStart`, `deadlines`: `id`, `kind`, `name` and `when` in both languages, `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
 | `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
@@ -100,13 +114,20 @@ For the people who run the service, on `/admin`, with a sign-in of its own. Only
 |---|---|---|
 | `POST /admin/v1/sessions`, `DELETE /admin/v1/sessions`, `GET /admin/v1/me`, `POST /admin/v1/me/password` | Staff | Sign in, sign out, who I am, a new password |
 | `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost |
-| `GET /admin/v1/people?search=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
+| `GET /admin/v1/people?search=&country=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
 | `POST /admin/v1/people/:id/suspend`, `.../restore` | Admin | 204 |
 | `GET /admin/v1/staff` | Staff | The team |
 | `POST /admin/v1/staff`, with `email`, `name`, `role` | Admin | `staffId`, and `password`, shown once |
 | `POST /admin/v1/staff/:id`, with `role` or `disabled` | Admin | 204. They have to sign in again |
 | `GET /admin/v1/log?before=` | Staff | `events`, `next`, and `check`, which says whether the chain fits |
+| `GET /admin/v1/countries` | Staff | `countries`, all of them: `code`, `level`, `version`, `readOn` (oldest source), `signed`, `workspaces`, `waiting` |
+| `GET /admin/v1/requests?state=&country=&after=` | Staff | `requests`, the longest wait first, `open` when no state is given: `id`, `country`, `language`, `taxYear`, `state`, `question` (null once closed), `askedAt`, `accountant`, `sample`, `turnedDown`. `next` or null. No name and no email |
+| `POST /admin/v1/requests/:id/offer`, with `accountantId` | Admin | 204. Only one of the same country who is not disabled and was not turned down |
+| `GET /admin/v1/accountants` | Staff | `accountants`, with `file`: the version they can sign and `signedOn` |
+| `POST /admin/v1/accountants`, with `name`, `country`, `licence`, `issuer`, `languages`, `checkedOn` | Admin | `accountantId`. A licence that starts with `SAMPLE-` makes a sample |
+| `POST /admin/v1/accountants/:id/disable` | Admin | 204. Open offers of this accountant are taken back, and their signatures stop showing |
+| `POST /admin/v1/accountants/:id/signatures`, with `country`, `taxYear`, `version`, `signedOn` | Admin | 204. The server takes the hash from its own file |
 
-Codes: `NEW_PASSWORD`, `SAME_PASSWORD`, `ADMIN_ONLY`, `NOT_YOURSELF`. A person on hold gets `SUSPENDED` (403) when they sign in.
+Codes: `WRONG_ACCOUNTANT`, `ALREADY_LISTED`, `ALREADY_SIGNED`, `UNKNOWN_RULES`, `BAD_DATE`, `FUTURE_DATE`, `NEW_PASSWORD`, `SAME_PASSWORD`, `ADMIN_ONLY`, `NOT_YOURSELF`. A person on hold gets `SUSPENDED` (403) when they sign in.
 
 Every response with a tax figure carries the disclaimer. Clients show it in those words.
