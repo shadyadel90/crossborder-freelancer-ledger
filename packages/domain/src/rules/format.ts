@@ -94,6 +94,8 @@ export interface Rules {
   readonly taxYearStart: { readonly month: number; readonly day: number };
   readonly disclaimer: typeof DISCLAIMER;
   readonly schemes: readonly Scheme[];
+  /** Which scheme applies depends on who the person is, so none is taken for granted. */
+  readonly choose: boolean;
   readonly notCounted: readonly NotCounted[];
   readonly deadlines: readonly RuleDeadline[];
   readonly holidays: readonly RuleHoliday[];
@@ -179,7 +181,7 @@ export function readRules(json: unknown): Rules {
   };
   claim(json, "file");
 
-  const f = bag(json, "file", ["country", "taxYear", "version", "level", "currency", "timeZone", "taxYearStart", "schemes", "notCounted", "deadlines", "suggestions", "sources", "open", "examples"], ["holidays"]);
+  const f = bag(json, "file", ["country", "taxYear", "version", "level", "currency", "timeZone", "taxYearStart", "schemes", "notCounted", "deadlines", "suggestions", "sources", "open", "examples"], ["holidays", "choose"]);
   const country = text(f.country, "country"), taxYear = whole(f.taxYear, "taxYear", 2000, 2100), version = text(f.version, "version");
   if (!/^[A-Z]{2}$/.test(country)) fail("country", "must be two capital letters");
   if (!new RegExp(`^${taxYear}\\.[1-9]\\d*$`).test(version)) fail("version", `must look like ${taxYear}.1`);
@@ -314,6 +316,7 @@ export function readRules(json: unknown): Rules {
     return { id: text(s.id, `${at}.id`), name: words(s.name, `${at}.name`), when: s.when === null ? null : words(s.when, `${at}.when`), receiptsUpTo: unitsOr(s.receiptsUpTo, `${at}.receiptsUpTo`, null), steps, buckets };
   });
   unique(schemes.map((s) => s.id), "schemes");
+  if (f.choose !== undefined && (f.choose !== true || schemes.length < 2)) fail("choose", "is only for a country with more than one scheme");
 
   const notCounted = list(f.notCounted, "notCounted").map((v, i): NotCounted => {
     const at = `notCounted[${i}]`, n = bag(v, at, ["en", "ar"], ["most"]);
@@ -376,7 +379,7 @@ export function readRules(json: unknown): Rules {
   for (const s of schemes) if (!examples.some((e) => e.scheme === s.id)) fail("examples", `${s.id} has no worked example`);
 
   return {
-    country, taxYear, version, level, currency, timeZone, taxYearStart, disclaimer: DISCLAIMER, schemes, notCounted, deadlines, holidays, suggestions, sources,
+    country, taxYear, version, level, currency, timeZone, taxYearStart, disclaimer: DISCLAIMER, schemes, choose: f.choose === true, notCounted, deadlines, holidays, suggestions, sources,
     open: list(f.open, "open").map((v, i) => words(v, `open[${i}]`)), examples,
   };
 }

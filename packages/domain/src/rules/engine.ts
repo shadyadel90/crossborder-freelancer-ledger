@@ -84,8 +84,8 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
 /** What a person chose for a tax year. Neither means the first scheme of the country. */
 export interface TaxChoice { readonly schemeId: string | null; readonly own: bigint | null }
 export const NO_CHOICE: TaxChoice = { schemeId: null, own: null };
-/** NO_RULES: nobody has read this country's rules. CLOSED: the scheme does not take receipts this high. */
-export type NoFigure = "NO_RULES" | "CLOSED";
+/** NO_RULES: nobody has read this country's rules. CLOSED: the scheme does not take receipts this high. CHOOSE: the law has one way for some people and another for others, and the person has not said which. */
+export type NoFigure = "NO_RULES" | "CLOSED" | "CHOOSE";
 export type Figure = { readonly worked: WorkedOut; readonly why: null } | { readonly worked: null; readonly why: NoFigure };
 
 /** A percentage as a person types it, in hundredths of a percent. Null when it is not one. */
@@ -95,14 +95,14 @@ export function percentIn(text: string): bigint | null {
 }
 
 export const OWN_NAME: Words = { en: "Your own percentage", ar: "النسبة التي حددتها" };
-/** The scheme that counts: the one chosen while the file still has it, else the first. */
-export const schemeOf = (rules: Rules, choice: TaxChoice) => rules.schemes.find((s) => s.id === choice.schemeId) ?? rules.schemes[0] ?? null;
+/** The scheme that counts: the one chosen while the file still has it, else the first, unless the file says that the person has to choose. */
+export const schemeOf = (rules: Rules, choice: TaxChoice) => rules.schemes.find((s) => s.id === choice.schemeId) ?? (rules.choose ? null : rules.schemes[0] ?? null);
 
 /** The one way to a figure, for the server, the demo and the sample on a phone. When there is none it says why, and never gives zero. */
 export function figureOf(rules: Rules, choice: TaxChoice, receipts: Money, expenses: Money): Figure {
   if (choice.own !== null) return { worked: ownShare(rules, choice.own, receipts, expenses), why: null };
   const scheme = schemeOf(rules, choice);
-  if (!scheme) return { worked: null, why: "NO_RULES" };
+  if (!scheme) return { worked: null, why: rules.choose ? "CHOOSE" : "NO_RULES" };
   if (isClosed(scheme, receipts)) return { worked: null, why: "CLOSED" };
   return { worked: workOut(rules, scheme.id, receipts, expenses), why: null };
 }

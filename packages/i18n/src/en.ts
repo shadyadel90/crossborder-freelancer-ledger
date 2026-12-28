@@ -137,6 +137,8 @@ export const en = {
   "tax.none.go": "Give your own percentage",
   "tax.closed": "The way of counting you chose is closed at this income, so there is no figure.",
   "tax.closed.go": "Choose another way",
+  "tax.which": "This country counts in more than one way, and which one is yours depends on your situation.",
+  "tax.which.go": "Choose yours",
   "tax.grouping": "The ledger is grouped by calendar year. That is our grouping and not the law of this country.",
   "tax.choose": "How it is counted",
   "tax.use": "Use this way",

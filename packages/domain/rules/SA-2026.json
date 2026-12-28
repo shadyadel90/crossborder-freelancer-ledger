@@ -6,6 +6,7 @@
   "currency": "SAR",
   "timeZone": "Asia/Riyadh",
   "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
   "schemes": [
     {
       "id": "income-tax",

@@ -194,7 +194,7 @@ export function createViews(host: Host) {
   function aside(f: FigureModel, link = true): string {
     const a = f.answer, year = ltr(yearName(a, a.taxYear)), figure = (label: string, m: Money) => `<h1><span class="lab">${label}</span><span class="figure">${grand(amount(m))}</span></h1>`;
     if (f.total) return `${figure(esc(t("over.aside")), f.total)}<p class="soft">${t("over.of", { amount: amount(f.receipts), year })}</p>${a.own === null ? "" : `<p class="soft own">${t("tax.own.on", { percent: percent(a.own) })}</p>`}`;
-    const why = a.why === "CLOSED" ? (["tax.closed", "tax.closed.go"] as const) : (["tax.none", "tax.none.go"] as const);
+    const why = a.why === "CHOOSE" ? (["tax.which", "tax.which.go"] as const) : a.why === "CLOSED" ? (["tax.closed", "tax.closed.go"] as const) : (["tax.none", "tax.none.go"] as const);
     return `${figure(t("tax.received", { year }), f.receipts)}<p class="soft none">${esc(t(why[0]))}${link ? ` <a href="#setaside">${esc(t(why[1]))}</a>` : ""}</p>`;
   }
   /** How sure the figure is, and what it does not say by itself. */

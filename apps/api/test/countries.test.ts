@@ -90,7 +90,10 @@ test("Germany has a figure with both taxes, and Saudi Arabia lets the person cho
   assert.ok((await de("GET", "/v1/deadlines")).body.deadlines.some((d: any) => d.id === "annual-return" && d.date === "2027-07-31"));
   const sa = await signUp("SA");
   await sa("POST", "/v1/entries", entry("100000.00", "SAR"));
-  assert.equal((await sa("GET", "/v1/set-aside")).body.setAside, "20000.00");
+  // Which one applies depends on who the person is, so nothing is taken for granted.
+  const before = (await sa("GET", "/v1/set-aside")).body;
+  assert.deepEqual([before.figure, before.why, before.scheme, before.buckets, before.schemes.length], [false, "CHOOSE", null, [], 2]);
+  assert.equal((await sa("POST", "/v1/tax-choice", { taxYear: 2026, scheme: "income-tax" })).body.setAside, "20000.00");
   assert.equal((await sa("POST", "/v1/tax-choice", { taxYear: 2026, scheme: "zakat" })).body.setAside, "687.50");
 });
 test("only the owner chooses, and the accountant sees what was chosen", async () => {
