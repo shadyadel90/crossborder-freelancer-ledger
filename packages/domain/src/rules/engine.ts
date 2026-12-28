@@ -41,7 +41,7 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
   const done = new Map<string, bigint>();
 
   const exact = scheme.buckets.map((b) => {
-    const start = atLeastZero(b.base === "profit" ? profit.minor : receipts.minor) * SCALE;
+    const start = b.of !== null ? done.get(b.of)! : atLeastZero(b.base === "profit" ? profit.minor : receipts.minor) * SCALE;
     const starts = b.receiptsOver === null || receipts.minor * SCALE > b.receiptsOver * unit;
     let taxable = 0n, amount = 0n, bands: BandLine[] = [];
     if (starts) {
@@ -51,9 +51,17 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
       if (b.tables) {
         const lines = applyTable(pick(b.tables, taxable, unit), taxable, unit, currency);
         amount = lines.amount; bands = lines.bands;
+        const most = b.atMostShare === null ? null : percentOf(taxable, b.atMostShare);
+        if (most !== null && amount > most) {
+          amount = most;
+          // The screen shows the share that counted, not the bands it replaced.
+          const all = money(divideRounded(taxable, SCALE), currency);
+          bands = [{ from: money(0n, currency), to: null, inBand: all, basisPoints: b.atMostShare! }];
+        }
       } else amount = applyCurve(b, taxable, unit);
       amount = atLeastZero(amount - b.credit * unit);
-      if (profit.minor > 0n && amount < b.minimum * unit) amount = b.minimum * unit;
+      // A minimum on receipts is due in a losing year too. One on profit is not.
+      if (start > 0n && amount < b.minimum * unit) amount = b.minimum * unit;
       if (b.maximum !== null && amount > b.maximum * unit) amount = b.maximum * unit;
     }
     done.set(b.id, amount);

@@ -82,6 +82,17 @@ test("a way of counting is chosen for a tax year, and one that is closed at this
   assert.deepEqual([closed.figure, closed.why, closed.setAside, closed.buckets], [false, "CLOSED", "0.00", []]);
   assert.equal((await call("POST", "/v1/tax-choice", { taxYear: 2026, scheme: "simplified", percent: "10" })).status, 400);
 });
+test("Germany has a figure with both taxes, and Saudi Arabia lets the person choose between two systems", async () => {
+  const de = await signUp("DE");
+  await de("POST", "/v1/entries", entry("80204.00", "EUR"));
+  const s = (await de("GET", "/v1/set-aside")).body;
+  assert.deepEqual([s.figure, s.level, s.setAside, s.buckets.map((b: any) => [b.id, b.amount])], [true, "estimate", "22811.80", [["income-tax", "22550.00"], ["solidarity-surcharge", "261.80"]]]);
+  assert.ok((await de("GET", "/v1/deadlines")).body.deadlines.some((d: any) => d.id === "annual-return" && d.date === "2027-07-31"));
+  const sa = await signUp("SA");
+  await sa("POST", "/v1/entries", entry("100000.00", "SAR"));
+  assert.equal((await sa("GET", "/v1/set-aside")).body.setAside, "20000.00");
+  assert.equal((await sa("POST", "/v1/tax-choice", { taxYear: 2026, scheme: "zakat" })).body.setAside, "687.50");
+});
 test("only the owner chooses, and the accountant sees what was chosen", async () => {
   const a = await seedAccount(db, "FR", "owner@example.test", PASSWORD);
   await seedAccount(db, "FR", "books@example.test", PASSWORD, "viewer", a.scope.tenantId);

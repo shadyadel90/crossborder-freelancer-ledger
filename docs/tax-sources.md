@@ -111,3 +111,42 @@ States differ in more than rates. [California](https://www.ftb.ca.gov/pay/estima
 | 0.9 percent more above 200,000 USD of net earnings | [IRS, Form 8959 for 2026](https://www.irs.gov/pub/irs-pdf/f8959.pdf) |
 
 **Level: general estimate.** State tax is left out, and most people pay one. The deduction for qualified business income is left out too, so the federal figure can be too high.
+
+## United Arab Emirates, from 28 December 2026
+
+`packages/domain/rules/AE-2026.json`. Pages were read on 28 December 2026 through the same kind of tool, some as stored copies with no date, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| No income tax on people | [u.ae, Taxation](https://u.ae/en/information-and-services/finance-and-investment/taxation) |
+| Corporate tax reaches a person above 1,000,000 AED of business turnover in a calendar year | [Federal Tax Authority, natural persons](https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.topics/basis.of.taxation.natural.person.aspx) |
+| 0 percent up to 375,000 AED of taxable income, 9 percent above | [u.ae, Corporate tax](https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax) |
+| Small Business Relief up to 3,000,000 AED, for natural persons too, by choice, until 31 December 2029 | [Federal Tax Authority](https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.topics/small.business.relief.23.aspx), [Ministry of Finance](https://mof.gov.ae/en/news/ministry-of-finance-announces-extension-of-small-business-relief-for-corporate-tax-purposes-until-31-december-2029/) |
+| Register by 31 March, return by 30 September | [Federal Tax Authority notice for 2024](https://tax.gov.ae/en/media.centre/news/fta.urges.natural.persons.to.promptly.register.for.corporate.tax.before.the.end.of.march.2025.aspx) |
+
+**Level: official.** Not read: social insurance for citizens, and the VAT registration limit. The authority's PDF guides could not be opened.
+
+## Saudi Arabia, from 28 December 2026
+
+`packages/domain/rules/SA-2026.json`. Read the same way. The person picks one of two systems by its condition, and the app does not ask for nationality or keep it. Until they pick, the figure is income tax, the higher of the two in most years with a profit.
+
+| What the file uses | Source |
+|---|---|
+| Income tax: 20 percent for a resident who is not Saudi and does business. 120 days to file and pay | [Income Tax Law, official translation](https://laws.boe.gov.sa/Files/Download/?attId=8b8fa466-1e37-44ca-a876-adbb011146c2). The copy shows no date. [KPMG](https://kpmg.com/sa/en/insights/tax-insights/tax-alert-zatca-publishes-tax-bulletin-on-resident-natural-persons-subject-to-income-tax.html) agrees, on a bulletin of December 2023 |
+| Zakat without financial statements: an eighth of sales plus 15 percent of sales, at 2.5 percent, at least 500 SAR | [Guide of the Zakat, Tax and Customs Authority](https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-For-Estimated-Zakat-Payers-Zakat-Collection-1445AH.pdf), whose own example is in the tests, and [the regulations](https://zatca.gov.sa/en/RulesRegulations/Documents/ZAKAT%20COLLECTION.pdf), article 89 |
+
+**Level: general estimate.** The site of the social insurance body needs a script to show its text, so nobody has read whether a freelancer has to pay it. Until somebody has, the file treats it as something most people pay.
+
+## Germany, from 28 December 2026
+
+`packages/domain/rules/DE-2026.json`, for a single person in a freelance profession. Read the same way.
+
+| What the file uses | Source |
+|---|---|
+| Income tax by the formula for 2026 | [§ 32a EStG](https://www.gesetze-im-internet.de/estg/__32a.html) |
+| Solidarity surcharge: nothing up to 20,350 EUR of income tax, then 5.5 percent, at most 11.9 percent of the part above | [§§ 3, 4 and 6 SolzG](https://www.gesetze-im-internet.de/solzg_1995/BJNR097500993.html) |
+| Prepayments and the return | [§ 37 EStG](https://www.gesetze-im-internet.de/estg/__37.html), [§ 149 AO](https://www.gesetze-im-internet.de/ao_1977/__149.html) |
+| No trade tax for freelance professions, and four weeks to tell the tax office | [Existenzgründungsportal](https://www.existenzgruendungsportal.de/gruenden-kurz-und-knapp/freie-berufe) |
+| VAT limits for a small business, as a suggestion | [§ 19 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html) |
+
+**Level: general estimate.** Health and care insurance are left out, and [the health ministry](https://www.bundesgesundheitsministerium.de/beitraege) puts the public contribution without sick pay between 222.80 and 982.31 EUR a month before care insurance. The ministry's tax calculator could not be opened, so the formula is checked against the law's own lines at every zone and not against an official table.

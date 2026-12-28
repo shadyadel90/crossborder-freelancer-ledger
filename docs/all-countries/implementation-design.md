@@ -30,11 +30,11 @@ A few fields came with the first file. A table may say `under` in place of `upTo
 
 ## How a bucket is worked out
 
-1. Start from the year's profit, or from receipts.
+1. Start from the year's profit, from receipts, or from what an earlier bucket came to (`base: "bucket"` with its name in `of`).
 2. If `receiptsOver` is set and receipts are not above it, the bucket is zero.
 3. Take `share` percent, then `deduct`, then each `minus` (a percent of an earlier bucket). Not below zero.
-4. Pick the first table whose `upTo` holds the taxable amount, and apply its bands. Or apply the `curve`.
-5. Take off `credit`, not below zero. Raise to `minimum` when there is profit. Cap at `maximum`.
+4. Pick the first table whose `upTo` holds the taxable amount, and apply its bands, up to `atMostShare` percent of the taxable amount when it is set. Or apply the `curve`.
+5. Take off `credit`, not below zero. Raise to `minimum` when step 1 gave more than zero. Cap at `maximum`.
 
 Amounts are held in a fixed scale of 10^16 parts of a minor unit, which is exact for two shares and two rates in a row. The validator refuses a longer chain. The total is rounded once, half away from zero, and split over the buckets by largest remainder.
 

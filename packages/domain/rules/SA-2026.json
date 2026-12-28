@@ -1,0 +1,175 @@
+{
+  "country": "SA",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "SAR",
+  "timeZone": "Asia/Riyadh",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "income-tax",
+      "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+      "when": {
+        "en": "For a person who lives in the Kingdom, does business there and is not a Saudi citizen or treated as one.",
+        "ar": "لشخص مقيم في المملكة وله نشاط فيها، ومش مواطن سعودي ولا يُعامل معاملته."
+      },
+      "buckets": [{ "id": "income-tax", "kind": "income", "name": { "en": "Income tax", "ar": "ضريبة الدخل" }, "base": "profit", "tables": [{ "bands": [[0, "20"]] }], "cite": [0] }]
+    },
+    {
+      "id": "zakat",
+      "name": { "en": "Zakat, without financial statements", "ar": "الزكاة، بدون قوائم مالية" },
+      "when": {
+        "en": "For a Saudi citizen, or a citizen of a Gulf state who is treated as one, who works under a licence and has no financial statements. The authority estimates it from sales, before expenses.",
+        "ar": "لمواطن سعودي، أو مواطن خليجي يُعامل معاملته، بيشتغل بترخيص وما عندوش قوائم مالية. الهيئة بتقدّرها من المبيعات قبل المصروفات."
+      },
+      "buckets": [
+        {
+          "id": "zakat",
+          "kind": "other",
+          "name": { "en": "Zakat", "ar": "الزكاة" },
+          "base": "receipts",
+          "share": "27.5",
+          "tables": [{ "bands": [[0, "2.5"]] }],
+          "minimum": 500,
+          "cite": [1, 2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social insurance (GOSI). Its pages could not be read, so we do not know whether you have to pay it or how much.",
+      "ar": "التأمينات الاجتماعية. ما قدرناش نقرا صفحاتها، فمش عارفين هي لازمة عليك ولا لأ، ولا بكام."
+    },
+    {
+      "en": "Zakat for someone who has financial statements. It is worked out from what they own and owe, not from sales.",
+      "ar": "الزكاة لمن عنده قوائم مالية. بتتحسب من اللي يملكه واللي عليه، مش من المبيعات."
+    },
+    {
+      "en": "Zakat above this figure. The authority may use other data for your sales, such as card payments or purchases, or the capital in your registration when that is higher.",
+      "ar": "زكاة أعلى من الرقم ده. الهيئة ممكن تعتمد على بيانات تانية لمبيعاتك، زي مدفوعات الشبكة أو المشتريات، أو على رأس المال المسجّل لو أعلى."
+    },
+    { "en": "A first zakat period shorter than 354 days. No zakat is collected for it.", "ar": "أول فترة زكوية أقصر من 354 يوم. ما بيتحصّلش عنها زكاة." },
+    {
+      "en": "Expenses that the income tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون ضريبة الدخل ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    {
+      "en": "Three advance payments during the year. They are asked for only when each would be 500,000 SAR or more, going by last year's tax.",
+      "ar": "تلات دفعات مقدمة خلال السنة. مطلوبة بس لو كل دفعة 500,000 ريال أو أكتر، حسب ضريبة السنة اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة خصمها العميل قبل الدفع." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return, and pay what is owed", "ar": "الإقرار السنوي ودفع المستحق" },
+      "when": {
+        "en": "Income tax or zakat, within 120 days of the end of the year. For a calendar year that is 30 April, and 29 April in a leap year. The date is shown as it is, even on a weekend.",
+        "ar": "ضريبة الدخل أو الزكاة، خلال 120 يوم من نهاية السنة. للسنة الميلادية ده 30 أبريل، و29 أبريل في السنة الكبيسة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "scheme",
+      "if": {},
+      "text": {
+        "en": "Two sets of rules apply here: income tax on profit, or zakat on an estimate from sales. Read the condition of each and pick the one that fits you.",
+        "ar": "هنا فيه نظامين: ضريبة دخل على الربح، أو زكاة على تقدير من المبيعات. اقرا شرط كل واحد واختار اللي ينطبق عليك."
+      },
+      "cite": 0
+    },
+    {
+      "id": "register",
+      "if": {},
+      "text": {
+        "en": "Under the income tax law you register before the end of your first financial year. The fine for not registering is 1,000 to 10,000 SAR.",
+        "ar": "حسب قانون ضريبة الدخل بتسجّل قبل نهاية أول سنة مالية لك. غرامة عدم التسجيل من 1,000 لـ 10,000 ريال."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 0
+    },
+    {
+      "id": "receipts",
+      "if": {},
+      "text": {
+        "en": "Keep the papers behind every expense. Under the income tax law the authority may refuse an expense you cannot prove.",
+        "ar": "احتفظ بورق كل مصروف. حسب قانون ضريبة الدخل الهيئة ممكن ترفض أي مصروف ما تقدرش تثبته."
+      },
+      "cite": 0
+    }
+  ],
+  "sources": [
+    {
+      "title": "Income Tax Law, official translation",
+      "publisher": "Bureau of Experts at the Council of Ministers",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://laws.boe.gov.sa/Files/Download/?attId=8b8fa466-1e37-44ca-a876-adbb011146c2",
+      "checkedOn": "2026-12-28",
+      "supports": "Articles 2, 6 and 7: 20 percent of taxable income for a resident who is not Saudi and does business. Articles 57, 58, 60, 69 and 70: registration, papers, 120 days to file and pay, advance payments. The copy carries no date that was seen."
+    },
+    {
+      "title": "Guideline for estimated zakat payers, 1445",
+      "publisher": "Zakat, Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-For-Estimated-Zakat-Payers-Zakat-Collection-1445AH.pdf",
+      "checkedOn": "2026-12-28",
+      "supports": "The base is sales divided by 8 plus 15 percent of sales, zakat is 2.5 percent of it and at least 500 SAR. Its own example: sales of 1,000,000 give 6,875."
+    },
+    {
+      "title": "Implementing regulations for the collection of zakat",
+      "publisher": "Zakat, Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://zatca.gov.sa/en/RulesRegulations/Documents/ZAKAT%20COLLECTION.pdf",
+      "checkedOn": "2026-12-28",
+      "supports": "Articles 3, 5, 84 to 90 and 102: who pays, citizens of Gulf states treated as Saudi, the same formula, periods under 354 days, and 120 days to file."
+    },
+    {
+      "title": "Tax bulletin on resident natural persons subject to income tax",
+      "publisher": "KPMG in Saudi Arabia",
+      "official": false,
+      "taxYear": 2023,
+      "url": "https://kpmg.com/sa/en/insights/tax-insights/tax-alert-zatca-publishes-tax-bulletin-on-resident-natural-persons-subject-to-income-tax.html",
+      "checkedOn": "2026-12-28",
+      "supports": "Agrees with the law on 20 percent, professional activity and 120 days. Used as a check only."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether people who work for themselves have to join social insurance, and at what rate.",
+      "ar": "هل اللي بيشتغل لحسابه لازم يشترك في التأمينات الاجتماعية، وبأي نسبة."
+    },
+    {
+      "en": "How the authority treats zakat for a person whose only licence is a freelance document. The guide does not speak of it.",
+      "ar": "إزاي الهيئة بتحسب الزكاة لشخص ترخيصه الوحيد وثيقة عمل حر. الدليل ما بيتكلمش عن الحالة دي."
+    },
+    {
+      "en": "From which sales you have to register for value added tax. We have not read that page.",
+      "ar": "من أي مبيعات لازم تسجّل في ضريبة القيمة المضافة. لسه ما قريناش الصفحة دي."
+    },
+    { "en": "Whether work done in the Kingdom for a client abroad counts as income from the Kingdom.", "ar": "هل الشغل اللي بيتعمل في المملكة لعميل برّه يُعتبر دخل من المملكة." }
+  ],
+  "examples": [
+    { "scheme": "income-tax", "receipts": "100000", "expenses": "20000", "expect": { "income-tax": "16000" } },
+    { "scheme": "income-tax", "receipts": "50000", "expenses": "60000", "expect": { "income-tax": "0" } },
+    { "scheme": "income-tax", "receipts": "250000.50", "expenses": "50000", "expect": { "income-tax": "40000.10" } },
+    { "scheme": "income-tax", "receipts": "1000000", "expenses": "400000", "expect": { "income-tax": "120000" } },
+    { "scheme": "zakat", "receipts": "1000000", "expenses": "400000", "expect": { "zakat": "6875" } },
+    { "scheme": "zakat", "receipts": "100000", "expenses": "0", "expect": { "zakat": "687.50" } },
+    { "scheme": "zakat", "receipts": "40000", "expenses": "0", "expect": { "zakat": "500" } },
+    { "scheme": "zakat", "receipts": "50000", "expenses": "60000", "expect": { "zakat": "500" } },
+    { "scheme": "zakat", "receipts": "200000", "expenses": "250000", "expect": { "zakat": "1375" } }
+  ]
+}
