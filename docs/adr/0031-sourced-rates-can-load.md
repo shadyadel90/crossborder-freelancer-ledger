@@ -14,7 +14,7 @@ A pack holds facts with their source, or it does not load. The loader refuses a 
 2. a source has no https address, publisher or date it was read;
 3. it says `official` and a source behind a figure is not marked as the authority's own page, or is for another tax year;
 4. it says `basic` and holds a figure, or holds no figure and says anything else;
-5. it leaves out the list of what is not counted, or the disclaimer;
+5. it leaves out the list of what is not counted. The disclaimer is not in the files: the reader adds the same words to every country;
 6. bands do not rise, a rate is outside 0 to 100 percent, or all buckets together could take more than the whole profit;
 7. it says it was reviewed. That is never a line in a file. It comes from a signature in the database.
 

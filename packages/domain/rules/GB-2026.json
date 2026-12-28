@@ -1,0 +1,207 @@
+{
+  "country": "GB",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "GBP",
+  "timeZone": "Europe/London",
+  "taxYearStart": { "month": 4, "day": 6 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Self Assessment, sole trader", "ar": "التقييم الذاتي، عمل حر" },
+      "when": null,
+      "buckets": [
+        { "id": "income-tax", "kind": "income", "name": {"en": "Income Tax", "ar": "ضريبة الدخل"}, "base": "profit", "tables": [{"bands": [[0, "0"], [12570, "20"], [50270, "40"], [100000, "60"], [125140, "45"]]}], "cite": [0] },
+        { "id": "national-insurance", "kind": "social", "name": {"en": "National Insurance, class 4", "ar": "التأمين الوطني، الفئة 4"}, "base": "profit", "tables": [{"bands": [[0, "0"], [12570, "6"], [50270, "2"]]}], "cite": [1] }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "From 100,000 to 125,140 GBP of profit the figure uses 60 percent. The official rate there is 40, and the tax-free allowance shrinks by 1 for every 2 earned, which costs another 20. The same tax, written on profit.",
+      "ar": "من 100,000 إلى 125,140 جنيه إسترليني ربح يستخدم الرقم نسبة 60 في المئة. النسبة الرسمية هناك 40، لكن الإعفاء ينقص جنيه عن كل 2 جنيه، وده يكلّف 20 كمان. هي نفس الضريبة، محسوبة على الربح."
+    },
+    { "en": "Scotland has its own income tax bands. The figure is not for people who live there.", "ar": "اسكتلندا لها شرائح ضريبة دخل خاصة بها. الرقم ليس لمن يعيش هناك." },
+    { "en": "Other income, such as a salary, rent, interest or dividends. It uses up the allowance and the lower bands first, so the real figure can be higher.", "ar": "أي دخل آخر مثل مرتب أو إيجار أو فوائد أو أرباح أسهم. هذا الدخل يستهلك جزءا من الإعفاء والشرائح الأقل، فقد يكون الرقم الحقيقي أعلى." },
+    { "en": "Student loan repayments.", "ar": "أقساط قرض الدراسة." },
+    { "en": "Tax relief on pension payments, and other allowances and reliefs.", "ar": "الخصم الضريبي على اشتراكات المعاش، وأي إعفاءات أو خصومات أخرى." },
+    { "en": "The trading allowance of up to 1,000 GBP, which you can choose in place of your expenses.", "ar": "إعفاء النشاط حتى 1,000 جنيه إسترليني، وتقدر تختاره بدل خصم مصروفاتك." },
+    { "en": "Voluntary class 2 National Insurance. With profits of 7,105 GBP or more it is treated as paid. Below that you may choose to pay 3.65 GBP a week.", "ar": "التأمين الوطني الاختياري من الفئة 2. لو ربحك 7,105 جنيه إسترليني أو أكثر يُعتبر مدفوعا. وتحت ذلك تقدر تدفع 3.65 جنيه في الأسبوع باختيارك." },
+    { "en": "VAT.", "ar": "ضريبة القيمة المضافة." }
+  ],
+  "deadlines": [
+    {
+      "id": "mtd-q1",
+      "kind": "report",
+      "month": 8,
+      "day": 7,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Quarterly update", "ar": "تحديث ربع سنوي" },
+      "when": { "en": "If you are in Making Tax Digital for Income Tax. From 6 April 2026 that is people whose 2024 to 2025 return showed more than 50,000 GBP before expenses.", "ar": "لو نظام Making Tax Digital ينطبق عليك. من 6 أبريل 2026 ينطبق على من أظهر إقراره عن 2024 إلى 2025 أكثر من 50,000 جنيه إسترليني قبل المصروفات." },
+      "cite": 4
+    },
+    {
+      "id": "mtd-q2",
+      "kind": "report",
+      "month": 11,
+      "day": 7,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Quarterly update", "ar": "تحديث ربع سنوي" },
+      "when": { "en": "If you are in Making Tax Digital for Income Tax. From 6 April 2026 that is people whose 2024 to 2025 return showed more than 50,000 GBP before expenses.", "ar": "لو نظام Making Tax Digital ينطبق عليك. من 6 أبريل 2026 ينطبق على من أظهر إقراره عن 2024 إلى 2025 أكثر من 50,000 جنيه إسترليني قبل المصروفات." },
+      "cite": 4
+    },
+    {
+      "id": "mtd-q3",
+      "kind": "report",
+      "month": 2,
+      "day": 7,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Quarterly update", "ar": "تحديث ربع سنوي" },
+      "when": { "en": "If you are in Making Tax Digital for Income Tax. From 6 April 2026 that is people whose 2024 to 2025 return showed more than 50,000 GBP before expenses.", "ar": "لو نظام Making Tax Digital ينطبق عليك. من 6 أبريل 2026 ينطبق على من أظهر إقراره عن 2024 إلى 2025 أكثر من 50,000 جنيه إسترليني قبل المصروفات." },
+      "cite": 4
+    },
+    {
+      "id": "mtd-q4",
+      "kind": "report",
+      "month": 5,
+      "day": 7,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Quarterly update", "ar": "تحديث ربع سنوي" },
+      "when": { "en": "If you are in Making Tax Digital for Income Tax. From 6 April 2026 that is people whose 2024 to 2025 return showed more than 50,000 GBP before expenses.", "ar": "لو نظام Making Tax Digital ينطبق عليك. من 6 أبريل 2026 ينطبق على من أظهر إقراره عن 2024 إلى 2025 أكثر من 50,000 جنيه إسترليني قبل المصروفات." },
+      "cite": 4
+    },
+    { "id": "register", "kind": "register", "month": 10, "day": 5, "yearOffset": 1, "weekend": "keep", "name": {"en": "Register for Self Assessment", "ar": "التسجيل في التقييم الذاتي"}, "when": {"en": "If this is your first return, or you are not registered yet.", "ar": "لو ده أول إقرار لك، أو لم تسجّل بعد."}, "cite": 2 },
+    {
+      "id": "online-return",
+      "kind": "file",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 2,
+      "weekend": "keep",
+      "name": { "en": "Online return, and pay what is owed", "ar": "الإقرار على الإنترنت ودفع المستحق" },
+      "when": { "en": "Everyone who files Self Assessment. A return on paper is due earlier, on 31 October.", "ar": "لكل من يقدّم التقييم الذاتي. الإقرار الورقي موعده أبدري، 31 أكتوبر." },
+      "cite": 2
+    },
+    {
+      "id": "second-payment-on-account",
+      "kind": "pay",
+      "month": 7,
+      "day": 31,
+      "yearOffset": 2,
+      "weekend": "keep",
+      "name": { "en": "Second payment towards the next bill", "ar": "الدفعة الثانية تحت حساب الفاتورة التالية" },
+      "when": { "en": "Only when payments on account apply. They do not if the last bill was under 1,000 GBP.", "ar": "فقط لو الدفعات المقدمة تنطبق عليك. لا تنطبق لو آخر فاتورة أقل من 1,000 جنيه إسترليني." },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    { "id": "trading-allowance", "if": {"receiptsUpTo": 1000}, "text": {"en": "Up to 1,000 GBP of trading income a year is free of tax, and you generally do not have to tell HMRC about it.", "ar": "أول 1,000 جنيه إسترليني في السنة من النشاط بدون ضريبة، وفي الغالب لا يلزم إبلاغ HMRC بها."}, "cite": 7 },
+    {
+      "id": "register",
+      "if": { "receiptsOver": 1000 },
+      "text": { "en": "Above 1,000 GBP of trading income you have to register for Self Assessment. Tell HMRC by 5 October after the tax year ends.", "ar": "فوق 1,000 جنيه إسترليني من النشاط لازم تسجّل في التقييم الذاتي. بلّغ HMRC قبل نهاية يوم 5 أكتوبر بعد انتهاء السنة الضريبية." },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 2
+    },
+    {
+      "id": "making-tax-digital",
+      "if": { "receiptsOver": 20000 },
+      "text": {
+        "en": "Making Tax Digital asks for digital records and an update every quarter. It covers income over 50,000 GBP from April 2026, over 30,000 from April 2027 and over 20,000 from April 2028, before expenses. HMRC looks at an earlier return, not at this year.",
+        "ar": "نظام Making Tax Digital يطلب سجلات رقمية وتحديثا كل ربع سنة. يشمل الدخل فوق 50,000 جنيه إسترليني من أبريل 2026، وفوق 30,000 من أبريل 2027، وفوق 20,000 من أبريل 2028، قبل المصروفات. HMRC تنظر لإقرار سابق وليس لهذه السنة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 90000 },
+      "text": { "en": "Once your taxable sales pass 90,000 GBP over the last 12 months you have to register for VAT, within 30 days of the end of that month.", "ar": "لو مبيعاتك الخاضعة للضريبة عدّت 90,000 جنيه إسترليني في آخر 12 شهرا، لازم تسجّل في ضريبة القيمة المضافة خلال 30 يوما من نهاية ذلك الشهر." },
+      "ask": { "en": "Are your clients outside the UK? Then ask an accountant which of your sales count.", "ar": "هل عملاؤك خارج بريطانيا؟ اسأل محاسبا أي المبيعات تدخل في الحساب." },
+      "cite": 6
+    }
+  ],
+  "sources": [
+    {
+      "title": "Income Tax rates and Personal Allowances",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/income-tax-rates",
+      "checkedOn": "2026-12-27",
+      "supports": "For 6 April 2026 to 5 April 2027: allowance 12,570, then 20 percent to 50,270, 40 percent to 125,140 and 45 percent above. The allowance falls by 1 for every 2 above 100,000 and is zero from 125,140."
+    },
+    {
+      "title": "Self-employed National Insurance rates",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "checkedOn": "2026-12-27",
+      "supports": "For 2026 to 2027: class 4 is 6 percent from 12,570 to 50,270 and 2 percent above. Class 2 is treated as paid from 7,105 of profit."
+    },
+    { "title": "Self Assessment tax returns: Deadlines", "publisher": "GOV.UK", "official": true, "taxYear": 2026, "url": "https://www.gov.uk/self-assessment-tax-returns/deadlines", "checkedOn": "2026-12-27", "supports": "Register by 5 October, paper return by 31 October, file online and pay by 31 January, second payment 31 July." },
+    {
+      "title": "Understand your Self Assessment tax bill: Payments on account",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+      "checkedOn": "2026-12-23",
+      "supports": "Payments on account are due by 31 January and 31 July, and when they do not apply."
+    },
+    {
+      "title": "Use Making Tax Digital for Income Tax: Send quarterly updates",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates",
+      "checkedOn": "2026-12-23",
+      "supports": "Quarterly updates are due on 7 August, 7 November, 7 February and 7 May."
+    },
+    {
+      "title": "Use Making Tax Digital for Income Tax: Before you use this guide",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/before-you-use-this-guide",
+      "checkedOn": "2026-12-27",
+      "supports": "The three income limits and their start dates, which return is looked at, and that income means turnover before expenses."
+    },
+    {
+      "title": "Register for VAT: When to register for VAT",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/vat-registration/when-to-register",
+      "checkedOn": "2026-12-27",
+      "supports": "90,000 GBP of taxable turnover over the last 12 months, or expected in the next 30 days, and 30 days to register."
+    },
+    {
+      "title": "Tax-free allowances on property and trading income",
+      "publisher": "GOV.UK",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+      "checkedOn": "2026-12-27",
+      "supports": "Up to 1,000 GBP of trading income is exempt, the allowance can stand in place of expenses, and registration above it."
+    }
+  ],
+  "open": [
+    { "en": "Who is excused from quarterly updates. The pages that were read do not say.", "ar": "من المعفى من التحديثات الربع سنوية. الصفحات التي قرأناها لا تذكر ذلك." },
+    { "en": "Which exchange rate suits you for money received in another currency. An HMRC forum reply asks for a just and reasonable one and names none.", "ar": "أي سعر صرف يناسبك للمبالغ المستلمة بعملة أخرى. رد في منتدى HMRC يطلب سعرا عادلا ومعقولا ولا يحدد سعرا بعينه." },
+    { "en": "Whether HMRC rounds the shrinking allowance to whole pounds. It could change the figure by less than 1 GBP between 100,000 and 125,140.", "ar": "هل تقرّب HMRC الإعفاء المتناقص لأقرب جنيه صحيح. الفرق أقل من جنيه إسترليني واحد بين 100,000 و125,140." }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "15000", "expenses": "3000", "expect": {"income-tax": "0", "national-insurance": "0"} },
+    { "scheme": "normal", "receipts": "36000", "expenses": "6000", "expect": {"income-tax": "3486", "national-insurance": "1045.80"} },
+    { "scheme": "normal", "receipts": "60000", "expenses": "0", "expect": {"income-tax": "11432", "national-insurance": "2456.60"} },
+    { "scheme": "normal", "receipts": "110000", "expenses": "0", "expect": {"income-tax": "33432", "national-insurance": "3456.60"} },
+    { "scheme": "normal", "receipts": "125140", "expenses": "0", "expect": {"income-tax": "42516", "national-insurance": "3759.40"} },
+    { "scheme": "normal", "receipts": "150000", "expenses": "0", "expect": {"income-tax": "53703", "national-insurance": "4256.60"} }
+  ]
+}

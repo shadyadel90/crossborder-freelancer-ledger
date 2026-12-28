@@ -23,6 +23,7 @@
     "audit:verify": "node packages/db/verify-audit.ts",
     "fixtures": "node evals/make-fixtures.ts",
     "evals": "node evals/run.ts",
+    "rules:count": "node packages/domain/count-rules.ts",
     "demo:build": "node apps/demo/build.ts",
     "demo:deploy:cloudflare": "npm run demo:build && npx wrangler@4 pages deploy apps/demo/dist --project-name keepside --branch main",
     "demo:deploy:vercel": "npm run demo:build && npx vercel@latest deploy apps/demo/dist --prod",

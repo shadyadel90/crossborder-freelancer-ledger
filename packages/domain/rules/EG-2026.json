@@ -1,0 +1,110 @@
+{
+  "country": "EG", "taxYear": 2026, "version": "2026.1", "level": "estimate",
+  "currency": "EGP", "timeZone": "Africa/Cairo", "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal", "name": { "en": "Normal system", "ar": "النظام العادي" }, "when": null, "steps": true,
+      "buckets": [{
+        "id": "income-tax", "kind": "income", "name": { "en": "Income tax", "ar": "ضريبة الدخل" }, "base": "profit",
+        "tables": [
+          { "upTo": 600000, "bands": [[0, "0"], [40000, "10"], [55000, "15"], [70000, "20"], [200000, "22.5"], [400000, "25"]] },
+          { "upTo": 700000, "bands": [[0, "10"], [55000, "15"], [70000, "20"], [200000, "22.5"], [400000, "25"]] },
+          { "upTo": 800000, "bands": [[0, "15"], [70000, "20"], [200000, "22.5"], [400000, "25"]] },
+          { "upTo": 900000, "bands": [[0, "20"], [200000, "22.5"], [400000, "25"]] },
+          { "upTo": 1200000, "bands": [[0, "22.5"], [400000, "25"]] },
+          { "bands": [[0, "25"], [1200000, "27.5"]] }
+        ],
+        "cite": [0]
+      }]
+    },
+    {
+      "id": "simplified", "name": { "en": "Simplified system", "ar": "النظام المبسط" }, "steps": true, "receiptsUpTo": 20000000,
+      "when": {
+        "en": "You asked the Tax Authority to join under law 6 of 2025. The tax is on everything you received, before expenses.",
+        "ar": "لو قدّمت طلب لمصلحة الضرائب للانضمام حسب قانون 6 لسنة 2025. الضريبة على كل اللي استلمته قبل المصروفات."
+      },
+      "buckets": [{
+        "id": "turnover-tax", "kind": "income", "name": { "en": "Tax on turnover", "ar": "ضريبة على حجم الأعمال" }, "base": "receipts",
+        "tables": [
+          { "under": 500000, "bands": [[0, "0.4"]] },
+          { "under": 2000000, "bands": [[0, "0.5"]] },
+          { "under": 3000000, "bands": [[0, "0.75"]] },
+          { "under": 10000000, "bands": [[0, "1"]] },
+          { "bands": [[0, "1.5"]] }
+        ],
+        "cite": [1]
+      }]
+    }
+  ],
+  "notCounted": [
+    { "most": true, "en": "Social insurance. For people who work for themselves it depends on the wage they choose to insure, so there is no single rate.", "ar": "التأمينات الاجتماعية. لمن يعمل لحسابه تتوقف على الأجر الذي يختاره للاشتراك، فلا توجد نسبة واحدة." },
+    { "en": "The yearly personal exemption of 20,000 EGP. Sources disagree on whether it covers people who work for themselves, so the figure leaves it out and may be too high.", "ar": "الإعفاء الشخصي السنوي وقدره 20,000 جنيه. المصادر مختلفة هل يشمل من يعمل لحسابه، لذلك لم نخصمه وقد يكون الرقم أعلى من اللازم." },
+    { "en": "Value added tax.", "ar": "ضريبة القيمة المضافة." },
+    { "en": "Tax that a client in Egypt already held back from a payment.", "ar": "الضريبة التي خصمها عميل داخل مصر من المبلغ قبل الدفع." },
+    { "en": "The fixed allowance for costs when a professional has no regular books, and the exempt first years of some members of professional syndicates.", "ar": "نسبة التكاليف الثابتة لمن ليست لديه دفاتر منتظمة، وإعفاء السنوات الأولى لبعض أعضاء النقابات المهنية." },
+    { "en": "The law cuts yearly income down to a multiple of ten pounds before the rates. The figure does not, and the difference is under 3 EGP, except just above a limit where the rates change.", "ar": "القانون يقرّب دخل السنة لأقل عشرة جنيهات قبل حساب النسب. الرقم هنا لا يفعل ذلك، والفرق أقل من 3 جنيهات، إلا عند تجاوز حد تتغير بعده النسب بمبلغ بسيط." },
+    { "en": "The simplified system above 20 million EGP. One year up to a fifth above the limit can still be allowed.", "ar": "النظام المبسط فوق 20 مليون جنيه. قد يُسمح بسنة واحدة تزيد حتى الخُمس عن الحد." }
+  ],
+  "deadlines": [{
+    "id": "annual-return", "kind": "file", "month": 3, "day": 31, "yearOffset": 1, "weekend": "keep",
+    "name": { "en": "Yearly income tax return", "ar": "إقرار ضريبة الدخل السنوي" },
+    "when": { "en": "Everyone who works for themselves. The simplified system has its own form and the same date.", "ar": "لكل من يعمل لحسابه. للنظام المبسط نموذج خاص به وفي نفس الموعد." },
+    "cite": 4
+  }],
+  "suggestions": [
+    {
+      "id": "simplified", "if": { "receiptsUpTo": 20000000 },
+      "text": { "en": "The simplified system takes a small share of what you receive and not of your profit. You ask to join, and you stay for five years.", "ar": "النظام المبسط يأخذ نسبة صغيرة من اللي بتستلمه وليس من ربحك. الانضمام بطلب منك، وتستمر فيه خمس سنين." },
+      "ask": { "en": "Do you give professional advice, with 90 percent or more of your income from one or two clients? Then this system is closed to you.", "ar": "هل تقدّم استشارات مهنية و90 في المئة أو أكثر من دخلك من عميل أو اثنين؟ في هذه الحالة النظام غير متاح لك." },
+      "cite": 1
+    },
+    {
+      "id": "vat", "if": { "receiptsFrom": 500000 },
+      "text": { "en": "From 500,000 EGP of turnover the value added tax law asks for registration. For some services it asks at any turnover.", "ar": "من 500,000 جنيه حجم أعمال يطلب قانون القيمة المضافة التسجيل. وفي بعض الخدمات يطلبه مهما كان الرقم." },
+      "cite": 5
+    },
+    {
+      "id": "register", "if": {},
+      "text": { "en": "If you have just started, ask for tax registration within 30 days of starting.", "ar": "لو بدأت حديثا، اطلب التسجيل الضريبي خلال 30 يوما من بداية العمل." },
+      "cite": 3
+    },
+    {
+      "id": "books", "if": {},
+      "text": { "en": "Since the end of July 2026 the law asks professionals to keep regular books, on paper or on a computer. Keep every invoice and receipt.", "ar": "من نهاية يوليو 2026 يطلب القانون من أصحاب المهن دفاتر منتظمة، على ورق أو على الكمبيوتر. احتفظ بكل فاتورة وإيصال." },
+      "cite": 6
+    }
+  ],
+  "sources": [
+    { "title": "قانون رقم 7 لسنة 2024 بتعديل بعض أحكام قانون الضريبة على الدخل", "publisher": "Official Gazette of Egypt, copy kept by Manshurat", "official": true, "taxYear": 2026, "url": "https://manshurat.org/sites/default/files/alamiria_2024_7.pdf", "checkedOn": "2026-12-27", "supports": "Article 8 of law 91 of 2005: the bands, and the tables for net income above 600,000 EGP. In force for professionals since the tax period that ended after February 2024. The amendment of July 2026 names no change to article 8." },
+    { "title": "قانون رقم 6 لسنة 2025", "publisher": "Egyptian Tax Authority", "official": true, "taxYear": 2026, "url": "https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf", "checkedOn": "2026-12-27", "supports": "Article 10: the shares of turnover and their limits. Article 1: up to 20 million EGP. Article 4: the 90 percent rule for advice. Article 5: five years." },
+    { "title": "Egypt's Personal Income Tax in 2026", "publisher": "Andersen in Egypt", "official": false, "taxYear": 2026, "url": "https://eg.andersen.com/personal-income-tax/", "checkedOn": "2026-12-27", "supports": "The same bands and tables as the law, used to check that each limit was matched to its rate." },
+    { "title": "Unified Tax Procedures Law 206 of 2020, in English", "publisher": "Andersen in Egypt", "official": false, "taxYear": 2026, "url": "https://eg.andersen.com/wp-content/uploads/2025/09/Law-206-of-2020.pdf", "checkedOn": "2026-12-23", "supports": "Article 25: registration within 30 days. Article 31: a natural person files before 1 April." },
+    { "title": "التزام الممولين بالمواعيد القانونية لتقديم إقراراتهم الضريبية عن ضريبة الدخل لعام 2024", "publisher": "Egyptian Tax Authority", "official": true, "taxYear": 2024, "url": "https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024", "checkedOn": "2026-12-23", "supports": "Natural persons file by 31 March of the next year. The notice is for 2024." },
+    { "title": "قانون رقم 67 لسنة 2016 وفقا لآخر تعديل", "publisher": "Financial Regulatory Authority", "official": true, "taxYear": 2025, "url": "https://fra.gov.eg/wp-content/uploads/2025/01/قانون-رقم-67-لسنة-2016-وفقا-لاخر-تعديل.pdf", "checkedOn": "2026-12-23", "supports": "Articles 16 and 41 of the value added tax law: 500,000 EGP, and registration at any turnover for the table." },
+    { "title": "قانون رقم 150 لسنة 2026", "publisher": "Egyptian Tax Authority", "official": true, "taxYear": 2026, "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf", "checkedOn": "2026-12-27", "supports": "Article 38 of law 206 of 2020 as replaced: regular books for professional activity." },
+    { "title": "Amendment to tax brackets and annual personal exemption", "publisher": "Deloitte Middle East", "official": false, "taxYear": 2024, "url": "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html", "checkedOn": "2026-12-27", "supports": "Gives the personal exemption of 20,000 EGP to commercial and professional activity too. Not used in the figure." },
+    { "title": "Egypt, taxes on personal income", "publisher": "PwC", "official": false, "taxYear": 2026, "url": "https://taxsummaries.pwc.com/egypt/individual/taxes-on-personal-income", "checkedOn": "2026-12-27", "supports": "Calls the same exemption one for salaries. Not used in the figure." }
+  ],
+  "open": [
+    { "en": "Does the personal exemption of 20,000 EGP cover people who work for themselves? In the law it stands in the part on salaries, and the firms that were read disagree. It is worth at most 5,500 EGP, or up to 15,500 EGP just above a limit where the rates change.", "ar": "هل الإعفاء الشخصي 20,000 جنيه يشمل من يعمل لحسابه؟ في القانون هو في باب المرتبات، والمكاتب التي قرأناها مختلفة. قيمته 5,500 جنيه على الأكثر، أو حتى 15,500 جنيه بعد حد تتغير عنده النسب مباشرة." },
+    { "en": "Which exchange rate the Tax Authority expects for money received in a foreign currency.", "ar": "أي سعر صرف تطلبه مصلحة الضرائب للمبالغ المستلمة بعملة أجنبية." },
+    { "en": "Whether your service is in the table of the value added tax law.", "ar": "هل خدمتك مذكورة في جدول قانون القيمة المضافة." }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "100000", "expenses": "40000", "expect": { "income-tax": "2250" } },
+    { "scheme": "normal", "receipts": "600000", "expenses": "0", "expect": { "income-tax": "124750" } },
+    { "scheme": "normal", "receipts": "600001", "expenses": "0", "expect": { "income-tax": "128750.25" } },
+    { "scheme": "normal", "receipts": "650000", "expenses": "0", "expect": { "income-tax": "141250" } },
+    { "scheme": "normal", "receipts": "750000", "expenses": "0", "expect": { "income-tax": "169000" } },
+    { "scheme": "normal", "receipts": "850000", "expenses": "0", "expect": { "income-tax": "197500" } },
+    { "scheme": "normal", "receipts": "1000000", "expenses": "0", "expect": { "income-tax": "240000" } },
+    { "scheme": "normal", "receipts": "1500000", "expenses": "0", "expect": { "income-tax": "382500" } },
+    { "scheme": "simplified", "receipts": "499999", "expenses": "0", "expect": { "turnover-tax": "2000" } },
+    { "scheme": "simplified", "receipts": "500000", "expenses": "450000", "expect": { "turnover-tax": "2500" } },
+    { "scheme": "simplified", "receipts": "2000000", "expenses": "0", "expect": { "turnover-tax": "15000" } },
+    { "scheme": "simplified", "receipts": "3000000", "expenses": "0", "expect": { "turnover-tax": "30000" } },
+    { "scheme": "simplified", "receipts": "9999999", "expenses": "0", "expect": { "turnover-tax": "99999.99" } },
+    { "scheme": "simplified", "receipts": "10000000", "expenses": "0", "expect": { "turnover-tax": "150000" } },
+    { "scheme": "simplified", "receipts": "20000000", "expenses": "0", "expect": { "turnover-tax": "300000" } }
+  ]
+}

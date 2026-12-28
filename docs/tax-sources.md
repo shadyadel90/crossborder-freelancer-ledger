@@ -32,6 +32,22 @@ Shown beside the dates, and not part of any figure:
 
 Egypt is still the weakest pack.
 
+### Egypt, from 27 December 2026
+
+`packages/domain/rules/EG-2026.json` holds real rates with their source. **The app still shows the old illustration until the next step.** Everything above describes that illustration. Pages were read on 27 December 2026 through the same kind of tool, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| Bands from 0 to 27.5 percent, and the tables that take lower bands away above 600,000 EGP | [Law 7 of 2024 in the Official Gazette](https://manshurat.org/sites/default/files/alamiria_2024_7.pdf), a copy kept by Manshurat. The tool returned its table as loose cells, so each limit was matched to its rate with [Andersen](https://eg.andersen.com/personal-income-tax/) |
+| Simplified system: 0.4, 0.5, 0.75, 1 and 1.5 percent of turnover, up to 20 million EGP | [Law 6 of 2025 at the Tax Authority](https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf), article 10. It speaks of a share of the turnover and of no slices, so the rate is applied to all of it |
+| Regular books for professionals | [Law 150 of 2026 at the Tax Authority](https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf) |
+
+**Level: general estimate.** The rates come from the laws, and social insurance is left out.
+
+**The personal exemption of 20,000 EGP is not in the figure.** The [Tax Authority's page](https://eta.gov.eg/ar/node/1382) describes it for salaries, and in the law it stands in the part on salaries. [PwC](https://taxsummaries.pwc.com/egypt/individual/taxes-on-personal-income) calls it one for salaries, and [Deloitte](https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html) gives it to professionals too. Leaving it out can only make the figure higher. An accountant can answer it.
+
+The income tax law was changed again in July 2026. [A lawyer's copy of law 151 of 2026](https://lawyeregypt.net/%d9%82%d8%a7%d9%86%d9%88%d9%86-%d8%b1%d9%82%d9%85-%db%b1%d9%a5%db%b1-%d9%84%d8%b3%d9%86%d8%a9-%db%b2%db%b0%db%b2%d9%a6/) names no change to the bands. The Tax Authority's own copy was not found.
+
 ## United Kingdom
 
 | What the pack uses | Source |
@@ -44,6 +60,19 @@ Egypt is still the weakest pack.
 **Making Tax Digital, beside the dates:** each update covers the tax year so far and is a summary, not a return. HMRC gives no penalty points for late updates in 2026 to 2027. After that four points cost 200 GBP. Both from [GOV.UK, Send quarterly updates](https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates). Updates need compatible software, and Keepside is not. Becoming that is not started.
 
 An HMRC forum reply asks for a "just and reasonable" exchange rate and names no single one. **Not confirmed:** current bands, allowance and National Insurance rates.
+
+### United Kingdom, from 27 December 2026
+
+`packages/domain/rules/GB-2026.json` holds real rates for 6 April 2026 to 5 April 2027. **The app still shows the old illustration until the next step**, and the table above describes it. Pages were read through the same kind of tool, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| 0 percent to 12,570 GBP, 20 to 50,270, 40 to 125,140, 45 above. The allowance falls by 1 for every 2 above 100,000 | [GOV.UK, Income Tax rates](https://www.gov.uk/income-tax-rates) |
+| Class 4: 6 percent from 12,570 to 50,270 GBP, then 2. Class 2 treated as paid from 7,105 of profit | [GOV.UK, Self-employed National Insurance rates](https://www.gov.uk/self-employed-national-insurance-rates) |
+| VAT registration above 90,000 GBP over 12 months | [GOV.UK, When to register for VAT](https://www.gov.uk/vat-registration/when-to-register) |
+| Trading allowance of up to 1,000 GBP, as a suggestion only | [GOV.UK, Tax-free allowances](https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income) |
+
+**Level: official.** Both parts come from the authority's pages for this year. The bands are written on profit, so the shrinking allowance shows as 60 percent from 100,000 to 125,140. A test works the tax out the page's own way and gets the same. Scotland's bands are left out.
 
 ## United States
 
@@ -70,3 +99,15 @@ States differ in more than rates. [California](https://www.ftb.ca.gov/pay/estima
 4. Days worked in another state, which can be taxed there. This needs an accountant before any code.
 
 **Not confirmed:** current brackets, the self-employment rate, city taxes, and dates that the IRS moves for one year after a disaster.
+
+### United States, from 27 December 2026
+
+`packages/domain/rules/US-2026.json` holds real federal rates for 2026, for a single person with the standard deduction. **The app still shows the old illustration until the next step.** Pages were read through the same kind of tool, and no accountant has checked the file.
+
+| What the file uses | Source |
+|---|---|
+| Seven bands from 10 to 37 percent, the standard deduction of 16,100 USD, 92.35 percent of profit as net earnings, and half of the self-employment tax deducted | [IRS, Form 1040-ES for 2026](https://www.irs.gov/pub/irs-pdf/f1040es.pdf) |
+| 15.3 percent, of which 12.4 stops at 184,500 USD. Nothing under 400 USD of net earnings | [IRS, Self-employment tax](https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes) |
+| 0.9 percent more above 200,000 USD of net earnings | [IRS, Form 8959 for 2026](https://www.irs.gov/pub/irs-pdf/f8959.pdf) |
+
+**Level: general estimate.** State tax is left out, and most people pay one. The deduction for qualified business income is left out too, so the federal figure can be too high.

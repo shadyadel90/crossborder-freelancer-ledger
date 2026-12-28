@@ -1,0 +1,161 @@
+{
+  "country": "US",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "USD",
+  "timeZone": "America/Chicago",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Sole proprietor, single, standard deduction", "ar": "عمل حر، أعزب، بالخصم الثابت" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        { "id": "self-employment-tax", "kind": "social", "name": {"en": "Self-employment tax", "ar": "ضريبة العمل الحر"}, "base": "profit", "share": "92.35", "tables": [{"under": 400, "bands": [[0, "0"]]}, {"bands": [[0, "15.3"], [184500, "2.9"]]}], "cite": [0, 1] },
+        { "id": "additional-medicare", "kind": "social", "name": {"en": "Additional Medicare Tax", "ar": "ضريبة ميديكير الإضافية"}, "base": "profit", "share": "92.35", "tables": [{"bands": [[0, "0"], [200000, "0.9"]]}], "cite": [1, 2] },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Federal income tax", "ar": "ضريبة الدخل الفيدرالية" },
+          "base": "profit",
+          "deduct": 16100,
+          "minus": [{"bucket": "self-employment-tax", "share": "50"}],
+          "tables": [{"bands": [[0, "10"], [12400, "12"], [50400, "22"], [105700, "24"], [201775, "32"], [256225, "35"], [640600, "37"]]}],
+          "cite": [0]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    { "most": true, "en": "State and city income tax. Most states have one, with its own rates and dates.", "ar": "ضريبة الدخل في الولاية والمدينة. أغلب الولايات عندها واحدة بنسب ومواعيد خاصة بها." },
+    { "en": "The deduction for qualified business income. Many freelancers can take it, so the real federal figure can be lower.", "ar": "خصم دخل الأعمال المؤهل. كثير من أصحاب العمل الحر يقدرون يستخدموه، فقد يكون الرقم الفيدرالي الحقيقي أقل." },
+    { "en": "Tax credits, and itemized deductions in place of the standard one.", "ar": "الإعفاءات التي تُطرح من الضريبة نفسها، والخصومات المفصّلة بدل الخصم الثابت." },
+    { "en": "Married couples and heads of household. They have other bands, deductions and limits.", "ar": "المتزوجون وأرباب الأسر. لهم شرائح وخصومات وحدود مختلفة." },
+    { "en": "Other income, such as wages. Wages also use up part of the Social Security limit.", "ar": "أي دخل آخر مثل المرتب. المرتب يستهلك أيضا جزءا من حد الضمان الاجتماعي." },
+    { "en": "People who are not resident in the United States for tax. Their rules are different.", "ar": "من ليس مقيما ضريبيا في الولايات المتحدة. قواعده مختلفة." }
+  ],
+  "deadlines": [
+    {
+      "id": "estimate-q1",
+      "kind": "pay",
+      "month": 4,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Estimated tax, payment 1 of 4", "ar": "ضريبة تقديرية، الدفعة 1 من 4" },
+      "when": { "en": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.", "ar": "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات." },
+      "cite": 0
+    },
+    {
+      "id": "estimate-q2",
+      "kind": "pay",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Estimated tax, payment 2 of 4", "ar": "ضريبة تقديرية، الدفعة 2 من 4" },
+      "when": { "en": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.", "ar": "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات." },
+      "cite": 0
+    },
+    {
+      "id": "estimate-q3",
+      "kind": "pay",
+      "month": 9,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Estimated tax, payment 3 of 4", "ar": "ضريبة تقديرية، الدفعة 3 من 4" },
+      "when": { "en": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.", "ar": "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات." },
+      "cite": 0
+    },
+    {
+      "id": "estimate-q4",
+      "kind": "pay",
+      "month": 1,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "next-weekday",
+      "name": { "en": "Estimated tax, payment 4 of 4", "ar": "ضريبة تقديرية، الدفعة 4 من 4" },
+      "when": { "en": "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.", "ar": "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات." },
+      "cite": 0
+    },
+    {
+      "id": "1099-nec",
+      "kind": "receive",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "next-weekday",
+      "name": { "en": "Form 1099-NEC from clients", "ar": "نموذج 1099-NEC من العملاء" },
+      "when": { "en": "Clients send it by this date. Income counts even when no form arrives.", "ar": "العملاء يرسلونه قبل هذا الموعد. الدخل يُحسب حتى لو لم يصلك نموذج." },
+      "cite": 3
+    },
+    { "id": "annual-return", "kind": "file", "month": 4, "day": 15, "yearOffset": 1, "weekend": "next-weekday", "name": {"en": "Yearly return and what is still owed", "ar": "الإقرار السنوي ودفع الباقي"}, "when": {"en": "Form 1040 with Schedule C and Schedule SE.", "ar": "نموذج 1040 مع Schedule C وSchedule SE."}, "cite": 3 }
+  ],
+  "holidays": [
+    { "name": {"en": "Birthday of Martin Luther King, Jr.", "ar": "ذكرى ميلاد مارتن لوثر كينغ"}, "month": 1, "weekday": 1, "nth": 3, "cite": 3 },
+    { "name": {"en": "Emancipation Day in the District of Columbia", "ar": "يوم التحرر في مقاطعة كولومبيا"}, "month": 4, "day": 16, "cite": 4 }
+  ],
+  "suggestions": [
+    {
+      "id": "estimated-payments",
+      "if": {},
+      "text": { "en": "Nobody holds tax back for you, so the IRS asks for it in four parts during the year. It applies when you expect to owe 1,000 USD or more.", "ar": "لا أحد يخصم الضريبة عنك، فمصلحة الضرائب الأمريكية تطلبها على أربع دفعات في السنة. ينطبق ذلك لو تتوقع أن يكون عليك 1,000 دولار أو أكثر." },
+      "ask": { "en": "Did you pay all of last year's tax, or will you pay 90 percent of this year's in time? Then the penalty rules are easier.", "ar": "هل ستدفع في الموعد ما يساوي ضريبة السنة الماضية كلها أو 90 في المئة من ضريبة هذه السنة؟ في هذه الحالة قواعد الغرامة أسهل." },
+      "cite": 0
+    },
+    { "id": "small-income", "if": {"receiptsFrom": 400}, "text": {"en": "Self-employment tax starts when net earnings reach 400 USD, even if you owe no income tax. You file a return for it.", "ar": "ضريبة العمل الحر تبدأ لما صافي دخلك يوصل 400 دولار، حتى لو ما عليك ضريبة دخل. وتقدّم إقرارا بها."}, "cite": 1 },
+    {
+      "id": "business-income-deduction",
+      "if": { "receiptsFrom": 1000 },
+      "text": { "en": "Ask about the deduction for qualified business income. From 2026 an active business with at least 1,000 USD of such income may claim a minimum of 400 USD.", "ar": "اسأل عن خصم دخل الأعمال المؤهل. من 2026 النشاط الفعلي الذي له 1,000 دولار على الأقل من هذا الدخل قد يحصل على 400 دولار كحد أدنى." },
+      "cite": 0
+    },
+    {
+      "id": "state",
+      "if": {},
+      "text": { "en": "Put something aside for your state too. Forty-one states tax wage income and eight have no income tax on individuals.", "ar": "احجز مبلغا لولايتك أيضا. 41 ولاية تفرض ضريبة على دخل الأجور، و8 ولايات بلا ضريبة دخل على الأفراد." },
+      "ask": { "en": "Which state do you live in, and do you work in another one?", "ar": "في أي ولاية تعيش، وهل تعمل في ولاية أخرى؟" },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "2026 Form 1040-ES, Estimated Tax for Individuals",
+      "publisher": "IRS",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "checkedOn": "2026-12-27",
+      "supports": "The 2026 rate schedule for single people, the standard deduction of 16,100, the worksheet for self-employment tax (92.35 percent, 12.4 percent up to 184,500, 2.9 percent, and half of it deducted), the 1,000 USD test, the four dates, and the 400 USD minimum for qualified business income."
+    },
+    {
+      "title": "Self-employment tax (Social Security and Medicare taxes)",
+      "publisher": "IRS",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes",
+      "checkedOn": "2026-12-27",
+      "supports": "15.3 percent, the 2026 limit of 184,500, the start at 400 USD of net earnings, and the extra 0.9 percent above 200,000 for a single person."
+    },
+    { "title": "Form 8959 (2026), Additional Medicare Tax", "publisher": "IRS", "official": true, "taxYear": 2026, "url": "https://www.irs.gov/pub/irs-pdf/f8959.pdf", "checkedOn": "2026-12-27", "supports": "0.9 percent above 200,000 for a single person, on the same net earnings that Schedule SE works out." },
+    { "title": "Publication 509 (2027), Tax Calendars", "publisher": "IRS", "official": true, "taxYear": 2026, "url": "https://www.irs.gov/pub/irs-pdf/p509.pdf", "checkedOn": "2026-12-23", "supports": "Dates in 2027: 15 January, 1 February, 15 April. The list of legal holidays." },
+    { "title": "Revenue Ruling 2015-13", "publisher": "IRS", "official": true, "taxYear": 2026, "url": "https://www.irs.gov/pub/irs-drop/rr-15-13.pdf", "checkedOn": "2026-12-23", "supports": "Emancipation Day in the District of Columbia moves a federal date, also when it is kept on another day." },
+    { "title": "State Individual Income Tax Rates and Brackets, 2026", "publisher": "Tax Foundation", "official": false, "taxYear": 2026, "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/", "checkedOn": "2026-12-23", "supports": "How many states tax wages. A research group, not an authority." }
+  ],
+  "open": [
+    { "en": "Whether your work qualifies for the business income deduction, and how much it is worth to you.", "ar": "هل عملك يستحق خصم دخل الأعمال، وكم يوفّر لك." },
+    { "en": "Your state and city tax. Neither is worked out here.", "ar": "ضريبة ولايتك ومدينتك. لا نحسب أيا منهما هنا." },
+    { "en": "Dates that the IRS moves for one year, for example after a disaster, and holidays of your own state.", "ar": "المواعيد التي تغيّرها مصلحة الضرائب الأمريكية لسنة واحدة، مثلا بعد كارثة، وإجازات ولايتك." }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "433", "expenses": "0", "expect": {"self-employment-tax": "0", "additional-medicare": "0", "income-tax": "0"} },
+    { "scheme": "normal", "receipts": "434", "expenses": "0", "expect": {"self-employment-tax": "61.32", "additional-medicare": "0", "income-tax": "0"} },
+    { "scheme": "normal", "receipts": "60000", "expenses": "10000", "expect": {"self-employment-tax": "7064.78", "additional-medicare": "0", "income-tax": "3396.11"} },
+    { "scheme": "normal", "receipts": "100000", "expenses": "0", "expect": {"self-employment-tax": "14129.55", "additional-medicare": "0", "income-tax": "11615.75"} },
+    { "scheme": "normal", "receipts": "240000", "expenses": "0", "expect": {"self-employment-tax": "29305.56", "additional-medicare": "194.76", "income-tax": "43415.11"} },
+    { "scheme": "normal", "receipts": "700000", "expenses": "0", "expect": {"self-employment-tax": "41625.05", "additional-medicare": "4018.05", "income-tax": "201299.62"} }
+  ]
+}
