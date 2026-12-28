@@ -6,7 +6,7 @@ import { type CountryCode, PACKS } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
 import { COOKIE, type Context, type Session, fromBrowser } from "./context.ts";
 import { COUNTRIES, Refused, body, sha256, text } from "./http.ts";
-import { checkPassword, hashPassword } from "./password.ts";
+import { checkPassword, hashPassword, refuseCommon } from "./password.ts";
 
 const DAYS = { browser: 0.5, phone: 30 } as const;
 type Device = keyof typeof DAYS;
@@ -16,6 +16,15 @@ export const FREE_TRIES = { pair: 5, address: 30, account: 50, signUp: 10 } as c
 const tidy = (email: string) => email.trim().normalize("NFC").toLowerCase();
 export const emailKey = (email: string) => sha256(`email:${tidy(email)}`);
 
+/** One home or office line has a whole /64 of IPv6 addresses, so its first half counts as the address. An IPv4 address written as IPv6 is the same address. */
+export function senderOf(ip: string): string {
+  const plain = ip.split("%")[0]!.toLowerCase(), v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(plain)?.[1];
+  if (v4 || !plain.includes(":")) return v4 ?? plain;
+  const [head, tail] = plain.split("::"), left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  return [...left, ...Array<string>(zeros).fill("0"), ...right].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+
 const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 /** Twenty letters and digits, 100 random bits. The letters that look like digits are left out. */
 export const newCode = () => [...randomBytes(20)].map((b) => LETTERS[b & 31]).join("").replace(/.{5}(?=.)/g, "$&-");
@@ -24,6 +33,7 @@ export const codeKey = (kind: "recovery" | "invitation", typed: string) => sha25
 export interface NewAccount { email: string; password: string; name: string; country: CountryCode; role?: "owner" | "viewer"; tenantId?: string }
 /** One transaction: the workspace, the person and the way to find them by email, or none of it. `first` runs inside it. */
 export async function createAccount(app: pg.Pool, a: NewAccount, first: (db: PoolClient) => Promise<void> = async () => {}) {
+  refuseCommon(a.password, a.email);
   const scope: Scope = { tenantId: a.tenantId ?? randomUUID(), regionId: REGION_OF[a.country], countryCode: a.country };
   const recoveryCode = newCode(), hash = await hashPassword(a.password);
   const userId = await withScope(app, scope, { kind: "system" }, async (db) => {
@@ -51,10 +61,11 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     if (wait > 0) throw new Refused(429, "WAIT", `Too many tries. Wait ${wait} seconds`, { "retry-after": String(wait) });
   }
   const forget = (...subjects: string[]) => options.app.query("DELETE FROM sign_in_attempts WHERE subject_sha256 = ANY($1)", [subjects.map(sha256)]);
-  const limitSignUp = (request: FastifyRequest) => limit(`sign-up:${request.ip}`, FREE_TRIES.signUp);
+  const limitSignUp = (request: FastifyRequest) => limit(`sign-up:${senderOf(request.ip)}`, FREE_TRIES.signUp);
   /** `door` keeps the counts of the team apart from those of the people they serve. The answer is called once the password was right. */
   async function limitSignIn(email: string, request: FastifyRequest, door: "" | "staff:" = "") {
-    const s = { pair: `${door}pair:${tidy(email)}:${request.ip}`, address: `${door}address:${request.ip}`, account: `${door}account:${tidy(email)}` };
+    const from = senderOf(request.ip);
+    const s = { pair: `${door}pair:${tidy(email)}:${from}`, address: `${door}address:${from}`, account: `${door}account:${tidy(email)}` };
     await limit(s.address, FREE_TRIES.address);
     await limit(s.pair, FREE_TRIES.pair);
     await limit(s.account, FREE_TRIES.account);
@@ -77,12 +88,14 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     setCookie(reply, token, DAYS[device] * 86_400);
     return { expiresAt };
   }
-  /** Asks for the password again before something that a borrowed, open browser must not do. */
-  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<void> {
+  const wrongPassword = () => new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
+  /** Asks for the password again before something that a borrowed, open browser must not do. Gives back the hash it matched, which may be replaced meanwhile. */
+  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<{ email: string; password_hash: string }> {
     const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
     const done = await limitSignIn(u.email, request);
-    if (!(await checkPassword(u.password_hash, password))) throw new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
+    if (!(await checkPassword(u.password_hash, password))) throw wrongPassword();
     await done();
+    return u;
   }
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
@@ -129,6 +142,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     schema: body({ ...credentials, code: text(40), password: newPassword }, ["email", "code", "password"]),
   }, async (request, reply) => {
     const { email, code, password, device } = request.body;
+    refuseCommon(password, email);
     const done = await limitSignIn(email, request);
     const login = await findLogin(options.app, emailKey(email));
     const recoveryCode = newCode(), hash = await hashPassword(password);
@@ -147,8 +161,9 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   /** For someone who is signed in and no longer has their code. The one before stops working. */
   app.post<{ Body: { password: string } }>("/v1/me/recovery-code", { schema: body({ password: text(200) }, ["password"]) }, async (request, reply) => {
     const s = await session(request), recoveryCode = newCode();
-    await samePerson(s, request, request.body.password);
-    await inScope(s, (db) => db.query("UPDATE users SET recovery_sha256 = $1 WHERE user_id = $2 AND anonymized_at IS NULL", [codeKey("recovery", recoveryCode), s.userId]));
+    const { password_hash: checked } = await samePerson(s, request, request.body.password);
+    const { rowCount } = await inScope(s, (db) => db.query("UPDATE users SET recovery_sha256 = $1 WHERE user_id = $2 AND password_hash = $3", [codeKey("recovery", recoveryCode), s.userId, checked]));
+    if (!rowCount) throw wrongPassword();
     return reply.status(201).send({ recoveryCode });
   });
 
@@ -158,17 +173,20 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     return { userId: s.userId, email: u.email, name: u.display_name, role: s.role, country: s.country, region: s.scope.regionId, homeCurrency: PACKS[s.country].homeCurrency };
   });
 
+  /** Gives a new recovery code too, so a code that someone else made with the old password opens nothing. */
   app.post<{ Body: { current: string; password: string } }>("/v1/me/password", {
     schema: body({ current: text(200), password: newPassword }, ["current", "password"]),
   }, async (request, reply) => {
-    const s = await session(request);
-    await samePerson(s, request, request.body.current);
+    const s = await session(request), recoveryCode = newCode();
+    const { email, password_hash: checked } = await samePerson(s, request, request.body.current);
+    refuseCommon(request.body.password, email);
     const hash = await hashPassword(request.body.password);
     await inScope(s, async (db) => {
-      await db.query("UPDATE users SET password_hash = $1 WHERE user_id = $2", [hash, s.userId]);
+      const { rowCount } = await db.query("UPDATE users SET password_hash = $1, recovery_sha256 = $2 WHERE user_id = $3 AND password_hash = $4", [hash, codeKey("recovery", recoveryCode), s.userId, checked]);
+      if (!rowCount) throw wrongPassword();
       await db.query("DELETE FROM sessions WHERE user_id = $1 AND token_sha256 <> $2", [s.userId, s.tokenSha256]);
     });
-    return reply.status(204).send();
+    return reply.status(201).send({ recoveryCode });
   });
 
   /**

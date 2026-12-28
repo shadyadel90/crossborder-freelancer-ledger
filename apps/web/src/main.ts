@@ -347,7 +347,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   lang(v) { state.lang = v as Lang; localStorage.setItem("lang", v); },
   retry: () => { void (state.me ? load() : start()); return false; },
   async copy() { await navigator.clipboard?.writeText(state.recoveryCode!).then(() => { state.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("recovery-code")!)); },
-  async saved() { state.recoveryCode = null; if (state.me) route(); else await start(); return false; },
+  async saved() { state.recoveryCode = null; const { note } = state; if (state.me) { route(); state.note = note; } else await start(); return false; },
   /** The page is read on its own screen, so that is where a person waits for it. */
   pick() { if (state.view !== "documents") location.hash = "documents"; picker.click(); },
   line(v) { state.at.set(state.docId!, Number(v)); },
@@ -435,7 +435,7 @@ app.addEventListener("submit", async (event) => {
     else if (send === "sign-up") { const r = await api("POST", "/v1/accounts", { email: f.email, password: f.password, name: f.name, country: f.country }); keepCode(r.recoveryCode); }
     else if (send === "join") { const r = await api("POST", "/v1/invitations/accept", { code: f.code, email: f.email, password: f.password, name: f.name }); keepCode(r.recoveryCode); }
     else if (send === "recover") { const r = await api("POST", "/v1/recovery", { email: f.email, code: f.code, password: f.password }); keepCode(r.recoveryCode); }
-    else if (send === "password") { await api("POST", "/v1/me/password", { current: f.current, password: f.fresh }); state.form = {}; state.note = "acct.changed"; }
+    else if (send === "password") { const r = await api("POST", "/v1/me/password", { current: f.current, password: f.fresh }); state.note = "acct.changed"; keepCode(r.recoveryCode); }
     else if (send === "new-code") { const r = await api("POST", "/v1/me/recovery-code", { password: f.again }); keepCode(r.recoveryCode); }
     else if (send === "close") { await api("POST", "/v1/me/close", { password: f.leaving }); forgetPerson(); location.hash = "sign-in"; }
   } catch (e) {

@@ -257,7 +257,8 @@ class Desk(private val s: Services, lang: Lang) {
     // The account
 
     suspend fun invite() = busy { val i = api!!.invite(); set { it.copy(invitation = i) } }
-    suspend fun changePassword(current: String, fresh: String) = busy { mine { api!!.changePassword(current, fresh) }; set { it.copy(pages = it.pages.dropLast(1), note = w("account.password.done")) } }
+    /** The old recovery code ended with the old password, so the new one is shown until it is saved. */
+    suspend fun changePassword(current: String, fresh: String) = busy { val a = api!!; mine { val code = a.changePassword(current, fresh); a.remember { it.copy(unsavedCode = code) }; if (a === api) set { it.copy(phase = Phase.CODE, code = code, note = w("account.password.done")) } } }
     suspend fun close(password: String) = busy { mine { api!!.close(password) }; runCatching { outbox?.clear() }; leave(null) }
 
     /** The server uses one code for a wrong sign-in and for a wrong password of somebody who is signed in. */

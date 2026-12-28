@@ -10,7 +10,7 @@ The web app and the phone use the same server. A token that page scripts can rea
 
 - **Browser:** the token sits in a cookie with `HttpOnly` and `SameSite=Strict`, for 12 hours. A request that changes something also needs a header that only our own page adds.
 - **Phone:** the token goes in the `Authorization` header and is kept in the Keychain, for 30 days. Renewing it makes a new one and ends the old one.
-- **Forgotten password:** sign-up shows a recovery code once, 20 letters and digits. It works one time, ends every session and gives the next code.
+- **Forgotten password:** sign-up shows a recovery code once, 20 letters and digits. It works one time, ends every session and gives the next code. Changing the password gives a new code too.
 - **Guessing:** five wrong tries for one email from one address, then a wait that doubles from a minute to an hour. Wider limits cover one address trying many emails and one email tried from many addresses. The count is in the database.
 
 ## Turned down

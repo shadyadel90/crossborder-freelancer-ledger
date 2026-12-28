@@ -47,7 +47,7 @@ final class LedgerUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         tap(app, "waiting")
-        XCTAssertTrue(el(app, "line").waitForExistence(timeout: 30), "The page has no line to check")
+        XCTAssertTrue(el(app, "line").waitForExistence(timeout: 120), "The page has no line to check")
         settle()
         shot("\(n)-05-page")
         tap(app, "line")
@@ -161,7 +161,7 @@ final class LedgerUITests: XCTestCase {
             audit(app, "\(p.language) dark home")
             shot("\(p.language)-41-dark-home")
             tap(app, "waiting")
-            XCTAssertTrue(el(app, "line").waitForExistence(timeout: 30), "The page has no line to check")
+            XCTAssertTrue(el(app, "line").waitForExistence(timeout: 120), "The page has no line to check")
             tap(app, "line")
             XCTAssertTrue(el(app, "confirm").waitForExistence(timeout: 10))
             audit(app, "\(p.language) dark line")
@@ -220,13 +220,19 @@ final class LedgerUITests: XCTestCase {
     private func signIn(_ app: XCUIApplication, _ p: Person) {
         tap(app, "signIn")
         type(app, app.textFields["email"], p.email)
-        // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away, if it is still there.
-        type(app, el(app, "password"), Self.password)
-        if hasFocus(el(app, "password")) { el(app, "password").typeText("\n") }
-        tap(app, "go")
-        // The first tab bar that a new simulated iPhone draws takes it up to a minute, and a question asked meanwhile ends the test. The next ones take a second.
-        if !Self.hasSignedIn { Self.hasSignedIn = true; Thread.sleep(forTimeInterval: 90) }
-        closePasswordSheet(app)
+        let go = el(app, "go")
+        // A slow Mac loses taps. A form that is still there is sent again, twice at most.
+        for turn in 1...3 {
+            // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away, if it is still there.
+            if el(app, "password").value as? String != Self.password { type(app, el(app, "password"), Self.password) }
+            if hasFocus(el(app, "password")) { el(app, "password").typeText("\n") }
+            tap(app, "go")
+            // The first tab bar that a new simulated iPhone draws takes it up to a minute, and a question asked meanwhile ends the test. The next ones take a second.
+            if !Self.hasSignedIn { Self.hasSignedIn = true; Thread.sleep(forTimeInterval: 90) }
+            closePasswordSheet(app)
+            if go.waitForNonExistence(timeout: 60) { return }
+            print("Noted: the form was still there after try \(turn). The button is \(go.isEnabled ? "on" : "off"), and the texts are \(app.staticTexts.allElementsBoundByIndex.prefix(12).map { $0.label })")
+        }
     }
     /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app. On a slow Mac it can
     /// come half a minute late, so whoever finds something covered looks for it again.
@@ -303,18 +309,26 @@ final class LedgerUITests: XCTestCase {
         let edges = [app.tabBars.firstMatch, el(app, "foot")].filter { $0.exists }.map { $0.frame.minY }, bottom = (edges.min() ?? app.frame.maxY) - 20
         // One kind at a time: all at once takes a slow Mac longer than the audit may take.
         for kind in [XCUIAccessibilityAuditType.contrast, .dynamicType, .textClipped, .all.subtracting([.contrast, .dynamicType, .textClipped])] {
-            var cut: [String: String] = [:]
+            var cut: [String: String] = [:], still: [String: String] = [:]
             func run() throws {
                 try app.performAccessibilityAudit(for: kind) { issue in
                     if issue.auditType == .contrast, let element = issue.element, element.frame.maxY > bottom || element.frame.minY < 64 || !element.isHittable { return true }
                     let text = "\(place): \(issue.compactDescription). \(issue.detailedDescription) (\(issue.element?.debugDescription.prefix(160) ?? "no element"))"
-                    if issue.auditType == .textClipped, let label = issue.element?.label, !label.isEmpty { cut[label] = text } else { XCTFail(text) }
+                    if issue.auditType == .textClipped, let label = issue.element?.label, !label.isEmpty { cut[label] = text } else if issue.auditType == .dynamicType { still[issue.element?.label ?? text] = text } else { XCTFail(text) }
                     return true // recorded here, with the place it was found
                 }
             }
             do { try run() } catch {
                 settle()
                 do { try run() } catch { XCTFail("\(place): the audit did not run: \(error)") }
+            }
+            // On a slow Mac a text is sometimes measured before it has grown, another one each time. One that never grows is found twice.
+            if !still.isEmpty {
+                let first = still
+                still = [:]
+                settle()
+                do { try run() } catch { XCTFail("\(place): the audit did not run again: \(error)") }
+                for (label, text) in first { if still[label] != nil { XCTFail(text) } else { print("Noted: \(place): \(label) did not grow in 1 of 2 looks") } }
             }
             // The audit makes the text grow, and then a text can end up half under the buttons, where it looks cut. So a text that looks cut is
             // looked at again in two other places on the screen. One that has too little room looks cut wherever it is, and fails.

@@ -10,7 +10,7 @@ The audit log could not be edited through the app, because its role has no right
 
 Each event stores a SHA-256 over itself and over the hash of the event before it, one chain for each workspace. A trigger adds the link, so no code can skip it, and it refuses an event that names someone other than the person acting. Steps that arrive together wait for each other inside one workspace.
 
-These steps leave an event: fields confirmed, with what the person changed as was and is; a rate kept, and whether a reason was given; an entry locked, corrected, checked or asked about; a page added or deleted; a person invited, joined or left; a password changed; and the first use of each version of the tax rules.
+These steps leave an event: fields confirmed, with what the person changed as was and is; a rate kept, and whether a reason was given; an entry locked, corrected, checked or asked about; a page added or deleted; a person invited, joined or left; a password or a recovery code changed; and the first use of each version of the tax rules.
 
 An event holds ids, states, dates and figures. Names, emails and free text stay out, because the table can never be cleaned. The screen looks names up when it is opened, so a person who leaves disappears from it and the chain still fits.
 

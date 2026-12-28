@@ -56,6 +56,12 @@ public actor SessionKeeper {
         keep(session)
     }
 
+    public func keep(recoveryCode: String, for ticket: Int) {
+        guard ticket == self.ticket, var session = held else { return }
+        session.unsavedRecoveryCode = recoveryCode
+        keep(session)
+    }
+
     public func recoveryCodeIsSaved() {
         guard var session = held else { return }
         session.unsavedRecoveryCode = nil

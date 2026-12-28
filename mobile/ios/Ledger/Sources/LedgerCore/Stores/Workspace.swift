@@ -85,9 +85,8 @@ public final class Workspace {
         do { return .success(try await api.csv()) } catch { return .failure(Problem(error)) }
     }
 
-    public func changePassword(current: String, new: String) async -> Problem? {
-        do { try await api.changePassword(current: current, new: new) } catch { return Problem(error).aboutPassword }
-        return nil
+    func changePassword(current: String, new: String) async -> Result<String, Problem> {
+        do { return .success(try await api.changePassword(current: current, new: new)) } catch { return .failure(Problem(error).aboutPassword) }
     }
 
     func close(password: String) async -> Problem? {
@@ -120,7 +119,7 @@ extension Problem {
     /// The contract names no codes for an invitation that does not work.
     var aboutInvitation: Problem {
         guard case .refused(let code, let wait) = self else { return self }
-        let known = ["EMAIL_TAKEN", "WAIT", "BUSY", "BAD_REQUEST", "INTERNAL"]
+        let known = ["EMAIL_TAKEN", "COMMON_PASSWORD", "WAIT", "BUSY", "BAD_REQUEST", "INTERNAL"]
         return known.contains(code) ? self : .refused(code: "WRONG_INVITATION", retryAfter: wait)
     }
 }

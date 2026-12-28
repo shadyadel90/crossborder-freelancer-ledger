@@ -1,5 +1,5 @@
 -- Keepside schema snapshot. Read-only reference.
--- Source of truth: packages/db/migrations/001_schema.sql through 013_corrections_and_voids.sql
+-- Source of truth: packages/db/migrations/001_schema.sql through 013_corrections_and_voids.sql, and 015_recovery_code_in_the_history.sql
 -- Generated 25 December 2026 from a fresh PostgreSQL 16 database after those files ran in order.
 -- Do not apply this file to a live database. Add a new migration instead.
 -- staff_read policies on users and ai_usage still use USING (true); see doc/security_issues.md.
@@ -253,7 +253,8 @@ BEGIN
     WHEN NEW.anonymized_at IS NOT NULL AND OLD.anonymized_at IS NULL THEN 'person.left'
     WHEN NEW.suspended_at IS NOT NULL AND OLD.suspended_at IS NULL THEN 'person.suspended'
     WHEN NEW.suspended_at IS NULL AND OLD.suspended_at IS NOT NULL THEN 'person.restored'
-    WHEN NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN 'password.changed' END;
+    WHEN NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN 'password.changed'
+    WHEN NEW.recovery_sha256 IS DISTINCT FROM OLD.recovery_sha256 THEN 'recovery.changed' END;
   IF step IS NOT NULL THEN
     PERFORM app.audit(NEW.tenant_id, NEW.region_id, NEW.country_code, step, NEW.user_id, CASE WHEN step IN ('person.joined', 'person.left') THEN jsonb_build_object('role', NEW.role) ELSE '{}' END);
   END IF;

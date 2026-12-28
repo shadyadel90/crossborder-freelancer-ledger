@@ -4,7 +4,7 @@ import type { PoolClient } from "@ledger/db";
 import { CLIENT_HEADER, type Context, checkPerson, fromBrowser } from "./context.ts";
 import { type AccountGate, newCode } from "./accounts.ts";
 import { Refused, body, id, missing, params, sha256, text } from "./http.ts";
-import { checkPassword, hashPassword } from "./password.ts";
+import { checkPassword, hashPassword, refuseCommon } from "./password.ts";
 
 const COOKIE = "ledger_staff", HOURS = 8, PAGE_SIZE = 50;
 interface Staff { id: string; email: string; name: string; role: "admin" | "support"; mustChange: boolean; token: Buffer }
@@ -70,6 +70,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     const { password_hash } = (await asStaff(s.id, (db) => db.query("SELECT password_hash FROM staff WHERE staff_id = $1", [s.id]))).rows[0];
     if (!(await checkPassword(password_hash, request.body.current))) throw new Refused(401, "WRONG_SIGN_IN", "The current password is wrong");
     if (request.body.current === request.body.password) throw new Refused(422, "SAME_PASSWORD", "Choose another password than the one you were given");
+    refuseCommon(request.body.password, s.email);
     await done();
     const hash = await hashPassword(request.body.password);
     await asStaff(s.id, async (db) => {

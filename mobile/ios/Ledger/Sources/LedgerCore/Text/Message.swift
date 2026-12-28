@@ -276,6 +276,7 @@ public enum Message: String, CaseIterable, Sendable {
     case errUnknownType = "err.UNKNOWN_TYPE"
     case errTypeMismatch = "err.TYPE_MISMATCH"
     case errEmailTaken = "err.EMAIL_TAKEN"
+    case errCommonPassword = "err.COMMON_PASSWORD"
     case errWrongSignIn = "err.WRONG_SIGN_IN"
     case errWrongPassword = "err.WRONG_PASSWORD"
     case errWrongCode = "err.WRONG_CODE"
@@ -839,6 +840,8 @@ public enum Message: String, CaseIterable, Sendable {
             "اسم الملف لا يطابق محتواه")
         case .errEmailTaken: ("There is already an account with this email. Sign in instead.",
             "يوجد حساب بهذا البريد. سجّل الدخول به.")
+        case .errCommonPassword: ("This password is easy to guess. Choose another one.",
+            "كلمة المرور هذه سهلة التخمين. اختر غيرها.")
         case .errWrongSignIn: ("The email or the password is wrong",
             "البريد أو كلمة المرور غير صحيحة")
         case .errWrongPassword: ("The password is wrong",

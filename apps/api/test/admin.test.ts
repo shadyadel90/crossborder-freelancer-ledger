@@ -60,6 +60,7 @@ test("a first password opens only the page that replaces it", async () => {
     assert.equal((await admin("GET", "/people", who)).code, "NEW_PASSWORD");
     assert.equal((await admin("POST", `/people/${person.userId}/suspend`, who)).code, "NEW_PASSWORD");
     assert.equal((await admin("POST", "/me/password", who, { current: FIRST, password: FIRST })).code, "SAME_PASSWORD");
+    assert.equal((await admin("POST", "/me/password", who, { current: FIRST, password: "password123" })).code, "COMMON_PASSWORD");
     assert.equal((await admin("POST", "/me/password", who, { current: FIRST, password: PASSWORD })).status, 204);
     assert.equal((await admin("GET", "/people", who)).status, 200);
   }

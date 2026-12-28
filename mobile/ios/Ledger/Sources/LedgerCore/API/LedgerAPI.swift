@@ -18,8 +18,10 @@ public struct LedgerAPI: Sendable {
 
     public func me() async throws -> Me { try await get("/v1/me") }
 
-    public func changePassword(current: String, new: String) async throws {
-        _ = try await send(HTTPRequest("POST", "/v1/me/password", headers: json, body: write(["current": current, "password": new])))
+    /// Returns the new recovery code. The old one ended with the old password.
+    public func changePassword(current: String, new: String) async throws -> String {
+        struct Changed: Decodable { let recoveryCode: String }
+        return try await read(Changed.self, from: send(HTTPRequest("POST", "/v1/me/password", headers: json, body: write(["current": current, "password": new])))).recoveryCode
     }
 
     public func closeAccount(password: String) async throws {

@@ -158,6 +158,7 @@ class SessionTest {
     @Test fun `the recovery code stays until the person has saved it`() = runBlocking {
         val f = Fake(); var kept: Session? = null; val s = Services(f, { f }, { kept = it }, { kept }, { MemoryShelf() }, now = { now }); f.reply("accounts", { Answer(201, """{"token":"t","expiresAt":"2027-01-22T12:00:00Z","recoveryCode":"AAAAA-BBBBB"}""") })
         Desk(s, Lang.en).signUp("a@example.test", "long enough password", "A", Country.GB); val again = Desk(s, Lang.en); again.start(); assertEquals("AAAAA-BBBBB", again.state.value.code); again.codeIsSaved(); assertNull(kept!!.unsavedCode); assertEquals(Phase.READY, again.state.value.phase)
+        f.reply("me/password", { Answer(201, """{"recoveryCode":"CCCCC-DDDDD"}""") }); again.changePassword("x", "y"); assertEquals(Phase.CODE, again.state.value.phase); assertEquals("CCCCC-DDDDD", again.state.value.code); assertEquals("CCCCC-DDDDD", kept!!.unsavedCode); again.codeIsSaved(); assertEquals(Phase.READY, again.state.value.phase)
     }
 }
 
