@@ -226,3 +226,16 @@ test("a code or a password asked for with a password that is replaced meanwhile 
     assert.deepEqual(await kept(), { password_hash: "$argon2id$replaced", recovery_sha256 });
   }
 });
+test("a password that many people use, or that is only the person's email name or the product's, is refused at every door", async () => {
+  const made = await signUp(), o = { token: made.body.token };
+  const code = async (method: "POST", url: string, body: object, as: Options = {}) => { const r = await call(method, url, body, as); return [r.status, r.body?.error?.code]; }, no = [422, "COMMON_PASSWORD"];
+  const join = (email: string, password: string) => ({ email, password, name: "Synthetic Person", country: "GB" });
+  for (const password of ["password123", "1234567890", "PassWord123", "Keepside2026!", "mona.sample99", "MonaSample-mona"]) assert.deepEqual(await code("POST", "/v1/accounts", join("mona.sample@example.test", password)), no, password);
+  const { body: { code: invitation } } = await call("POST", "/v1/invitations", undefined, o);
+  assert.deepEqual(await code("POST", "/v1/invitations/accept", { code: invitation, email: "helper@example.test", name: "Synthetic Person", password: "password123" }), no);
+  assert.deepEqual(await code("POST", "/v1/recovery", { email: made.email, code: made.body.recoveryCode, password: "password123" }), no);
+  assert.deepEqual(await code("POST", "/v1/me/password", { current: PASSWORD, password: "password123" }, o), no);
+  // Nothing was used up or changed on the way, and longer words around a name are fine.
+  assert.equal((await call("POST", "/v1/accounts", join("mona.sample@example.test", "mona keeps receipts"))).status, 201);
+  assert.equal((await call("POST", "/v1/recovery", { email: made.email, code: made.body.recoveryCode, password: "another pass phrase" })).status, 201);
+});

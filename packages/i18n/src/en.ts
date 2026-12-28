@@ -226,6 +226,7 @@ export const en = {
   "acct.close": "Close your account",
   "acct.close.why": "Your name, email and password are deleted. The ledger and its pages stay without your name, and nobody can open them, your accountant included. Each page is deleted when its time is up. This cannot be undone.",
   "acct.close.go": "Close my account",
+  "err.COMMON_PASSWORD": "This password is easy to guess. Choose another one.",
   "err.WRONG_SIGN_IN": "The email or the password is wrong",
   "err.WRONG_CODE": "The email or the recovery code is wrong",
   "err.EMAIL_TAKEN": "There is already an account with this email. Sign in instead.",

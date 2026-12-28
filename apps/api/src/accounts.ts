@@ -6,7 +6,7 @@ import { type CountryCode, PACKS } from "@ledger/domain";
 import { REGION_OF } from "@ledger/files";
 import { COOKIE, type Context, type Session, fromBrowser } from "./context.ts";
 import { COUNTRIES, Refused, body, sha256, text } from "./http.ts";
-import { checkPassword, hashPassword } from "./password.ts";
+import { checkPassword, hashPassword, refuseCommon } from "./password.ts";
 
 const DAYS = { browser: 0.5, phone: 30 } as const;
 type Device = keyof typeof DAYS;
@@ -33,6 +33,7 @@ export const codeKey = (kind: "recovery" | "invitation", typed: string) => sha25
 export interface NewAccount { email: string; password: string; name: string; country: CountryCode; role?: "owner" | "viewer"; tenantId?: string }
 /** One transaction: the workspace, the person and the way to find them by email, or none of it. `first` runs inside it. */
 export async function createAccount(app: pg.Pool, a: NewAccount, first: (db: PoolClient) => Promise<void> = async () => {}) {
+  refuseCommon(a.password, a.email);
   const scope: Scope = { tenantId: a.tenantId ?? randomUUID(), regionId: REGION_OF[a.country], countryCode: a.country };
   const recoveryCode = newCode(), hash = await hashPassword(a.password);
   const userId = await withScope(app, scope, { kind: "system" }, async (db) => {
@@ -89,12 +90,12 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   }
   const wrongPassword = () => new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
   /** Asks for the password again before something that a borrowed, open browser must not do. Gives back the hash it matched, which may be replaced meanwhile. */
-  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<string> {
+  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<{ email: string; password_hash: string }> {
     const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
     const done = await limitSignIn(u.email, request);
     if (!(await checkPassword(u.password_hash, password))) throw wrongPassword();
     await done();
-    return u.password_hash;
+    return u;
   }
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
@@ -141,6 +142,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     schema: body({ ...credentials, code: text(40), password: newPassword }, ["email", "code", "password"]),
   }, async (request, reply) => {
     const { email, code, password, device } = request.body;
+    refuseCommon(password, email);
     const done = await limitSignIn(email, request);
     const login = await findLogin(options.app, emailKey(email));
     const recoveryCode = newCode(), hash = await hashPassword(password);
@@ -159,7 +161,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   /** For someone who is signed in and no longer has their code. The one before stops working. */
   app.post<{ Body: { password: string } }>("/v1/me/recovery-code", { schema: body({ password: text(200) }, ["password"]) }, async (request, reply) => {
     const s = await session(request), recoveryCode = newCode();
-    const checked = await samePerson(s, request, request.body.password);
+    const { password_hash: checked } = await samePerson(s, request, request.body.password);
     const { rowCount } = await inScope(s, (db) => db.query("UPDATE users SET recovery_sha256 = $1 WHERE user_id = $2 AND password_hash = $3", [codeKey("recovery", recoveryCode), s.userId, checked]));
     if (!rowCount) throw wrongPassword();
     return reply.status(201).send({ recoveryCode });
@@ -176,7 +178,8 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     schema: body({ current: text(200), password: newPassword }, ["current", "password"]),
   }, async (request, reply) => {
     const s = await session(request), recoveryCode = newCode();
-    const checked = await samePerson(s, request, request.body.current);
+    const { email, password_hash: checked } = await samePerson(s, request, request.body.current);
+    refuseCommon(request.body.password, email);
     const hash = await hashPassword(request.body.password);
     await inScope(s, async (db) => {
       const { rowCount } = await db.query("UPDATE users SET password_hash = $1, recovery_sha256 = $2 WHERE user_id = $3 AND password_hash = $4", [hash, codeKey("recovery", recoveryCode), s.userId, checked]);
