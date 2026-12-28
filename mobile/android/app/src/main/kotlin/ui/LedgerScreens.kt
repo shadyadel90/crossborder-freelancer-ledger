@@ -63,19 +63,19 @@ import app.keepside.core.Words.Companion.natural
 @Composable fun Ui.Dates() {
     val d = st.dates; val first = d?.deadlines?.firstOrNull()
     Screen(null, "", middle = first == null || d.deadlines.size < 4, bar = { Bar() }) {
-        Stale(); if (d == null) { Spinner(); return@Screen }; if (first == null) { Title(w("cal.empty")); return@Screen }
-        Gap(24); Quiet(w(first.labelKey)); Gap(8); Title(w.short(first.date)); Gap(4); Quiet(w.daysLeft(d.today, first.date)); Gap(32)
+        Stale(); if (d == null) { Spinner(); return@Screen }; if (first == null) { if (d.level.isEmpty()) Title(w("cal.empty")) else { Title(w("cal.title")); Gap(8); Quiet(w("cal.none")) }; return@Screen }
+        Gap(24); Quiet(w.named(first.name, first.labelKey)); Gap(8); Title(w.short(first.date)); Gap(4); Quiet(w.daysLeft(d.today, first.date)); Gap(32)
         Rows(listOf(first)) { x -> LinkRow(w("cal.who"), tag = "date") { open(Page.Date(x.id, x.date)) } }
-        if (d.deadlines.size > 1) { Gap(24); Rows(d.deadlines.drop(1)) { x -> LinkRow(w(x.labelKey), w.date(x.date), tag = "date") { open(Page.Date(x.id, x.date)) } } }
+        if (d.deadlines.size > 1) { Gap(24); Rows(d.deadlines.drop(1)) { x -> LinkRow(w.named(x.name, x.labelKey), w.date(x.date), tag = "date") { open(Page.Date(x.id, x.date)) } } }
         Gap(24); Small(w("cal.noremind") + " " + w("notice"), align = TextAlign.Center)
     }
 }
 @Composable fun Ui.OneDate(p: Page.Date) {
     val all = st.dates ?: return; val x = all.deadlines.find { it.id == p.id && it.date == p.date } ?: return
     Screen(::back, w("back"), actions = { if (x.source.url.startsWith("https://")) QuietButton(w("cal.source") + ": " + Words.natural(x.source.publisher), tag = "source") { phone.openLink(x.source.url) } }) {
-        Quiet(w(x.labelKey)); Gap(8); Title(w.date(x.date)); Gap(4); Quiet(w.daysLeft(all.today, x.date)); Gap(32)
-        Rows(listOfNotNull(w("cal.year", "year" to w.taxYear(x.taxYear)), x.movedFrom?.let { w("cal.moved", "date" to w.date(it)) }, if (x.confidence != null && x.confidence != "confirmed") w("cal.unconfirmed") else null)) { t -> Box(Modifier0.padding(vertical = 18.dp)) { Txt(t, type = Type.Row) } }
-        if (x.appliesWhen.isNotEmpty()) { Gap(24); Small(w("cal.who"), Modifier0); Gap(8); Card { Box(Modifier0.padding(vertical = 18.dp)) { Txt(w.note(x.appliesWhen), type = Type.Row) } } }
+        Quiet(w.named(x.name, x.labelKey)); Gap(8); Title(w.date(x.date)); Gap(4); Quiet(w.daysLeft(all.today, x.date)); Gap(32)
+        Rows(listOfNotNull(w("cal.year", "year" to w.taxYear(x.taxYear, all.taxYearStart)), x.movedFrom?.let { w("cal.moved", "date" to w.date(it)) }, if (x.confidence != null && x.confidence != "confirmed") w("cal.unconfirmed") else null)) { t -> Box(Modifier0.padding(vertical = 18.dp)) { Txt(t, type = Type.Row) } }
+        val whom = w.whom(x); if (whom.isNotEmpty()) { Gap(24); Small(w("cal.who"), Modifier0); Gap(8); Card { Box(Modifier0.padding(vertical = 18.dp)) { Txt(whom, type = Type.Row) } } }
         Gap(24); Small(Words.natural(x.source.title) + "\n" + w("set.checked", "date" to w.date(x.source.checkedOn)), align = TextAlign.Center)
     }
 }
@@ -86,7 +86,7 @@ import app.keepside.core.Words.Companion.natural
     val me = st.me ?: return
     Screen(::back, w("back"), actions = { QuietButton(w(if (st.sample) "sample.leave" else "account.signout"), !st.busy, "out") { go { signOut() } } }) {
         Title(w("nav.account"), START); Gap(24); Stale()
-        Rows(buildList { add(w("up.name") to natural(me.name)); if (!st.sample) add(w("in.email") to Words.ltr(me.email)); add(w("country.pick") to w("country.${me.country}")); add(w("account.region") to Words.ltr(me.region)) }) { (k, v) -> Fact(k, v) }
+        Rows(buildList { add(w("up.name") to natural(me.name)); if (!st.sample) add(w("in.email") to Words.ltr(me.email)); add(w("country.pick") to w.country(me.country)); add(w("account.region") to Words.ltr(me.region)) }) { (k, v) -> Fact(k, v) }
         if (!st.isOwner) { Gap(8); Small(w("account.viewer"), Modifier0) }; Gap(24)
         Rows(buildList<Triple<String, String, () -> Unit>> {
             add(Triple(w("lang.pick"), "lang") { otherLang() })

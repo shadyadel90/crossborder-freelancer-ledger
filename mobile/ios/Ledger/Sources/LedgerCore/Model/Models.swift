@@ -1,15 +1,41 @@
 import Foundation
 
-public enum Country: String, Codable, CaseIterable, Sendable {
-    case EG, GB, US
+/// The code of a country, as the server writes it. The server knows which ones there are, and the phone knows their names.
+public struct Country: Codable, Hashable, Sendable {
+    public let code: String
 
-    public var name: Message {
-        switch self {
-        case .EG: .countryEG
-        case .GB: .countryGB
-        case .US: .countryUS
-        }
+    public init(_ code: String) { self.code = code }
+    public init(from decoder: any Decoder) throws { code = try decoder.singleValueContainer().decode(String.self) }
+    public func encode(to encoder: any Encoder) throws {
+        var value = encoder.singleValueContainer()
+        try value.encode(code)
     }
+
+    public static let EG = Country("EG"), GB = Country("GB"), US = Country("US")
+}
+
+/// A country as the server lists it: its currency, and how far its rules are.
+public struct Place: Codable, Equatable, Sendable {
+    public let code: Country
+    public let currency: String
+    /// `official`, `estimate` or `basic`. A newer server may send another word.
+    public let level: String
+}
+
+/// Text of a rule file, in both languages.
+public struct Both: Codable, Equatable, Sendable {
+    public let en: String
+    public let ar: String
+
+    public init(en: String, ar: String) { (self.en, self.ar) = (en, ar) }
+}
+
+/// The day a tax year starts on. One that crosses January is written with both years.
+public struct YearStart: Codable, Equatable, Sendable {
+    public let month: Int
+    public let day: Int
+
+    public init(month: Int, day: Int) { (self.month, self.day) = (month, day) }
 }
 
 public enum Direction: String, Codable, CaseIterable, Sendable {
@@ -29,10 +55,6 @@ public struct Money: Codable, Hashable, Sendable {
         self.currency = currency
     }
 }
-
-/// The currencies the server knows. The contract does not list them, so a code that is missing here
-/// can still arrive from a page, and is shown as it is.
-public let currencies = ["AED", "BHD", "EGP", "EUR", "GBP", "JOD", "JPY", "KWD", "SAR", "TND", "USD"]
 
 // MARK: People
 
@@ -219,8 +241,13 @@ public struct EntryPreview: Codable, Equatable, Sendable {
     public let home: Money
     public let rate: String
     public let taxYear: Int
-    public let setAside: Money
-    public let change: Money
+    public let setAside: Money?
+    public let change: Money?
+    public let level: String?
+    /// False when there is no tax figure. The two amounts then mean nothing. An older server always has one.
+    public let figure: Bool?
+
+    public var hasFigure: Bool { figure ?? true }
 }
 
 public struct LockedEntry: Codable, Equatable, Sendable {
@@ -291,9 +318,23 @@ public struct SetAside: Codable, Equatable, Sendable {
     }
     public struct Bucket: Codable, Equatable, Identifiable, Sendable {
         public let id: String
+        /// From before the server sent `name`.
         public let labelKey: String
+        public let name: Both?
         public let amount: String
         public let bands: [Band]
+    }
+
+    /// One of the ways a country has to count the tax.
+    public struct Scheme: Codable, Equatable, Identifiable, Sendable {
+        public let id: String
+        public let name: Both
+        public let when: Both?
+    }
+    /// What the last entry was made with, when the rules changed since. The amount is missing when it cannot be worked out any more.
+    public struct Was: Codable, Equatable, Sendable {
+        public let version: String
+        public let setAside: String?
     }
 
     public let pack: Pack
@@ -307,28 +348,109 @@ public struct SetAside: Codable, Equatable, Sendable {
     public let setAside: String
     public let yours: String
     public let buckets: [Bucket]
+    /// False when there is no tax figure. `setAside` is then a zero that means nothing, and no screen may show it.
+    public let figure: Bool
+    /// `NO_RULES`, `CLOSED` or `CHOOSE`.
+    public let why: String?
+    /// `official`, `estimate` or `basic`. Nothing from a server that does not know levels yet.
+    public let level: String?
+    public let taxYearStart: YearStart?
+    /// The year of the rules, when it is not `taxYear`.
+    public let borrowed: Int?
+    public let readOn: String?
+    public let scheme: String?
+    public let schemes: [Scheme]
+    /// The person's own percentage, in hundredths of a percent.
+    public let own: Int?
+    public let notCounted: [Both]
+    public let was: Was?
+
+    /// A server that knows levels also takes a choice.
+    public var canChoose: Bool { level != nil }
+
+    private enum CodingKeys: String, CodingKey {
+        case pack, taxYear, currency, entries, receipts, expenses, profit, setAside, yours, buckets
+        case figure, why, level, taxYearStart, borrowed, readOn, scheme, schemes, own, notCounted, was
+    }
+
+    /// An older server leaves out everything after the parts.
+    public init(from decoder: any Decoder) throws {
+        let all = try decoder.container(keyedBy: CodingKeys.self)
+        pack = try all.decode(Pack.self, forKey: .pack)
+        taxYear = try all.decode(Int.self, forKey: .taxYear)
+        currency = try all.decode(String.self, forKey: .currency)
+        entries = try all.decode(Int.self, forKey: .entries)
+        receipts = try all.decode(String.self, forKey: .receipts)
+        expenses = try all.decode(String.self, forKey: .expenses)
+        profit = try all.decode(String.self, forKey: .profit)
+        setAside = try all.decode(String.self, forKey: .setAside)
+        yours = try all.decode(String.self, forKey: .yours)
+        buckets = try all.decodeIfPresent([Bucket].self, forKey: .buckets) ?? []
+        figure = try all.decodeIfPresent(Bool.self, forKey: .figure) ?? true
+        why = try all.decodeIfPresent(String.self, forKey: .why)
+        level = try all.decodeIfPresent(String.self, forKey: .level)
+        taxYearStart = try all.decodeIfPresent(YearStart.self, forKey: .taxYearStart)
+        borrowed = try all.decodeIfPresent(Int.self, forKey: .borrowed)
+        readOn = try all.decodeIfPresent(String.self, forKey: .readOn)
+        scheme = try all.decodeIfPresent(String.self, forKey: .scheme)
+        schemes = try all.decodeIfPresent([Scheme].self, forKey: .schemes) ?? []
+        own = try all.decodeIfPresent(Int.self, forKey: .own)
+        notCounted = try all.decodeIfPresent([Both].self, forKey: .notCounted) ?? []
+        was = try all.decodeIfPresent(Was.self, forKey: .was)
+    }
+}
+
+/// A page that a rule or a date was read from.
+public struct RuleSource: Codable, Equatable, Sendable {
+    public let title: String
+    public let publisher: String
+    public let url: String
+    public let checkedOn: String
+    public let supports: String?
+}
+
+/// The part of a rule file that a screen shows as it is.
+public struct RuleNotes: Codable, Equatable, Sendable {
+    public let sources: [RuleSource]
+    public let open: [Both]
+}
+
+/// How a person wants the tax of a year to be counted.
+public enum TaxWay: Equatable, Sendable {
+    case scheme(String)
+    /// As it was typed. The server says whether it is a percentage.
+    case percent(String)
+    /// Back to the first way of the country.
+    case usual
 }
 
 public struct Deadline: Codable, Equatable, Identifiable, Sendable {
-    public struct Source: Codable, Equatable, Sendable {
-        public let title: String
-        public let publisher: String
-        public let url: String
-        public let checkedOn: String
-    }
-
     /// The same rule comes back every tax year, so its name alone is not enough.
-    public var id: String { "\(labelKey) \(date)" }
+    public var id: String { "\(rule ?? labelKey) \(taxYear) \(date)" }
+    public let rule: String?
+    /// From before the server sent `name`.
     public let labelKey: String
+    public let name: Both?
+    public let when: Both?
     public let taxYear: Int
     public let date: String
     public let movedFrom: String?
-    public let appliesWhen: String
-    public let source: Source
+    /// The same as `when`, in English only.
+    public let appliesWhen: String?
+    /// `unconfirmed` when the source speaks of an earlier year.
+    public let confidence: String?
+    public let source: RuleSource
+
+    private enum CodingKeys: String, CodingKey {
+        case rule = "id"
+        case labelKey, name, when, taxYear, date, movedFrom, appliesWhen, confidence, source
+    }
 }
 
 public struct DeadlineList: Codable, Equatable, Sendable {
     public let today: String
+    public let level: String?
+    public let taxYearStart: YearStart?
     public let deadlines: [Deadline]
 }
 

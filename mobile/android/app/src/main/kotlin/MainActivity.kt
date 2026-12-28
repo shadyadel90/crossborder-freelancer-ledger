@@ -87,7 +87,7 @@ class Home(private val app: Application) : AndroidViewModel(app) {
     private val lang = settings.getString("lang", null)?.let { runCatching { Lang.valueOf(it) }.getOrNull() } ?: if (Locale.getDefault().language == "ar") Lang.ar else Lang.en
     val desk = Desk(Services(
         server = BuildConfig.SERVER.takeIf { it.isNotEmpty() }?.also { check(URI(it).run { scheme == "https" || (BuildConfig.DEBUG && host in setOf("10.0.2.2", "localhost")) }) { "keepside.server needs an https address" } }?.let { HttpServer(it) },
-        sample = { country -> (app as KeepsideApp).sample.of(country.name) },
+        sample = { country -> (app as KeepsideApp).sample.of(country) },
         saveSession = { s -> session.write(s?.let { json.encodeToString(Session.serializer(), it).encodeToByteArray() }) }, session = { session.read()?.let { json.decodeFromString(Session.serializer(), it.decodeToString()) } },
         shelf = { email -> SealedShelf(File(files, "pages-${hash(email.lowercase().encodeToByteArray())}"), sealer) }, saveLang = { settings.edit().putString("lang", it.name).apply() },
     ), lang)

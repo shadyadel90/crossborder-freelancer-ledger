@@ -1,4 +1,120 @@
 {
+ "countries": [
+  {
+   "code": "EG",
+   "currency": "EGP",
+   "level": "estimate"
+  },
+  {
+   "code": "GB",
+   "currency": "GBP",
+   "level": "official"
+  },
+  {
+   "code": "US",
+   "currency": "USD",
+   "level": "estimate"
+  }
+ ],
+ "rules": {
+  "sources": [
+   {
+    "title": "قانون رقم 7 لسنة 2024 بتعديل بعض أحكام قانون الضريبة على الدخل",
+    "publisher": "Official Gazette of Egypt, copy kept by Manshurat",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://manshurat.org/sites/default/files/alamiria_2024_7.pdf",
+    "checkedOn": "2026-12-27",
+    "supports": "Article 8 of law 91 of 2005: the bands, and the tables for net income above 600,000 EGP. In force for professionals since the tax period that ended after February 2024. The amendment of July 2026 names no change to article 8."
+   },
+   {
+    "title": "قانون رقم 6 لسنة 2025",
+    "publisher": "Egyptian Tax Authority",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf",
+    "checkedOn": "2026-12-27",
+    "supports": "Article 10: the shares of turnover and their limits. Article 1: up to 20 million EGP. Article 4: the 90 percent rule for advice. Article 5: five years."
+   },
+   {
+    "title": "Egypt's Personal Income Tax in 2026",
+    "publisher": "Andersen in Egypt",
+    "official": false,
+    "taxYear": 2026,
+    "url": "https://eg.andersen.com/personal-income-tax/",
+    "checkedOn": "2026-12-27",
+    "supports": "The same bands and tables as the law, used to check that each limit was matched to its rate."
+   },
+   {
+    "title": "Unified Tax Procedures Law 206 of 2020, in English",
+    "publisher": "Andersen in Egypt",
+    "official": false,
+    "taxYear": 2026,
+    "url": "https://eg.andersen.com/wp-content/uploads/2025/09/Law-206-of-2020.pdf",
+    "checkedOn": "2026-12-23",
+    "supports": "Article 25: registration within 30 days. Article 31: a natural person files before 1 April."
+   },
+   {
+    "title": "التزام الممولين بالمواعيد القانونية لتقديم إقراراتهم الضريبية عن ضريبة الدخل لعام 2024",
+    "publisher": "Egyptian Tax Authority",
+    "official": true,
+    "taxYear": 2024,
+    "url": "https://eta.gov.eg/ar/news/altzam-almmwlyn-balmwayd-alqanwnyt-ltqdym-aqrarathm-aldrybyt-n-drybt-aldkhl-lam-2024",
+    "checkedOn": "2026-12-23",
+    "supports": "Natural persons file by 31 March of the next year. The notice is for 2024."
+   },
+   {
+    "title": "قانون رقم 67 لسنة 2016 وفقا لآخر تعديل",
+    "publisher": "Financial Regulatory Authority",
+    "official": true,
+    "taxYear": 2025,
+    "url": "https://fra.gov.eg/wp-content/uploads/2025/01/قانون-رقم-67-لسنة-2016-وفقا-لاخر-تعديل.pdf",
+    "checkedOn": "2026-12-23",
+    "supports": "Articles 16 and 41 of the value added tax law: 500,000 EGP, and registration at any turnover for the table."
+   },
+   {
+    "title": "قانون رقم 150 لسنة 2026",
+    "publisher": "Egyptian Tax Authority",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf",
+    "checkedOn": "2026-12-27",
+    "supports": "Article 38 of law 206 of 2020 as replaced: regular books for professional activity."
+   },
+   {
+    "title": "Amendment to tax brackets and annual personal exemption",
+    "publisher": "Deloitte Middle East",
+    "official": false,
+    "taxYear": 2024,
+    "url": "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html",
+    "checkedOn": "2026-12-27",
+    "supports": "Gives the personal exemption of 20,000 EGP to commercial and professional activity too. Not used in the figure."
+   },
+   {
+    "title": "Egypt, taxes on personal income",
+    "publisher": "PwC",
+    "official": false,
+    "taxYear": 2026,
+    "url": "https://taxsummaries.pwc.com/egypt/individual/taxes-on-personal-income",
+    "checkedOn": "2026-12-27",
+    "supports": "Calls the same exemption one for salaries. Not used in the figure."
+   }
+  ],
+  "open": [
+   {
+    "en": "Does the personal exemption of 20,000 EGP cover people who work for themselves? In the law it stands in the part on salaries, and the firms that were read disagree. It is worth at most 5,500 EGP, or up to 15,500 EGP just above a limit where the rates change.",
+    "ar": "هل الإعفاء الشخصي 20,000 جنيه يشمل من يعمل لحسابه؟ في القانون هو في باب المرتبات، والمكاتب التي قرأناها مختلفة. قيمته 5,500 جنيه على الأكثر، أو حتى 15,500 جنيه بعد حد تتغير عنده النسب مباشرة."
+   },
+   {
+    "en": "Which exchange rate the Tax Authority expects for money received in a foreign currency.",
+    "ar": "أي سعر صرف تطلبه مصلحة الضرائب للمبالغ المستلمة بعملة أجنبية."
+   },
+   {
+    "en": "Whether your service is in the table of the value added tax law.",
+    "ar": "هل خدمتك مذكورة في جدول قانون القيمة المضافة."
+   }
+  ]
+ },
  "me": {
   "userId": "a6a6bb9b-56e1-4447-8caa-9c2a355d0899",
   "email": "nour@example.test",

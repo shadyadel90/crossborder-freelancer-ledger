@@ -1,4 +1,93 @@
 {
+ "countries": [
+  {
+   "code": "EG",
+   "currency": "EGP",
+   "level": "estimate"
+  },
+  {
+   "code": "GB",
+   "currency": "GBP",
+   "level": "official"
+  },
+  {
+   "code": "US",
+   "currency": "USD",
+   "level": "estimate"
+  }
+ ],
+ "rules": {
+  "sources": [
+   {
+    "title": "2026 Form 1040-ES, Estimated Tax for Individuals",
+    "publisher": "IRS",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+    "checkedOn": "2026-12-27",
+    "supports": "The 2026 rate schedule for single people, the standard deduction of 16,100, the worksheet for self-employment tax (92.35 percent, 12.4 percent up to 184,500, 2.9 percent, and half of it deducted), the 1,000 USD test, the four dates, and the 400 USD minimum for qualified business income."
+   },
+   {
+    "title": "Self-employment tax (Social Security and Medicare taxes)",
+    "publisher": "IRS",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes",
+    "checkedOn": "2026-12-27",
+    "supports": "15.3 percent, the 2026 limit of 184,500, the start at 400 USD of net earnings, and the extra 0.9 percent above 200,000 for a single person."
+   },
+   {
+    "title": "Form 8959 (2026), Additional Medicare Tax",
+    "publisher": "IRS",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+    "checkedOn": "2026-12-27",
+    "supports": "0.9 percent above 200,000 for a single person, on the same net earnings that Schedule SE works out."
+   },
+   {
+    "title": "Publication 509 (2027), Tax Calendars",
+    "publisher": "IRS",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.irs.gov/pub/irs-pdf/p509.pdf",
+    "checkedOn": "2026-12-23",
+    "supports": "Dates in 2027: 15 January, 1 February, 15 April. The list of legal holidays."
+   },
+   {
+    "title": "Revenue Ruling 2015-13",
+    "publisher": "IRS",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.irs.gov/pub/irs-drop/rr-15-13.pdf",
+    "checkedOn": "2026-12-23",
+    "supports": "Emancipation Day in the District of Columbia moves a federal date, also when it is kept on another day."
+   },
+   {
+    "title": "State Individual Income Tax Rates and Brackets, 2026",
+    "publisher": "Tax Foundation",
+    "official": false,
+    "taxYear": 2026,
+    "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
+    "checkedOn": "2026-12-23",
+    "supports": "How many states tax wages. A research group, not an authority."
+   }
+  ],
+  "open": [
+   {
+    "en": "Whether your work qualifies for the business income deduction, and how much it is worth to you.",
+    "ar": "هل عملك يستحق خصم دخل الأعمال، وكم يوفّر لك."
+   },
+   {
+    "en": "Your state and city tax. Neither is worked out here.",
+    "ar": "ضريبة ولايتك ومدينتك. لا نحسب أيا منهما هنا."
+   },
+   {
+    "en": "Dates that the IRS moves for one year, for example after a disaster, and holidays of your own state.",
+    "ar": "المواعيد التي تغيّرها مصلحة الضرائب الأمريكية لسنة واحدة، مثلا بعد كارثة، وإجازات ولايتك."
+   }
+  ]
+ },
  "me": {
   "userId": "084e93c4-64b6-4552-9021-df32325584c2",
   "email": "casey@example.test",

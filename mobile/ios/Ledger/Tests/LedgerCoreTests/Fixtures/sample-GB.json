@@ -1,4 +1,111 @@
 {
+ "countries": [
+  {
+   "code": "EG",
+   "currency": "EGP",
+   "level": "estimate"
+  },
+  {
+   "code": "GB",
+   "currency": "GBP",
+   "level": "official"
+  },
+  {
+   "code": "US",
+   "currency": "USD",
+   "level": "estimate"
+  }
+ ],
+ "rules": {
+  "sources": [
+   {
+    "title": "Income Tax rates and Personal Allowances",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/income-tax-rates",
+    "checkedOn": "2026-12-27",
+    "supports": "For 6 April 2026 to 5 April 2027: allowance 12,570, then 20 percent to 50,270, 40 percent to 125,140 and 45 percent above. The allowance falls by 1 for every 2 above 100,000 and is zero from 125,140."
+   },
+   {
+    "title": "Self-employed National Insurance rates",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/self-employed-national-insurance-rates",
+    "checkedOn": "2026-12-27",
+    "supports": "For 2026 to 2027: class 4 is 6 percent from 12,570 to 50,270 and 2 percent above. Class 2 is treated as paid from 7,105 of profit."
+   },
+   {
+    "title": "Self Assessment tax returns: Deadlines",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+    "checkedOn": "2026-12-27",
+    "supports": "Register by 5 October, paper return by 31 October, file online and pay by 31 January, second payment 31 July."
+   },
+   {
+    "title": "Understand your Self Assessment tax bill: Payments on account",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
+    "checkedOn": "2026-12-23",
+    "supports": "Payments on account are due by 31 January and 31 July, and when they do not apply."
+   },
+   {
+    "title": "Use Making Tax Digital for Income Tax: Send quarterly updates",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/send-quarterly-updates",
+    "checkedOn": "2026-12-23",
+    "supports": "Quarterly updates are due on 7 August, 7 November, 7 February and 7 May."
+   },
+   {
+    "title": "Use Making Tax Digital for Income Tax: Before you use this guide",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/before-you-use-this-guide",
+    "checkedOn": "2026-12-27",
+    "supports": "The three income limits and their start dates, which return is looked at, and that income means turnover before expenses."
+   },
+   {
+    "title": "Register for VAT: When to register for VAT",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/vat-registration/when-to-register",
+    "checkedOn": "2026-12-27",
+    "supports": "90,000 GBP of taxable turnover over the last 12 months, or expected in the next 30 days, and 30 days to register."
+   },
+   {
+    "title": "Tax-free allowances on property and trading income",
+    "publisher": "GOV.UK",
+    "official": true,
+    "taxYear": 2026,
+    "url": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+    "checkedOn": "2026-12-27",
+    "supports": "Up to 1,000 GBP of trading income is exempt, the allowance can stand in place of expenses, and registration above it."
+   }
+  ],
+  "open": [
+   {
+    "en": "Who is excused from quarterly updates. The pages that were read do not say.",
+    "ar": "من المعفى من التحديثات الربع سنوية. الصفحات التي قرأناها لا تذكر ذلك."
+   },
+   {
+    "en": "Which exchange rate suits you for money received in another currency. An HMRC forum reply asks for a just and reasonable one and names none.",
+    "ar": "أي سعر صرف يناسبك للمبالغ المستلمة بعملة أخرى. رد في منتدى HMRC يطلب سعرا عادلا ومعقولا ولا يحدد سعرا بعينه."
+   },
+   {
+    "en": "Whether HMRC rounds the shrinking allowance to whole pounds. It could change the figure by less than 1 GBP between 100,000 and 125,140.",
+    "ar": "هل تقرّب HMRC الإعفاء المتناقص لأقرب جنيه صحيح. الفرق أقل من جنيه إسترليني واحد بين 100,000 و125,140."
+   }
+  ]
+ },
  "me": {
   "userId": "e0bfd85c-6c6b-4e9f-86ee-cd8bb89ee0be",
   "email": "robin@example.test",
