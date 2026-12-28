@@ -16,9 +16,6 @@ public enum Message: String, CaseIterable, Sendable {
     case navDocuments = "nav.documents"
     case navLedger = "nav.ledger"
     case navCalendar = "nav.calendar"
-    case countryEG = "country.EG"
-    case countryGB = "country.GB"
-    case countryUS = "country.US"
     case countryPick = "country.pick"
     case langPick = "lang.pick"
     case commonLoading = "common.loading"
@@ -289,6 +286,41 @@ public enum Message: String, CaseIterable, Sendable {
     case errOffline = "err.OFFLINE"
     case errNoReply = "err.NO_REPLY"
     case errFailed = "err.FAILED"
+    case upCountry = "up.country"
+    case upPlace = "up.place"
+    case levelOfficial = "level.official"
+    case levelEstimate = "level.estimate"
+    case pickOfficial = "pick.official"
+    case pickEstimate = "pick.estimate"
+    case pickBasic = "pick.basic"
+    case taxUnchecked = "tax.unchecked"
+    case taxBorrowed = "tax.borrowed"
+    case taxReceived = "tax.received"
+    case taxNone = "tax.none"
+    case taxNoneGo = "tax.none.go"
+    case taxClosed = "tax.closed"
+    case taxClosedGo = "tax.closed.go"
+    case taxWhich = "tax.which"
+    case taxWhichGo = "tax.which.go"
+    case taxGrouping = "tax.grouping"
+    case taxChoose = "tax.choose"
+    case taxUse = "tax.use"
+    case taxInuse = "tax.inuse"
+    case taxOwn = "tax.own"
+    case taxOwnHint = "tax.own.hint"
+    case taxOwnGo = "tax.own.go"
+    case taxOwnOff = "tax.own.off"
+    case taxOwnOn = "tax.own.on"
+    case taxMissing = "tax.missing"
+    case taxOpen = "tax.open"
+    case taxWas = "tax.was"
+    case taxWasGone = "tax.was.gone"
+    case setSources = "set.sources"
+    case calNone = "cal.none"
+    case errBadPercent = "err.BAD_PERCENT"
+    case errUnknownScheme = "err.UNKNOWN_SCHEME"
+    case upFind = "up.find"
+    case upNofind = "up.nofind"
 
     /// A switch and not a dictionary, so a sentence without its Arabic does not compile.
     var words: (en: String, ar: String) {
@@ -319,12 +351,6 @@ public enum Message: String, CaseIterable, Sendable {
             "الدفتر")
         case .navCalendar: ("Dates",
             "المواعيد")
-        case .countryEG: ("Egypt",
-            "مصر")
-        case .countryGB: ("United Kingdom",
-            "المملكة المتحدة")
-        case .countryUS: ("United States",
-            "الولايات المتحدة")
         case .countryPick: ("Country",
             "الدولة")
         case .langPick: ("Language",
@@ -363,8 +389,8 @@ public enum Message: String, CaseIterable, Sendable {
             "كلمة المرور الجديدة")
         case .authPasswordRule: ("At least 10 characters",
             "10 أحرف على الأقل")
-        case .authCountryNote: ("This sets your home currency, your dates and the region that holds your data. It cannot be changed later.",
-            "يحدد هذا عملتك ومواعيدك والمنطقة التي تُحفظ فيها بياناتك، ولا يمكن تغييره لاحقًا.")
+        case .authCountryNote: ("This sets your home currency, the rules and dates we have, and the region that holds your data. It cannot be changed later.",
+            "يحدد هذا عملتك والقواعد والمواعيد المتاحة لدينا والمنطقة التي تُحفظ فيها بياناتك، ولا يمكن تغييره لاحقًا.")
         case .authNomail: ("No email is sent. If you forget the password, the recovery code is the only way back in.",
             "لا تُرسل أي رسائل بريد. عند نسيان كلمة المرور يكون رمز الاسترداد هو الطريقة الوحيدة للدخول.")
         case .authInviteCode: ("Invitation code",
@@ -577,8 +603,8 @@ public enum Message: String, CaseIterable, Sendable {
             "لم ينجح")
         case .setSub: ("Tax year {year}, from {n} locked entries",
             "السنة الضريبية {year}، القيود المقفلة {n}")
-        case .setRates: ("Illustrative rates, not the official ones",
-            "نسب توضيحية وليست النسب الرسمية")
+        case .setRates: ("No accountant has checked these rules",
+            "لم يراجع أي محاسب هذه القواعد")
         case .setReceipts: ("Money in",
             "الوارد")
         case .setExpenses: ("Expenses",
@@ -589,14 +615,14 @@ public enum Message: String, CaseIterable, Sendable {
             "المتبقي لك")
         case .setHow: ("How each part was worked out",
             "طريقة حساب كل جزء")
-        case .setBand: ("Profit from {from} to {to}",
-            "الربح من {from} إلى {to}")
-        case .setBandtop: ("Profit above {from}",
-            "الربح فوق {from}")
+        case .setBand: ("From {from} to {to}",
+            "من {from} إلى {to}")
+        case .setBandtop: ("Above {from}",
+            "فوق {from}")
         case .setPack: ("Rule pack {id}, version {version}",
             "حزمة القواعد {id}، الإصدار {version}")
-        case .setChecked: ("Checked {date}",
-            "رُوجع في {date}")
+        case .setChecked: ("Read {date}",
+            "قُرئ في {date}")
         case .setShare: ("{rate} of {amount}",
             "{rate} من {amount}")
         case .bucketEgIncome: ("Income tax",
@@ -731,8 +757,8 @@ public enum Message: String, CaseIterable, Sendable {
             "المُجنَّب للضريبة")
         case .overOf: ("of {amount} received in {year}",
             "من {amount} وارد في {year}")
-        case .overDetail: ("The rates, and where they come from",
-            "النسب ومصدرها")
+        case .overDetail: ("The rates",
+            "النسب")
         case .overIncome: ("Income by currency",
             "الدخل حسب العملة")
         case .overDot: ("A line read for this month waits for you",
@@ -865,6 +891,76 @@ public enum Message: String, CaseIterable, Sendable {
             "لم يصل رد من الخادم")
         case .errFailed: ("Something went wrong",
             "حدث خطأ")
+        case .upCountry: ("Where you pay tax",
+            "أين تدفع ضرائبك")
+        case .upPlace: ("Country or territory",
+            "الدولة أو الإقليم")
+        case .levelOfficial: ("From official sources, read on {date}",
+            "من مصادر رسمية، قُرئت في {date}")
+        case .levelEstimate: ("General estimate",
+            "تقدير عام")
+        case .pickOfficial: ("from official sources",
+            "من مصادر رسمية")
+        case .pickEstimate: ("general estimate",
+            "تقدير عام")
+        case .pickBasic: ("no tax figure yet",
+            "لا يوجد رقم ضريبي بعد")
+        case .taxUnchecked: ("No accountant has checked these rules.",
+            "لم يراجع أي محاسب هذه القواعد.")
+        case .taxBorrowed: ("Worked out with the rules of {year}, because those of {asked} have not been read.",
+            "محسوب بقواعد {year}، لأن قواعد {asked} لم تُقرأ بعد.")
+        case .taxReceived: ("Received in {year}",
+            "ما استلمته في {year}")
+        case .taxNone: ("There is no tax figure for this country yet.",
+            "لا يوجد رقم ضريبي لهذه الدولة بعد.")
+        case .taxNoneGo: ("Give your own percentage",
+            "حدّد نسبتك")
+        case .taxClosed: ("The way of counting you chose is closed at this income, so there is no figure.",
+            "طريقة الحساب التي اخترتها غير متاحة عند هذا الدخل، لذلك لا يوجد رقم.")
+        case .taxClosedGo: ("Choose another way",
+            "اختر طريقة أخرى")
+        case .taxWhich: ("This country counts in more than one way, and which one is yours depends on your situation.",
+            "في هذه الدولة أكثر من طريقة للحساب، والطريقة المناسبة تتوقف على وضعك.")
+        case .taxWhichGo: ("Choose yours",
+            "اختر طريقتك")
+        case .taxGrouping: ("The ledger is grouped by calendar year. That is our grouping and not the law of this country.",
+            "القيود مجمّعة حسب السنة الميلادية. هذا ترتيبنا نحن وليس قانون هذه الدولة.")
+        case .taxChoose: ("How it is counted",
+            "طريقة الحساب")
+        case .taxUse: ("Use this way",
+            "استخدم هذه الطريقة")
+        case .taxInuse: ("In use",
+            "مستخدمة الآن")
+        case .taxOwn: ("Your own percentage of profit",
+            "نسبتك من الربح")
+        case .taxOwnHint: ("From your accountant, for example. We never suggest one.",
+            "من محاسبك مثلًا. نحن لا نقترح نسبة أبدًا.")
+        case .taxOwnGo: ("Use this percentage",
+            "استخدم هذه النسبة")
+        case .taxOwnOff: ("Take my percentage off",
+            "ألغِ نسبتي")
+        case .taxOwnOn: ("Your own percentage, {percent}",
+            "نسبتك أنت، {percent}")
+        case .taxMissing: ("Not in this figure",
+            "ما لا يشمله هذا الرقم")
+        case .taxOpen: ("Open questions",
+            "أسئلة لم تُحسم")
+        case .taxWas: ("The rules changed since your last entry. The figure was {amount} before.",
+            "تغيّرت القواعد منذ آخر قيد لك. كان الرقم {amount} قبل ذلك.")
+        case .taxWasGone: ("The rules changed since your last entry.",
+            "تغيّرت القواعد منذ آخر قيد لك.")
+        case .setSources: ("Where these rules come from",
+            "مصدر هذه القواعد")
+        case .calNone: ("No dates are known for this country yet, and we do not guess them. Ask its tax authority or an accountant.",
+            "لا نعرف مواعيد هذه الدولة بعد، ولا نخمّنها. اسأل مصلحة الضرائب فيها أو محاسبًا.")
+        case .errBadPercent: ("Enter a percentage from 0 to 100, with at most two decimals",
+            "اكتب نسبة من 0 إلى 100، برقمين عشريين على الأكثر")
+        case .errUnknownScheme: ("This way of counting is not in the rules of this year",
+            "طريقة الحساب هذه غير موجودة في قواعد هذه السنة")
+        case .upFind: ("Find a country",
+            "ابحث عن دولة")
+        case .upNofind: ("No country has this name",
+            "لا توجد دولة بهذا الاسم")
         }
     }
 }

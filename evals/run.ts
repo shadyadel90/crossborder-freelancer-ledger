@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { ExtractionGateway, microUsdToText, type TenantScope } from "@ledger/ai";
 import { providersFromEnv } from "@ledger/ai/live";
-import { REGION_OF, inspect } from "@ledger/files";
+import { inspect, regionOf } from "@ledger/files";
 import { toText } from "@ledger/files/to-text";
 import { GATES } from "./gates.ts";
 import { type CaseScore, type EvalCase, scoreCase, total } from "./score.ts";
@@ -23,7 +23,7 @@ async function runSet(name: string, folder: string): Promise<CaseScore[]> {
     const bytes = new Uint8Array(readFileSync(new URL(`${folder}/${c.file}`, here)));
     const type = inspect(c.file, bytes);
     if (!type.ok) throw new Error(`${c.file}: ${type.refusal}`);
-    const scope: TenantScope = { tenantId: `eval-${name}`, regionId: REGION_OF[c.country], countryCode: c.country };
+    const scope: TenantScope = { tenantId: `eval-${name}`, regionId: regionOf(c.country), countryCode: c.country };
     scores.push(scoreCase(c, await gateway.extract(scope, await toText(type.mediaType, bytes))));
   }
   return scores;

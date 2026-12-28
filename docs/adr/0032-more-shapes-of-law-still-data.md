@@ -12,12 +12,13 @@ A bucket stays data. It may now say:
 
 | Field | Meaning |
 |---|---|
-| `base` | `profit` or `receipts` |
+| `base` | `profit` or `receipts`. Since 28 December 2026 also `bucket`, for a tax on a tax, with the earlier bucket named in `of` |
 | `share` | The part of the base that counts, in percent |
 | `deduct` | A fixed amount taken off first |
 | `minus` | A share of an earlier bucket taken off first |
 | `tables` | Bands, chosen by the size of the taxable amount |
 | `curve` | Zones of a quadratic formula, for a country whose law is written that way |
+| `atMostShare` | The bands never take more than this percent of the taxable amount. Added on 28 December 2026 for the German solidarity surcharge |
 | `credit`, `minimum`, `maximum` | Fixed yearly amounts after the bands |
 | `receiptsOver` | The bucket starts only above this turnover |
 

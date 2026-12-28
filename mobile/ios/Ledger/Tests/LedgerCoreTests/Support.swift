@@ -14,6 +14,12 @@ func fixture<Value: Decodable>(_ name: String, as type: Value.Type) throws -> Va
     try JSONDecoder().decode(type, from: fixture(name))
 }
 
+/// What the server says about a country whose rules nobody has read, with a currency of three decimals.
+let basicFigures = #"""
+{"pack":{"id":"KW-2026","version":"0"},"taxYear":2026,"taxYearStart":{"month":1,"day":1},"currency":"KWD","entries":1,"receipts":"1250.125","expenses":"0.000","profit":"1250.125","setAside":"0.000","yours":"1250.125","buckets":[],
+"figure":false,"why":"NO_RULES","level":"basic","borrowed":null,"readOn":null,"scheme":null,"schemes":[],"own":null,"notCounted":[{"en":"Every tax.","ar":"كل الضرائب."}],"was":null}
+"""#
+
 func reply(_ status: Int, _ json: String = "", headers: [String: String] = [:]) -> HTTPResponse {
     HTTPResponse(status: status, headers: headers, body: Data(json.utf8))
 }

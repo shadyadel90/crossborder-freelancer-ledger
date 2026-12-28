@@ -17,4 +17,18 @@ let ruleNotesInArabic: [String: String] = [
         "يرسل العملاء نموذج 1099-NEC حتى هذا التاريخ. الدخل يُحتسب حتى إذا لم يصل النموذج.",
     "Form 1040 with Schedule C and Schedule SE.":
         "نموذج 1040 مع Schedule C وSchedule SE.",
+    "Everyone who works for themselves. The simplified system has its own form and the same date.":
+        "لكل من يعمل لحسابه. للنظام المبسط نموذج خاص به وفي نفس الموعد.",
+    "If you are in Making Tax Digital for Income Tax. From 6 April 2026 that is people whose 2024 to 2025 return showed more than 50,000 GBP before expenses.":
+        "لو نظام Making Tax Digital ينطبق عليك. من 6 أبريل 2026 ينطبق على من أظهر إقراره عن 2024 إلى 2025 أكثر من 50,000 جنيه إسترليني قبل المصروفات.",
+    "If this is your first return, or you are not registered yet.":
+        "لو ده أول إقرار لك، أو لم تسجّل بعد.",
+    "Everyone who files Self Assessment. A return on paper is due earlier, on 31 October.":
+        "لكل من يقدّم التقييم الذاتي. الإقرار الورقي موعده أبدري، 31 أكتوبر.",
+    "Only when payments on account apply. They do not if the last bill was under 1,000 GBP.":
+        "فقط لو الدفعات المقدمة تنطبق عليك. لا تنطبق لو آخر فاتورة أقل من 1,000 جنيه إسترليني.",
+    "Generally when you expect to owe 1,000 USD or more for the year after withholding and credits.":
+        "عادة لو تتوقع أن يكون عليك 1,000 دولار أو أكثر عن السنة بعد المخصوم والإعفاءات.",
+    "Clients send it by this date. Income counts even when no form arrives.":
+        "العملاء يرسلونه قبل هذا الموعد. الدخل يُحسب حتى لو لم يصلك نموذج.",
 ]

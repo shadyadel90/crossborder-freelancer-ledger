@@ -1,12 +1,22 @@
 import type { FastifyInstance } from "fastify";
-import { findInvitation, withScope } from "@ledger/db";
+import { type PoolClient, findInvitation } from "@ledger/db";
 import type { CountryCode } from "@ledger/domain";
 import { codeKey, createAccount, newCode } from "./accounts.ts";
 import type { AccountGate } from "./accounts.ts";
-import type { Context } from "./context.ts";
+import type { Context, Session } from "./context.ts";
 import { Refused, body, missing, params, text } from "./http.ts";
 
 const DAYS_OPEN = 7;
+
+/** Makes a code that lets one person in to look. Only its hash is kept, so it is shown now or never. */
+export async function invite(db: PoolClient, s: Session): Promise<{ code: string; expiresAt: string }> {
+  const code = newCode();
+  await db.query("DELETE FROM invitations WHERE expires_at < now()");
+  if ((await db.query("SELECT count(*)::int AS n FROM invitations")).rows[0].n >= 10) throw new Refused(409, "TOO_MANY_INVITATIONS", "Ten invitations are open already");
+  const { rows: [r] } = await db.query("INSERT INTO invitations (tenant_id, region_id, country_code, code_sha256, invited_by, expires_at) VALUES ($1,$2,$3,$4,$5, now() + $6 * interval '1 day') RETURNING expires_at",
+    [s.scope.tenantId, s.scope.regionId, s.scope.countryCode, codeKey("invitation", code), s.userId, DAYS_OPEN]);
+  return { code, expiresAt: r.expires_at };
+}
 
 /** Who may look at a workspace. Its owner invites them, and can end it at any time. */
 export function peopleRoutes(app: FastifyInstance, ctx: Context, gate: AccountGate): void {
@@ -19,14 +29,8 @@ export function peopleRoutes(app: FastifyInstance, ctx: Context, gate: AccountGa
 
   /** The owner passes the code on. Nothing is sent from here. */
   app.post("/v1/invitations", async (request, reply) => {
-    const s = await owner(request), code = newCode();
-    const { expires_at: expiresAt } = await inScope(s, async (db) => {
-      await db.query("DELETE FROM invitations WHERE expires_at < now()");
-      if ((await db.query("SELECT count(*)::int AS n FROM invitations")).rows[0].n >= 10) throw new Refused(409, "TOO_MANY_INVITATIONS", "Ten invitations are open already");
-      return (await db.query("INSERT INTO invitations (tenant_id, region_id, country_code, code_sha256, invited_by, expires_at) VALUES ($1,$2,$3,$4,$5, now() + $6 * interval '1 day') RETURNING expires_at",
-        [...keys(s), codeKey("invitation", code), s.userId, DAYS_OPEN])).rows[0];
-    });
-    return reply.status(201).send({ code, expiresAt });
+    const s = await owner(request);
+    return reply.status(201).send(await inScope(s, (db) => invite(db, s)));
   });
 
   app.post<{ Body: { code: string; email: string; password: string; name: string; device?: "browser" | "phone" } }>("/v1/invitations/accept", {

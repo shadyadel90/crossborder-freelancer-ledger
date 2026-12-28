@@ -1,12 +1,14 @@
 import demo from "virtual:demo";
 import { ExtractionGateway, MockProvider, microUsdToText } from "@ledger/ai";
-import { type CountryCode, type LockedEntry, isIsoDate, lockEntry, upcomingDeadlines } from "@ledger/domain";
-import { REGION_OF, inspect } from "@ledger/files";
+import { type CountryCode, type LockedEntry, isIsoDate, lockEntry } from "@ledger/domain";
+import { deadlinesOut, percentIn } from "@ledger/domain/rules/browser";
+import { inspect } from "@ledger/files";
 import { DEFAULT_LANG, type Lang, type MessageKey, localeFor } from "@ledger/i18n";
-import { type EntryModel, type LineModel, createViews, esc, lineToShow, toLatinDigits } from "@ledger/ui";
+import { type EntryModel, type LineModel, createViews, esc, figureIn, lineToShow, toLatinDigits } from "@ledger/ui";
 import { GATES } from "../../../evals/gates.ts";
 import { type CaseScore, scoreCase, total } from "../../../evals/score.ts";
 import { DEMO_NOW, DEMO_TODAY, DOCUMENTS, type DemoDocument } from "./data.ts";
+import { REGIONS } from "./rules.ts";
 import { type Line, MODEL, type Reading, Workspace, refusal } from "./store.ts";
 
 /** Three places in the bar. A statement and what the figure is made of open from Home, and the checks from the corner. */
@@ -24,14 +26,14 @@ const state = {
   /** The line on the screen, for each document, and the ones whose fields a person opened. */
   at: new Map<string, number>(), editing: new Set<Line>(),
   listOpen: false, editingText: null as string | null, refused: null as string | null,
-  open: new Set<string>(["trace-raw"]), correcting: null as string | null, correctError: null as string | null,
+  open: new Set<string>(["trace-raw"]), correcting: null as string | null, correctError: null as string | null, choiceError: null as string | null,
   run: null as EvalRun | null, running: false,
   trial: null as { lang: Lang; space: Workspace; doc: string; line: Line } | null,
   sampleOpen: false,
 };
 const ws = () => spaces[state.country];
 const locale = () => localeFor(state.lang, state.country);
-const views = createViews({ lang: () => state.lang, locale, icons: demo.icons, open: state.open });
+const views = createViews({ lang: () => state.lang, locale, icons: demo.icons, open: state.open, currencies: () => [ws().rules.currency, ...ws().ledger.effective.map((e) => e.amount.currency)] });
 const { langPick, notice, drawer, top, side, back, readingView, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView } = views;
 const { t, icon, amount, copied, day, data, note, ltr, list, fold, code } = views.kit;
 
@@ -57,7 +59,7 @@ const entryModel = (w: Workspace) => {
   const replaced = new Set(w.ledger.history.map((e) => e.correctsEntryId));
   return (e: LockedEntry): EntryModel => ({ ...e, replaced: replaced.has(e.entryId), readBy: w.readBy.get(e.entryId) ?? null });
 };
-const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, at: state.at.get(docId) ?? null, total: ws().setAside().total, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
+const reading = (docId: string, r: Reading) => ({ text: r.text, flags: r.result.flags, trace: r.result.trace, at: state.at.get(docId) ?? null, total: ws().figure().worked?.total ?? null, lines: r.lines.map((l, i) => lineModel(docId, l, i)) });
 
 function documentsView(): string {
   const id = state.doc[state.country];
@@ -123,16 +125,15 @@ function ledgerView(): string {
   const rows = [...w.ledger.history].sort((a, b) => b.date.localeCompare(a.date) || b.entryId.localeCompare(a.entryId)).map(model);
   return `
   <div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
-  ${ledgerList(w.pack.homeCurrency, rows, (e) => correction(e, state.correcting === e.entryId, state.correctError))}`;
+  ${ledgerList(w.rules.currency, rows, (e) => correction(e, state.correcting === e.entryId, state.correctError))}`;
 }
 const aboutOf = (id: string) => DOCUMENTS[state.country].find((m) => m.id === id)!.about[state.lang];
-const deadlines = () => upcomingDeadlines(ws().pack, DEMO_TODAY);
-const calendar = () => calendarView({ pack: ws().pack, today: DEMO_TODAY, now: DEMO_NOW, deadlines: deadlines() }, "");
-const setAside = () => setAsideView({ pack: ws().pack, setAside: ws().setAside(), taxYear: ws().taxYear, used: ws().ledger.effective.length });
+const calendar = () => calendarView({ today: DEMO_TODAY, now: DEMO_NOW, taxYearStart: ws().rules.taxYearStart, deadlines: deadlinesOut(ws().rules, DEMO_TODAY) }, "");
+const setAside = () => setAsideView({ figure: figureIn(ws().answer()), rules: ws().rules, choice: { error: state.choiceError } });
 function overview(): string {
   const w = ws(), waiting = w.waiting(), model = entryModel(w);
   return overviewView({
-    pack: w.pack, taxYear: w.taxYear, setAside: w.setAside(), waitingCount: waiting.length, income: w.income(),
+    figure: figureIn(w.answer()), waitingCount: waiting.length, income: w.income(),
     waiting: waiting.map(({ docId, index, line }) => ({ docId, name: aboutOf(docId), index, fields: line.draft, checked: line.confirmed })),
     unreadable: [...w.readings.values()].filter((r) => !r.lines.length).length, unread: DOCUMENTS[state.country].filter((d) => !w.readings.has(d.id)).length,
     conversions: [...w.ledger.effective].filter((e) => e.fx.source !== "IDENTITY").sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(model),
@@ -181,8 +182,8 @@ function siteView(): string {
   ${notice()}
   <section class="where-list" id="where"><div class="intro"><h2>${esc(t("home.countries"))}</h2></div>
     <ul>${COUNTRIES.map((c) => {
-      const p = spaces[c].pack;
-      return `<li><h3>${esc(t(`country.${c}`))}</h3><p>${t("home.books", { currency: ltr(p.homeCurrency) })}</p>
+      const { currency } = spaces[c].rules;
+      return `<li><h3>${esc(t(`country.${c}`))}</h3><p>${t("home.books", { currency: ltr(currency) })}</p>
         <button id="go-${c}" class="quiet" data-act="enter" data-v="${c}">${esc(t("home.go", { country: t(`country.${c}`) }))}</button></li>`;
     }).join("")}</ul></section>
   <section class="reads" id="reads"><div class="intro"><h2>${esc(t("home.tests"))}</h2></div>
@@ -257,7 +258,7 @@ async function read(d: DemoDocument, text = d.text): Promise<void> {
   await ws().read(d.id, text);
 }
 function openView(v: View | "home"): void {
-  state.view = v; state.refused = null; state.correcting = null;
+  state.view = v; state.refused = null; state.choiceError = null; state.correcting = null;
   render();
   document.getElementById("main")?.classList.add("enter");
   window.scrollTo(0, 0);
@@ -324,6 +325,13 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
     const entry = ws().ledger.history.find((e) => e.entryId === v)!;
     try { ws().correct(entry, input.value.trim()); state.correcting = null; say(t("ledger.correction")); } catch (e) { state.correctError = (e as { code: string }).code; }
   },
+  scheme(v) { ws().choice = { schemeId: v, own: null }; state.choiceError = null; window.scrollTo(0, 0); },
+  own() {
+    const own = percentIn(toLatinDigits((document.getElementById("percent") as HTMLInputElement).value));
+    state.choiceError = own === null ? "BAD_PERCENT" : null;
+    if (own !== null) { ws().choice = { schemeId: null, own }; window.scrollTo(0, 0); }
+  },
+  "own-off"() { ws().choice = { schemeId: null, own: null }; state.choiceError = null; },
   async run() {
     state.running = true; render();
     await new Promise((r) => setTimeout(r, 30));
@@ -331,7 +339,7 @@ const ACTIONS: Record<string, (value: string) => void | Promise<void>> = {
     const gateway = new ExtractionGateway({ providers: [new MockProvider()], limits: { callsPerDay: 1000, microUsdPerDay: 10_000_000n } });
     const go = async (name: "dev" | "holdout") => {
       const scores: CaseScore[] = [];
-      for (const c of demo[name]) scores.push(scoreCase(c, await gateway.extract({ tenantId: `eval-${name}`, regionId: REGION_OF[c.country], countryCode: c.country }, byId.get(c.id)!.text)));
+      for (const c of demo[name]) scores.push(scoreCase(c, await gateway.extract({ tenantId: `eval-${name}`, regionId: REGIONS[c.country], countryCode: c.country }, byId.get(c.id)!.text)));
       return scores;
     };
     const dev = await go("dev"), holdout = await go("holdout");

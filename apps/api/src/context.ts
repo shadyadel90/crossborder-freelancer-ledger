@@ -2,8 +2,7 @@ import type { FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Provider, QuotaLimits } from "@ledger/ai";
 import { type DbActor, type PoolClient, type Scope, withScope } from "@ledger/db";
-import type { CountryCode } from "@ledger/domain";
-import { REGION_OF } from "@ledger/files";
+import { COUNTRIES, countryOf } from "@ledger/domain/countries";
 import type { Log } from "./log.ts";
 import { Refused, UUID, sha256 } from "./http.ts";
 
@@ -23,7 +22,7 @@ export interface ServerOptions {
   readonly log?: Log;
 }
 
-export interface Session { scope: Scope; country: CountryCode; userId: string; role: "owner" | "viewer"; actor: DbActor; tokenSha256: Buffer }
+export interface Session { scope: Scope; country: string; userId: string; role: "owner" | "viewer"; actor: DbActor; tokenSha256: Buffer }
 
 export const COOKIE = "ledger_session";
 /** Sent by our own web page. Another site cannot add it to a request without permission this server never gives. */
@@ -54,10 +53,10 @@ export function createContext(options: ServerOptions) {
    * a claim: a forged one points at rows that do not hold this token, and finds nothing.
    */
   async function session(request: FastifyRequest): Promise<Session> {
-    const match = /^(EG|GB|US)\.([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/.exec(tokenOf(request) ?? "");
-    if (!match || !new RegExp(UUID).test(match[2]!)) throw denied();
-    const country = match[1] as CountryCode;
-    const scope: Scope = { tenantId: match[2]!, regionId: REGION_OF[country], countryCode: country };
+    const match = /^([A-Z]{2})\.([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/.exec(tokenOf(request) ?? "");
+    if (!match || !Object.hasOwn(COUNTRIES, match[1]!) || !new RegExp(UUID).test(match[2]!)) throw denied();
+    const country = match[1]!;
+    const scope: Scope = { tenantId: match[2]!, regionId: countryOf(country).region, countryCode: country };
     const tokenSha256 = sha256(match[3]!);
     const row = await withScope(options.app, scope, { kind: "system" }, async (db) => (await db.query(
       `SELECT u.user_id, u.role FROM sessions s JOIN users u USING (tenant_id, region_id, country_code, user_id)

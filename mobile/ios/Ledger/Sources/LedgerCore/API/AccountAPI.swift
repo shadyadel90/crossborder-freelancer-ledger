@@ -7,7 +7,15 @@ public struct AccountAPI: Sendable {
     public init(transport: any Transport) { self.transport = transport }
 
     public func signUp(email: String, password: String, name: String, country: Country) async throws -> IssuedSession {
-        try await post("/v1/accounts", ["email": email, "password": password, "name": name, "country": country.rawValue, "device": "phone"])
+        try await post("/v1/accounts", ["email": email, "password": password, "name": name, "country": country.code, "device": "phone"])
+    }
+
+    /// Every country a person can sign up from. It says nothing about anyone.
+    public func countries() async throws -> [Place] {
+        struct List: Decodable { let countries: [Place] }
+        let response = try await exchange(HTTPRequest("GET", "/v1/countries"), over: transport)
+        guard (200..<300).contains(response.status) else { throw APIFailure.refused(Refusal(response)) }
+        return try read(List.self, from: response).countries
     }
 
     public func signIn(email: String, password: String) async throws -> IssuedSession {

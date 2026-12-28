@@ -19,7 +19,7 @@
 
 **Synthetic data only.** No real statement, name or account goes into a fixture.
 
-**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is 596 KB.
+**Page size:** `npm run demo:build` fails when the page is over 600 KB. It is about 596 KB.
 
 **When the image could have changed** GitHub also builds it, starts it with PostgreSQL, opens an account and checks that it is not root, in `.github/workflows/container.yml`.
 
@@ -58,6 +58,7 @@ The names are checked by a test, so a renamed test breaks the build until this t
 | Limits hold off the one who guesses, not the others | "behind a proxy, what the caller writes in the header changes nothing", "a full office can sign in, and wrong tries from its address still count" |
 | A list costs the same however long it is | "no screen walks through another workspace to find its own rows", "the numbers a page keeps about itself match its readings and its entries", "an entry copies its date and amount from what was confirmed, whatever the caller sends" |
 | A page goes when its time is up, and never before | "a page past its date loses its file, its text and its trace, and its entries stay", "a page cannot be deleted before its date, whatever the program asks", "a run that stopped after the file was gone is finished by the next one", "a run on the wrong folder deletes nothing and says so, and the right one still finds the page" |
+| A private calendar address gives dates and nothing else | "a private calendar address holds the dates and their source, and no amount and no name", "a wrong address, an ended one and an old one get the same answer", "the secret of a calendar is in no log and no table, and closing the account ends it" |
 | Nothing private reaches the log | "a whole visit, from sign-in to a locked line, writes nothing private to the log", "what looks private is taken out of a line, and ids stay", "an unexpected error is logged with its trace, and the caller learns nothing from it" |
 | A server that cannot work says so | "healthy and ready are two questions, and the answer names the part that fails" |
 | Tenants, regions and countries stay apart | "with no scope set, every table reads as empty", "guessing another tenant's ids finds nothing", "writing a row into another scope is refused", "another tenant or country cannot use these ids" |

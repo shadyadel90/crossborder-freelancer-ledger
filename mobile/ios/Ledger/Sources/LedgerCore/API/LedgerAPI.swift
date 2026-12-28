@@ -114,6 +114,24 @@ public struct LedgerAPI: Sendable {
     public func deadlines() async throws -> DeadlineList { try await get("/v1/deadlines") }
     public func setAside() async throws -> SetAside { try await get("/v1/set-aside") }
 
+    public func rules() async throws -> RuleNotes { try await get("/v1/rules") }
+
+    /// The server keeps the choice and answers with the new figure.
+    public func choose(_ way: TaxWay, taxYear: Int) async throws -> SetAside {
+        struct Body: Encodable {
+            let taxYear: Int
+            var scheme: String?
+            var percent: String?
+        }
+        var body = Body(taxYear: taxYear)
+        switch way {
+        case .scheme(let id): body.scheme = id
+        case .percent(let typed): body.percent = Typed.number(typed)
+        case .usual: break
+        }
+        return try await post("/v1/tax-choice", body)
+    }
+
     // MARK: Sending
 
     private func cursor(_ before: String?) -> [URLQueryItem] { before.map { [URLQueryItem(name: "before", value: $0)] } ?? [] }

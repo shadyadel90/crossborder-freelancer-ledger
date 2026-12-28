@@ -4,7 +4,8 @@
  * sample people. The type and the icons are the web app's, because Apple's may be used only in Apple's own tools.
  */
 import { readFile } from "node:fs/promises";
-import { type CountryCode, type Currency, PACKS, calculateSetAside, convert, money, parseDecimal, parseRate, subtract, toDecimal } from "@ledger/domain";
+import { type CountryCode, type Currency, convert, money, parseDecimal, parseRate, subtract, toDecimal } from "@ledger/domain";
+import { NO_CHOICE, figureOf, rulesFor } from "@ledger/domain/rules";
 import { pageImage } from "@ledger/files/to-text";
 
 export type Lang = "ar" | "en";
@@ -40,7 +41,8 @@ function kit(lang: Lang) {
   const problem = (html: string) => `<p class="label">${icon("triangle-alert", "stop")}<span>${html}</span></p>`;
   return {
     lang, country, t, ltr, natural, amount, day, row, soft, title, problem,
-    key: (k: string) => t(KEYS.get(k) ?? k),
+    key: (k: string) => t(KEYS.get(k) ?? k), place: esc(new Intl.DisplayNames(locale, { type: "region" }).of(country)!),
+    /** Text that a rule file has in both languages. */ both: (w: { en: string; ar: string }) => esc(w[lang]),
     note: (english: string) => esc(lang === "ar" ? NOTES.get(english) ?? english : english),
     time: (iso: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: lang === "ar" ? "Africa/Cairo" : "Europe/London" }).format(new Date(iso)),
     month: (iso: string) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}-01T00:00:00Z`)),
@@ -71,18 +73,18 @@ const direction = (k: Kit, d: string) => k.t(d === "in" ? "fieldIn" : "fieldOut"
 function deadline(k: Kit, d: any, today: string): string {
   const days = Math.round((Date.parse(d.date) - Date.parse(today)) / 86_400_000);
   const left = days === 0 ? "calToday" : days === 1 ? "calDaysOne" : k.lang === "ar" && days === 2 ? "calDaysTwo" : k.lang === "ar" && days % 100 >= 3 && days % 100 <= 10 ? "calDaysFew" : "calDaysOther";
-  return `<div class="pair"><span class="strong">${k.day(d.date)}</span><span class="soft">${k.t(left, { n: String(days) })}</span></div><p>${k.key(d.labelKey)}</p>${k.soft(k.note(d.appliesWhen), "foot")}
-    ${d.movedFrom ? k.soft(k.t("calMoved", { date: k.day(d.movedFrom) }), "foot") : ""}${k.soft(k.t("calYear", { year: k.year(d.taxYear) }), "foot")}${k.country === "EG" ? `<p class="stop foot">${k.t("calUnconfirmed")}</p>` : ""}`;
+  return `<div class="pair"><span class="strong">${k.day(d.date)}</span><span class="soft">${k.t(left, { n: String(days) })}</span></div><p>${k.both(d.name)}</p>${k.soft(k.both(d.when), "foot")}
+    ${d.movedFrom ? k.soft(k.t("calMoved", { date: k.day(d.movedFrom) }), "foot") : ""}${k.soft(k.t("calYear", { year: k.year(d.taxYear) }), "foot")}${d.confidence === "unconfirmed" ? `<p class="stop foot">${k.t("calUnconfirmed")}</p>` : ""}`;
 }
 const checked = (k: Kit, c: any) => k.label(c.state === "checked" ? "badge-check" : "circle-question-mark", k.key(`check.${c.state}`), `foot ${c.state === "checked" ? "good" : "stop"}`);
 
 /** One line of the sample pages that waits and needs a rate, and what the server's own arithmetic makes of it. */
 const EXAMPLE = { ar: { file: "d10-statement-arabic.pdf", line: 2, rate: "50.25" }, en: { file: "d02-semicolon-eur.csv", line: 2, rate: "0.868" } } as const;
 function preview(country: CountryCode, setAside: any, line: any, rate: string) {
-  const pack = PACKS[country], home = pack.homeCurrency, amount = parseDecimal(line.amount, line.currency as Currency);
+  const { rules } = rulesFor(country, setAside.taxYear), home = rules.currency, amount = parseDecimal(line.amount, line.currency as Currency);
   const fx = { id: "", base: amount.currency, quote: home, ...parseRate(rate), source: "SAMPLE", isSample: true, asOf: line.date, capturedAt: line.date };
   const landed = convert(amount, fx), receipts = parseDecimal(setAside.receipts, home), expenses = parseDecimal(setAside.expenses, home);
-  const before = calculateSetAside(pack, receipts, expenses).total, after = calculateSetAside(pack, money(receipts.minor + landed.minor, home), expenses).total;
+  const before = figureOf(rules, NO_CHOICE, receipts, expenses).worked!.total, after = figureOf(rules, NO_CHOICE, money(receipts.minor + landed.minor, home), expenses).worked!.total;
   return { home: toDecimal(landed), change: toDecimal(subtract(after, before)), total: toDecimal(after), currency: home };
 }
 
@@ -110,7 +112,7 @@ export async function drawScreens(lang: Lang): Promise<Record<ScreenId, string>>
   const rateFields = field(t("lineRateValue", { quote: ltr(home), base: ltr(line.currency) }), ltr(ex.rate)) + field(t("lineRateSource"), "SAMPLE") + field(t("ledgerAsof"), day(line.date));
   const screens: Record<ScreenId, string> = {
     welcome: phone(k, {}, [row(`<div class="tall"><h1 class="big">${t("appName")}</h1>${soft(t("homeSub"))}</div>`), link(t("authSignin")), link(t("authSignup")), link(t("authInvited")), link(t("authRecover")), languages, k.notice(true)]),
-    "sign-up": phone(k, { title: t("authSignup"), back: t("appName") }, [row(`${pair(t("countryPick"), k.key(`country.${k.country}`))}${soft(t("authCountryNote"), "foot")}`), field(t("authName"), esc(d.me.name)), field(t("authEmail"), ltr(d.me.email)), row(`${k.ruled(t("authPassword"), "••••••••••••••••")}${soft(t("authPasswordRule"), "foot")}`), row(soft(t("authNomail"), "foot")), row(k.main(t("authSignup"))), row(soft(t("appSample"), "foot"))]),
+    "sign-up": phone(k, { title: t("authSignup"), back: t("appName") }, [row(`${pair(t("countryPick"), k.place)}${soft(t("authCountryNote"), "foot")}`), field(t("authName"), esc(d.me.name)), field(t("authEmail"), ltr(d.me.email)), row(`${k.ruled(t("authPassword"), "••••••••••••••••")}${soft(t("authPasswordRule"), "foot")}`), row(soft(t("authNomail"), "foot")), row(k.main(t("authSignup"))), row(soft(t("appSample"), "foot"))]),
     "recovery-code": phone(k, {}, [row(`<div class="tall"><h2 class="mid">${t("codeTitle")}</h2><p>${t("codeNote")}</p></div>`), row(`<p class="code" dir="ltr">7QK2M-X9D4T-HB6RW-3NZ8E</p>${k.quiet(t("commonCopy"))}`), row(k.main(t("codeSaved")))]),
     overview: phone(k, { title: t("navOverview"), tab: "overview" }, [
       row(`<h2 class="mid">${t(o.waiting.count === 1 ? "overWaitOne" : "overWaitOther", { n: String(o.waiting.count) })}</h2>${soft(t("overSub", { year: k.year(s.taxYear) }))}`), row(soft(t("fieldsNote"), "foot")),
@@ -143,10 +145,10 @@ export async function drawScreens(lang: Lang): Promise<Record<ScreenId, string>>
       row(entry.check ? `${checked(k, entry.check)}${entry.check.note ? `<p>${natural(entry.check.note)}</p>` : ""}${soft(entry.check.by ? t("checkBy", { name: natural(entry.check.by), time: k.time(entry.check.at) }) : k.time(entry.check.at), "foot")}` : soft(t("checkNone"))), row(k.quiet(t("ledgerCorrect")))]),
     "set-aside": phone(k, { title: t("overAside"), back: t("navOverview"), tab: "overview" }, [
       row(`<p class="huge">${amount(s.setAside, s.currency)}</p>${soft(t("setSub", { year: k.year(s.taxYear), n: String(s.entries) }))}${soft(t("setRates"), "foot")}`), row(pair(t("setReceipts"), amount(s.receipts, s.currency))), row(pair(t("setExpenses"), amount(s.expenses, s.currency))), row(pair(t("setProfit"), amount(s.profit, s.currency))), row(pair(t("setYours"), amount(s.yours, s.currency), true)), row(title(t("setHow"))),
-      ...s.buckets.flatMap((b: any) => [row(pair(k.key(b.labelKey), amount(b.amount, s.currency), true)), ...b.bands.map((x: any) => row(`<div class="band"><p>${x.to ? t("setBand", { from: amount(x.from, s.currency), to: amount(x.to, s.currency) }) : t("setBandtop", { from: amount(x.from, s.currency) })}</p>${soft(t("setShare", { rate: ltr(`${x.basisPoints / 100}%`), amount: amount(x.inBand, s.currency) }))}</div>`))]),
+      ...s.buckets.flatMap((b: any) => [row(pair(k.both(b.name), amount(b.amount, s.currency), true)), ...b.bands.map((x: any) => row(`<div class="band"><p>${x.to ? t("setBand", { from: amount(x.from, s.currency), to: amount(x.to, s.currency) }) : t("setBandtop", { from: amount(x.from, s.currency) })}</p>${soft(t("setShare", { rate: ltr(`${x.basisPoints / 100}%`), amount: amount(x.inBand, s.currency) }))}</div>`))]),
       row(soft(t("setPack", { id: ltr(s.pack.id), version: ltr(s.pack.version) }), "foot")), k.notice()]),
     dates: phone(k, { title: t("calTitle"), tab: "dates" }, [row(soft(t("calFrom", { date: day(d.deadlines.today) }))), ...d.deadlines.deadlines.map((x: any) => row(`${deadline(k, x, d.deadlines.today)}<span class="quiet foot">${icon("square-arrow-out-up-right")}${t("calSource")}: ${natural(x.source.publisher)}</span>${soft(natural(x.source.title), "foot")}${soft(t("setChecked", { date: day(x.source.checkedOn) }), "foot")}`)), row(soft(t("calNoremind"), "foot")), k.notice()]),
-    account: phone(k, { title: t("accountTitle"), tab: "account" }, [row(`<p class="third strong">${natural(d.me.name)}</p>${soft(ltr(d.me.email))}`), row(pair(t("countryPick"), k.key(`country.${k.country}`))), row(pair(t("accountRegion"), ltr(d.me.region))), languages, row(`<p>${t("accountCsv")}</p>${soft(t("accountCsvNote"), "foot")}${k.quiet(t("accountCsvGet"))}`), link(t("accountInvite")), link(t("accountPassword")), row(k.quiet(t("accountSignout"))), link(t("accountClose"), "stop"), k.notice(true)]),
+    account: phone(k, { title: t("accountTitle"), tab: "account" }, [row(`<p class="third strong">${natural(d.me.name)}</p>${soft(ltr(d.me.email))}`), row(pair(t("countryPick"), k.place)), row(pair(t("accountRegion"), ltr(d.me.region))), languages, row(`<p>${t("accountCsv")}</p>${soft(t("accountCsvNote"), "foot")}${k.quiet(t("accountCsvGet"))}`), link(t("accountInvite")), link(t("accountPassword")), row(k.quiet(t("accountSignout"))), link(t("accountClose"), "stop"), k.notice(true)]),
     failed: phone(k, { title: t("ledgerTitle"), tab: "ledger" }, [row(soft(t("ledgerSub"))), row(`${k.label("wifi-off", t("errOffline"))}${k.quiet(t("commonRetry"))}`)]),
   };
   return screens;

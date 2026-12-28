@@ -1,8 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import type { CountryCode } from "@ledger/domain";
 import { type Lang, localeFor } from "@ledger/i18n";
+import { CURRENT } from "@ledger/domain/rules";
 import { notesAr } from "../../../packages/i18n/src/notes-ar.ts";
 import { toText } from "@ledger/files/to-text";
 
@@ -28,7 +29,7 @@ const ANDROID: Record<Lang, Record<string, string>> = {
 };
 export function words(lang: Lang): Record<string, string> { return { ...phoneWords()[lang], ...localeFor(lang, "GB").messages, ...ANDROID[lang] }; }
 /** The notes that the rules carry in English, in Arabic. */
-export const notes = (): Record<string, string> => notesAr;
+export const notes = (): Record<string, string> => ({ ...notesAr, ...Object.fromEntries(CURRENT.flatMap((r) => r.deadlines.map((d) => [d.when.en, d.when.ar]))) });
 
 export interface SamplePage { readonly id: string; readonly country: CountryCode; readonly file: string; readonly type: string; readonly text: string }
 /** In the order they open. A photo needs a reader that is not on every machine, so the sample has files only. */
@@ -46,5 +47,6 @@ export async function sample(minify = true): Promise<string> {
 if (import.meta.main) {
   const core = dir("../core/build/node/"), app = dir("../app/build/node/");
   writeFileSync(`${core}/words.json`, JSON.stringify({ en: words("en"), ar: words("ar") })); writeFileSync(`${core}/notes.json`, JSON.stringify(notes()));
+  copyFileSync(at("../../../packages/domain/rules/currencies.json"), `${core}/currencies.json`);
   const js = await sample(); writeFileSync(`${app}/sample.js`, js); console.log(`Words and the sample (${Math.round(js.length / 1024)} KB) are written`);
 }

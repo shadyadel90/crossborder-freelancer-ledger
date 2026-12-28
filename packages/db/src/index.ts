@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import pg from "pg";
+import { countryOf } from "@ledger/domain/countries";
 
 // bigint columns arrive as BigInt: money must never pass through a float.
 pg.types.setTypeParser(20, (v) => BigInt(v));
@@ -147,8 +148,7 @@ export async function createTestDatabase(label: string): Promise<Database> {
 
 /** Makes the tenant and its workspace, inside the scope that names them. */
 export async function createWorkspace(db: pg.Pool | pg.PoolClient, scope: Scope, name = "Synthetic tenant"): Promise<void> {
-  const continent = { EG: "africa", GB: "europe", US: "north_america" }[scope.countryCode] ?? "other";
   await db.query("INSERT INTO tenants VALUES ($1, $2) ON CONFLICT DO NOTHING", [scope.tenantId, name]);
   await db.query("INSERT INTO workspaces VALUES ($1, $2, $3, $4)",
-    [scope.tenantId, scope.regionId, scope.countryCode, `${continent}.${scope.countryCode.toLowerCase()}.main`]);
+    [scope.tenantId, scope.regionId, scope.countryCode, `${countryOf(scope.countryCode).continent}.${scope.countryCode.toLowerCase()}.main`]);
 }

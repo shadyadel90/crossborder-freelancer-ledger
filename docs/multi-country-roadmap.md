@@ -2,7 +2,9 @@
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-This page is a blueprint. It does not add a country to sign-up, the API, the demo, or the iPhone app. Current packs remain `EG`, `GB` and `US` in `packages/domain/src/packs`. Every current pack is `ILLUSTRATIVE_DEMO_ONLY`. `docs/tax-sources.md` records that no pack holds an official rate.
+**This page is history.** The plan that is being built is in [all-countries](all-countries/scope.md). Since 27 December 2026 a person in any of 243 countries and territories can sign up, and the rules are files in `packages/domain/rules`, each with a level and its sources. `npm run rules:count` prints how many countries are at each level.
+
+What follows was written when there were three packs with invented rates. Those are kept in `packages/domain/src/packs` for the tests of the first engine, and no app uses them.
 
 `CONFIGURABLE_DEMO_POLICY` below means: a later pack may be drafted with invented round numbers, marked unverified, and kept behind the same disclaimer. It does not mean a tax authority, a statute, or a licensed adviser has approved anything.
 

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createContext, runInContext } from "node:vm";
 import type { CountryCode } from "@ledger/domain";
-import { pages } from "./build.ts";
+import { pages, sample as bundle } from "./build.ts";
 import { SampleServer } from "./sample.ts";
 
 const all = await pages();
@@ -38,4 +39,23 @@ test("the accountant reads and checks, and changes nothing", async () => {
   for (const [path, body] of [["documents"], ["preview", {}], ["entries", {}], [`entries/${id}/correct`, { amount: "1.00" }]] as const) assert.equal((await call("POST", path, body)).body.error.code, "READ_ONLY");
   assert.equal((await call("POST", `entries/${id}/checks`, { state: "question", note: " " })).body.error.code, "NOTE_NEEDED"); assert.equal((await call("POST", `entries/${id}/checks`, { state: "checked", note: null })).status, 201);
   assert.equal((await call("POST", `entries/${id}/checks`, { state: "checked", note: null }, "owner")).body.error.code, "SECOND_PERSON");
+});
+
+test("the sample has the rules and the choice of the server", async () => {
+  const call = await open("GB"), before = (await call("GET", "set-aside")).body, rules = (await call("GET", "rules")).body, dates = (await call("GET", "deadlines")).body;
+  assert.ok(rules.sources.length > 0 && rules.sources.every((s: { url: string }) => s.url.startsWith("https://"))); assert.equal(dates.level, "official"); assert.deepEqual(dates.taxYearStart, { month: 4, day: 6 });
+  const own = await call("POST", "tax-choice", { taxYear: before.taxYear, percent: "22.5" }); assert.equal(own.status, 201); assert.equal(own.body.own, 2250); assert.notEqual(own.body.setAside, before.setAside);
+  assert.equal((await call("POST", "tax-choice", { taxYear: before.taxYear, percent: "101" })).body.error.code, "BAD_PERCENT"); assert.equal((await call("POST", "tax-choice", { taxYear: before.taxYear, scheme: "none" })).body.error.code, "UNKNOWN_SCHEME");
+  assert.deepEqual((await call("POST", "tax-choice", { taxYear: before.taxYear })).body, before); assert.equal((await call("POST", "tax-choice", { taxYear: before.taxYear }, "viewer")).body.error.code, "READ_ONLY");
+});
+test("the sample starts in a web view of 2023, which has no Node and not every newer part of the language", async () => {
+  const answers: string[] = [], old = class extends URL {};
+  Object.defineProperty(old, "canParse", { value: undefined });
+  const view = createContext({ URL: old, TextEncoder, crypto: globalThis.crypto, Bridge: { answer: (_: string, json: string) => answers.push(json) } });
+  // As it was before Chrome 114.
+  runInContext("delete Object.groupBy; delete Map.groupBy; delete Promise.withResolvers; delete Array.fromAsync; delete Set.prototype.union; delete Iterator.prototype.map;", view);
+  runInContext(await bundle(), view);
+  runInContext('sample("1", "GB", "GET", "/v1/overview", "owner", null)', view);
+  for (let i = 0; i < 100 && !answers.length; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(JSON.parse(answers[0]!).status, 200);
 });

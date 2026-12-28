@@ -1,3 +1,5 @@
+import { COUNTRIES, type Region } from "@ledger/domain/countries";
+
 /** Upload checks that run before anything reads a file. */
 export type MediaType = "application/pdf" | "image/png" | "image/jpeg" | "text/csv";
 
@@ -45,7 +47,7 @@ export function deleteAfter(uploadedOn: string, keepYears = 6): string {
   return `${Number(uploadedOn.slice(0, 4)) + keepYears}-12-31`;
 }
 
-export type Region = "eu-central" | "me-central" | "us-east";
+export type { Region };
 
 /** Where each region keeps its files and queues. The names are placeholders: nothing is deployed. */
 export const RESIDENCY: Readonly<Record<Region, { bucket: string; quarantine: string; queue: string }>> = {
@@ -53,7 +55,8 @@ export const RESIDENCY: Readonly<Record<Region, { bucket: string; quarantine: st
   "me-central": { bucket: "ledger-me-central-documents", quarantine: "ledger-me-central-quarantine", queue: "ledger-me-central-extract" },
   "us-east": { bucket: "ledger-us-east-documents", quarantine: "ledger-us-east-quarantine", queue: "ledger-us-east-extract" },
 };
-export const REGION_OF: Readonly<Record<"EG" | "GB" | "US", Region>> = { EG: "me-central", GB: "eu-central", US: "us-east" };
+/** The region that holds the data of each country. It is never asked for a code that is not in the list. */
+export const regionOf = (country: string): Region => COUNTRIES[country]!.region;
 
 export function storageKey(scope: { tenantId: string; regionId: string; countryCode: string }, sha256: string): string {
   return `${scope.regionId}/${scope.tenantId}/${scope.countryCode}/${sha256}`;

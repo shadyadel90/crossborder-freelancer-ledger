@@ -1,0 +1,264 @@
+{
+  "country": "DE",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Berlin",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax, single person, freelance profession", "ar": "ضريبة الدخل، شخص واحد، مهنة حرة" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 12348, "square": "914.51", "line": "1400", "plus": "0" },
+            { "from": 17799, "square": "173.10", "line": "2397", "plus": "1034.87" },
+            { "from": 69878, "square": "0", "line": "4200", "plus": "18213.13" },
+            { "from": 277825, "square": "0", "line": "4500", "plus": "105550.87" }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "solidarity-surcharge",
+          "kind": "income",
+          "name": { "en": "Solidarity surcharge", "ar": "رسم التضامن" },
+          "base": "bucket",
+          "of": "income-tax",
+          "tables": [{ "bands": [[0, "0"], [20350, "11.9"]] }],
+          "atMostShare": "5.5",
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Health and care insurance. With public health insurance and no sick pay it is 14 percent plus an extra rate that averages 2.9, which comes to between 222.80 and 982.31 EUR a month. Care insurance comes on top, and private insurance has its own price.",
+      "ar": "التأمين الصحي وتأمين الرعاية. في التأمين الصحي الحكومي من غير بدل مرض النسبة 14 في المئة ومعاها نسبة إضافية متوسطها 2.9، يعني بين 222.80 و982.31 يورو في الشهر. تأمين الرعاية فوق كده، والتأمين الخاص له سعره."
+    },
+    { "en": "Pension insurance. Some professions have to pay into it, others may choose to.", "ar": "تأمين المعاش. بعض المهن لازم تدفعه، والباقي باختياره." },
+    {
+      "en": "What you may take off besides business expenses, such as insurance payments. The figure uses your whole profit, so the real tax is often lower.",
+      "ar": "اللي ممكن تخصمه غير مصروفات الشغل، زي أقساط التأمين. الرقم محسوب على الربح كله، فالضريبة الحقيقية غالبا أقل."
+    },
+    {
+      "en": "Trade tax. A freelance profession in the list of the income tax law does not pay it. Other work is a trade, and may.",
+      "ar": "ضريبة النشاط التجاري. المهن الحرة المذكورة في قانون ضريبة الدخل ما بتدفعهاش. أي شغل تاني يُعتبر نشاط تجاري وممكن يدفعها."
+    },
+    { "en": "Joint tax for married couples, church tax, and other income such as a salary.", "ar": "الضريبة المشتركة للمتجوزين، وضريبة الكنيسة، وأي دخل تاني زي المرتب." },
+    { "en": "Value added tax.", "ar": "ضريبة القيمة المضافة." },
+    {
+      "en": "The law drops parts of a cent from the solidarity surcharge. We round once for the whole figure, so it can differ by one cent.",
+      "ar": "القانون بيشيل كسور السنت من رسم التضامن. إحنا بنقرّب مرة واحدة للرقم كله، فممكن يفرق سنت واحد."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "prepayment-q1",
+      "kind": "pay",
+      "month": 3,
+      "day": 10,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment", "ar": "دفعة مقدمة من ضريبة الدخل" },
+      "when": {
+        "en": "Only if the tax office has set prepayments for you. It does so from 400 EUR a year and 100 EUR a payment.",
+        "ar": "بس لو مكتب الضرائب حدد لك دفعات مقدمة. بيحددها من 400 يورو في السنة و100 يورو للدفعة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "prepayment-q2",
+      "kind": "pay",
+      "month": 6,
+      "day": 10,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment", "ar": "دفعة مقدمة من ضريبة الدخل" },
+      "when": {
+        "en": "Only if the tax office has set prepayments for you. It does so from 400 EUR a year and 100 EUR a payment.",
+        "ar": "بس لو مكتب الضرائب حدد لك دفعات مقدمة. بيحددها من 400 يورو في السنة و100 يورو للدفعة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "prepayment-q3",
+      "kind": "pay",
+      "month": 9,
+      "day": 10,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment", "ar": "دفعة مقدمة من ضريبة الدخل" },
+      "when": {
+        "en": "Only if the tax office has set prepayments for you. It does so from 400 EUR a year and 100 EUR a payment.",
+        "ar": "بس لو مكتب الضرائب حدد لك دفعات مقدمة. بيحددها من 400 يورو في السنة و100 يورو للدفعة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "prepayment-q4",
+      "kind": "pay",
+      "month": 12,
+      "day": 10,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment", "ar": "دفعة مقدمة من ضريبة الدخل" },
+      "when": {
+        "en": "Only if the tax office has set prepayments for you. It does so from 400 EUR a year and 100 EUR a payment.",
+        "ar": "بس لو مكتب الضرائب حدد لك دفعات مقدمة. بيحددها من 400 يورو في السنة و100 يورو للدفعة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 7,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "إقرار ضريبة الدخل السنوي" },
+      "when": {
+        "en": "Everyone who files alone. With a tax adviser it is the last day of February in the year after that. The date is shown as it is, even on a weekend.",
+        "ar": "لكل من يقدّم بنفسه. مع مستشار ضرائب الموعد آخر يوم في فبراير من السنة اللي بعدها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "small-business-vat",
+      "if": { "receiptsUpTo": 100000 },
+      "text": {
+        "en": "Your sales are free of value added tax when they were 25,000 EUR or less last year and are no more than 100,000 EUR this year.",
+        "ar": "مبيعاتك معفاة من ضريبة القيمة المضافة لو كانت 25,000 يورو أو أقل السنة اللي فاتت، ومش أكتر من 100,000 يورو السنة دي."
+      },
+      "ask": { "en": "Were your sales 25,000 EUR or less last year?", "ar": "هل مبيعاتك كانت 25,000 يورو أو أقل السنة اللي فاتت؟" },
+      "cite": 4
+    },
+    {
+      "id": "register",
+      "if": {},
+      "text": {
+        "en": "Tell the tax office within four weeks of starting. The form is on the ELSTER site.",
+        "ar": "بلّغ مكتب الضرائب خلال أربع أسابيع من بداية الشغل. النموذج على موقع ELSTER."
+      },
+      "cite": 5
+    },
+    {
+      "id": "pension-duty",
+      "if": {},
+      "text": {
+        "en": "Some freelance professions have to join the public pension insurance, and tell it within three months of starting.",
+        "ar": "بعض المهن الحرة لازم تشترك في تأمين المعاش الحكومي، وتبلّغه خلال تلات شهور من بداية الشغل."
+      },
+      "ask": { "en": "Is your profession one of them?", "ar": "هل مهنتك واحدة منهم؟" },
+      "cite": 5
+    },
+    {
+      "id": "health-insurance",
+      "if": {},
+      "text": {
+        "en": "Set money aside for health insurance as well. The highest public contribution without sick pay is 982.31 EUR a month in 2026, before care insurance.",
+        "ar": "حوّش للتأمين الصحي كمان. أعلى اشتراك حكومي من غير بدل مرض 982.31 يورو في الشهر في 2026، قبل تأمين الرعاية."
+      },
+      "cite": 6
+    }
+  ],
+  "sources": [
+    {
+      "title": "Einkommensteuergesetz, § 32a",
+      "publisher": "Federal Ministry of Justice, Gesetze im Internet",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gesetze-im-internet.de/estg/__32a.html",
+      "checkedOn": "2026-12-28",
+      "supports": "The formula from 2026: zero to 12,348 EUR, two rising zones to 69,878, then 42 percent to 277,825 and 45 percent above, with income and tax cut down to whole euros."
+    },
+    {
+      "title": "Solidaritätszuschlaggesetz 1995, §§ 3, 4 and 6",
+      "publisher": "Federal Ministry of Justice, Gesetze im Internet",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gesetze-im-internet.de/solzg_1995/BJNR097500993.html",
+      "checkedOn": "2026-12-28",
+      "supports": "For 2026: nothing until income tax passes 20,350 EUR, then 5.5 percent of it, and never more than 11.9 percent of the part above 20,350."
+    },
+    {
+      "title": "Einkommensteuergesetz, § 37",
+      "publisher": "Federal Ministry of Justice, Gesetze im Internet",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gesetze-im-internet.de/estg/__37.html",
+      "checkedOn": "2026-12-28",
+      "supports": "Prepayments on 10 March, 10 June, 10 September and 10 December, from 400 EUR a year and 100 EUR a payment."
+    },
+    {
+      "title": "Abgabenordnung, § 149",
+      "publisher": "Federal Ministry of Justice, Gesetze im Internet",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__149.html",
+      "checkedOn": "2026-12-28",
+      "supports": "A return is due seven months after the calendar year, or by the end of February of the second year with an adviser."
+    },
+    {
+      "title": "Umsatzsteuergesetz, § 19",
+      "publisher": "Federal Ministry of Justice, Gesetze im Internet",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__19.html",
+      "checkedOn": "2026-12-28",
+      "supports": "Free of VAT up to 25,000 EUR in the year before and 100,000 EUR in the current year."
+    },
+    {
+      "title": "Freie Berufe",
+      "publisher": "Existenzgründungsportal, the federal start-up portal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.existenzgruendungsportal.de/gruenden-kurz-und-knapp/freie-berufe",
+      "checkedOn": "2026-12-28",
+      "supports": "No trade tax for the freelance professions of § 18 of the income tax law. Four weeks to tell the tax office, and three months to tell the pension insurance where it is a duty."
+    },
+    {
+      "title": "Beiträge",
+      "publisher": "Federal Ministry of Health",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.bundesgesundheitsministerium.de/beitraege",
+      "checkedOn": "2026-12-28",
+      "supports": "Public health insurance in 2026: 14.0 percent without sick pay, 2.9 percent extra on average, and the lowest and highest monthly contributions. Not used in the figure."
+    }
+  ],
+  "open": [
+    {
+      "en": "The rate of care insurance for people who work for themselves. The page that was read does not give it.",
+      "ar": "نسبة تأمين الرعاية لمن يعمل لحسابه. الصفحة اللي قريناها ما ذكرتهاش."
+    },
+    {
+      "en": "Whether your work counts as a freelance profession or as a trade. The tax office decides.",
+      "ar": "هل شغلك يُعتبر مهنة حرة ولا نشاط تجاري. مكتب الضرائب هو اللي بيقرر."
+    },
+    {
+      "en": "Whether a date on a weekend moves to the next working day. We have not read that rule, so dates are shown as they are.",
+      "ar": "هل التاريخ اللي ييجي في إجازة بيتنقل ليوم الشغل اللي بعده. لسه ما قريناش القاعدة دي، فالتواريخ مكتوبة زي ما هي."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "20000", "expenses": "7652", "expect": { "income-tax": "0", "solidarity-surcharge": "0" } },
+    { "scheme": "normal", "receipts": "17799", "expenses": "0", "expect": { "income-tax": "1034", "solidarity-surcharge": "0" } },
+    { "scheme": "normal", "receipts": "60000", "expenses": "10000", "expect": { "income-tax": "10548", "solidarity-surcharge": "0" } },
+    { "scheme": "normal", "receipts": "69878", "expenses": "0", "expect": { "income-tax": "18213", "solidarity-surcharge": "0" } },
+    { "scheme": "normal", "receipts": "80204", "expenses": "0", "expect": { "income-tax": "22550", "solidarity-surcharge": "261.80" } },
+    { "scheme": "normal", "receipts": "130000", "expenses": "10000", "expect": { "income-tax": "39264", "solidarity-surcharge": "2159.52" } },
+    { "scheme": "normal", "receipts": "300001", "expenses": "0", "expect": { "income-tax": "115530", "solidarity-surcharge": "6354.15" } }
+  ]
+}

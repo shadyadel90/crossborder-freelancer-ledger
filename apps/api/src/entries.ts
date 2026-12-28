@@ -2,12 +2,14 @@ import type { FastifyInstance } from "fastify";
 import type { Extraction } from "@ledger/ai";
 import type { PoolClient } from "@ledger/db";
 import {
-  type ConfirmedFields, type Currency, DISCLAIMER, type FxSnapshot, type LockedEntry, PACKS, type ProposedFields, calculateSetAside, confirmFields, identitySnapshot,
-  isIsoDate, lockEntry, money, parseRate, rateToString, subtract, taxYearOf, toDecimal, todayIn,
+  type ConfirmedFields, type Currency, DISCLAIMER, type FxSnapshot, type LockedEntry, type ProposedFields, confirmFields, identitySnapshot,
+  isIsoDate, lockEntry, money, parseRate, rateToString, subtract, toDecimal, todayIn, zero,
 } from "@ledger/domain";
+import { countryOf } from "@ledger/domain/countries";
+import { clockOf, figureOf, rulesOn, versionOf } from "@ledger/domain/rules";
 import type { Context, Session } from "./context.ts";
 import { Refused, body, id, missing, params, text } from "./http.ts";
-import { yearTotals } from "./reports.ts";
+import { type TaxYear, readYear } from "./tax-year.ts";
 
 export const moneyOut = (m: { minor: bigint; currency: Currency }) => ({ amount: toDecimal(m), currency: m.currency });
 interface Rate { rate: string; source: string; asOf: string; reason?: string }
@@ -25,10 +27,10 @@ const withFields = body({ ...FIELDS, ...RATE }, Object.keys(FIELDS));
  */
 export function entryRoutes(app: FastifyInstance, ctx: Context): void {
   const { now, session, owner, keys, inScope, human } = ctx;
-  const stamp = (s: Session) => ({ id: "", at: now().toISOString(), today: todayIn(PACKS[s.country], now()) });
+  const stamp = (s: Session) => ({ id: "", at: now().toISOString(), today: todayIn(clockOf(s.country), now()) });
 
   function snapshot(s: Session, c: ConfirmedFields, given?: Rate): Snapshot {
-    const home = PACKS[s.country].homeCurrency, at = now().toISOString();
+    const home = countryOf(s.country).currency, at = now().toISOString();
     if (c.amount.currency === home) return identitySnapshot(home, at);
     if (!given) throw new Refused(422, "RATE_NEEDED", `Give a rate from ${c.amount.currency} to ${home}`);
     if (!isIsoDate(given.asOf) || given.asOf > stamp(s).today) throw new Refused(422, "BAD_RATE_DATE", "Give the day the rate applied to");
@@ -54,7 +56,9 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
       `INSERT INTO ledger_entries (tenant_id, region_id, country_code, confirmation_id, fx_id, home_minor, home_currency, corrects_entry_id, locked_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING entry_id`,
       [...keys(s), confirmation, fxId, entry.home.minor, entry.home.currency, corrects, s.userId])).rows[0].entry_id as string;
-    await db.query("SELECT app.note_rules($1)", [`${PACKS[s.country].id} ${PACKS[s.country].version}`]);
+    // A country without rules has no version to write down.
+    const { rules, taxYear } = rulesOn(s.country, c.date);
+    if (rules.level !== "basic") await db.query("SELECT app.note_rules($1, $2)", [versionOf(rules), taxYear]);
     return { ...entry, entryId };
   }
   const locked = (e: LockedEntry) => ({ entryId: e.entryId, amount: moneyOut(e.amount), home: moneyOut(e.home), rate: rateToString(e.fx), edited: e.edited });
@@ -111,22 +115,25 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
 
   /** What locking these fields would do. Nothing is stored. The phone shows it, so it never does money arithmetic itself. */
   app.post<{ Body: Sent }>("/v1/preview", { schema: withFields }, async (request) => {
-    const s = await session(request), { rate, ...fields } = request.body, pack = PACKS[s.country];
+    const s = await session(request), { rate, ...fields } = request.body, home = countryOf(s.country).currency;
     const c = confirmFields(human(s), fields, fields, stamp(s));
     const entry = lockEntry(human(s), c, snapshot(s, c, rate), stamp(s));
-    const year = taxYearOf(pack, entry.date), fx = entry.fx;
+    const { taxYear } = rulesOn(s.country, entry.date), fx = entry.fx;
     const before = await inScope(s, async (db) => {
       // Asked here so that the person hears of it before they lock. The database asks again when they do.
       if (rate && fx.base !== fx.quote && !rate.reason?.trim()) {
         const last = (await db.query("SELECT rate_digits, rate_scale FROM fx_snapshots WHERE base = $1 AND as_of = $2 ORDER BY captured_at DESC, fx_id LIMIT 1", [fx.base, fx.asOf])).rows[0];
         if (last && last.rate_digits * 10n ** BigInt(fx.rateScale) !== fx.rateDigits * 10n ** BigInt(last.rate_scale)) throw rateReason();
       }
-      return yearTotals(db, pack, year);
+      return readYear(db, s.country, taxYear);
     });
     const key = entry.direction === "in" ? "receipts" : "expenses";
-    const after = { ...before, [key]: money(before[key].minor + entry.home.minor, pack.homeCurrency) };
-    const total = (t: typeof before) => calculateSetAside(pack, t.receipts, t.expenses).total;
-    return { ...locked(entry), entryId: undefined, disclaimer: DISCLAIMER, taxYear: year, setAside: moneyOut(total(after)), change: moneyOut(subtract(total(after), total(before))) };
+    const after = { ...before.totals, [key]: money(before.totals[key].minor + entry.home.minor, home) };
+    const figure = (t: TaxYear["totals"]) => figureOf(before.rules, before.choice, t.receipts, t.expenses), was = figure(before.totals).worked, is = figure(after);
+    return {
+      ...locked(entry), entryId: undefined, disclaimer: DISCLAIMER, taxYear, level: before.rules.level, figure: is.worked !== null, why: is.why,
+      setAside: moneyOut(is.worked?.total ?? zero(home)), change: moneyOut(is.worked && was ? subtract(is.worked.total, was.total) : zero(home)), // the phones need a number here, and `figure` says whether it means anything
+    };
   });
 
   const COLUMNS = `e.entry_id, e.entry_date, c.description, e.direction, e.amount_minor, e.currency, c.confirmed_at, c.edited_fields, e.home_minor, e.home_currency, e.corrects_entry_id, e.locked_at,

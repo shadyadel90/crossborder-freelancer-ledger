@@ -51,3 +51,9 @@ test("the iPhone app says what the web page says", () => {
   }
   assert.ok(shared > 90, `only ${shared} sentences are shared`);
 });
+
+test("the iPhone app has the currencies of the server", () => {
+  const swift = readFileSync(new URL("../../../mobile/ios/Ledger/Sources/LedgerCore/Model/Currencies.swift", import.meta.url), "utf8");
+  const table = JSON.parse(readFileSync(new URL("../../domain/rules/currencies.json", import.meta.url), "utf8"));
+  assert.deepEqual([...swift.matchAll(/"([A-Z]{3})"/g)].map((m) => m[1]), Object.keys(table));
+});

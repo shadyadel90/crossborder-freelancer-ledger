@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import { measure } from "../../../packages/ui/test/measure.mjs";
 import { addPage, openStage, signUp } from "./stage.mjs";
-import { adminTour, tour } from "./tour.mjs";
+import { adminTour, helpTour, tour } from "./tour.mjs";
 
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 let stage;
@@ -27,6 +27,7 @@ for (const lang of ["en", "ar"]) for (const [size, viewport] of [["computer", { 
     await stage.addStaff(`${lang}-${size}@staff.test`, "Ada Sample");
     const staff = await stage.visit({ viewport, locale: lang === "ar" ? "ar-EG" : "en-GB", bypassCSP: true, path: "/admin" });
     await adminTour(staff, look(staff.page), { email: `${lang}-${size}@staff.test` });
+    await helpTour(visit, look(visit.page), { email: `${lang}-${size}@example.test` });
     assert.deepEqual([...new Set(found)], []); assert.deepEqual([...visit.errors, ...staff.errors], []);
   });
 }
@@ -37,7 +38,7 @@ for (const lang of ["en", "ar"]) test(`nothing has to be scrolled sideways when 
   const look = (page) => async (name) => { if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) wide.push(name); };
   const visit = await stage.visit(options); await tour(visit, look(visit.page), { email: `${lang}-zoom@example.test`, lang });
   await stage.addStaff(`${lang}-zoom@staff.test`, "Ada Sample");
-  const staff = await stage.visit({ ...options, path: "/admin" }); await adminTour(staff, look(staff.page), { email: `${lang}-zoom@staff.test` });
+  const staff = await stage.visit({ ...options, path: "/admin" }); await adminTour(staff, look(staff.page), { email: `${lang}-zoom@staff.test` }); await helpTour(visit, look(visit.page), { email: `${lang}-zoom@example.test` });
   assert.deepEqual(wide, []);
 });
 

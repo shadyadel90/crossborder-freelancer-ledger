@@ -1,20 +1,22 @@
 import icons from "virtual:icons";
-import { type CountryCode, PACKS, type ProposedFields, isIsoDate, parseDecimal, upcomingDeadlines } from "@ledger/domain";
-import { type Lang, type MessageKey, hasMessage, localeFor } from "@ledger/i18n";
-import { type EntryModel, type LineModel, type RateDraft, createViews, esc, toLatinDigits } from "@ledger/ui";
+import { type ProposedFields, addDays, isIsoDate, parseDecimal } from "@ledger/domain";
+import type { Level } from "@ledger/domain/rules/browser";
+import { type Lang, type MessageKey, countryName, formatDate, hasMessage, localeFor } from "@ledger/i18n";
+import { type EntryModel, type LineModel, type RateDraft, createViews, esc, figureIn, toLatinDigits } from "@ledger/ui";
 import { ApiError, api, speakFor } from "./api.ts";
-import { changeIn, entryIn, fxIn, overviewIn, setAsideIn } from "./models.ts";
+import { helpViews } from "./help.ts";
+import { type Reminders, dueIn, remindViews, tellOnce } from "./remind.ts";
+import { changeIn, entryIn, fxIn, overviewIn } from "./models.ts";
 
 const VIEWS = ["overview", "ledger", "calendar"] as const;
-/** Kept out of the bar, so it stays three: two open from Home, one from the corner and one from the account. */
-const MORE = ["documents", "setaside", "account", "history"] as const;
+/** Kept out of the bar, so it stays three: two open from Home, one from the corner, one from the account and one from the set-aside. */
+const MORE = ["documents", "setaside", "account", "history", "help"] as const;
 type View = (typeof VIEWS)[number] | (typeof MORE)[number];
 const DOORS = ["sign-in", "sign-up", "recover", "join"] as const;
 type Door = (typeof DOORS)[number];
 const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "house", ledger: "book-open", calendar: "calendar" };
-const COUNTRIES: readonly CountryCode[] = ["EG", "GB", "US"];
 
-interface Me { userId: string; email: string; name: string; role: "owner" | "viewer"; country: CountryCode; region: string; homeCurrency: string }
+interface Me { userId: string; email: string; name: string; role: "owner" | "viewer"; country: string; region: string; homeCurrency: string; /** The ones in the ledger, home first. */ currencies: string[] }
 /** A line on its way into the ledger. It lives here until it is locked, so moving between screens loses nothing. */
 interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; rateUsed?: RateDraft | null; /** What the server was asked about and the person was shown. Only this can be locked. */ shown?: { draft: ProposedFields; rate: RateDraft | null } }
 interface Page { documentId: string; fileName: string; mediaType: string; pages: number; deleted: boolean; reading: any | null }
@@ -25,14 +27,19 @@ const state = {
   me: null as Me | null, view: "overview" as View, door: "sign-in" as Door, docId: null as string | null,
   /** What the current screen shows: its data, or what went wrong. */
   data: null as any, problem: null as ApiError | null, loading: true,
+  /** Every country with its level, for the sign-up page. Asked once. */
+  countries: null as { code: string; currency: string; level: Level }[] | null, choiceError: null as string | null,
   form: {} as Record<string, string>, formError: null as ApiError | null, busy: null as MessageKey | null,
   recoveryCode: null as string | null, copied: false, note: null as MessageKey | null, uploadError: null as string | null,
-  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null,
+  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null, /** The private calendar address, until the person leaves the screen. */ address: null as { url: string; copied: boolean } | null,
   work: new Map<string, Work>(), hand: null as Work | null, lastSource: "",
 };
 const country = () => state.me?.country ?? "GB";
 const locale = () => localeFor(state.lang, country());
-const views = createViews({ lang: () => state.lang, locale, icons, open: state.open });
+const views = createViews({ lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
+const help = helpViews(views, { lang: () => state.lang, locale });
+const remind = remindViews(views, { lang: () => state.lang, locale });
+const home = () => state.me!.homeCurrency;
 const { t, icon, day, data, ltr, problem } = views.kit;
 const errorText = (e: ApiError) => problem(e.code === "UNKNOWN_TYPE" ? "NOT_A_PAGE" : e.code, e.wait);
 const canWrite = () => state.me?.role === "owner";
@@ -44,12 +51,24 @@ const EMAIL = () => field("email", "in.email", 'type="email" autocomplete="usern
 const NEW_PASSWORD = (label: MessageKey) => field("password", label, 'type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="200"', "up.password.hint");
 const submit = (label: MessageKey) => `${state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : ""}<button class="main" id="go" ${state.busy ? "disabled" : ""}>${esc(t(label))}</button>`;
 
+/** Every country by its name in the language on screen, with how far its rules are. */
+const places = () => {
+  const l = locale(), order = new Intl.Collator(l.tag);
+  return (state.countries ?? []).map((c) => ({ ...c, name: countryName(l, c.code) })).sort((a, b) => order.compare(a.name, b.name))
+    .map((c) => `<option value="${c.code}" ${state.form.country === c.code ? "selected" : ""}>${esc(`${c.name} (${t(`pick.${c.level}`)})`)}</option>`).join("");
+};
+async function askCountries(): Promise<void> {
+  if (state.countries) return;
+  try { state.countries = (await api("GET", "/v1/countries")).countries; } catch (e) { state.formError = e as ApiError; }
+  if (!state.me) render();
+}
+
 function doorView(): string {
   const forms: Record<Door, () => string> = {
     "sign-in": () => `<h2>${esc(t("in.title"))}</h2><form class="stack" data-send="sign-in">${EMAIL()}${field("password", "in.password", 'type="password" autocomplete="current-password" dir="ltr" maxlength="200"')}${submit("in.go")}</form>
       <p class="links"><a href="#sign-up">${esc(t("in.new"))}</a><a href="#recover">${esc(t("in.forgot"))}</a></p>`,
     "sign-up": () => `<h2>${esc(t("up.title"))}</h2><form class="stack" data-send="sign-up">${field("name", "up.name", 'autocomplete="name" dir="auto" maxlength="80"')}${EMAIL()}${NEW_PASSWORD("in.password")}
-      <div class="f"><label for="country">${esc(t("up.country"))}</label><select id="country" name="country" data-form="country" required aria-describedby="h-country"><option value="">${esc(t("field.choose"))}</option>${COUNTRIES.map((c) => `<option value="${c}" ${state.form.country === c ? "selected" : ""}>${esc(t(`country.${c}`))}</option>`).join("")}</select><small id="h-country">${esc(t("up.country.hint"))}</small></div>
+      <div class="f"><label for="country">${esc(t("up.country"))}</label><select id="country" name="country" data-form="country" required aria-describedby="h-country"><option value="">${esc(t("up.place"))}</option>${places()}</select><small id="h-country">${esc(t("up.country.hint"))}</small></div>
       ${submit("up.go")}</form><p class="links"><a href="#sign-in">${esc(t("up.have"))}</a><a href="#join">${esc(t("join.have"))}</a></p>`,
     join: () => `<h2>${esc(t("join.title"))}</h2><p>${esc(t("join.why"))}</p><form class="stack" data-send="join">${field("code", "join.code", CODE)}${field("name", "up.name", 'autocomplete="name" dir="auto" maxlength="80"')}${EMAIL()}${NEW_PASSWORD("in.password")}${submit("join.go")}</form>
       <p class="links"><a href="#sign-in">${esc(t("up.have"))}</a></p>`,
@@ -65,10 +84,12 @@ function doorView(): string {
 
 /* The frame, and what every screen shows while it waits or when it cannot */
 function shell(content: string): string {
-  const at = state.view === "history" ? "account" : state.view === "documents" || state.view === "setaside" ? "overview" : state.view;
+  const at = state.view === "history" ? "account" : ["documents", "setaside", "help"].includes(state.view) ? "overview" : state.view;
+  // The line that nobody checked the rules goes only where a real signature stands on the same screen.
+  const checked = state.view === "setaside" && !state.loading && !state.problem && state.data?.rules.signed?.sample === false;
   return `${views.top("overview", t("app.name"), views.side({ view: "account", label: "nav.account", icon: "user" }, at))}
 ${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), at)}
-<main id="main" class="${state.view}${state.view === "overview" ? "" : " inner"}">${content}${views.notice("app.local")}<p class="where">${data(state.me!.name)}${state.lang === "ar" ? "،" : ","} ${esc(t(`country.${country()}`))}</p></main>`;
+<main id="main" class="${state.view}${state.view === "overview" ? "" : " inner"}">${content}${views.notice(checked ? "tip.local" : "app.local")}<p class="where">${data(state.me!.name)}${state.lang === "ar" ? "،" : ","} ${esc(countryName(locale(), country()))}</p></main>`;
 }
 const heading = () => `<div class="head"><h1>${esc(t(`nav.${state.view}`))}</h1></div>`;
 const problemView = (e: ApiError) => `${heading()}<div class="state" role="alert"><p class="alert">${icon(e.code === "OFFLINE" ? "wifi-off" : "triangle-alert")}${esc(e.code === "OFFLINE" ? t("state.offline") : e.code === "INTERNAL" ? t("state.failed") : errorText(e))}</p><button id="retry" class="main" data-act="retry">${icon("rotate-cw")}${esc(t("state.retry"))}</button></div>`;
@@ -132,7 +153,7 @@ function workOn(p: Page, l: any, index: number): Work {
 
 /* The ledger */
 const blankWork = (): Work => {
-  const f: ProposedFields = { date: null, description: "", direction: null, amount: null, currency: PACKS[country()].homeCurrency };
+  const f: ProposedFields = { date: null, description: "", direction: null, amount: null, currency: home() };
   return { key: "hand", index: -1, url: "/v1/entries", entryKey: crypto.randomUUID(), proposed: f, draft: { ...f }, error: null, checked: null, landing: null, rate: null, locked: false };
 };
 function ledgerView(): string {
@@ -140,7 +161,7 @@ function ledgerView(): string {
   const hand = h ? `<section class="hand"><h2>${esc(t("hand.open"))}</h2><p class="soft">${esc(t("hand.why"))}</p>${h.checked ? `<ol class="lines">${views.lineView(h)}</ol>` : views.fieldsForm(h, "confirm-hand")}<button id="hand-close" class="quiet" data-act="hand-close">${esc(t("hand.close"))}</button></section>` : "";
   return `<div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
   <div class="tools">${canWrite() && !h ? `<button id="hand-open" class="plainbtn" data-act="hand-open">${esc(t("hand.open"))}</button>` : ""}${entries.length ? `<a class="plainbtn" id="csv-link" href="/v1/entries.csv" download>${esc(t("ledger.csv"))}</a>` : ""}</div>
-  ${hand}${entries.length ? views.ledgerList(PACKS[country()].homeCurrency, entries, (e) => (canWrite() ? views.correction(e, state.correcting === e.entryId, state.correctError) : checkForm(e))) : `<div class="state"><p>${esc(t("ledger.empty"))}</p>${canWrite() ? `<a class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""}</div>`}
+  ${hand}${entries.length ? views.ledgerList(home(), entries, (e) => (canWrite() ? views.correction(e, state.correcting === e.entryId, state.correctError) : checkForm(e))) : `<div class="state"><p>${esc(t("ledger.empty"))}</p>${canWrite() ? `<a class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""}</div>`}
   ${next ? `<button id="older" class="plainbtn" data-act="older-entries">${esc(t("ledger.older"))}</button>` : ""}`;
 }
 
@@ -164,7 +185,7 @@ function accountView(): string {
   const me = state.me!, d = state.data;
   return `<div class="head"><h1>${esc(t("acct.title"))}</h1><p>${t("ledger.named", { name: data(me.name), date: ltr(me.email) })}</p></div>
   <div class="account">
-    <section class="card wide"><p>${esc(t(`country.${me.country}`))}. ${t("acct.where", { region: ltr(me.region) })}. ${esc(t("acct.usage", { n: d.calls }))}.</p><button id="out" class="plainbtn" data-act="sign-out">${esc(t("acct.out"))}</button><a id="to-history" class="plainbtn" href="#history">${esc(t("hist.open"))}</a></section>
+    <section class="card wide"><p>${esc(countryName(locale(), me.country))}. ${t("acct.where", { region: ltr(me.region) })}. ${esc(t("acct.usage", { n: d.calls }))}.</p><button id="out" class="plainbtn" data-act="sign-out">${esc(t("acct.out"))}</button><a id="to-history" class="plainbtn" href="#history">${esc(t("hist.open"))}</a></section>
     ${canWrite() ? peopleView() : ""}
     <section class="card"><h2>${esc(t("acct.password"))}</h2><p class="soft">${esc(t("acct.password.why"))}</p>
       <form class="stack" data-send="password"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>${field("current", "acct.current", 'type="password" autocomplete="current-password" dir="ltr" maxlength="200"')}${field("fresh", "back.password", 'type="password" autocomplete="new-password" dir="ltr" minlength="10" maxlength="200"', "up.password.hint")}
@@ -184,6 +205,7 @@ function eventDetail({ action, detail: d }: Event): string {
   if (action === "entry.corrected") return step("", d.home);
   if (action === "rate.kept") return `${ltr(`${d.pair} ${d.rate}`)}, ${day(d.day)}${d.reason ? `, ${esc(t("hist.reason"))}` : ""}`;
   if (action === "rules.used") return ltr(d.is);
+  if (action === "tax.chosen") return ltr([d.year, d.percent === null ? d.scheme : `${d.percent}%`].filter((x) => x !== null).join(", "));
   if (action === "person.joined") return esc(t(`people.role.${d.role as Me["role"]}`));
   return "";
 }
@@ -197,24 +219,42 @@ function historyView(): string {
   ${next ? `<button id="older" class="plainbtn" data-act="older-events">${esc(t("hist.older"))}</button>` : ""}`;
 }
 
+/** One quiet line on Home, and only while something is left to read. */
+const note = () => { const n = (state.data.tips as { away: boolean }[]).filter((s) => !s.away).length; return n ? t("tip.home", { n }) : ""; };
+
 const SCREENS: Record<View, () => string> = {
-  overview: () => views.overviewView(state.data, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
-  setaside: () => views.setAsideView(state.data),
-  calendar: () => views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") })),
+  overview: () => views.overviewView({ ...state.data, note: note(), due: remind.line(state.data.dates) }, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
+  setaside: () => views.setAsideView({ ...state.data, choice: canWrite() ? { error: state.choiceError } : null, more: help.tips(state.data.tips, canWrite()), signed: help.signature(state.data.rules.signed, state.data.rules.version) }),
+  help: () => help.screen(state.data, { write: canWrite(), country: country(), code: state.invitation, error: state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : "" }),
+  calendar: () => `${views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") }), "rem.none")}${state.data.deadlines.length || state.data.reminders.calendar ? remind.part(state.data.reminders, state.address) : ""}`,
 };
 /** One request, or a few, for each screen. Nothing is kept from the last visit, so a figure is never old. */
 const LOADERS: Record<View, () => Promise<any>> = {
-  overview: async () => overviewIn(country(), await api("GET", "/v1/overview")),
+  /** The suggestions are one line here. Without them the figure still shows. */
+  async overview() { const [o, dates, tips] = await Promise.all([api("GET", "/v1/overview"), near().catch(() => null), api("GET", "/v1/suggestions").then((r) => r.suggestions).catch(() => [])]); return { ...overviewIn(o), dates, tips }; },
   async documents() {
     const [{ documents: list, next }, page] = await Promise.all([api("GET", "/v1/documents"), state.docId ? api<Page>("GET", `/v1/documents/${state.docId}`) : null]);
     return { list, next, page, ...(page ? await besides(page) : {}) };
   },
   async ledger() { const r = await api("GET", "/v1/entries"); return { entries: r.entries.map((e: any) => entryIn(e)), next: r.next }; },
-  setaside: async () => setAsideIn(country(), await api("GET", "/v1/set-aside")),
-  async calendar() { const { today } = await api("GET", "/v1/deadlines"), pack = PACKS[country()]; return { pack, today, now: new Date().toISOString(), deadlines: upcomingDeadlines(pack, today) }; },
+  async setaside() { const [answer, rules, { suggestions: tips }] = await Promise.all([api("GET", "/v1/set-aside"), api("GET", "/v1/rules"), api("GET", "/v1/suggestions")]); return { figure: figureIn(answer), rules, tips }; },
+  help: () => api("GET", "/v1/help"),
+  async calendar() {
+    const { reminders, ...dates } = await near(), n = reminders.daysAhead;
+    // The days shown under each date are the ones this person chose, not the usual ones.
+    return { ...dates, reminders, now: new Date().toISOString(), deadlines: dates.deadlines.map((d: any) => ({ ...d, reminders: n === null ? [] : [{ days: n, at: `${addDays(d.date, -n)}T23:59:59.999Z` }] })) };
+  },
   async history() { const r = await api("GET", "/v1/audit"); return { ...r, check: null }; },
   async account() { const [{ calls }, { people }] = await Promise.all([api("GET", "/v1/usage"), api("GET", "/v1/people")]); return { calls, people }; },
 };
+/** The dates and what the person chose about them. Each time they are read, what is near is told once, if that is on. */
+async function near(): Promise<any> {
+  const who = state.me!.userId, [dates, reminders] = await Promise.all([api("GET", "/v1/deadlines"), api<Reminders>("GET", "/v1/reminders")]);
+  if (state.me?.userId === who && reminders.web) tellOnce(who, dates.today, dueIn(dates.deadlines, dates.today, reminders.daysAhead), (d) => ({ title: d.name[state.lang], body: `${formatDate(locale(), d.date, "full")}, ${views.daysLeft(d, dates.today)}`, lang: state.lang, dir: locale().dir }));
+  return { ...dates, reminders };
+}
+/** A page left open for days still tells of them. A failure is quiet: the screen itself says when something is wrong. */
+setInterval(() => { if (state.me) near().catch(() => {}); }, 3_600_000);
 /** The entries that came from this page, and its text when it is a CSV. */
 async function besides(page: Page) {
   const shown = picture(page, state.sheet);
@@ -272,7 +312,7 @@ async function changePerson(why: ApiError): Promise<void> {
   forgetPerson(); history.replaceState(null, "", "#overview"); state.view = "overview"; state.loading = false; state.problem = why;
   try { state.me = await api<Me>("GET", "/v1/me"); speakFor(state.me.userId); render(); } catch (e) { state.problem = null; if (!(await signedOut(e))) { state.formError = e as ApiError; location.hash = "sign-in"; route(); } }
 }
-function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
+function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; state.address = null; }
 /** A code is shown first, before anything else is asked of the server, because it cannot be shown twice. */
 function keepCode(code: string): void { state.form = {}; state.formError = null; state.recoveryCode = code; state.copied = false; render(); }
 async function enter(): Promise<void> {
@@ -282,7 +322,7 @@ async function enter(): Promise<void> {
 
 /** Shows what locking would do, or asks for what is still missing. Nothing is stored yet. */
 async function check(w: Work): Promise<void> {
-  const home = PACKS[country()].homeCurrency, r = w.rate;
+  const r = w.rate;
   if (r && (r.error = !r.rate.trim() ? "BAD_RATE" : !r.source.trim() ? "RATE_SOURCE" : !isIsoDate(r.asOf.trim()) ? "BAD_RATE_DATE" : r.reason !== null && !r.reason.trim() ? "RATE_REASON" : null)) return;
   const asked = JSON.stringify([w.draft, r]), shown = { draft: { ...w.draft }, rate: r ? { ...r } : null }, changed = () => JSON.stringify([w.draft, w.rate]) !== asked;
   try {
@@ -290,7 +330,7 @@ async function check(w: Work): Promise<void> {
     if (changed()) return; // typed on while waiting: the answer is about something else, so the fields stay open
     w.shown = shown;
     w.checked = { date: w.draft.date!, description: w.draft.description, direction: w.draft.direction!, amount: parseDecimal(p.amount.amount, p.amount.currency) };
-    w.landing = { fx: p.amount.currency === home ? { ...fxIn(home, home, { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home, { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home), effect: changeIn(p.change) };
+    w.landing = { fx: p.amount.currency === home() ? { ...fxIn(home(), home(), { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home(), { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home()), effect: p.figure ? changeIn(p.change) : null };
     if (w.rate) state.lastSource = w.rate.source;
     w.rateUsed = w.rate; w.rate = null; w.error = null;
   } catch (e) {
@@ -299,7 +339,7 @@ async function check(w: Work): Promise<void> {
     if (e.code === "RATE_NEEDED") {
       const f = w.draft as { [K in keyof ProposedFields]: NonNullable<ProposedFields[K]> };
       w.checked = { date: f.date, description: f.description, direction: f.direction, amount: parseDecimal(f.amount, f.currency as never) }; w.landing = null; w.error = null;
-      w.rate = w.rateUsed ?? { base: f.currency as never, quote: home, rate: "", source: state.lastSource, asOf: f.date, reason: null, error: null };
+      w.rate = w.rateUsed ?? { base: f.currency as never, quote: home(), rate: "", source: state.lastSource, asOf: f.date, reason: null, error: null };
       return;
     }
     if (w.rate) { w.rate.error = e.code; if (e.code === "RATE_REASON") w.rate.reason ??= ""; }
@@ -319,6 +359,7 @@ async function lock(w: Work): Promise<boolean> {
     const arrived = e.code === "ALREADY_DONE" && w.unanswered !== undefined;
     if (!arrived || w.unanswered !== now) { w.error = arrived ? "FIRST_SAVED" : e.code; await signedOut(e); return false; }
   }
+  if (draft.currency && !state.me!.currencies.includes(draft.currency)) state.me!.currencies.push(draft.currency);
   w.locked = true; w.error = null; if (w.landing) w.landing = { ...w.landing, effect: null };
   say(t("act.locked"));
   return true;
@@ -342,6 +383,12 @@ async function upload(file: File): Promise<void> {
 }
 function openPage(id: string): void { state.sheet = 1; state.listOpen = false; const to = `documents/${id}`; if (location.hash.slice(1) === to) void load(true); else location.hash = to; }
 
+/** How the tax of this year is counted. The server keeps it and answers with the new figure. */
+async function choose(how: { scheme?: string; percent?: string }): Promise<void> {
+  state.choiceError = null;
+  try { state.data.figure = figureIn(await api("POST", "/v1/tax-choice", { taxYear: state.data.figure.answer.taxYear, ...how })); delete state.form.percent; window.scrollTo(0, 0); }
+  catch (e) { if (!(e instanceof ApiError) || e.code !== "BAD_PERCENT" && e.code !== "UNKNOWN_SCHEME" && e.code !== "BAD_REQUEST") throw e; state.choiceError = e.code === "BAD_REQUEST" ? "BAD_PERCENT" : e.code; }
+}
 const lineAt = (v: string): Work => (v === "-1" ? state.hand! : state.work.get(`${state.data.page.reading.extractionId}-${v}`)!);
 const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void | boolean>> = {
   lang(v) { state.lang = v as Lang; localStorage.setItem("lang", v); },
@@ -377,7 +424,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
     if (done && w !== state.hand && reading?.lines.every((_: unknown, i: number) => state.work.get(`${reading.extractionId}-${i}`)?.locked)) {
       // The last line of the page: show what the whole page changed. Without an answer the page still says it is saved.
       state.at.delete(state.docId!);
-      await api("GET", "/v1/set-aside").then((s) => { state.data.total = setAsideIn(country(), s).setAside.total; }).catch(() => { state.data.total = null; });
+      await api("GET", "/v1/set-aside").then((s) => { state.data.total = figureIn(s).total; }).catch(() => { state.data.total = null; });
     }
     if (done && w === state.hand) { state.hand = null; await load(true); return false; }
   },
@@ -397,6 +444,26 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
     try { await api("POST", `/v1/entries/${v}/checks`, { state: "question", note: (document.getElementById(`ask-${v}`) as HTMLInputElement).value }); state.asking = null; await load(true); return false; }
     catch (e) { if (await signedOut(e)) return false; state.correctError = e instanceof ApiError ? e.code : "INTERNAL"; }
   },
+  scheme: (v) => choose({ scheme: v }),
+  own: () => choose({ percent: toLatinDigits((document.getElementById("percent") as HTMLInputElement).value) }),
+  "own-off": () => choose({}),
+  async away(v) { await api("POST", `/v1/suggestions/${v}/away`); for (const s of state.data.tips) if (s.id === v) s.away = true; say(t("tip.gone")); },
+  async "help-accept"() { const { id, accountant } = state.data.request; state.invitation = await api("POST", `/v1/help/${id}/accept`, { accountantId: accountant.id }); await load(true); document.getElementById("invitation-code")?.focus(); return false; },
+  async "help-decline"() { const { id, accountant } = state.data.request; await api("POST", `/v1/help/${id}/decline`, { accountantId: accountant.id }); await load(true); document.getElementById("help-state")?.focus(); return false; },
+  async "help-close"() { await api("POST", `/v1/help/${state.data.request.id}/close`); state.invitation = null; await load(true); document.getElementById("question")?.focus(); return false; },
+  async "days-save"() {
+    const v = (document.getElementById("days-ahead") as HTMLSelectElement).value;
+    await api("PUT", "/v1/reminders", { daysAhead: v ? Number(v) : null, web: v !== "" && state.data.reminders.web }); say(t("rem.saved")); await load(true); return false;
+  },
+  /** The browser asks the person now, because they pressed, and at no other time. */
+  async "web-on"() {
+    if (await Notification.requestPermission() !== "granted") return;
+    await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: true }); await load(true); document.getElementById("web-off")?.focus(); return false;
+  },
+  async "web-off"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: false }); await load(true); document.getElementById("web-on")?.focus(); return false; },
+  async "link-make"() { const { path } = await api("POST", "/v1/calendar-link", { language: state.lang }); state.address = { url: new URL(path, location.origin).href, copied: false }; await load(true); document.getElementById("calendar-address")?.focus(); return false; },
+  async "link-copy"() { await navigator.clipboard?.writeText(state.address!.url).then(() => { state.address!.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("calendar-address")!)); },
+  async "link-end"() { await api("DELETE", "/v1/calendar-link"); state.address = null; say(t("rem.ended")); await load(true); document.getElementById("link-make")?.focus(); return false; },
   async invite() { state.invitation = await api("POST", "/v1/invitations"); },
   async "end-access"(v) { await api("POST", `/v1/people/${v}/remove`); await load(true); return false; },
   async "sign-out"() {
@@ -406,7 +473,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
   confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; },
-  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: () => ["ln-on", "done"], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"],
+  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: () => ["ln-on", "done"], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"], away: () => ["tips"],
 };
 
 app.addEventListener("click", async (event) => {
@@ -437,12 +504,14 @@ app.addEventListener("submit", async (event) => {
     else if (send === "recover") { const r = await api("POST", "/v1/recovery", { email: f.email, code: f.code, password: f.password }); keepCode(r.recoveryCode); }
     else if (send === "password") { await api("POST", "/v1/me/password", { current: f.current, password: f.fresh }); state.form = {}; state.note = "acct.changed"; }
     else if (send === "new-code") { const r = await api("POST", "/v1/me/recovery-code", { password: f.again }); keepCode(r.recoveryCode); }
+    else if (send === "help") { state.data = await api("POST", "/v1/help", { question: f.question, language: state.lang }); state.form = {}; }
     else if (send === "close") { await api("POST", "/v1/me/close", { password: f.leaving }); forgetPerson(); location.hash = "sign-in"; }
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
     if (e.code !== "OTHER_PERSON" || !(await signedOut(e))) state.formError = e;
   } finally { state.busy = null; }
   render();
+  if (send === "help") document.getElementById("help-state")?.focus();
 });
 app.addEventListener("input", (event) => {
   const el = event.target as HTMLInputElement;
@@ -477,12 +546,13 @@ function route(): void {
   if (!state.me) {
     state.door = DOORS.includes(name as Door) ? name as Door : "sign-in";
     if (state.door !== name) state.formError ??= null; else if (state.formError?.code !== "SIGN_IN") state.formError = null;
+    if (state.door === "sign-up") void askCountries();
     return render();
   }
   if (state.recoveryCode) return render();
   state.view = [...VIEWS, ...MORE].includes(name as View) ? name as View : "overview";
   state.docId = state.view === "documents" && /^[0-9a-f-]{36}$/.test(id ?? "") ? id! : null;
-  state.correcting = null; state.asking = null; state.invitation = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {};
+  state.correcting = null; state.asking = null; state.invitation = null; state.address = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {}; state.choiceError = null;
   void load(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

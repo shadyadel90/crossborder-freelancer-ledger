@@ -2,16 +2,15 @@ import { randomBytes, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
 import { type PoolClient, type Scope, createWorkspace, findLogin, withScope } from "@ledger/db";
-import { type CountryCode, PACKS } from "@ledger/domain";
-import { REGION_OF } from "@ledger/files";
+import { countryOf } from "@ledger/domain/countries";
 import { COOKIE, type Context, type Session, fromBrowser } from "./context.ts";
 import { COUNTRIES, Refused, body, sha256, text } from "./http.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
 const DAYS = { browser: 0.5, phone: 30 } as const;
 type Device = keyof typeof DAYS;
-/** Tries allowed before a wait: one person at one address, one address, one account from anywhere. */
-export const FREE_TRIES = { pair: 5, address: 30, account: 50, signUp: 10 } as const;
+/** Tries allowed before a wait: one person at one address, one address, one account from anywhere. `calendar` is for private addresses that do not exist. */
+export const FREE_TRIES = { pair: 5, address: 30, account: 50, signUp: 10, calendar: 30 } as const;
 
 const tidy = (email: string) => email.trim().normalize("NFC").toLowerCase();
 export const emailKey = (email: string) => sha256(`email:${tidy(email)}`);
@@ -21,10 +20,10 @@ const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 export const newCode = () => [...randomBytes(20)].map((b) => LETTERS[b & 31]).join("").replace(/.{5}(?=.)/g, "$&-");
 export const codeKey = (kind: "recovery" | "invitation", typed: string) => sha256(`${kind}:${typed.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "")}`);
 
-export interface NewAccount { email: string; password: string; name: string; country: CountryCode; role?: "owner" | "viewer"; tenantId?: string }
+export interface NewAccount { email: string; password: string; name: string; country: string; role?: "owner" | "viewer"; tenantId?: string }
 /** One transaction: the workspace, the person and the way to find them by email, or none of it. `first` runs inside it. */
 export async function createAccount(app: pg.Pool, a: NewAccount, first: (db: PoolClient) => Promise<void> = async () => {}) {
-  const scope: Scope = { tenantId: a.tenantId ?? randomUUID(), regionId: REGION_OF[a.country], countryCode: a.country };
+  const scope: Scope = { tenantId: a.tenantId ?? randomUUID(), regionId: countryOf(a.country).region, countryCode: a.country };
   const recoveryCode = newCode(), hash = await hashPassword(a.password);
   const userId = await withScope(app, scope, { kind: "system" }, async (db) => {
     await first(db);
@@ -87,7 +86,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
 
-  app.post<{ Body: { email: string; password: string; name: string; country: CountryCode; device?: Device } }>("/v1/accounts", {
+  app.post<{ Body: { email: string; password: string; name: string; country: string; device?: Device } }>("/v1/accounts", {
     schema: body({ ...credentials, password: newPassword, name: text(80), country: { enum: COUNTRIES } }, ["email", "password", "name", "country"]),
   }, async (request, reply) => {
     await limitSignUp(request);
@@ -154,8 +153,13 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
 
   app.get("/v1/me", async (request) => {
     const s = await session(request);
-    const u = await inScope(s, async (db) => (await db.query("SELECT email, display_name FROM users WHERE user_id = $1", [s.userId])).rows[0]);
-    return { userId: s.userId, email: u.email, name: u.display_name, role: s.role, country: s.country, region: s.scope.regionId, homeCurrency: PACKS[s.country].homeCurrency };
+    const home = countryOf(s.country).currency;
+    const { u, used } = await inScope(s, async (db) => ({
+      u: (await db.query("SELECT email, display_name FROM users WHERE user_id = $1", [s.userId])).rows[0],
+      // What the currency picker starts with. The latest ones are enough, so a long ledger is not read to its end.
+      used: (await db.query("SELECT currency FROM (SELECT currency, entry_date FROM ledger_entries ORDER BY entry_date DESC, locked_at DESC, entry_id DESC LIMIT 200) l GROUP BY 1 ORDER BY max(entry_date) DESC, 1")).rows.map((r) => r.currency as string),
+    }));
+    return { userId: s.userId, email: u.email, name: u.display_name, role: s.role, country: s.country, region: s.scope.regionId, homeCurrency: home, currencies: [...new Set([home, ...used])] };
   });
 
   app.post<{ Body: { current: string; password: string } }>("/v1/me/password", {
@@ -187,7 +191,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     if (fromBrowser(request)) setCookie(reply, "", 0);
     return reply.status(204).send();
   });
-  return { credentials, newPassword, limitSignIn, limitSignUp, startSession };
+  return { credentials, newPassword, limit, limitSignIn, limitSignUp, startSession };
 }
 /** What another way in, an invitation, needs from this one. */
 export type AccountGate = ReturnType<typeof accountRoutes>;

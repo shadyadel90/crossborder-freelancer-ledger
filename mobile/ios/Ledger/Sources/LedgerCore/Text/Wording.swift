@@ -52,6 +52,81 @@ public struct Wording: Sendable, Equatable {
         language == .arabic ? ruleNotesInArabic[english] ?? english : english
     }
 
+    public func both(_ text: Both) -> String { language == .arabic ? text.ar : text.en }
+
+    /// A name from the rules, or the words for its key when an older server sent only that.
+    public func named(_ name: Both?, _ key: String) -> String { name.map { both($0) } ?? label(key) }
+
+    /// Whom a date is for. An older server says it in English only.
+    public func whom(_ deadline: Deadline) -> String { deadline.when.map { both($0) } ?? ruleNote(deadline.appliesWhen ?? "") }
+
+    // MARK: Countries
+
+    /// The phone's own name for a country, in the language of the app.
+    public func name(of country: Country) -> String { Self.name(of: country, in: locale) }
+
+    private static func name(of country: Country, in locale: Locale) -> String {
+        guard country.code.count == 2, let name = locale.localizedString(forRegionCode: country.code), !name.isEmpty else { return country.code }
+        return name
+    }
+
+    /// How far the rules of a country are. A level from a newer server has no words here, and says nothing.
+    public func level(_ level: String) -> String { Message(rawValue: "pick.\(level)").map { self($0) } ?? "" }
+
+    /// Every country by its name, in the order of the language.
+    public func places(_ all: [Place]) -> [NamedPlace] {
+        let here = locale, other = Locale(identifier: language == .arabic ? "en" : "ar")
+        return all.map { place in
+            let name = Self.name(of: place.code, in: here)
+            return NamedPlace(place: place, name: name, keys: [Self.plain(name), Self.plain(Self.name(of: place.code, in: other))])
+        }
+        .sorted { $0.name.compare($1.name, locale: here) == .orderedAscending }
+    }
+
+    /// By name in either language, without its accents, or by the whole code.
+    public static func find(_ typed: String, in all: [NamedPlace]) -> [NamedPlace] {
+        let text = plain(typed)
+        if text.isEmpty { return all }
+        return all.filter { place in place.keys.contains { $0.contains(text) } || place.id.lowercased() == text }
+    }
+
+    private static func plain(_ text: String) -> String {
+        var result = ""
+        for scalar in Typed.text(text).decomposedStringWithCanonicalMapping.unicodeScalars where scalar.properties.generalCategory != .nonspacingMark {
+            result.unicodeScalars.append(scalar)
+        }
+        return result.lowercased()
+    }
+
+    // MARK: How a figure came about
+
+    /// The one quiet line in place of a figure, and the words of the way out of it.
+    public func why(_ figures: SetAside) -> (line: Message, way: Message) {
+        switch figures.why {
+        case "CHOOSE": (.taxWhich, .taxWhichGo)
+        case "CLOSED": (.taxClosed, .taxClosedGo)
+        default: (.taxNone, .taxNoneGo)
+        }
+    }
+
+    /// How sure the figure is, and what it does not say by itself.
+    public func levelLines(_ figures: SetAside) -> [String] {
+        var lines: [String] = []
+        let start = figures.taxYearStart
+        if figures.figure, figures.own == nil {
+            if figures.level == "official", let day = figures.readOn { lines.append(self(.levelOfficial, ["date": date(day)])) }
+            if figures.level == "estimate" { lines.append(self(.levelEstimate)) }
+        }
+        if let borrowed = figures.borrowed, figures.own == nil {
+            lines.append(self(.taxBorrowed, ["year": taxYear(borrowed, from: start), "asked": taxYear(figures.taxYear, from: start)]))
+        }
+        if figures.level == "basic" { lines.append(self(.taxGrouping)) }
+        if let was = figures.was {
+            lines.append(was.setAside.map { self(.taxWas, ["amount": amount($0, figures.currency)]) } ?? self(.taxWasGone))
+        }
+        return lines
+    }
+
     public var comma: String { language == .arabic ? "، " : ", " }
 
     // MARK: Amounts
@@ -141,12 +216,22 @@ public struct Wording: Sendable, Equatable {
         return self(message, ["n": String(count)])
     }
 
-    /// The UK year runs from April to April and is written with both years.
-    public func taxYear(_ year: Int) -> String {
-        guard country == .GB else { return String(year) }
+    /// A year that crosses January is written with both years. An older server does not say when it starts, and then only the UK year does.
+    public func taxYear(_ year: Int, from start: YearStart? = nil) -> String {
+        let crosses = start.map { $0.month != 1 } ?? (country == .GB)
+        guard crosses else { return String(year) }
         let end = String(year + 1).suffix(2)
         return Isolate.leftToRight("\(year)/\(end)")
     }
+}
+
+/// A country with its name, as a list shows it.
+public struct NamedPlace: Identifiable, Equatable, Sendable {
+    public var id: String { place.code.code }
+    public let place: Place
+    public let name: String
+    /// What a search looks at.
+    let keys: [String]
 }
 
 public let disclaimer = "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction."

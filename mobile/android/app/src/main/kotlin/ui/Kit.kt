@@ -30,6 +30,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -144,8 +146,10 @@ enum class Type(val size: Int, val line: Double, val weight: Int) { Title(28, 1.
         if (end != null) Txt(end, type = Type.Row, color = if (faded) c.quiet else c.text); if (arrow) Icon(Glyph.Next, c.quiet, 18.dp)
     }
 /** One of several answers. */
-@Composable fun ChoiceRow(text: String, chosen: Boolean, tag: String = "", onClick: () -> Unit) =
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).press(role = Role.RadioButton, onClick = onClick).semantics { selected = chosen }.padding(vertical = 12.dp).testTag(tag), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Txt(text, Modifier.weight(1f), Type.Row); if (chosen) Icon(Glyph.Check, c.accent, 20.dp) }
+@Composable fun ChoiceRow(text: String, chosen: Boolean, tag: String = "", more: String? = null, end: String? = null, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).press(role = Role.RadioButton, onClick = onClick).semantics { selected = chosen }.padding(vertical = 12.dp).testTag(tag), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { Txt(text, type = Type.Row); if (!more.isNullOrEmpty()) Small(more) }; if (end != null) Txt(end, type = Type.Row, color = c.quiet); if (chosen) Icon(Glyph.Check, c.accent, 20.dp)
+    }
 @Composable fun CheckRow(text: String, on: Boolean, tag: String = "", onClick: () -> Unit) =
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).press(role = Role.Checkbox, onClick = onClick).semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off }.padding(vertical = 12.dp).testTag(tag), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         Box(Modifier.size(24.dp).clip(CornerIn).background(if (on) c.button else c.soft), Alignment.Center) { if (on) Icon(Glyph.Check, c.onButton, 18.dp) }; Txt(text, Modifier.weight(1f), Type.Row)
@@ -186,6 +190,20 @@ enum class Type(val size: Int, val line: Double, val weight: Int) { Title(28, 1.
         Column(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 560.dp).fillMaxWidth().padding(start = Margin, end = Margin, top = 12.dp, bottom = 12.dp), Arrangement.spacedBy(8.dp), content = actions)
         bar?.invoke()
     }
+/** A page that is one long list under a title and a field. Only the rows on the screen are made. */
+@Composable fun <T> ListScreen(onBack: () -> Unit, back: String, items: List<T>, key: (T) -> String, head: @Composable ColumnScope.() -> Unit, none: @Composable ColumnScope.() -> Unit, row: @Composable (T) -> Unit) =
+    Column(Modifier.fillMaxSize().background(c.ground).windowInsetsPadding(WindowInsets.safeDrawing), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), Alignment.CenterStart) { Box(Modifier.size(48.dp).press(onClick = onBack).semantics { contentDescription = back }.testTag("back"), Alignment.Center) { Icon(Glyph.Back) } }
+        val wide = Modifier.widthIn(max = 560.dp).fillMaxWidth()
+        Column(wide.padding(horizontal = Margin), content = head)
+        if (items.isEmpty()) Column(wide.padding(horizontal = Margin, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, content = none)
+        else LazyColumn(wide.weight(1f), contentPadding = PaddingValues(start = Margin, end = Margin, bottom = 24.dp)) {
+            itemsIndexed(items, key = { _, x -> key(x) }) { i, x ->
+                val top = if (i == 0) 7.dp else 0.dp; val bottom = if (i == items.lastIndex) 7.dp else 0.dp
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(c.card).padding(horizontal = 20.dp)) { if (i > 0) Rule(); row(x) }
+            }
+        }
+    }
 data class Tabbed(val glyph: Glyph, val text: String, val tag: String, val on: Boolean, val open: () -> Unit)
 @Composable fun BottomBar(tabs: List<Tabbed>) = Column { Rule(); Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { for (t in tabs) Column(Modifier.weight(1f).heightIn(min = 48.dp).press(role = Role.Tab, onClick = t.open).semantics { selected = t.on }.testTag(t.tag), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
     Box(Modifier.size(64.dp, 32.dp).clip(Corner).background(if (t.on) c.soft else Color.Transparent), Alignment.Center) { Icon(t.glyph, if (t.on) c.text else c.quiet) }; Txt(t.text, type = if (t.on) Type.TabOn else Type.Tab, color = if (t.on) c.text else c.quiet)
@@ -207,7 +225,7 @@ data class Tabbed(val glyph: Glyph, val text: String, val tag: String, val on: B
 
 /** The big number of a page. It reads from the left in both languages, and its decimals and currency are smaller and quiet. A screen reader hears it as one amount. */
 @Composable fun Big(m: Money, out: Boolean = false, said: String, tag: String = "big") {
-    val text = Words.grouped(m.amount); val dot = text.indexOf('.').let { if (it < 0) text.length else it }; val size = if (dot > 9) 38 else Type.Number.size; val big = Type.Number.style().copy(fontSize = size.sp); val quiet = big.copy(fontSize = (size / 2).sp, color = c.quiet, fontWeight = FontWeight(400))
+    val text = Words.grouped(m.amount); val dot = text.indexOf('.').let { if (it < 0) text.length else it }; val size = if (dot > 14) 28 else if (dot > 9) 38 else Type.Number.size; val big = Type.Number.style().copy(fontSize = size.sp); val quiet = big.copy(fontSize = (size / 2).sp, color = c.quiet, fontWeight = FontWeight(400))
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.testTag(tag).clearAndSetSemantics { contentDescription = said }) { BasicText((if (out) Words.MINUS else "") + text.substring(0, dot), Modifier.alignByBaseline(), big, maxLines = 1); BasicText(text.substring(dot), Modifier.alignByBaseline(), quiet, maxLines = 1); BasicText(m.currency, Modifier.alignByBaseline().padding(start = 10.dp), quiet.copy(fontSize = 16.sp), maxLines = 1) }
     }

@@ -152,7 +152,8 @@ struct FormButton: View {
 }
 
 private struct SignUpView: View {
-    @State private var country = Country.EG
+    @State private var country: Country? = nil
+    @State private var isChoosing = false
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
@@ -163,12 +164,23 @@ private struct SignUpView: View {
         Paper {
             Title(t(.authSignup))
             VStack(alignment: .leading, spacing: 8) {
-                RuledField(label: t(.countryPick)) {
-                    Picker(t(.countryPick), selection: $country) {
-                        ForEach(Country.allCases, id: \.self) { Text(t($0.name)).tag($0) }
+                Text(t(.upCountry)).font(.note).foregroundStyle(Palette.soft).accessibilityHidden(true)
+                Button { isChoosing = true } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(chosen)
+                            if !level.isEmpty { Text(level).font(.note).foregroundStyle(Palette.soft) }
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.forward").font(.note).foregroundStyle(Palette.soft).accessibilityHidden(true)
                     }
-                    .labelsHidden()
+                    .box()
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel([t(.upCountry), chosen, level].filter { !$0.isEmpty }.joined(separator: t.comma))
+                .accessibilityIdentifier("country")
                 Text(t(.authCountryNote)).font(.note).foregroundStyle(Palette.soft)
             }
             NameField(text: $name)
@@ -176,11 +188,61 @@ private struct SignUpView: View {
             PasswordField(label: .authPassword, text: $password, isNew: true)
             Text(verbatim: "\(t(.authNomail)) \(t(.appSample))").font(.note).foregroundStyle(Palette.soft)
         } foot: {
-            FormButton(title: .authSignup, isReady: Typed.isEmail(email) && Typed.isNewPassword(password) && !Typed.text(name).isEmpty) {
-                await app.signUp(email: email, password: password, name: name, country: country)
+            FormButton(title: .authSignup, isReady: Typed.isEmail(email) && Typed.isNewPassword(password) && !Typed.text(name).isEmpty && country != nil) {
+                guard let country else { return nil }
+                return await app.signUp(email: email, password: password, name: name, country: country)
             }
         }
         .plainBar(t(.authSignup))
+        .navigationDestination(isPresented: $isChoosing) { CountryListView(chosen: $country) }
+        .task { if app.countries.value == nil { await app.countries.load() } }
+    }
+
+    private var chosen: String { country.map { t.name(of: $0) } ?? t(.upPlace) }
+    private var level: String { app.countries.value?.first { $0.code == country }.map { t.level($0.level) } ?? "" }
+}
+
+/// Every country by its name in the language of the app, with how far its rules are.
+private struct CountryListView: View {
+    @Binding var chosen: Country?
+    @State private var typed = ""
+    @Environment(\.wording) private var t
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Paper {
+            Title(t(.upCountry))
+            TextField(t(.upFind), text: $typed).box().accessibilityLabel(t(.upFind)).accessibilityIdentifier("find")
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            Loaded(loader: app.countries) { list in
+                let found = Wording.find(typed, in: t.places(list))
+                if found.isEmpty { Text(t(.upNofind)).font(.row).foregroundStyle(Palette.soft) } else { Rows(items: found) { row($0) } }
+            }
+        }
+        .plainBar(t(.upCountry))
+        .task { if app.countries.value == nil, !app.countries.isLoading { await app.countries.load() } }
+    }
+
+    private func row(_ item: NamedPlace) -> some View {
+        Button {
+            chosen = item.place.code
+            dismiss()
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.name)
+                    Text(t.level(item.place.level)).font(.note).foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 0)
+                Text(verbatim: Isolate.leftToRight(item.place.currency)).font(.note).foregroundStyle(Palette.soft)
+                if item.place.code == chosen { Image(systemName: "checkmark").foregroundStyle(Palette.carbon).accessibilityHidden(true) }
+            }
+        }
+        .buttonStyle(RowButton())
+        .accessibilityAddTraits(item.place.code == chosen ? .isSelected : [])
+        .accessibilityIdentifier("country.\(item.id)")
     }
 }
 

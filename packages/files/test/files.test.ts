@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { paintedToReading } from "../src/pdf.ts";
-import { LIMITS, REGION_OF, RESIDENCY, deleteAfter, inspect, sniff, storageKey } from "../src/index.ts";
+import { LIMITS, RESIDENCY, deleteAfter, inspect, regionOf, sniff, storageKey } from "../src/index.ts";
 
 const bytes = (...b: number[]) => new Uint8Array(b);
 const dir = new URL("../../../evals/fixtures/", import.meta.url);
@@ -22,8 +22,8 @@ test("empty and oversized files are refused", () => {
 });
 test("each country's files stay under its region", () => {
   for (const c of ["EG", "GB", "US"] as const) {
-    assert.ok(storageKey({ tenantId: "t", regionId: REGION_OF[c], countryCode: c }, "h").startsWith(`${REGION_OF[c]}/t/${c}/`));
-    assert.ok(RESIDENCY[REGION_OF[c]].bucket.includes(REGION_OF[c]));
+    assert.ok(storageKey({ tenantId: "t", regionId: regionOf(c), countryCode: c }, "h").startsWith(`${regionOf(c)}/t/${c}/`));
+    assert.ok(RESIDENCY[regionOf(c)].bucket.includes(regionOf(c)));
   }
   assert.equal(new Set(Object.values(RESIDENCY).flatMap((r) => Object.values(r))).size, 9);
 });

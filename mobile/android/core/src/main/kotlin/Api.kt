@@ -66,7 +66,9 @@ private fun text(vararg xs: Pair<String, String>): JsonObject = buildJsonObject 
 /** What nobody has to be signed in for. */
 class Doors(private val server: Server) {
     private suspend fun open(path: String, vararg fields: Pair<String, String>): Issued { val a = server.ask(Ask("POST", "/v1/$path", body = text(*fields, "device" to "phone"))); if (a.status !in 200..299) throw refused(a); return read(Issued.serializer(), a) }
-    suspend fun signUp(email: String, password: String, name: String, country: Country) = open("accounts", "email" to email, "password" to password, "name" to name, "country" to country.name)
+    suspend fun signUp(email: String, password: String, name: String, country: String) = open("accounts", "email" to email, "password" to password, "name" to name, "country" to country)
+    @Serializable private class Places(val countries: List<Place>)
+    suspend fun countries(): List<Place> { val a = server.ask(Ask("GET", "/v1/countries")); if (a.status !in 200..299) throw refused(a); return read(Places.serializer(), a).countries }
     suspend fun signIn(email: String, password: String) = open("sessions", "email" to email, "password" to password)
     suspend fun recover(email: String, code: String, password: String) = open("recovery", "email" to email, "code" to code, "password" to password)
     suspend fun accept(code: String, email: String, password: String, name: String) = open("invitations/accept", "code" to code, "email" to email, "password" to password, "name" to name)
@@ -144,4 +146,7 @@ class Api(private val server: Server, session: Session, private val now: () -> I
 
     suspend fun overview() = get(Overview.serializer(), "overview")
     suspend fun deadlines() = get(Deadlines.serializer(), "deadlines")
+    suspend fun rules() = get(RuleNotes.serializer(), "rules")
+    /** One of the ways the country has, a percentage of the person's own, or neither to go back to the first way. It answers with the new figure. */
+    suspend fun choose(taxYear: Int, scheme: String?, percent: String?) = read(SetAside.serializer(), post("tax-choice", buildJsonObject { put("taxYear", taxYear); scheme?.let { put("scheme", it) }; percent?.let { put("percent", it) } }))
 }

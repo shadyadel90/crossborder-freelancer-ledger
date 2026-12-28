@@ -79,6 +79,7 @@ enum Route: Hashable {
     case line(document: String, index: Int)
     case byHand
     case setAside
+    case choice
     case entry(Entry)
 }
 
@@ -130,6 +131,7 @@ private struct Sheets<First: View>: View {
                 case .line(let document, let index): LineView(source: .page(document: document, index: index))
                 case .byHand: LineView(source: .byHand)
                 case .setAside: SetAsideView()
+                case .choice: ChoiceView()
                 case .entry(let entry): EntryView(opened: entry)
                 }
                 }

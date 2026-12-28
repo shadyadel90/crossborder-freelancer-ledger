@@ -25,7 +25,8 @@ export async function collectAnswers(): Promise<Record<string, Record<string, un
       const post = async (url: string, payload?: object, as = token) => { const r = await server.inject({ method: "POST", url, ...(payload ? { payload } : {}), headers: { authorization: `Bearer ${as}` } }); return r.body ? r.json() : null; };
       const typed = { date: "2026-12-10", description: "Sample entry", direction: "in", amount: "100.00", currency: country === "GB" ? "USD" : "GBP" };
       const rate = { rate: "1.5", source: "SAMPLE", asOf: "2026-12-10" }, key = randomUUID();
-      const answers: Record<string, unknown> = { me: await get("/v1/me"), accountant: await get("/v1/me", viewer), overview: await get("/v1/overview"), setAside: await get("/v1/set-aside"), deadlines: await get("/v1/deadlines"), documents: await get("/v1/documents") };
+      const { sources, open } = await get("/v1/rules"); // the rest of a rule file is not read by a phone
+      const answers: Record<string, unknown> = { countries: (await get("/v1/countries")).countries.filter((c: { code: string }) => c.code in SAMPLES), rules: { sources, open }, me: await get("/v1/me"), accountant: await get("/v1/me", viewer), overview: await get("/v1/overview"), setAside: await get("/v1/set-aside"), deadlines: await get("/v1/deadlines"), documents: await get("/v1/documents") };
       answers.pages = await Promise.all((answers.documents as { documents: { documentId: string }[] }).documents.map((d) => get(`/v1/documents/${d.documentId}`)));
       answers.preview = await post("/v1/preview", { ...typed, rate });
       answers.locked = await post("/v1/entries", { ...typed, rate, key });

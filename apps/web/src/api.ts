@@ -10,7 +10,7 @@ let person: string | null = null;
 /** Sent with every request from now on, so an answer never comes from, or lands in, someone else's account. */
 export const speakFor = (id: string | null) => { person = id; };
 
-export async function api<T = any>(method: "GET" | "POST" | "DELETE", path: string, body?: object | Blob, headers: Record<string, string> = {}): Promise<T> {
+export async function api<T = any>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: object | Blob, headers: Record<string, string> = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {

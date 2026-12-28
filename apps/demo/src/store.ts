@@ -1,12 +1,13 @@
 import { ExtractionGateway, type GatewayResult, MockProvider } from "@ledger/ai";
 import {
-  type ConfirmedFields, type CountryCode, type Currency, type FxSnapshot, Ledger, LedgerRefusal, type LockedEntry, type Money, PACKS, type ProposedFields,
-  add, calculateSetAside, confirmFields, identitySnapshot, isCurrency, isIsoDate, lockEntry, parseRate, subtract, taxYearOf, taxYearRange, zero,
+  type ConfirmedFields, type CountryCode, type Currency, type FxSnapshot, Ledger, LedgerRefusal, type LockedEntry, type Money, type ProposedFields,
+  add, confirmFields, identitySnapshot, isCurrency, isIsoDate, lockEntry, parseRate, subtract, taxYearOf, taxYearRange, zero,
 } from "@ledger/domain";
-import { REGION_OF } from "@ledger/files";
+import { type Figure, NO_CHOICE, type SetAsideOut, type TaxChoice, figureOf, setAsideOut } from "@ledger/domain/rules/browser";
 import type { Income, IncomeRow } from "@ledger/ui";
-import { HISTORY, sampleRate } from "../../../evals/story.ts";
+import { HISTORY, hasSampleRate, sampleRate } from "../../../evals/story.ts";
 import { DEMO_NOW, DEMO_TODAY } from "./data.ts";
+import { REGIONS, RULES } from "./rules.ts";
 
 export interface Line { draft: ProposedFields; proposed: ProposedFields; confirmed: ConfirmedFields | null; entry: LockedEntry | null; error: string | null }
 export interface Reading { result: GatewayResult; lines: Line[]; text: string }
@@ -22,6 +23,8 @@ export class Workspace {
   readonly readBy = new Map<string, string>();
   readonly #digests = new Set<string>();
   spent = 0n;
+  /** How the tax of the year is counted. The server keeps this in the database. */
+  choice: TaxChoice = NO_CHOICE;
   readonly #gateway = new ExtractionGateway({ providers: [new MockProvider()] });
   #next = 1;
 
@@ -32,8 +35,8 @@ export class Workspace {
       this.ledger.append(lockEntry(PERSON, confirmFields(PERSON, fields, fields, { id: this.id("c"), at: DEMO_NOW }), this.snapshot(fields, at), { id: this.id("e"), at }));
     }
   }
-  get pack() { return PACKS[this.country]; }
-  get scope() { return { tenantId: "demo", regionId: REGION_OF[this.country], countryCode: this.country }; }
+  get rules() { return RULES[this.country]; }
+  get scope() { return { tenantId: "demo", regionId: REGIONS[this.country], countryCode: this.country }; }
   id(prefix: string): string { return `${prefix}-${this.country.toLowerCase()}-${String(this.#next++).padStart(4, "0")}`; }
 
   /** False when these exact bytes are already in this workspace. */
@@ -44,8 +47,9 @@ export class Workspace {
   }
 
   snapshot(fields: Pick<ProposedFields, "currency" | "date">, capturedAt = DEMO_NOW): FxSnapshot {
-    const home = this.pack.homeCurrency as "EGP" | "GBP" | "USD";
+    const home = this.rules.currency as "EGP" | "GBP" | "USD";
     if (fields.currency === home) return identitySnapshot(home, capturedAt);
+    if (!hasSampleRate(home, fields.currency!)) throw new LedgerRefusal("NO_SAMPLE", "The sample has no rate for this currency");
     const { rate, asOf } = sampleRate(home, fields.currency as never, fields.date!);
     return { id: this.id("fx"), base: fields.currency as never, quote: home, ...parseRate(rate), source: "SAMPLE", isSample: true, asOf, capturedAt };
   }
@@ -68,27 +72,28 @@ export class Workspace {
   confirm(line: Line): void {
     try {
       line.confirmed = confirmFields(PERSON, line.proposed, line.draft, { id: this.id("c"), at: DEMO_NOW });
+      this.snapshotFor(line);
       line.error = null;
     } catch (error) {
       if (!(error instanceof LedgerRefusal)) throw error;
-      line.error = error.code;
+      line.error = error.code; line.confirmed = null;
     }
   }
   /** What locking this line would do. Pure: nothing is stored. */
   preview(line: Line): { entry: LockedEntry; effect: Money | null } {
     const entry = lockEntry(PERSON, line.confirmed, this.snapshotFor(line), { id: "preview", at: DEMO_NOW });
-    const year = taxYearOf(this.pack, entry.date);
-    const before = this.ledger.totals(this.pack, year);
+    const year = taxYearOf(this.rules, entry.date);
+    const before = this.ledger.totals(this.rules, year);
     const after = { ...before };
     const key = entry.direction === "in" ? "receipts" : "expenses";
     after[key] = { ...before[key], minor: before[key].minor + entry.home.minor };
-    const total = (t: typeof before) => calculateSetAside(this.pack, t.receipts, t.expenses).total;
-    return { entry, effect: year === this.taxYear ? subtract(total(after), total(before)) : null };
+    const total = (t: typeof before) => figureOf(this.rules, this.choice, t.receipts, t.expenses).worked?.total, was = total(before), is = total(after);
+    return { entry, effect: year === this.taxYear && was && is ? subtract(is, was) : null };
   }
   readonly #held = new WeakMap<ConfirmedFields, FxSnapshot>();
   snapshotFor(line: Line): FxSnapshot {
     const c = line.confirmed;
-    if (!c) return identitySnapshot(this.pack.homeCurrency, DEMO_NOW); // lockEntry refuses before it is used
+    if (!c) return identitySnapshot(this.rules.currency, DEMO_NOW); // lockEntry refuses before it is used
     let fx = this.#held.get(c);
     if (!fx) this.#held.set(c, fx = this.snapshot({ currency: c.amount.currency, date: c.date }));
     return fx;
@@ -104,7 +109,7 @@ export class Workspace {
   }
   /** Money in for the current tax year, by the currency it arrived in and by month. Locked entries only. */
   income(): Income {
-    const { start } = taxYearRange(this.pack, this.taxYear), home = this.pack.homeCurrency;
+    const { start } = taxYearRange(this.rules, this.taxYear), home = this.rules.currency;
     const first = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1;
     // The UK year starts on the 6th, so its first days sit in the month before the next one starts.
     const slot = (date: string) => Math.min(11, Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1 - first);
@@ -115,13 +120,13 @@ export class Workspace {
       return rows.get(c)!;
     };
     for (const e of this.ledger.effective) {
-      if (e.direction !== "in" || taxYearOf(this.pack, e.date) !== this.taxYear) continue;
+      if (e.direction !== "in" || taxYearOf(this.rules, e.date) !== this.taxYear) continue;
       const r = row(e.amount.currency), i = slot(e.date);
       r.original = add(r.original, e.amount); r.home = add(r.home, e.home); r.byMonth[i] = add(r.byMonth[i]!, e.home);
     }
     // A waiting line only leaves a mark. Its amount is not used, because nobody has confirmed it.
     for (const { line: { draft: d } } of this.waiting()) {
-      if (d.direction !== "in" || !d.date || !isIsoDate(d.date) || d.date > DEMO_TODAY || !d.currency || !isCurrency(d.currency) || taxYearOf(this.pack, d.date) !== this.taxYear) continue;
+      if (d.direction !== "in" || !d.date || !isIsoDate(d.date) || d.date > DEMO_TODAY || !d.currency || !isCurrency(d.currency) || taxYearOf(this.rules, d.date) !== this.taxYear) continue;
       row(d.currency).waiting[slot(d.date)]!++;
     }
     return { months, rows: [...rows.values()].sort((a, b) => (a.home.minor === b.home.minor ? a.currency.localeCompare(b.currency) : a.home.minor > b.home.minor ? -1 : 1)) };
@@ -132,10 +137,15 @@ export class Workspace {
     // The rate belongs to the day of the entry, so a correction keeps it.
     this.ledger.append(lockEntry(PERSON, confirmed, entry.fx, { id: this.id("e"), at: DEMO_NOW }, entry.entryId));
   }
-  get taxYear(): number { return taxYearOf(this.pack, DEMO_TODAY); }
-  setAside() {
-    const { receipts, expenses } = this.ledger.totals(this.pack, this.taxYear);
-    return calculateSetAside(this.pack, receipts, expenses);
+  get taxYear(): number { return taxYearOf(this.rules, DEMO_TODAY); }
+  figure(): Figure {
+    const { receipts, expenses } = this.ledger.totals(this.rules, this.taxYear);
+    return figureOf(this.rules, this.choice, receipts, expenses);
+  }
+  /** What the server would answer about a year. */
+  answer(taxYear = this.taxYear): SetAsideOut {
+    const used = this.ledger.effective.filter((e) => taxYearOf(this.rules, e.date) === taxYear).length;
+    return setAsideOut(this.rules, taxYear, { ...this.ledger.totals(this.rules, taxYear), used }, this.choice);
   }
 }
 

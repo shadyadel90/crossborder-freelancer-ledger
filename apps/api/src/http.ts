@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { LedgerRefusal, MoneyError } from "@ledger/domain";
+import { COUNTRY_CODES } from "@ledger/domain/countries";
 import { Unreadable } from "@ledger/files";
 import { Busy } from "@ledger/files/bulkhead";
 import type { Log } from "./log.ts";
@@ -16,7 +17,7 @@ export const missing = (what: string) => new Refused(404, "NOT_FOUND", `No such 
 export const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest();
 
 export const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-export const COUNTRIES = ["EG", "GB", "US"] as const;
+export const COUNTRIES = COUNTRY_CODES;
 export const text = (maxLength: number, minLength = 1) => ({ type: "string", minLength, maxLength });
 export const id = { type: "string", pattern: UUID };
 export const body = (properties: Record<string, object>, required: string[]) => ({ body: { type: "object", additionalProperties: false, properties, required } });
@@ -32,6 +33,11 @@ const DATABASE_REFUSALS: Record<string, [status: number, message: string]> = {
   SUSPENDED: [403, "This account is on hold"],
   ADMIN_ONLY: [403, "This needs an admin"],
   NOT_YOURSELF: [409, "Another admin has to do this"],
+  TOO_MANY_REQUESTS: [429, "Five questions were asked in a day. Try again tomorrow"],
+  HELP_STEP: [409, "This request has moved on. Load it again"],
+  WRONG_ACCOUNTANT: [422, "This accountant cannot be offered or sign here"],
+  ALREADY_LISTED: [409, "This licence is on the list already"],
+  FUTURE_DATE: [422, "This date has not come yet"],
   SECOND_PERSON: [403, "An entry is checked by someone who did not lock it"],
 };
 

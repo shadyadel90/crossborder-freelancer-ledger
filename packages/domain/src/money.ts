@@ -1,3 +1,5 @@
+import DECIMALS from "../rules/currencies.json" with { type: "json" };
+
 /**
  * Money is an integer count of minor units plus an ISO 4217 code. No floats anywhere.
  *
@@ -5,12 +7,11 @@
  * PostgreSQL's round(numeric) follows the same rule, so the database can recompute a
  * conversion and compare it with what the application stored.
  */
-const EXPONENT = {
-  AED: 2, BHD: 3, EGP: 2, EUR: 2, GBP: 2, JOD: 3, JPY: 0, KWD: 3, SAR: 2, TND: 3, USD: 2,
-} as const;
+const EXPONENT: Readonly<Record<string, number>> = DECIMALS;
 
-export type Currency = keyof typeof EXPONENT;
-export const CURRENCIES = Object.keys(EXPONENT) as Currency[];
+/** An ISO 4217 code. The list is a file (ADR 0039), so a code is checked when it arrives and not by the compiler. */
+export type Currency = string;
+export const CURRENCIES: readonly Currency[] = Object.keys(EXPONENT);
 
 export interface Money {
   readonly minor: bigint;
@@ -21,12 +22,14 @@ export class MoneyError extends Error {
   override name = "MoneyError";
 }
 
-export function isCurrency(code: string): code is Currency {
+export function isCurrency(code: string): boolean {
   return Object.hasOwn(EXPONENT, code);
 }
 
 export function exponentOf(currency: Currency): number {
-  return EXPONENT[currency];
+  const exponent = Object.hasOwn(EXPONENT, currency) ? EXPONENT[currency] : undefined;
+  if (exponent === undefined) throw new MoneyError(`Unsupported currency: ${String(currency)}`);
+  return exponent;
 }
 
 export function money(minor: bigint, currency: Currency): Money {

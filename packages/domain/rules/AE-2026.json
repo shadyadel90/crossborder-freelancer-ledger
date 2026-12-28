@@ -1,0 +1,192 @@
+{
+  "country": "AE",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "AED",
+  "timeZone": "Asia/Dubai",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Corporate tax on a person's business", "ar": "ضريبة الشركات على نشاط الشخص" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "corporate-tax",
+          "kind": "income",
+          "name": { "en": "Corporate tax", "ar": "ضريبة الشركات" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [375000, "9"]] }],
+          "receiptsOver": 1000000,
+          "cite": [0, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "small-business-relief",
+      "name": { "en": "Small Business Relief", "ar": "إعفاء الأعمال الصغيرة" },
+      "receiptsUpTo": 3000000,
+      "when": {
+        "en": "You live in the UAE for tax, your revenue is 3,000,000 AED or less in this tax period and in every one before it, and you choose the relief for this period. Then you count as having no taxable income.",
+        "ar": "لو أنت مقيم ضريبيا في الإمارات، وإيرادك 3,000,000 درهم أو أقل في الفترة دي وفي كل فترة قبلها، واخترت الإعفاء للفترة دي. ساعتها تُعامل كأن مفيش دخل خاضع للضريبة."
+      },
+      "buckets": [{ "id": "corporate-tax", "kind": "income", "name": { "en": "Corporate tax", "ar": "ضريبة الشركات" }, "base": "profit", "tables": [{ "bands": [[0, "0"]] }], "cite": [3, 4] }]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "There is no income tax on people in the UAE, so zero here means no tax. Corporate tax reaches a person only when business turnover in the calendar year is above 1,000,000 AED.",
+      "ar": "مفيش ضريبة دخل على الأفراد في الإمارات، فالصفر هنا معناه مفيش ضريبة. ضريبة الشركات توصل للشخص بس لو إيراد نشاطه في السنة الميلادية عدّى 1,000,000 درهم."
+    },
+    {
+      "en": "Wages, personal investments and income from property as an investment. They do not count towards the 1,000,000 AED, so do not enter them here.",
+      "ar": "المرتبات والاستثمار الشخصي ودخل العقارات كاستثمار. دي ما بتدخلش في حساب المليون درهم، فما تكتبهاش هنا."
+    },
+    {
+      "en": "Costs that the corporate tax law does not let you take off. Your figure takes off every expense you entered.",
+      "ar": "المصاريف اللي قانون ضريبة الشركات ما بيسمحش بخصمها. الرقم هنا بيخصم كل مصروف كتبته."
+    },
+    { "en": "The special rules for free zones, and losses from earlier years.", "ar": "قواعد المناطق الحرة الخاصة، وخسائر السنين اللي فاتت." },
+    { "en": "Value added tax, which is 5 percent.", "ar": "ضريبة القيمة المضافة، ونسبتها 5 في المئة." }
+  ],
+  "deadlines": [
+    {
+      "id": "register",
+      "kind": "register",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Register for corporate tax", "ar": "التسجيل في ضريبة الشركات" },
+      "when": {
+        "en": "Only if your business turnover passed 1,000,000 AED in the year for the first time. Registering late costs 10,000 AED. The date is shown as it is, even on a weekend.",
+        "ar": "بس لو إيراد نشاطك عدّى 1,000,000 درهم في السنة لأول مرة. التأخير غرامته 10,000 درهم. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 9,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Corporate tax return", "ar": "إقرار ضريبة الشركات" },
+      "when": {
+        "en": "Only if corporate tax applies to you. The date is shown as it is, even on a weekend.",
+        "ar": "بس لو ضريبة الشركات بتنطبق عليك. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "under-the-limit",
+      "if": { "receiptsUpTo": 1000000 },
+      "text": {
+        "en": "Up to 1,000,000 AED of business turnover in the calendar year you should not register for corporate tax.",
+        "ar": "لحد 1,000,000 درهم إيراد نشاط في السنة الميلادية، مش مطلوب منك تسجّل في ضريبة الشركات."
+      },
+      "cite": 1
+    },
+    {
+      "id": "small-business-relief",
+      "if": { "receiptsOver": 1000000, "receiptsUpTo": 3000000 },
+      "text": {
+        "en": "With revenue up to 3,000,000 AED you may choose Small Business Relief and count as having no taxable income. It is open for tax periods that end by 31 December 2029, and you choose it again for each one.",
+        "ar": "لو إيرادك لحد 3,000,000 درهم تقدر تختار إعفاء الأعمال الصغيرة وتُعامل كأن مفيش دخل خاضع. متاح للفترات اللي تنتهي لحد 31 ديسمبر 2029، وبتختاره من جديد كل فترة."
+      },
+      "ask": { "en": "Was your revenue 3,000,000 AED or less in every earlier tax period too?", "ar": "هل إيرادك كان 3,000,000 درهم أو أقل في كل الفترات اللي قبلها كمان؟" },
+      "cite": 4
+    },
+    {
+      "id": "register",
+      "if": { "receiptsOver": 1000000 },
+      "text": {
+        "en": "Above 1,000,000 AED in a calendar year you have to register for corporate tax by 31 March of the next year.",
+        "ar": "فوق 1,000,000 درهم في السنة الميلادية لازم تسجّل في ضريبة الشركات لحد 31 مارس من السنة اللي بعدها."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "Corporate tax (CT)",
+      "publisher": "The official portal of the UAE government",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax",
+      "checkedOn": "2026-12-28",
+      "supports": "0 percent on taxable income up to 375,000 AED and 9 percent above. Individuals who do business are in scope."
+    },
+    {
+      "title": "Basis of taxation: natural person",
+      "publisher": "Federal Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.topics/basis.of.taxation.natural.person.aspx",
+      "checkedOn": "2026-12-28",
+      "supports": "A person is taxed only when turnover from business is above 1,000,000 AED in the calendar year. Wages, personal investment and property investment are not business. No registration up to that limit."
+    },
+    {
+      "title": "Taxation",
+      "publisher": "The official portal of the UAE government",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://u.ae/en/information-and-services/finance-and-investment/taxation",
+      "checkedOn": "2026-12-28",
+      "supports": "There is no income tax on individuals. VAT is 5 percent."
+    },
+    {
+      "title": "Small Business Relief",
+      "publisher": "Federal Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.topics/small.business.relief.23.aspx",
+      "checkedOn": "2026-12-28",
+      "supports": "Open to resident natural persons. Revenue of 3,000,000 AED or less in the current and all earlier tax periods, chosen for each period, and then no taxable income."
+    },
+    {
+      "title": "Extension of Small Business Relief until 31 December 2029",
+      "publisher": "Ministry of Finance",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-announces-extension-of-small-business-relief-for-corporate-tax-purposes-until-31-december-2029/",
+      "checkedOn": "2026-12-28",
+      "supports": "Ministerial Decision 131 keeps the limit of 3,000,000 AED for tax periods that end by 31 December 2029."
+    },
+    {
+      "title": "Natural persons urged to register before the end of March 2025",
+      "publisher": "Federal Tax Authority",
+      "official": true,
+      "taxYear": 2024,
+      "url": "https://tax.gov.ae/en/media.centre/news/fta.urges.natural.persons.to.promptly.register.for.corporate.tax.before.the.end.of.march.2025.aspx",
+      "checkedOn": "2026-12-28",
+      "supports": "Registration by 31 March after the year in which turnover passed 1,000,000 AED, a penalty of 10,000 AED, and for 2024 a return by 30 September 2025. The notice is for 2024."
+    }
+  ],
+  "open": [
+    {
+      "en": "Social insurance for citizens of the UAE and of other Gulf states who work for themselves. We have not read those rules, and it is not in the figure.",
+      "ar": "التأمينات الاجتماعية لمواطني الإمارات ودول الخليج اللي بيشتغلوا لحسابهم. لسه ما قريناش القواعد دي، وهي مش داخلة في الرقم."
+    },
+    {
+      "en": "From which turnover you have to register for value added tax. The pages that were read do not say.",
+      "ar": "من أي إيراد لازم تسجّل في ضريبة القيمة المضافة. الصفحات اللي قريناها ما بتقولش."
+    },
+    {
+      "en": "Whether the tax itself is due on the same day as the return. The notice that was read names the return only.",
+      "ar": "هل دفع الضريبة نفسها في نفس يوم الإقرار. الإعلان اللي قريناه بيذكر الإقرار بس."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "900000", "expenses": "100000", "expect": { "corporate-tax": "0" } },
+    { "scheme": "normal", "receipts": "1000000", "expenses": "0", "expect": { "corporate-tax": "0" } },
+    { "scheme": "normal", "receipts": "1000001", "expenses": "0", "expect": { "corporate-tax": "56250.09" } },
+    { "scheme": "normal", "receipts": "1200000", "expenses": "300000", "expect": { "corporate-tax": "47250" } },
+    { "scheme": "normal", "receipts": "1500000", "expenses": "1200000", "expect": { "corporate-tax": "0" } },
+    { "scheme": "small-business-relief", "receipts": "3000000", "expenses": "500000", "expect": { "corporate-tax": "0" } }
+  ]
+}
