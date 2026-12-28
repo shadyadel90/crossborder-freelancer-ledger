@@ -45,7 +45,10 @@ async function load(c: EvalCase, folder: string, preview: boolean): Promise<Demo
 
 const [dev, holdout, report] = await Promise.all([json("evals/cases/dev.json"), json("evals/cases/holdout.json"), json("evals/reports/mock-latest.json")]) as [EvalCase[], EvalCase[], { ranAt: string; sets: object; gates: { pass: boolean }[] }];
 const shown = new Set(Object.values(DOCUMENTS).flat().map((d) => d.id));
-const documents = await Promise.all([...dev.map((c) => load(c, "fixtures", shown.has(c.id))), ...holdout.map((c) => load(c, "holdout", false))]);
+// One after the other: the reader turns a burst away.
+const documents: Awaited<ReturnType<typeof load>>[] = [];
+for (const c of dev) documents.push(await load(c, "fixtures", shown.has(c.id)));
+for (const c of holdout) documents.push(await load(c, "holdout", false));
 
 // Only what the page shows of the report. The words of each gate are in the page already.
 const saved = { ranAt: report.ranAt, sets: report.sets, gates: report.gates.map(({ pass }) => ({ pass })) };
