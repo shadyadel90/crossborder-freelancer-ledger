@@ -27,6 +27,8 @@ Every run of the [Android workflow](../../.github/workflows/android.yml) keeps a
 
 - **The reader never saves a figure.** It copies lines. A person looks at each one, sees what it would do, and presses the button that saves it. That button is the only way in, and tests hold it there.
 - A blank stays a question. The app never offers a guess.
+- Countries and their levels come from `GET /v1/countries`, their names from the phone, and the codes of the currencies from the table of the server at build time. The sample has three countries.
+- Where no rules are known there is no tax figure. The app shows what was received, and never a zero in its place.
 - Amounts are text from the server. The phone adds nothing up and holds no tax rate.
 - A photo is kept on the phone first, encrypted with a key that cannot leave it, until the server has it. Only pages wait there, never figures.
 

@@ -43,8 +43,8 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Admin panel | Built and tested. **No second factor yet** |
 | Exchange rates | Typed by the person, with its source. The demo has **samples**, marked as such on every entry |
 | Tax rates | From sourced files. The United Kingdom and the United Arab Emirates `official`, Egypt, the United States, Saudi Arabia and Germany `estimate`, the other 237 countries `basic`: a ledger, no tax figure and no dates. **No accountant has checked any of them** |
-| Countries and currencies | Sign-up in 243 countries and territories, entries in 155 currencies. The demo page has three countries. **The phone apps still offer three countries and eleven currencies**, and cannot open an account from another country |
-| A percentage of your own, and a choice between ways of counting | Built and tested, on the web and in the demo. Not on the phones yet |
+| Countries and currencies | Sign-up in 243 countries and territories, entries in 155 currencies. The demo page has three countries. The phone apps take the same list from the server. Their new screens are written and checked in parts, and GitHub has not built them yet |
+| A percentage of your own, and a choice between ways of counting | Built and tested, on the web and in the demo. Written for both phones, with tests of the logic |
 
 ## Sample data
 

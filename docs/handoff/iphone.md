@@ -35,6 +35,7 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 | File | What it is for |
 |---|---|
 | `Model/Models.swift` | What the server sends and takes. Amounts are text |
+| `Model/Currencies.swift` | The codes of the currencies, the same as the server's |
 | `Model/Day.swift` | A date without a time, and times from the server |
 | `API/Transport.swift` | HTTP. Tells "not sent" from "no answer came" |
 | `API/AccountAPI.swift` | Sign-up, sign-in, recovery, invitation, renewal. No session needed |
@@ -53,7 +54,7 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 | `Stores/PageStore.swift` | One page and its reading |
 | `Stores/LineEditor.swift` | Copied, confirmed, locked |
 | `Text/Message.swift` | Every sentence in both languages |
-| `Text/Wording.swift` | Amounts, dates and counts in one language |
+| `Text/Wording.swift` | Amounts, dates, counts and names of countries in one language, and what is said beside a figure or in place of one |
 | `Text/Typed.swift`, `Text/RuleNotes.swift` | What a person typed, tidied. Arabic for the notes of rule packs |
 | `SubscriptionGate.swift` | A stub. Nothing uses it |
 
@@ -62,13 +63,13 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 | File | Screens |
 |---|---|
 | `RootView.swift` | The whole app, the five tabs, and when to send waiting pages |
-| `SignInViews.swift` | Welcome, sign up, sign in, recover, invitation, recovery code |
+| `SignInViews.swift` | Welcome, sign up, the list of countries, sign in, recover, invitation, recovery code |
 | `OverviewView.swift` | Overview |
 | `DocumentsView.swift`, `Capture.swift` | Taking pages, the waiting ones, the ones on the server |
 | `PageView.swift` | One page: picture, lines, how it was read |
 | `LineView.swift` | A line or an entry by hand: fields, rate, confirm, lock |
 | `LedgerView.swift` | The ledger, one entry, a correction, an accountant's check |
-| `SetAsideView.swift`, `DatesView.swift` | Set-aside with its bands. Dates with their sources |
+| `SetAsideView.swift`, `DatesView.swift` | Set-aside with its bands, how it is counted, what it leaves out and where the rules come from. Dates with their sources |
 | `AccountView.swift` | Account, CSV, password, invitation, sign out, close |
 | `Theme.swift`, `Parts.swift` | Colours, buttons, the disclaimer, rows for loading and trouble |
 
@@ -85,7 +86,7 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 
 On a simulator:
 
-1. Sign up. The recovery code shows once. Close the app on that screen and open it: the code is still there. Press "I have saved it", close and open: it is gone.
+1. Sign up from a country without rules, such as Kuwait. Search for it in both languages. Home shows the income and no tax figure, and the way to give a percentage of your own. The recovery code shows once. Close the app on that screen and open it: the code is still there. Press "I have saved it", close and open: it is gone.
 2. Switch the language. Everything turns, also the back button and the swipe to go back. Amounts keep their sign on the left and their code on the right.
 3. Take a line from page to ledger, with a rate. "Confirm" shows what it would do, "Lock" does it, and the page says so when you go back.
 4. Set the text to the largest accessibility size. Nothing is cut off, and pairs stand one above the other.
@@ -104,6 +105,7 @@ On a phone, once a server can be reached from it:
 
 ## Known gaps
 
+- The walk on the simulated iPhone starts from people who have an account, so sign-up, the list of countries and the choice of system are only tested below the screens.
 - Nothing is uploaded while the app is closed or the phone is locked.
 - If the answer to a renewal is lost, the old token may already be dead and the person signs in again. Waiting pages are kept.
 - Signing out without a connection ends the session on the phone. The server keeps it until it expires.
