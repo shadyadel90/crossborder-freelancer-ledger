@@ -43,7 +43,7 @@ function basicRules(country: string, taxYear: number): Rules {
   const rules = read({
     country, taxYear, version: `${taxYear}.1`, level: "basic", currency, timeZone,
     // Only how the ledger is grouped. The screen says that this is our grouping and not the law.
-    taxYearStart: { month: 1, day: 1 }, schemes: [], choose: false,
+    taxYearStart: { month: 1, day: 1 }, schemes: [],
     notCounted: [{ en: "Every tax. The rules of this country have not been read yet.", ar: "كل الضرائب. قواعد هذه الدولة لم تُقرأ بعد." }],
     deadlines: [], suggestions: [], sources: [], open: [], examples: [],
   });
