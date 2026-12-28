@@ -14,7 +14,8 @@ import { reportRoutes } from "./reports.ts";
 export function buildServer(options: ServerOptions): FastifyInstance {
   const ctx = createContext(options), quota = new PgQuotaStore(options.extractor);
   // Unknown fields are refused, not dropped: a client that sends one has the wrong idea of what it does.
-  const app = Fastify({ bodyLimit: 11 * 1024 * 1024, trustProxy: options.trustProxy ?? false, ajv: { customOptions: { removeAdditional: false } } });
+  // Only an upload may be large, and it says so itself. Nobody may hold a request open for ever.
+  const app = Fastify({ bodyLimit: 64 * 1024, requestTimeout: 120_000, trustProxy: options.trustProxy ?? false, ajv: { customOptions: { removeAdditional: false } } });
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_r, b, done) => done(null, b));
   // What these answer belongs to one person, so no browser or proxy keeps a copy that outlives the session.
   app.addHook("onRequest", async (request, reply) => { if (/^\/(admin\/)?v1\//.test(request.url)) reply.header("cache-control", "no-store"); });
