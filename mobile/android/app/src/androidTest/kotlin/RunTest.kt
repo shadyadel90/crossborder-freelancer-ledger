@@ -56,8 +56,11 @@ class RunTest {
         performClick()
     }
     private fun tap(tag: String) { app.waitUntilAtLeastOneExists(hasTestTag(tag) and isEnabled(), 30_000); app.onAllNodesWithTag(tag).onFirst().tap() }
-    /** Opens the first door. On a cold emulator the very first tap after the start has been lost with the app still on its first screen, so like a person this taps once more, and only once. */
-    private fun knock(tag: String, next: String) { tap(tag); runCatching { app.waitUntilAtLeastOneExists(hasTestTag(next), 5_000) }.onFailure { println("tapped $tag again"); tap(tag) }; see(next) }
+    /** The first press after a cold start can still land while the page moves. A person presses again when nothing happens, and so does this. */
+    private fun tapUntil(tag: String, next: String) {
+        for (i in 1..5) { if (has(next)) break; tap(tag); val end = System.currentTimeMillis() + 5_000; while (!has(next) && System.currentTimeMillis() < end) Thread.sleep(150) }
+        see(next)
+    }
     private fun type(tag: String, text: String) { see(tag); app.onNodeWithTag(tag).performTextInput(text) }
     private fun home() { while (!has("tab.HOME")) { tap(if (has("done")) "done" else "back"); app.waitForIdle() }; tap("tab.HOME") }
     private fun shot(name: String) {
@@ -96,7 +99,7 @@ class RunTest {
     /** A run against the real API and its database, which the workflow starts beside the emulator. */
     @Test fun realServer() = story("realServer") {
         assumeTrue("No server", !password.isNullOrEmpty() && BuildConfig.SERVER.isNotEmpty())
-        see("door.in"); shot("30-real-start"); knock("door.in", "email"); type("email", "robin@example.test"); type("password", password!!); shot("31-real-sign-in"); tap("enter"); see("aside"); until { state().loaded }; shot("32-real-home")
+        see("door.in"); shot("30-real-start"); tapUntil("door.in", "email"); type("email", "robin@example.test"); type("password", password!!); shot("31-real-sign-in"); tap("enter"); see("aside"); until { state().loaded }; shot("32-real-home")
         val locked = state().overview!!.setAside.entries; tap("waiting"); until { state().line != null }; calm(); toFigures("33-real"); lock(); until { state().overview!!.setAside.entries == locked + 1 }; home()
         // A page of its own, sent from this phone and read by the server. It has to be new to the server each time.
         val page = "SYNTHETIC SAMPLE,,,,\nDate,Description,Type,Amount,Currency\n${state().overview!!.today},Invoice ${System.nanoTime()} from Test Client,Received,31.40,GBP\n"

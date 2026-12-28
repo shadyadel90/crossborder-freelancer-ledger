@@ -225,8 +225,12 @@ final class LedgerUITests: XCTestCase {
         if hasFocus(el(app, "password")) { el(app, "password").typeText("\n") }
         tap(app, "go")
         // The first tab bar that a new simulated iPhone draws takes it up to a minute, and a question asked meanwhile ends the test. The next ones take a second.
-        if !Self.hasSignedIn { Self.hasSignedIn = true; Thread.sleep(forTimeInterval: 90) }
+        let first = !Self.hasSignedIn
+        if first { Self.hasSignedIn = true; Thread.sleep(forTimeInterval: 90) }
         closePasswordSheet(app)
+        // The tap can meet the keyboard on its way down, and then the server is never asked. A person sees the same screen and presses again.
+        let go = el(app, "go")
+        if first, go.exists, go.isHittable { go.tap(); Thread.sleep(forTimeInterval: 90); closePasswordSheet(app) }
     }
     /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app. On a slow Mac it can
     /// come half a minute late, so whoever finds something covered looks for it again.

@@ -77,9 +77,10 @@ export class ExtractionGateway {
   async extract(scope: TenantScope, rawText: string, people: readonly string[] = []): Promise<GatewayResult> {
     const trace: TraceStep[] = [];
     const step = (s: TraceStep) => { trace.push(s); };
-    const documentText = cleanText(rawText);
-    const flags = scanForInstructions(rawText);
-    const hidden = hidePeople(documentText, people);
+    // The length is checked before anything looks for a pattern, because that work holds up everyone else on the server.
+    const documentText = rawText.length > MAX_CHARS ? rawText : cleanText(rawText);
+    const hidden = documentText.length > MAX_CHARS ? null : hidePeople(documentText, people);
+    const flags = hidden ? scanForInstructions(rawText) : [];
     let attempts = 0;
     let cost = 0n;
     let served: Provider = this.#providers[0]!;
@@ -93,13 +94,13 @@ export class ExtractionGateway {
       return { status, extraction, reason, flags, provider: served.name, mode: served.mode, attempts, costMicroUsd: cost, costSimulated: simulated, cached: false, trace };
     };
 
-    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden.names} name(s) and ${hidden.numbers} account number(s) hidden from the model`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
-    step(flags.length
+    step({ stage: "input", status: "ok", summary: `${documentText.length} characters, ${documentText.split("\n").length} lines, ${hidden ? `${hidden.names} name(s) and ${hidden.numbers} account number(s) hidden from the model` : "not sent"}`, detail: { tenant: scope.tenantId, region: scope.regionId, country: scope.countryCode } });
+    if (hidden) step(flags.length
       ? { stage: "injection", status: "warn", summary: `${new Set(flags.map((f) => f.line)).size} line(s) address the machine and are treated as text only`, detail: { flags } }
       : { stage: "injection", status: "ok", summary: "No known instruction pattern found" });
 
     if (!documentText.trim()) return finish("abstained", null, "the document has no readable text");
-    if (documentText.length > MAX_CHARS) return finish("abstained", null, "the document is too long for one read");
+    if (!hidden) return finish("abstained", null, "the document is too long for one read");
 
     const key = await cacheKey(scope, rawText, this.#providers);
     const hit = this.#cache.get(key);

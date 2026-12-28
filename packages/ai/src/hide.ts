@@ -14,6 +14,9 @@ export interface Hidden {
   readonly restore: (reply: string) => string;
 }
 
+/** Every name is tried at every place of the page, so their number is limited. The page is then not sent at all. */
+export const MAX_NAMES = 500;
+
 const D = "[0-9٠-٩۰-۹]";
 const CURRENCY = "USD|EUR|GBP|EGP|JPY|KWD|BHD|JOD|TND|SAR|AED|[$€£¥]|دولار|يورو|جنيه|دينار|ريال|درهم";
 const IBAN = /(?<![A-Za-z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}(?![.,]\d)){2,7}(?: ?[A-Z0-9]{1,3}(?![.,]\d))?(?![A-Za-z0-9])/g;
@@ -97,7 +100,8 @@ function findNames(lines: readonly string[], known: readonly string[]): Set<stri
   return names;
 }
 
-export function hidePeople(text: string, known: readonly string[] = []): Hidden {
+/** Null when there are too many names to hide, so that none of them is ever left on the page. */
+export function hidePeople(text: string, known: readonly string[] = []): Hidden | null {
   const tagOf = new Map<string, string>(), realOf = new Map<string, string>();
   const count = { NAME: 0, NUMBER: 0 }, next = { NAME: 0, NUMBER: 0 };
   const page = text.toUpperCase();
@@ -122,6 +126,7 @@ export function hidePeople(text: string, known: readonly string[] = []): Hidden 
     .replace(LONG, (m) => (TIMESTAMP.test(m) ? m : tag("NUMBER", m)));
 
   const names = [...findNames(out.split("\n"), known)].sort((a, b) => b.length - a.length);
+  if (names.length > MAX_NAMES) return null;
   if (names.length) {
     const any = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll(" ", " +")).join("|");
     // The first half steps over tags, ours and any the page prints, so a surname can never break one.

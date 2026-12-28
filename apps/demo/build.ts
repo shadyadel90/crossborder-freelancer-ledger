@@ -44,10 +44,12 @@ async function load(c: EvalCase, folder: string, preview: boolean): Promise<Demo
   };
 }
 
-const [dev, holdout, report] = await Promise.all([json("evals/cases/dev.json"), json("evals/cases/holdout.json"), json("evals/reports/mock-latest.json")]) as [EvalCase[], EvalCase[], { ranAt: string }];
+const [dev, holdout, report] = await Promise.all([json("evals/cases/dev.json"), json("evals/cases/holdout.json"), json("evals/reports/mock-latest.json")]) as [EvalCase[], EvalCase[], { ranAt: string; sets: object; gates: { pass: boolean }[] }];
 const shown = new Set(Object.values(DOCUMENTS).flat().map((d) => d.id));
 const documents = await Promise.all([...dev.map((c) => load(c, "fixtures", shown.has(c.id))), ...holdout.map((c) => load(c, "holdout", false))]);
 
+// Only what the page shows of the report. The words of each gate are in the page already.
+const saved = { ranAt: report.ranAt, sets: report.sets, gates: report.gates.map(({ pass }) => ({ pass })) };
 const [fonts, icons, styles] = await Promise.all([readFonts(), readIcons(), readStyles()]);
 const faces = fonts.map((f) => f.css(`data:font/woff2;base64,${f.bytes.toString("base64")}`)).join("\n");
 
@@ -63,7 +65,7 @@ const bundle = await build({
     b.onLoad({ filter: /demo\/src\/rules\.ts$/ }, () => ({ loader: "js", contents: `export const REGIONS = ${literal(REGIONS)}; export const RULES = ${literal(Object.fromEntries(Object.entries(RULES).map(([c, r]) => [c, { ...r, suggestions: [], examples: [] }])))};` }));
   } }, { name: "demo-data", setup(b) {
     b.onResolve({ filter: /^virtual:demo$/ }, () => ({ path: "demo", namespace: "demo" }));
-    b.onLoad({ filter: /.*/, namespace: "demo" }, () => ({ loader: "json", contents: JSON.stringify({ documents, dev, holdout, report, icons }) }));
+    b.onLoad({ filter: /.*/, namespace: "demo" }, () => ({ loader: "json", contents: JSON.stringify({ documents, dev, holdout, report: saved, icons }) }));
   } }],
 });
 const { code: css } = await transform(styles, { loader: "css", minify: true, charset: "utf8" });
