@@ -41,6 +41,7 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await page.click("[data-fold=choose] > summary"); await page.click("[data-fold=sources] > summary"); await look("set-aside-open");
   await go(page, "help", "#question"); await look("help"); await page.fill("#question", lang === "ar" ? "هل النظام المبسط مناسب لي؟" : "Does the simplified system fit my work?"); await page.click("#go"); await page.waitForSelector("#help-close"); await look("help-waiting");
   await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await look("dates-open");
+  await page.selectOption("#days-ahead", "7"); await page.click("#days-save"); await page.waitForSelector("#web-on, #web-denied"); await page.click("#link-make"); await page.waitForSelector("#calendar-address"); await look("dates-reminders");
   await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
   await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await look("history");
   let release; const held = new Promise((r) => { release = r; });

@@ -9,8 +9,8 @@ import { checkPassword, hashPassword } from "./password.ts";
 
 const DAYS = { browser: 0.5, phone: 30 } as const;
 type Device = keyof typeof DAYS;
-/** Tries allowed before a wait: one person at one address, one address, one account from anywhere. */
-export const FREE_TRIES = { pair: 5, address: 30, account: 50, signUp: 10 } as const;
+/** Tries allowed before a wait: one person at one address, one address, one account from anywhere. `calendar` is for private addresses that do not exist. */
+export const FREE_TRIES = { pair: 5, address: 30, account: 50, signUp: 10, calendar: 30 } as const;
 
 const tidy = (email: string) => email.trim().normalize("NFC").toLowerCase();
 export const emailKey = (email: string) => sha256(`email:${tidy(email)}`);
@@ -191,7 +191,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     if (fromBrowser(request)) setCookie(reply, "", 0);
     return reply.status(204).send();
   });
-  return { credentials, newPassword, limitSignIn, limitSignUp, startSession };
+  return { credentials, newPassword, limit, limitSignIn, limitSignUp, startSession };
 }
 /** What another way in, an invitation, needs from this one. */
 export type AccountGate = ReturnType<typeof accountRoutes>;

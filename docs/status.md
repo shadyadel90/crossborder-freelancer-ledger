@@ -32,7 +32,8 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Names and account numbers hidden from the model | Built and tested on invented pages. **It misses a bare name** with no label, title or "from" beside it |
 | Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
 | Costs shown | **Simulated**, from invented prices |
-| Reminder sending | Logic built and tested. **The channels are test doubles**, nothing is sent |
+| Reminders by email and on the phone | Logic of sending built and tested. **The channels are test doubles**, nothing is sent |
+| Reminders in a calendar and in the open web app | Built and tested: a file to download, a private address that only its hash is kept of, a line on Home and browser notices. The file was not tried in Google, Apple or Outlook calendars. Not on the phones, and not in the demo |
 | Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |
 | Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
 | iPhone app: sign-up, pages, locking, ledger, set-aside, dates, accountant | The logic is built and tested with Swift 6 on Linux. GitHub builds the screens on a Mac for every change and walks through them on a simulated iPhone, in both languages: [pictures](design/screenshots/iphone). **It has not run on a real iPhone**, so the camera is untried |

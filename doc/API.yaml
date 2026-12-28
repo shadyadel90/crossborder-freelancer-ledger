@@ -686,6 +686,91 @@ paths:
       responses:
         "200":
           description: Deadlines plus disclaimer
+  /v1/deadlines.ics:
+    get:
+      tags: [figures]
+      summary: The dates as a calendar file
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - in: query
+          name: language
+          schema: { type: string, enum: [en, ar] }
+      responses:
+        "200":
+          description: text/calendar, to download
+  /v1/reminders:
+    get:
+      tags: [figures]
+      summary: The person's own reminders
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "200":
+          description: daysAhead, web and calendar
+    put:
+      tags: [figures]
+      summary: Choose the days ahead and browser notices
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [daysAhead, web]
+              properties:
+                daysAhead: { type: integer, nullable: true, enum: [1, 3, 7, 14, 30, null] }
+                web: { type: boolean }
+      responses:
+        "200":
+          description: daysAhead, web and calendar
+        "422":
+          description: DAYS_NEEDED
+  /v1/calendar-link:
+    post:
+      tags: [figures]
+      summary: Make a private calendar address. The one before ends
+      security: [{ bearer: [] }, { cookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [language]
+              properties:
+                language: { type: string, enum: [en, ar] }
+      responses:
+        "201":
+          description: path, shown once
+    delete:
+      tags: [figures]
+      summary: End the private calendar address
+      security: [{ bearer: [] }, { cookie: [] }]
+      responses:
+        "204":
+          description: Ended
+        "404":
+          description: There is none
+  /calendar/{file}:
+    get:
+      tags: [figures]
+      summary: The dates for a calendar program. No session
+      security: []
+      parameters:
+        - in: path
+          name: file
+          required: true
+          description: The secret and .ics
+          schema: { type: string }
+      responses:
+        "200":
+          description: text/calendar with duties, days and sources
+        "404":
+          description: The same for a wrong address and an ended one
+        "429":
+          description: Too many wrong addresses from one place
   /v1/usage:
     get:
       tags: [figures]

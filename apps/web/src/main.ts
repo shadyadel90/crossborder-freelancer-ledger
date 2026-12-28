@@ -1,10 +1,11 @@
 import icons from "virtual:icons";
-import { type ProposedFields, isIsoDate, parseDecimal } from "@ledger/domain";
+import { type ProposedFields, addDays, isIsoDate, parseDecimal } from "@ledger/domain";
 import type { Level } from "@ledger/domain/rules/browser";
-import { type Lang, type MessageKey, countryName, hasMessage, localeFor } from "@ledger/i18n";
+import { type Lang, type MessageKey, countryName, formatDate, hasMessage, localeFor } from "@ledger/i18n";
 import { type EntryModel, type LineModel, type RateDraft, createViews, esc, figureIn, toLatinDigits } from "@ledger/ui";
 import { ApiError, api, speakFor } from "./api.ts";
 import { helpViews } from "./help.ts";
+import { type Reminders, dueIn, remindViews, tellOnce } from "./remind.ts";
 import { changeIn, entryIn, fxIn, overviewIn } from "./models.ts";
 
 const VIEWS = ["overview", "ledger", "calendar"] as const;
@@ -30,13 +31,14 @@ const state = {
   countries: null as { code: string; currency: string; level: Level }[] | null, choiceError: null as string | null,
   form: {} as Record<string, string>, formError: null as ApiError | null, busy: null as MessageKey | null,
   recoveryCode: null as string | null, copied: false, note: null as MessageKey | null, uploadError: null as string | null,
-  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null,
+  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null, /** The private calendar address, until the person leaves the screen. */ address: null as { url: string; copied: boolean } | null,
   work: new Map<string, Work>(), hand: null as Work | null, lastSource: "",
 };
 const country = () => state.me?.country ?? "GB";
 const locale = () => localeFor(state.lang, country());
 const views = createViews({ lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
 const help = helpViews(views, { lang: () => state.lang, locale });
+const remind = remindViews(views, { lang: () => state.lang, locale });
 const home = () => state.me!.homeCurrency;
 const { t, icon, day, data, ltr, problem } = views.kit;
 const errorText = (e: ApiError) => problem(e.code === "UNKNOWN_TYPE" ? "NOT_A_PAGE" : e.code, e.wait);
@@ -221,15 +223,15 @@ function historyView(): string {
 const note = () => { const n = (state.data.tips as { away: boolean }[]).filter((s) => !s.away).length; return n ? t("tip.home", { n }) : ""; };
 
 const SCREENS: Record<View, () => string> = {
-  overview: () => views.overviewView({ ...state.data, note: note() }, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
+  overview: () => views.overviewView({ ...state.data, note: note(), due: remind.line(state.data.dates) }, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
   setaside: () => views.setAsideView({ ...state.data, choice: canWrite() ? { error: state.choiceError } : null, more: help.tips(state.data.tips, canWrite()), signed: help.signature(state.data.rules.signed, state.data.rules.version) }),
   help: () => help.screen(state.data, { write: canWrite(), country: country(), code: state.invitation, error: state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : "" }),
-  calendar: () => views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") })),
+  calendar: () => `${views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") }), "rem.none")}${state.data.deadlines.length || state.data.reminders.calendar ? remind.part(state.data.reminders, state.address) : ""}`,
 };
 /** One request, or a few, for each screen. Nothing is kept from the last visit, so a figure is never old. */
 const LOADERS: Record<View, () => Promise<any>> = {
   /** The suggestions are one line here. Without them the figure still shows. */
-  async overview() { const [o, tips] = await Promise.all([api("GET", "/v1/overview"), api("GET", "/v1/suggestions").then((r) => r.suggestions).catch(() => [])]); return { ...overviewIn(o), tips }; },
+  async overview() { const [o, dates, tips] = await Promise.all([api("GET", "/v1/overview"), near().catch(() => null), api("GET", "/v1/suggestions").then((r) => r.suggestions).catch(() => [])]); return { ...overviewIn(o), dates, tips }; },
   async documents() {
     const [{ documents: list, next }, page] = await Promise.all([api("GET", "/v1/documents"), state.docId ? api<Page>("GET", `/v1/documents/${state.docId}`) : null]);
     return { list, next, page, ...(page ? await besides(page) : {}) };
@@ -237,10 +239,22 @@ const LOADERS: Record<View, () => Promise<any>> = {
   async ledger() { const r = await api("GET", "/v1/entries"); return { entries: r.entries.map((e: any) => entryIn(e)), next: r.next }; },
   async setaside() { const [answer, rules, { suggestions: tips }] = await Promise.all([api("GET", "/v1/set-aside"), api("GET", "/v1/rules"), api("GET", "/v1/suggestions")]); return { figure: figureIn(answer), rules, tips }; },
   help: () => api("GET", "/v1/help"),
-  calendar: async () => ({ ...(await api("GET", "/v1/deadlines")), now: new Date().toISOString() }),
+  async calendar() {
+    const { reminders, ...dates } = await near(), n = reminders.daysAhead;
+    // The days shown under each date are the ones this person chose, not the usual ones.
+    return { ...dates, reminders, now: new Date().toISOString(), deadlines: dates.deadlines.map((d: any) => ({ ...d, reminders: n === null ? [] : [{ days: n, at: `${addDays(d.date, -n)}T23:59:59.999Z` }] })) };
+  },
   async history() { const r = await api("GET", "/v1/audit"); return { ...r, check: null }; },
   async account() { const [{ calls }, { people }] = await Promise.all([api("GET", "/v1/usage"), api("GET", "/v1/people")]); return { calls, people }; },
 };
+/** The dates and what the person chose about them. Each time they are read, what is near is told once, if that is on. */
+async function near(): Promise<any> {
+  const who = state.me!.userId, [dates, reminders] = await Promise.all([api("GET", "/v1/deadlines"), api<Reminders>("GET", "/v1/reminders")]);
+  if (state.me?.userId === who && reminders.web) tellOnce(who, dates.today, dueIn(dates.deadlines, dates.today, reminders.daysAhead), (d) => ({ title: d.name[state.lang], body: `${formatDate(locale(), d.date, "full")}, ${views.daysLeft(d, dates.today)}`, lang: state.lang, dir: locale().dir }));
+  return { ...dates, reminders };
+}
+/** A page left open for days still tells of them. A failure is quiet: the screen itself says when something is wrong. */
+setInterval(() => { if (state.me) near().catch(() => {}); }, 3_600_000);
 /** The entries that came from this page, and its text when it is a CSV. */
 async function besides(page: Page) {
   const shown = picture(page, state.sheet);
@@ -298,7 +312,7 @@ async function changePerson(why: ApiError): Promise<void> {
   forgetPerson(); history.replaceState(null, "", "#overview"); state.view = "overview"; state.loading = false; state.problem = why;
   try { state.me = await api<Me>("GET", "/v1/me"); speakFor(state.me.userId); render(); } catch (e) { state.problem = null; if (!(await signedOut(e))) { state.formError = e as ApiError; location.hash = "sign-in"; route(); } }
 }
-function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; }
+function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; state.address = null; }
 /** A code is shown first, before anything else is asked of the server, because it cannot be shown twice. */
 function keepCode(code: string): void { state.form = {}; state.formError = null; state.recoveryCode = code; state.copied = false; render(); }
 async function enter(): Promise<void> {
@@ -437,6 +451,19 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   async "help-accept"() { const { id, accountant } = state.data.request; state.invitation = await api("POST", `/v1/help/${id}/accept`, { accountantId: accountant.id }); await load(true); document.getElementById("invitation-code")?.focus(); return false; },
   async "help-decline"() { const { id, accountant } = state.data.request; await api("POST", `/v1/help/${id}/decline`, { accountantId: accountant.id }); await load(true); document.getElementById("help-state")?.focus(); return false; },
   async "help-close"() { await api("POST", `/v1/help/${state.data.request.id}/close`); state.invitation = null; await load(true); document.getElementById("question")?.focus(); return false; },
+  async "days-save"() {
+    const v = (document.getElementById("days-ahead") as HTMLSelectElement).value;
+    await api("PUT", "/v1/reminders", { daysAhead: v ? Number(v) : null, web: v !== "" && state.data.reminders.web }); say(t("rem.saved")); await load(true); return false;
+  },
+  /** The browser asks the person now, because they pressed, and at no other time. */
+  async "web-on"() {
+    if (await Notification.requestPermission() !== "granted") return;
+    await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: true }); await load(true); document.getElementById("web-off")?.focus(); return false;
+  },
+  async "web-off"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: false }); await load(true); document.getElementById("web-on")?.focus(); return false; },
+  async "link-make"() { const { path } = await api("POST", "/v1/calendar-link", { language: state.lang }); state.address = { url: new URL(path, location.origin).href, copied: false }; await load(true); document.getElementById("calendar-address")?.focus(); return false; },
+  async "link-copy"() { await navigator.clipboard?.writeText(state.address!.url).then(() => { state.address!.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("calendar-address")!)); },
+  async "link-end"() { await api("DELETE", "/v1/calendar-link"); state.address = null; say(t("rem.ended")); await load(true); document.getElementById("link-make")?.focus(); return false; },
   async invite() { state.invitation = await api("POST", "/v1/invitations"); },
   async "end-access"(v) { await api("POST", `/v1/people/${v}/remove`); await load(true); return false; },
   async "sign-out"() {
@@ -525,7 +552,7 @@ function route(): void {
   if (state.recoveryCode) return render();
   state.view = [...VIEWS, ...MORE].includes(name as View) ? name as View : "overview";
   state.docId = state.view === "documents" && /^[0-9a-f-]{36}$/.test(id ?? "") ? id! : null;
-  state.correcting = null; state.asking = null; state.invitation = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {}; state.choiceError = null;
+  state.correcting = null; state.asking = null; state.invitation = null; state.address = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {}; state.choiceError = null;
   void load(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

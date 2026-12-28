@@ -102,9 +102,24 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | `GET /v1/countries`, no session | `countries`: `code`, `currency`, `level`. Names come from the system of whoever shows them |
 | `GET /v1/rules?taxYear=` | The rule file of the person's country as it is, with `askedYear`, `borrowed`, `disclaimer` and `signed`: null, or `name`, `licence`, `on` and `sample` of the accountant who signed exactly this file. A country without a file gets one with no scheme and no date |
 | `GET /v1/deadlines` | `today`, `level`, `taxYearStart`, `deadlines`: `id`, `kind`, `name` and `when` in both languages, `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/deadlines.ics?language=` | The same dates as a calendar file to download, in `en` or `ar`. A country without dates gets an empty calendar |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
 | `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
 | `GET /v1/audit/check` | `events`, `intact`, `brokenAt`, and `last`, the newest hash. Every hash is computed again |
+
+## Reminders
+
+Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **Email and phone notices do not exist yet, and the server sends nothing.**
+
+| Route | Send | Get |
+|---|---|---|
+| `GET /v1/reminders` | | `daysAhead` (1, 3, 7, 14, 30 or null for off), `web`, whether the web app shows notices while it is open, and `calendar`: null, or `madeAt` of the live address |
+| `PUT /v1/reminders` | `daysAhead`, `web` | The same. `web` needs a number of days |
+| `POST /v1/calendar-link` | `language` | 201 with `path`, shown once. The client puts the address of the server before it. The address made before ends |
+| `DELETE /v1/calendar-link` | | 204, or 404 when there is none |
+| `GET /calendar/<secret>.ics`, no session | | The dates as RFC 5545, `Cache-Control: private, no-store`: the duty, its day and the source, with an alarm the chosen days before. No amount and no name. A wrong address and an ended one get the same 404. After 30 misses from one place the answer is 429 `WAIT` |
+
+Only a hash of the secret is kept. The log has the pattern of the route and not the address. A proxy in front of the server keeps a log of its own, and has to leave this path out of it. Closing the account ends the address, and an account on hold gives none. Code: `DAYS_NEEDED`.
 
 ## Admin
 

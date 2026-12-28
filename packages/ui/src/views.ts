@@ -270,7 +270,8 @@ export function createViews(host: Host) {
       : `<button id="fx-${e.entryId}" class="plainbtn" data-act="fix" data-v="${e.entryId}">${esc(t("ledger.correct"))}</button>`;
   }
 
-  function calendarView({ today, now, taxYearStart, deadlines }: DatesModel, sub: string): string {
+  /** `foot` says what the reminders are worth where this is shown. */
+  function calendarView({ today, now, taxYearStart, deadlines }: DatesModel, sub: string, foot: MessageKey = "cal.remind.note"): string {
     const [first, ...rest] = deadlines, year = (y: number) => ltr(yearName({ taxYearStart }, y));
     if (!first) return `<div class="head"><h1>${esc(t("cal.title"))}</h1></div><div class="state"><p>${esc(t("cal.none"))}</p></div>`;
     const unsure = (d: DeadlineOut) => (d.confidence === "unconfirmed" ? `<span class="mode">${esc(t("cal.unconfirmed"))}</span>` : "");
@@ -286,23 +287,24 @@ export function createViews(host: Host) {
   <ol class="dates tile"><li class="first"><h2>${words(first.name)}</h2>${unsure(first)}${reminders(first)}
       ${fold(first, esc(t("cal.who")), t("cal.year", { year: year(first.taxYear) }), about(first))}</li>
     ${rest.map((d) => `<li>${fold(d, words(d.name), `${day(d.date)}${comma()} ${esc(daysLeft(d, today))}`, `${unsure(d)}${about(d)}${reminders(d)}`)}</li>`).join("")}</ol>
-  <p class="soft">${sub ? `${sub}. ` : ""}${esc(t("cal.remind.note"))}</p>`;
+  <p class="soft">${sub ? `${sub}. ` : ""}${esc(t(foot))}</p>`;
   }
 
-  interface Overview { figure: FigureModel; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; /** One quiet line that leads to the set-aside screen. */ note?: string; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
+  interface Overview { figure: FigureModel; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; /** One quiet line that leads to the set-aside screen. */ note?: string; /** What is due inside the days a person chose. */ due?: { title: string; small: string } | null; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
   /** The home screen: one figure, what waits, and one button. Every figure comes from the same ledger the other screens use. `act` is that button, for a person who may add a page, and `more` the quiet way to the pages already here. */
   function overviewView(o: Overview, act = "", more = ""): string {
     const { figure, waitingCount: n } = o, fresh = !n && !o.unread && !o.unreadable && !o.conversions.length && figure.receipts.minor === 0n, w = o.waiting[0];
     const row = (title: string, small = "") => `<span><b>${title}</b>${small ? `<small>${small}</small>` : ""}</span>${icon("chevron-right", "chev flip")}`;
     const link = (to: string, title: string, small = "", id = "") => `<li><a ${id ? `id="${id}"` : ""} class="row" href="#${to}">${row(title, small)}</a></li>`;
     const first = w && (w.name ? esc(w.name) : `${data(w.fields.description)}${w.fields.date && isIsoDate(w.fields.date) ? `${comma()} ${day(w.fields.date)}` : ""}`);
-    if (fresh) return `<div class="board fresh"><div class="state alone">${leaf()}<h1>${esc(t("home.none"))}</h1><p class="soft">${esc(t("over.fresh"))}</p></div>${act ? `<div class="acts">${act}</div>` : ""}</div>`;
+    const due = o.due ? link("calendar", esc(o.due.title), o.due.small, "n-due") : "";
+    if (fresh) return `<div class="board fresh"><div class="state alone">${leaf()}<h1>${esc(t("home.none"))}</h1><p class="soft">${esc(t("over.fresh"))}</p></div>${due ? `<div class="tile"><ul class="other">${due}</ul></div>` : ""}${act ? `<div class="acts">${act}</div>` : ""}</div>`;
     return `
   <div class="board">
     <section class="slip">${aside(figure)}</section>
     <div class="tile">
       ${n && w ? `<ul class="todo-list" aria-label="${esc(t("over.waiting"))}"><li><button id="w-${w.docId}" class="row" data-act="open-doc" data-v="${w.docId}">${row(esc(t(n === 1 ? "over.wait.one" : "over.wait.other", { n })), first!)}</button></li></ul>` : ""}
-      <ul class="other">${o.questions ? link("ledger", esc(t("over.questions", { n: o.questions }))) : ""}
+      <ul class="other">${due}${o.questions ? link("ledger", esc(t("over.questions", { n: o.questions }))) : ""}
       ${o.unreadable ? link("documents", esc(t("over.unreadable", { n: o.unreadable }))) : ""}
       ${o.unread && !n ? link("documents", esc(t("over.unread", { n: o.unread })), esc(t("over.nowait"))) : ""}
       ${o.note ? link("setaside", esc(o.note), "", "n-tips") : ""}

@@ -16,7 +16,7 @@ const scopes = [eg, gb, other];
 const system: DbActor = { kind: "system" };
 const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
 const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
-const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices", "suggestions_away", "help_requests"];
+const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices", "suggestions_away", "help_requests", "reminder_settings", "calendar_links"];
 const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
 const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
   const x = e as { code: string; message: string };
@@ -47,6 +47,8 @@ async function seed(s: Scope) {
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO tax_choices (tenant_id, region_id, country_code, tax_year, own_basis_points, chosen_by) VALUES ($1,$2,$3,2026,1500,$4)", [...cols(s), user]));
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO suggestions_away (tenant_id, region_id, country_code, tax_year, suggestion_id, put_by) VALUES ($1,$2,$3,2026,'register',$4)", [...cols(s), user]));
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO help_requests (tenant_id, region_id, country_code, language, tax_year, question, asked_by) VALUES ($1,$2,$3,'en',2026,'Synthetic words nobody else reads',$4)", [...cols(s), user]));
+  await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO reminder_settings (tenant_id, region_id, country_code, user_id, days_ahead) VALUES ($1,$2,$3,$4,7)", [...cols(s), user]));
+  await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO calendar_links (tenant_id, region_id, country_code, user_id, secret_sha256, language) VALUES ($1,$2,$3,$4,sha256(convert_to($5,'UTF8')),'en')", [...cols(s), user, `calendar ${s.tenantId}${s.countryCode}`]));
   const viewer = await withScope(db.app, s, system, async (c) => (await c.query("INSERT INTO users (tenant_id, region_id, country_code, display_name, role) VALUES ($1,$2,$3,'Sample Accountant','viewer') RETURNING user_id", cols(s))).rows[0].user_id as string);
   await withScope(db.app, s, { kind: "human", userId: viewer }, (c) => c.query("INSERT INTO entry_checks (tenant_id, region_id, country_code, entry_id, state, checked_by) VALUES ($1,$2,$3,$4,'checked',$5)", [...cols(s), entry, viewer]));
   return { user, viewer, doc, extraction, confirmation, fx, entry, home };
@@ -340,6 +342,23 @@ test("a request takes only the steps its owner may take, and only in its own wor
   const said = await withScope(db.app, eg, human(eg), async (c) => (await c.query("SELECT action, actor_kind, detail FROM audit_log WHERE action LIKE 'help.%' ORDER BY seq")).rows);
   assert.deepEqual(said.map((e) => [e.action, e.actor_kind]), [["help.asked", "human"], ["help.offered", "staff"], ["help.accepted", "human"], ["help.closed", "human"]]);
   assert.doesNotMatch(JSON.stringify(said), /Synthetic words/);
+});
+test("reminders and calendar links belong to one person, and a link can only end", async () => {
+  const me = seeded.get(eg)!, viewer: DbActor = { kind: "human", userId: me.viewer }, run = (actor: DbActor, sql: string, v: unknown[] = [], s = eg) => withScope(db.app, s, actor, (c) => c.query(sql, v));
+  const set = "INSERT INTO reminder_settings (tenant_id, region_id, country_code, user_id, web) VALUES ($1,$2,$3,$4,false)", link = "INSERT INTO calendar_links (tenant_id, region_id, country_code, user_id, secret_sha256, language) VALUES ($1,$2,$3,$4,sha256(gen_random_uuid()::text::bytea),'ar')";
+  for (const actor of [viewer, system, { kind: "ai" }, { kind: "staff" } as never] as DbActor[]) for (const t of ["reminder_settings", "calendar_links"]) assert.equal((await run(actor, `SELECT 1 FROM ${t}`)).rowCount, 0, "nobody else in the workspace sees them");
+  for (const sql of [set, link]) for (const [actor, by] of [[viewer, me.user], [system, me.user], [human(eg), me.viewer], [human(eg), seeded.get(other)!.user]] as [DbActor, string][]) await assert.rejects(run(actor, sql, [...cols(eg), by]), pgCode("42501", /row-level security/));
+  await run(viewer, set, [...cols(eg), me.viewer]);
+  await assert.rejects(run(human(eg), link, [...cols(eg), me.user]), pgCode("23505"), "one live link for each person");
+  await assert.rejects(run(human(eg), "UPDATE reminder_settings SET days_ahead = 2"), pgCode("23514")); await assert.rejects(run(human(eg), "UPDATE reminder_settings SET days_ahead = NULL, web = true"), pgCode("23514"));
+  for (const sql of ["DELETE FROM calendar_links", "DELETE FROM reminder_settings", "UPDATE calendar_links SET language = 'ar'", "UPDATE calendar_links SET secret_sha256 = sha256('x')"]) await assert.rejects(run(human(eg), sql), pgCode("42501", /permission denied/), sql);
+  const found = () => db.app.query("SELECT * FROM app.calendar_of(sha256(convert_to($1,'UTF8')))", [`calendar ${T1}EG`]);
+  assert.deepEqual((await found()).rows, [{ country_code: "EG", language: "en", days_ahead: 7 }], "the holder learns no id");
+  assert.equal((await run(human(eg), "UPDATE calendar_links SET ended_at = now() WHERE ended_at IS NULL")).rowCount, 1); assert.equal((await found()).rowCount, 0);
+  for (const v of ["NULL", "now()"]) await assert.rejects(run(human(eg), `UPDATE calendar_links SET ended_at = ${v}`), /APPEND_ONLY/);
+  await assert.rejects(db.owner.query("DELETE FROM calendar_links"), /APPEND_ONLY/);
+  const said = (await run(human(eg), "SELECT action, detail FROM audit_log WHERE action ~ '^(reminders|calendar)' AND human_id = $1 ORDER BY seq", [me.user])).rows;
+  assert.deepEqual(said, ["reminders.changed", "calendar.made", "calendar.ended"].map((action) => ({ action, detail: {} })));
 });
 /** An admin on the team with one staged accountant for Egypt. */
 async function staffAdds(email: string) {
