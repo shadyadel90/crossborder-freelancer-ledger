@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { deflateSync } from "node:zlib";
+import { Busy } from "../src/bulkhead.ts";
 import { Unreadable } from "../src/index.ts";
 import { imageToText, pageCount, pageImage, toText } from "../src/to-text.ts";
 
@@ -78,6 +79,29 @@ test("the programs that open files do not get the server's keys", async () => {
   } finally {
     process.env.PATH = path;
     delete process.env.LEDGER_TEST_KEY;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("a burst of page pictures and readings runs two programs at a time, and turns the rest away as busy", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "ledger-programs-")), path = process.env.PATH, log = join(dir, "log");
+  try {
+    // Slow stand-ins that note when they start and end.
+    const slow = `echo start >> "${log}"\nsleep 0.2\necho end >> "${log}"\n`;
+    await writeFile(join(dir, "tesseract"), `#!/bin/sh\n${slow}echo text\n`);
+    await writeFile(join(dir, "pdftoppm"), `#!/bin/sh\nfor last; do :; done\n${slow}echo picture > "$last.png"\n`);
+    for (const name of ["tesseract", "pdftoppm"]) await chmod(join(dir, name), 0o755);
+    process.env.PATH = `${dir}:${path}`;
+    const file = new Uint8Array([1]);
+    const ends = await Promise.allSettled(Array.from({ length: 20 }, () => [pageImage(file, 1), imageToText(file)]).flat());
+    const refused = ends.flatMap((e) => (e.status === "rejected" ? [e.reason] : []));
+    let now = 0, most = 0;
+    for (const line of (await readFile(log, "utf8")).trim().split("\n")) most = Math.max(most, now += line === "start" ? 1 : -1);
+    assert.equal(most, 2);
+    assert.equal(refused.length, 30); // two run and eight wait
+    assert.ok(refused.every((e) => e instanceof Busy), String(refused[0]));
+    assert.equal(await imageToText(file), "text"); // the next one gets its turn
+  } finally {
+    process.env.PATH = path;
     await rm(dir, { recursive: true, force: true });
   }
 });
