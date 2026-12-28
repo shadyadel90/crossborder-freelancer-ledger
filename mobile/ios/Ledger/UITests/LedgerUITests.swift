@@ -223,13 +223,8 @@ final class LedgerUITests: XCTestCase {
         let go = el(app, "go")
         // A slow Mac loses taps. A form that is still there is sent again, twice at most.
         for turn in 1...3 {
-            // The server can also have said no, because a letter was lost on the way. The email can be read back. The password cannot, and the first delete in a field that was left empties it.
-            if turn > 1 {
-                let email = app.textFields["email"]
-                if email.value as? String != p.email { tap(app, "email"); email.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40)); type(app, email, p.email) }
-                tap(app, "password")
-                if hasFocus(el(app, "password")) { el(app, "password").typeText(XCUIKeyboardKey.delete.rawValue) }
-            }
+            // The server can also have said no, because a letter was lost on the way. A test sees the password as plain text, so both fields are read again and a wrong one is written anew.
+            if turn > 1 { rewrite(app, "email", p.email); rewrite(app, "password", Self.password) }
             // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away, if it is still there.
             if el(app, "password").value as? String != Self.password { type(app, el(app, "password"), Self.password) }
             if hasFocus(el(app, "password")) { el(app, "password").typeText("\n") }
@@ -239,6 +234,18 @@ final class LedgerUITests: XCTestCase {
             closePasswordSheet(app)
             if go.waitForNonExistence(timeout: 60) { return }
             print("Noted: the form was still there after try \(turn). The button is \(go.isEnabled ? "on" : "off"), and the texts are \(app.staticTexts.allElementsBoundByIndex.prefix(12).map { $0.label })")
+        }
+        shot("failed-\(p.language)-sign-in")
+    }
+    private func rewrite(_ app: XCUIApplication, _ id: String, _ text: String) {
+        let field = el(app, id)
+        for _ in 0..<3 where field.value as? String != text {
+            // Beyond the last letter, so that the cursor stands at the end and the deletes take all of it.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 1)
+            guard hasFocus(field) else { continue }
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
+            field.typeText(text)
         }
     }
     /// iOS offers to save a password after each sign-in, in a sheet that belongs to the system and covers the app. On a slow Mac it can
