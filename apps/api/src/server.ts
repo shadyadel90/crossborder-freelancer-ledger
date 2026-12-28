@@ -4,6 +4,7 @@ import { adminRoutes } from "./admin.ts";
 import { type ServerOptions, createContext } from "./context.ts";
 import { documentRoutes } from "./documents.ts";
 import { entryRoutes } from "./entries.ts";
+import { helpRoutes } from "./help.ts";
 import { healthRoutes } from "./health.ts";
 import { answerInJson } from "./http.ts";
 import { logRequests } from "./log.ts";
@@ -29,5 +30,6 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   entryRoutes(app, ctx);
   reportRoutes(app, ctx, quota);
   ruleRoutes(app, ctx);
+  helpRoutes(app, ctx);
   return app;
 }

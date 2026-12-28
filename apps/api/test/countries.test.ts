@@ -109,7 +109,8 @@ test("the rules arrive as the file has them, with whose year they are", async ()
   const gb = await signUp("GB"), now = (await gb("GET", "/v1/rules")).body, next = (await gb("GET", "/v1/rules?taxYear=2028")).body;
   assert.deepEqual([now.taxYear, now.borrowed, now.level, now.disclaimer], [2026, false, "official", DISCLAIMER]);
   assert.deepEqual([next.taxYear, next.askedYear, next.borrowed], [2026, 2028, true]);
-  const { askedYear, borrowed, disclaimer, ...file } = now;
+  const { askedYear, borrowed, disclaimer, signed, ...file } = now;
+  assert.equal(signed, null, "nobody signed it, and the file itself cannot say so");
   assert.deepEqual(readRules(file), CURRENT.find((r) => r.country === "GB"));
   assert.deepEqual([(await gb("GET", "/v1/set-aside?taxYear=2028")).body.borrowed, (await gb("GET", "/v1/set-aside")).body.borrowed], [2026, null]);
   const fr = (await (await signUp("FR"))("GET", "/v1/rules")).body;

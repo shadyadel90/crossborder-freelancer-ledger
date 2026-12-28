@@ -1,8 +1,8 @@
 import { type DateRule, type Deadline, reminderTimes, upcomingDeadlines } from "../calendar.ts";
-import { type Money, subtract, toDecimal, zero } from "../money.ts";
+import { type Money, exponentOf, subtract, toDecimal, zero } from "../money.ts";
 import { DISCLAIMER } from "../rule-pack.ts";
 import { type NoFigure, type TaxChoice, figureOf, schemeOf } from "./engine.ts";
-import type { Bucket, Level, NotCounted, RuleDeadline, Rules, Source, Words } from "./format.ts";
+import type { Bucket, Level, NotCounted, RuleDeadline, Rules, Source, Suggestion, Words } from "./format.ts";
 
 /** What an app is told about a year. The server, the demo and the sample on a phone all answer with these, so a screen has one shape to draw. */
 export interface Totals { readonly receipts: Money; readonly expenses: Money; readonly used: number }
@@ -57,6 +57,16 @@ export function setAsideOut(rules: Rules, taxYear: number, t: Totals, choice: Ta
     was: own || rules.level === "basic" || noted === null || noted === versionOf(rules) ? null : { version: noted, setAside: before ? toDecimal(before.total) : null },
   };
 }
+
+export interface SuggestionOut { id: string; text: Words; /** Something the app does not know, asked and never assumed. */ ask: Words | null; source: Source; away: boolean }
+/** Whether what came in this year fits the condition. The limits are in whole units of the home currency. */
+function holds(c: Suggestion["if"], receipts: Money): boolean {
+  const at = (n: bigint) => n * 10n ** BigInt(exponentOf(receipts.currency)), n = receipts.minor;
+  return (c.receiptsUnder === undefined || n < at(c.receiptsUnder)) && (c.receiptsUpTo === undefined || n <= at(c.receiptsUpTo)) && (c.receiptsFrom === undefined || n >= at(c.receiptsFrom)) && (c.receiptsOver === undefined || n > at(c.receiptsOver));
+}
+/** The suggestions of the file that fit this year, in its order (ADR 0036). */
+export const suggestionsOut = (rules: Rules, receipts: Money, away: ReadonlySet<string>): SuggestionOut[] =>
+  rules.suggestions.filter((s) => holds(s.if, receipts)).map(({ id, text, ask, cite }) => ({ id, text, ask, source: rules.sources[cite]!, away: away.has(id) }));
 
 export interface DeadlineOut {
   id: string; labelKey: string; kind: RuleDeadline["kind"]; name: Words; when: Words; taxYear: number; date: string; movedFrom: string | null; appliesWhen: string;

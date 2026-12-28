@@ -9,13 +9,16 @@ export * from "./engine.ts";
 export * from "./answer.ts";
 
 /** The file behind each set of rules, as it was read. An app gets this one, because JSON has no whole numbers of any size. */
-const FILES = new WeakMap<Rules, object>();
-function read(json: object): Rules {
+const FILES = new WeakMap<Rules, object>(), BYTES = new WeakMap<Rules, Buffer>();
+function read(json: object, bytes?: Buffer): Rules {
   const rules = readRules(json);
   FILES.set(rules, json);
+  if (bytes) BYTES.set(rules, bytes);
   return rules;
 }
 export const fileOf = (rules: Rules): object => FILES.get(rules)!;
+/** The file on disk, byte for byte. A signature is for these bytes. Null when a country has no file. */
+export const bytesOf = (rules: Rules): Buffer | null => BYTES.get(rules) ?? null;
 
 const FOLDER = new URL("../../rules/", import.meta.url);
 const key = (r: Rules) => `${r.country}-${r.taxYear}`;
@@ -23,7 +26,7 @@ const key = (r: Rules) => `${r.country}-${r.taxYear}`;
 function load(folder: URL, nameOf: (r: Rules) => string): Rules[] {
   if (!existsSync(folder)) return [];
   return readdirSync(folder).filter((n) => /^[A-Z]{2}-/.test(n) && n.endsWith(".json")).sort().map((name) => {
-    const rules = read(JSON.parse(readFileSync(new URL(name, folder), "utf8")));
+    const bytes = readFileSync(new URL(name, folder)), rules = read(JSON.parse(bytes.toString("utf8")), bytes);
     if (name !== `${nameOf(rules)}.json`) throw new RulesError(`${name}: should be called ${nameOf(rules)}.json`);
     return rules;
   });

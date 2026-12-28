@@ -2,8 +2,9 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { PoolClient } from "@ledger/db";
 import { CLIENT_HEADER, type Context, checkPerson, fromBrowser } from "./context.ts";
+import { countryRoutes } from "./admin-countries.ts";
 import { type AccountGate, newCode } from "./accounts.ts";
-import { Refused, body, id, missing, params, sha256, text } from "./http.ts";
+import { COUNTRIES, Refused, body, id, missing, params, sha256, text } from "./http.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
 const COOKIE = "ledger_staff", HOURS = 8, PAGE_SIZE = 50;
@@ -97,14 +98,14 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     });
   });
 
-  app.get<{ Querystring: { search?: string; before?: string } }>("/admin/v1/people", { schema: { querystring: { type: "object", additionalProperties: false, properties: { search: text(80, 0), before: id } } } }, async (request) => {
-    const s = await staff(request), { search = "", before = null } = request.query;
+  app.get<{ Querystring: { search?: string; country?: string; before?: string } }>("/admin/v1/people", { schema: { querystring: { type: "object", additionalProperties: false, properties: { search: text(80, 0), country: { enum: COUNTRIES }, before: id } } } }, async (request) => {
+    const s = await staff(request), { search = "", country = null, before = null } = request.query;
     const rows = await asStaff(s.id, async (db) => {
       const found = (await db.query(
         `SELECT user_id AS "userId", display_name AS name, email, role, country_code AS country, region_id AS region, joined_at AS "joinedAt", suspended_at AS "suspendedAt" FROM users
-         WHERE anonymized_at IS NULL AND ($1 = '' OR email ILIKE $2 OR display_name ILIKE $2) AND ($3::uuid IS NULL OR (joined_at, user_id) < (SELECT p.joined_at, p.user_id FROM users p WHERE p.user_id = $3))
-         ORDER BY joined_at DESC, user_id DESC LIMIT ${PAGE_SIZE + 1}`, [search.trim(), `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`, before])).rows;
-      await noteRead(db, "people.listed", { count: Math.min(found.length, PAGE_SIZE), searched: search.trim() !== "" });
+         WHERE anonymized_at IS NULL AND ($1 = '' OR email ILIKE $2 OR display_name ILIKE $2) AND ($4::char(2) IS NULL OR country_code = $4::char(2)) AND ($3::uuid IS NULL OR (joined_at, user_id) < (SELECT p.joined_at, p.user_id FROM users p WHERE p.user_id = $3))
+         ORDER BY joined_at DESC, user_id DESC LIMIT ${PAGE_SIZE + 1}`, [search.trim(), `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`, before, country])).rows;
+      await noteRead(db, "people.listed", { count: Math.min(found.length, PAGE_SIZE), searched: search.trim() !== "", ...(country ? { country } : {}) });
       return found;
     });
     return { people: rows.slice(0, PAGE_SIZE), next: rows.length > PAGE_SIZE ? rows[PAGE_SIZE - 1].userId as string : null };
@@ -149,4 +150,5 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
       return { events: rows.slice(0, PAGE_SIZE), next: rows.length > PAGE_SIZE ? rows[PAGE_SIZE - 1].seq as number : null, check };
     });
   });
+  countryRoutes(app, staff, asStaff);
 }

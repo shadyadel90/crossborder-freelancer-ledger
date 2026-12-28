@@ -1,13 +1,16 @@
 import type { FastifyInstance } from "fastify";
 import { DISCLAIMER, todayIn } from "@ledger/domain";
 import { COUNTRIES } from "@ledger/domain/countries";
-import { clockOf, fileOf, levelOf, percentIn, rulesFor, rulesOn } from "@ledger/domain/rules";
+import { type Rules, bytesOf, clockOf, fileOf, levelOf, percentIn, rulesFor, rulesOn } from "@ledger/domain/rules";
 import type { Context } from "./context.ts";
-import { Refused, body, text } from "./http.ts";
+import { Refused, body, sha256, text } from "./http.ts";
 import { readYear, yearOut } from "./tax-year.ts";
 
 const YEAR = { type: "integer", minimum: 2000, maximum: 2100 };
 export const taxYearQuery = { schema: { querystring: { type: "object", properties: { taxYear: YEAR } } } };
+
+/** The SHA-256 of the file, as in published.json. Null when a country has no file. */
+export const hashOf = (rules: Rules): Buffer | null => { const bytes = bytesOf(rules); return bytes && sha256(bytes); };
 
 /** The rules an app shows, and the choice a person makes between them (ADR 0033, 0034). */
 export function ruleRoutes(app: FastifyInstance, ctx: Context): void {
@@ -20,9 +23,11 @@ export function ruleRoutes(app: FastifyInstance, ctx: Context): void {
 
   /** The file of the person's own country as it is, with whose year it is. */
   app.get<{ Querystring: { taxYear?: number } }>("/v1/rules", taxYearQuery, async (request) => {
-    const { country } = await session(request), asked = request.query.taxYear ?? rulesOn(country, todayIn(clockOf(country), now())).taxYear;
-    const { rules, borrowed } = rulesFor(country, asked);
-    return { ...fileOf(rules), level: rules.level, askedYear: asked, borrowed, disclaimer: DISCLAIMER };
+    const s = await session(request), { country } = s, asked = request.query.taxYear ?? rulesOn(country, todayIn(clockOf(country), now())).taxYear;
+    const { rules, borrowed } = rulesFor(country, asked), hash = hashOf(rules);
+    // Only a signature for exactly this file counts (ADR 0037).
+    const signed = hash && ((await inScope(s, (db) => db.query('SELECT name, licence, signed_on AS "on", sample FROM app.signature_of($1, $2, $3)', [rules.taxYear, rules.version, hash]))).rows[0] ?? null);
+    return { ...fileOf(rules), signed, level: rules.level, askedYear: asked, borrowed, disclaimer: DISCLAIMER };
   });
 
   /** One of the ways the country has, a percentage of the person's own, or neither to go back to the first way. */
