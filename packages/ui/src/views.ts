@@ -213,7 +213,7 @@ export function createViews(host: Host) {
       <div class="acts"><button id="own-use" class="plainbtn" data-act="own">${esc(t("tax.own.go"))}</button>${a.own === null ? "" : `<button id="own-off" class="quiet" data-act="own-off">${esc(t("tax.own.off"))}</button>`}</div></div>`;
   }
   /** `choice` is null for a person who may only look. Without a figure the choice stands in plain view, because it is the one thing to do here. */
-  function setAsideView({ figure: f, rules, choice }: { figure: FigureModel; rules: RuleNotes; choice: { error: string | null } | null }): string {
+  function setAsideView({ figure: f, rules, choice, more = "", signed }: { figure: FigureModel; rules: RuleNotes; choice: { error: string | null } | null; /** What only the web app has: suggestions and the way to an accountant. */ more?: string; /** Who signed these rules, in place of the line that nobody did. */ signed?: string }): string {
     const a = f.answer, year = yearName(a, a.taxYear);
     const parts = [...(f.total ? [...f.buckets.map((b) => [words(b.name), amount(b.amount)] as const), [esc(t("set.yours")), amount(f.yours)] as const] : []), [esc(t("set.expenses")), amount(f.expenses)] as const, ...(f.total ? [] : [[esc(t("set.profit")), amount(f.profit)] as const])];
     const choose = choice && `<div class="ways">${choiceView(a, choice.error)}</div>`;
@@ -224,10 +224,11 @@ export function createViews(host: Host) {
   ${f.total ? drawer("work", t("over.detail"), `<div class="work">${f.buckets.map((b) => `<div class="bucket"><h3>${words(b.name)} <span>${amount(b.amount)}</span></h3>${b.bands.length ? `<table><tbody>${b.bands.map((x) => `<tr><td>${x.to ? t("set.band", { from: amount(x.from), to: amount(x.to) }) : t("set.bandtop", { from: amount(x.from) })}</td><td class="n">${amount(x.inBand)}</td><td class="n">${percent(x.basisPoints)}</td></tr>`).join("")}</tbody></table>` : ""}</div>`).join("")}
     <p>${t("set.exact", { amount: amount(f.total) })} ${t("set.sub", { year: ltr(year), n: a.entries })}.</p></div>`) : ""}
   <section class="left-out"><h2>${esc(t("tax.missing"))}</h2><ul class="dashes">${a.notCounted.map((x) => `<li>${words(x)}</li>`).join("")}</ul></section>
+  ${more}
   ${rules.sources.length ? drawer("sources", t("set.sources"), `<section class="sources"><p class="soft">${t("set.pack", { id: ltr(a.pack.id), version: ltr(a.pack.version) })}</p>
     <ul>${rules.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${data(s.title)}${icon("external-link")}</a><br>${data(s.publisher)}<br>${data(s.supports)}<br>${t("set.checked", { date: day(s.checkedOn) })}</li>`).join("")}</ul>
     ${rules.open.length ? `<h3>${esc(t("tax.open"))}</h3><ul class="dashes">${rules.open.map((x) => `<li>${words(x)}</li>`).join("")}</ul>` : ""}</section>`) : ""}
-  ${rules.sources.length ? `<p class="soft">${esc(t("tax.unchecked"))}</p>` : ""}`;
+  ${rules.sources.length ? signed ?? `<p class="soft">${esc(t("tax.unchecked"))}</p>` : ""}`;
   }
 
   /** Neighbours of one month under one heading, in the order they came. */
@@ -288,7 +289,7 @@ export function createViews(host: Host) {
   <p class="soft">${sub ? `${sub}. ` : ""}${esc(t("cal.remind.note"))}</p>`;
   }
 
-  interface Overview { figure: FigureModel; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
+  interface Overview { figure: FigureModel; waiting: readonly WaitingModel[]; waitingCount: number; unreadable: number; unread: number; questions?: number; /** One quiet line that leads to the set-aside screen. */ note?: string; income: Income; conversions: readonly Pick<EntryModel, "entryId" | "date" | "direction" | "amount" | "home" | "fx">[] }
   /** The home screen: one figure, what waits, and one button. Every figure comes from the same ledger the other screens use. `act` is that button, for a person who may add a page, and `more` the quiet way to the pages already here. */
   function overviewView(o: Overview, act = "", more = ""): string {
     const { figure, waitingCount: n } = o, fresh = !n && !o.unread && !o.unreadable && !o.conversions.length && figure.receipts.minor === 0n, w = o.waiting[0];
@@ -304,6 +305,7 @@ export function createViews(host: Host) {
       <ul class="other">${o.questions ? link("ledger", esc(t("over.questions", { n: o.questions }))) : ""}
       ${o.unreadable ? link("documents", esc(t("over.unreadable", { n: o.unreadable }))) : ""}
       ${o.unread && !n ? link("documents", esc(t("over.unread", { n: o.unread })), esc(t("over.nowait"))) : ""}
+      ${o.note ? link("setaside", esc(o.note), "", "n-tips") : ""}
       ${link("setaside", esc(t("home.made")), "", "n-setaside")}</ul>
       ${drawer("income", t("over.income"), `${incomeView(o.income, figure.answer.currency)}
       ${o.conversions.length ? `<section class="rates"><h3>${esc(t("over.fx"))}</h3>

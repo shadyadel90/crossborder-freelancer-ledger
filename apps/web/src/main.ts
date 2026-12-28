@@ -4,11 +4,12 @@ import type { Level } from "@ledger/domain/rules/browser";
 import { type Lang, type MessageKey, countryName, hasMessage, localeFor } from "@ledger/i18n";
 import { type EntryModel, type LineModel, type RateDraft, createViews, esc, figureIn, toLatinDigits } from "@ledger/ui";
 import { ApiError, api, speakFor } from "./api.ts";
+import { helpViews } from "./help.ts";
 import { changeIn, entryIn, fxIn, overviewIn } from "./models.ts";
 
 const VIEWS = ["overview", "ledger", "calendar"] as const;
-/** Kept out of the bar, so it stays three: two open from Home, one from the corner and one from the account. */
-const MORE = ["documents", "setaside", "account", "history"] as const;
+/** Kept out of the bar, so it stays three: two open from Home, one from the corner, one from the account and one from the set-aside. */
+const MORE = ["documents", "setaside", "account", "history", "help"] as const;
 type View = (typeof VIEWS)[number] | (typeof MORE)[number];
 const DOORS = ["sign-in", "sign-up", "recover", "join"] as const;
 type Door = (typeof DOORS)[number];
@@ -35,6 +36,7 @@ const state = {
 const country = () => state.me?.country ?? "GB";
 const locale = () => localeFor(state.lang, country());
 const views = createViews({ lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
+const help = helpViews(views, { lang: () => state.lang, locale });
 const home = () => state.me!.homeCurrency;
 const { t, icon, day, data, ltr, problem } = views.kit;
 const errorText = (e: ApiError) => problem(e.code === "UNKNOWN_TYPE" ? "NOT_A_PAGE" : e.code, e.wait);
@@ -80,10 +82,12 @@ function doorView(): string {
 
 /* The frame, and what every screen shows while it waits or when it cannot */
 function shell(content: string): string {
-  const at = state.view === "history" ? "account" : state.view === "documents" || state.view === "setaside" ? "overview" : state.view;
+  const at = state.view === "history" ? "account" : ["documents", "setaside", "help"].includes(state.view) ? "overview" : state.view;
+  // The line that nobody checked the rules goes only where a real signature stands on the same screen.
+  const checked = state.view === "setaside" && !state.loading && !state.problem && state.data?.rules.signed?.sample === false;
   return `${views.top("overview", t("app.name"), views.side({ view: "account", label: "nav.account", icon: "user" }, at))}
 ${views.nav(VIEWS.map((v) => ({ view: v, label: `nav.${v}` as const, icon: NAV_ICON[v] })), at)}
-<main id="main" class="${state.view}${state.view === "overview" ? "" : " inner"}">${content}${views.notice("app.local")}<p class="where">${data(state.me!.name)}${state.lang === "ar" ? "،" : ","} ${esc(countryName(locale(), country()))}</p></main>`;
+<main id="main" class="${state.view}${state.view === "overview" ? "" : " inner"}">${content}${views.notice(checked ? "tip.local" : "app.local")}<p class="where">${data(state.me!.name)}${state.lang === "ar" ? "،" : ","} ${esc(countryName(locale(), country()))}</p></main>`;
 }
 const heading = () => `<div class="head"><h1>${esc(t(`nav.${state.view}`))}</h1></div>`;
 const problemView = (e: ApiError) => `${heading()}<div class="state" role="alert"><p class="alert">${icon(e.code === "OFFLINE" ? "wifi-off" : "triangle-alert")}${esc(e.code === "OFFLINE" ? t("state.offline") : e.code === "INTERNAL" ? t("state.failed") : errorText(e))}</p><button id="retry" class="main" data-act="retry">${icon("rotate-cw")}${esc(t("state.retry"))}</button></div>`;
@@ -213,20 +217,26 @@ function historyView(): string {
   ${next ? `<button id="older" class="plainbtn" data-act="older-events">${esc(t("hist.older"))}</button>` : ""}`;
 }
 
+/** One quiet line on Home, and only while something is left to read. */
+const note = () => { const n = (state.data.tips as { away: boolean }[]).filter((s) => !s.away).length; return n ? t("tip.home", { n }) : ""; };
+
 const SCREENS: Record<View, () => string> = {
-  overview: () => views.overviewView(state.data, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
-  setaside: () => views.setAsideView({ ...state.data, choice: canWrite() ? { error: state.choiceError } : null }),
+  overview: () => views.overviewView({ ...state.data, note: note() }, canWrite() ? `<button id="first" class="main" data-act="pick">${esc(t("docs.add"))}</button>` : "", `<a id="n-documents" class="quiet" href="#documents">${esc(t("docs.back"))}</a>`), documents: documentsView, ledger: ledgerView, account: accountView, history: historyView,
+  setaside: () => views.setAsideView({ ...state.data, choice: canWrite() ? { error: state.choiceError } : null, more: help.tips(state.data.tips, canWrite()), signed: help.signature(state.data.rules.signed, state.data.rules.version) }),
+  help: () => help.screen(state.data, { write: canWrite(), country: country(), code: state.invitation, error: state.formError ? `<p class="alert" role="alert">${icon("x")}${esc(errorText(state.formError))}</p>` : "" }),
   calendar: () => views.calendarView(state.data, t("cal.sub.web", { date: day(state.data.today, "full") })),
 };
 /** One request, or a few, for each screen. Nothing is kept from the last visit, so a figure is never old. */
 const LOADERS: Record<View, () => Promise<any>> = {
-  overview: async () => overviewIn(await api("GET", "/v1/overview")),
+  /** The suggestions are one line here. Without them the figure still shows. */
+  async overview() { const [o, tips] = await Promise.all([api("GET", "/v1/overview"), api("GET", "/v1/suggestions").then((r) => r.suggestions).catch(() => [])]); return { ...overviewIn(o), tips }; },
   async documents() {
     const [{ documents: list, next }, page] = await Promise.all([api("GET", "/v1/documents"), state.docId ? api<Page>("GET", `/v1/documents/${state.docId}`) : null]);
     return { list, next, page, ...(page ? await besides(page) : {}) };
   },
   async ledger() { const r = await api("GET", "/v1/entries"); return { entries: r.entries.map((e: any) => entryIn(e)), next: r.next }; },
-  async setaside() { const [answer, rules] = await Promise.all([api("GET", "/v1/set-aside"), api("GET", "/v1/rules")]); return { figure: figureIn(answer), rules }; },
+  async setaside() { const [answer, rules, { suggestions: tips }] = await Promise.all([api("GET", "/v1/set-aside"), api("GET", "/v1/rules"), api("GET", "/v1/suggestions")]); return { figure: figureIn(answer), rules, tips }; },
+  help: () => api("GET", "/v1/help"),
   calendar: async () => ({ ...(await api("GET", "/v1/deadlines")), now: new Date().toISOString() }),
   async history() { const r = await api("GET", "/v1/audit"); return { ...r, check: null }; },
   async account() { const [{ calls }, { people }] = await Promise.all([api("GET", "/v1/usage"), api("GET", "/v1/people")]); return { calls, people }; },
@@ -423,6 +433,10 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   scheme: (v) => choose({ scheme: v }),
   own: () => choose({ percent: toLatinDigits((document.getElementById("percent") as HTMLInputElement).value) }),
   "own-off": () => choose({}),
+  async away(v) { await api("POST", `/v1/suggestions/${v}/away`); for (const s of state.data.tips) if (s.id === v) s.away = true; say(t("tip.gone")); },
+  async "help-accept"() { const { id, accountant } = state.data.request; state.invitation = await api("POST", `/v1/help/${id}/accept`, { accountantId: accountant.id }); await load(true); document.getElementById("invitation-code")?.focus(); return false; },
+  async "help-decline"() { const { id, accountant } = state.data.request; await api("POST", `/v1/help/${id}/decline`, { accountantId: accountant.id }); await load(true); document.getElementById("help-state")?.focus(); return false; },
+  async "help-close"() { await api("POST", `/v1/help/${state.data.request.id}/close`); state.invitation = null; await load(true); document.getElementById("question")?.focus(); return false; },
   async invite() { state.invitation = await api("POST", "/v1/invitations"); },
   async "end-access"(v) { await api("POST", `/v1/people/${v}/remove`); await load(true); return false; },
   async "sign-out"() {
@@ -432,7 +446,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
   confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; },
-  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: () => ["ln-on", "done"], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"],
+  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: () => ["ln-on", "done"], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"], away: () => ["tips"],
 };
 
 app.addEventListener("click", async (event) => {
@@ -463,12 +477,14 @@ app.addEventListener("submit", async (event) => {
     else if (send === "recover") { const r = await api("POST", "/v1/recovery", { email: f.email, code: f.code, password: f.password }); keepCode(r.recoveryCode); }
     else if (send === "password") { await api("POST", "/v1/me/password", { current: f.current, password: f.fresh }); state.form = {}; state.note = "acct.changed"; }
     else if (send === "new-code") { const r = await api("POST", "/v1/me/recovery-code", { password: f.again }); keepCode(r.recoveryCode); }
+    else if (send === "help") { state.data = await api("POST", "/v1/help", { question: f.question, language: state.lang }); state.form = {}; }
     else if (send === "close") { await api("POST", "/v1/me/close", { password: f.leaving }); forgetPerson(); location.hash = "sign-in"; }
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
     if (e.code !== "OTHER_PERSON" || !(await signedOut(e))) state.formError = e;
   } finally { state.busy = null; }
   render();
+  if (send === "help") document.getElementById("help-state")?.focus();
 });
 app.addEventListener("input", (event) => {
   const el = event.target as HTMLInputElement;
