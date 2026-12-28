@@ -22,7 +22,7 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 | `DELETE /v1/sessions` | nothing | 204. Ends this session |
 | `POST /v1/recovery` | `email`, `code`, `password`, `device` | `token`, `expiresAt`, the next `recoveryCode`. Every other session ends |
 | `GET /v1/me` | | `userId`, `email`, `name`, `role`, `country`, `region`, `homeCurrency` |
-| `POST /v1/me/password` | `current`, `password` | 204. Other sessions end |
+| `POST /v1/me/password` | `current`, `password` | The next `recoveryCode`. The old one stops working, and other sessions end |
 | `POST /v1/me/recovery-code` | `password` | A new `recoveryCode`. The old one stops working |
 | `POST /v1/me/close` | `password` | 204. The person is cleared and the ledger stays. When it is the owner, everyone they let in loses access and open invitations end |
 

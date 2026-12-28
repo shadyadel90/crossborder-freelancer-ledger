@@ -117,10 +117,11 @@ class Api(private val server: Server, session: Session, private val now: () -> I
 
     @Serializable class Pages(val documents: List<PageRow>, val next: String? = null)
     @Serializable class Entries(val entries: List<Entry>, val next: String? = null)
+    @Serializable private class NewCode(val recoveryCode: String)
     @Serializable private class Made(val documentId: String)
 
     suspend fun me() = get(Me.serializer(), "me")
-    suspend fun changePassword(current: String, fresh: String) { post("me/password", text("current" to current, "password" to fresh)) }
+    suspend fun changePassword(current: String, fresh: String) = read(NewCode.serializer(), post("me/password", text("current" to current, "password" to fresh))).recoveryCode
     suspend fun close(password: String) { post("me/close", text("password" to password)) }
     suspend fun invite() = read(Invitation.serializer(), post("invitations"))
 

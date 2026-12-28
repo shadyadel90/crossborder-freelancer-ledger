@@ -147,7 +147,15 @@ paths:
                 current: { type: string }
                 password: { type: string, minLength: 10, maxLength: 200 }
       responses:
-        "204": { description: Other sessions end }
+        "201":
+          description: Other sessions end. New recovery code, shown once
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recoveryCode]
+                properties:
+                  recoveryCode: { type: string }
   /v1/me/recovery-code:
     post:
       tags: [people]

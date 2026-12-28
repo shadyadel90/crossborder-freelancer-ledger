@@ -115,6 +115,21 @@ public final class AppModel {
         do { try await keeper.signOut() } catch { phase = .stuck(.authLocked) }
     }
 
+    /// A new password brings a new recovery code, shown until it is saved.
+    public func changePassword(current: String, new: String) async -> Problem? {
+        guard let workspace else { return .signedOut }
+        let ticket = await keeper.ticket
+        switch await workspace.changePassword(current: current, new: new) {
+        case .failure(let problem): return problem
+        case .success(let code):
+            await keeper.keep(recoveryCode: code, for: ticket)
+            guard self.workspace === workspace else { return nil }
+            workspace.capture.stop()
+            phase = .recoveryCode(code)
+            return nil
+        }
+    }
+
     public func close(password: String) async -> Problem? {
         guard let workspace else { return .signedOut }
         if let problem = await workspace.close(password: password) { return problem }

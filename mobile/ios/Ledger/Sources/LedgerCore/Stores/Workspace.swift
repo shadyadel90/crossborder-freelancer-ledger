@@ -85,9 +85,8 @@ public final class Workspace {
         do { return .success(try await api.csv()) } catch { return .failure(Problem(error)) }
     }
 
-    public func changePassword(current: String, new: String) async -> Problem? {
-        do { try await api.changePassword(current: current, new: new) } catch { return Problem(error).aboutPassword }
-        return nil
+    func changePassword(current: String, new: String) async -> Result<String, Problem> {
+        do { return .success(try await api.changePassword(current: current, new: new)) } catch { return .failure(Problem(error).aboutPassword) }
     }
 
     func close(password: String) async -> Problem? {

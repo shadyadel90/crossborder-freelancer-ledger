@@ -78,6 +78,19 @@ private func app(_ server: FakeServer, _ vault: any SessionVault, settings: Memo
         #expect(vault.load()?.token == "t")
     }
 
+    @Test func aNewPasswordShowsItsRecoveryCodeUntilItIsSaved() async throws {
+        let server = FakeServer(), vault = MemoryVault(stored(me: owner))
+        await server.on("POST /v1/me/password") { _ in reply(201, #"{"recoveryCode":"CCCCC-DDDDD"}"#) }
+        let model = app(server, vault)
+        await model.start()
+        #expect(await model.changePassword(current: "synthetic pass phrase", new: "a newer pass phrase") == nil)
+        guard case .recoveryCode("CCCCC-DDDDD") = model.phase else { Issue.record("no code shown"); return }
+        #expect(vault.load()?.unsavedRecoveryCode == "CCCCC-DDDDD")
+        await model.recoveryCodeIsSaved()
+        #expect(model.workspace?.me == owner)
+        #expect(vault.load()?.unsavedRecoveryCode == nil)
+    }
+
     @Test func theAppOpensWithNoConnection() async {
         let model = app(FakeServer(), MemoryVault(stored(me: owner)))
         await model.start()

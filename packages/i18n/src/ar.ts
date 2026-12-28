@@ -216,7 +216,7 @@ export const ar: Readonly<Record<MessageKey, string>> = {
   "acct.where": "منطقة البيانات: {region}",
   "acct.usage": "مستندات قُرئت اليوم: {n}",
   "acct.password": "غيّر كلمة المرور",
-  "acct.password.why": "تُسجَّل الأجهزة الأخرى خروجًا.",
+  "acct.password.why": "تُسجَّل الأجهزة الأخرى خروجًا، وتحصل على رمز استرداد جديد. الرمز القديم يتوقف عن العمل.",
   "acct.current": "كلمة المرور الحالية",
   "acct.change": "غيّر كلمة المرور",
   "acct.changed": "تغيّرت كلمة المرور",
@@ -305,6 +305,7 @@ export const ar: Readonly<Record<MessageKey, string>> = {
   "ev.person.invited": "دعا محاسبًا",
   "ev.person.left": "غادر شخص ومُسح اسمه",
   "ev.password.changed": "غيّر كلمة المرور",
+  "ev.recovery.changed": "أنشأ رمز استرداد جديدًا",
   "ev.rules.used": "بدأ العمل بنسخة من قواعد الضرائب",
   "ev.other": "خطوة أخرى",
 

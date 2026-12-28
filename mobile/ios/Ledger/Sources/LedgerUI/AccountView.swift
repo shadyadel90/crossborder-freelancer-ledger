@@ -100,22 +100,17 @@ private struct LedgerFile: Transferable {
 private struct ChangePasswordView: View {
     @State private var current = ""
     @State private var new = ""
-    @State private var isDone = false
     @Environment(\.wording) private var t
-    @Environment(Workspace.self) private var workspace
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         Paper {
             Title(t(.accountPassword))
             PasswordField(label: .accountPasswordCurrent, text: $current)
             PasswordField(label: .authPasswordNew, text: $new, isNew: true)
-            if isDone { Label(t(.accountPasswordDone), systemImage: "checkmark") }
         } foot: {
             FormButton(title: .accountPassword, isReady: !current.isEmpty && Typed.isNewPassword(new)) {
-                isDone = false
-                let problem = await workspace.changePassword(current: current, new: new)
-                if problem == nil { (current, new, isDone) = ("", "", true) }
-                return problem
+                await app.changePassword(current: current, new: new)
             }
         }
         .plainBar(t(.accountPassword))

@@ -162,7 +162,8 @@ test("the way back in, a new password, and closing the account", async () => {
   const next = (await page.textContent("#recovery-code")).trim(); assert.notEqual(next, code);
   await page.click("#saved"); await page.waitForSelector(".board");
   await go(page, "account", "#out");
-  await page.fill("#current", "another pass phrase"); await page.fill("#fresh", PASSWORD); await page.click("#change"); await page.waitForSelector(".account .stamp");
+  await page.fill("#current", "another pass phrase"); await page.fill("#fresh", PASSWORD); await page.click("#change");
+  assert.notEqual((await page.textContent("#recovery-code")).trim(), next); await page.click("#saved"); await page.waitForSelector(".account .stamp");
   assert.equal(await page.inputValue("#fresh"), "");
   await page.fill("#leaving", PASSWORD); await page.click("#close"); await page.waitForSelector("#go");
   await signIn(PASSWORD); await page.waitForSelector(".card .alert");

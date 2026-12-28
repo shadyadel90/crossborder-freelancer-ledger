@@ -215,7 +215,7 @@ export const en = {
   "acct.where": "Data region: {region}",
   "acct.usage": "Pages read today: {n}",
   "acct.password": "Change your password",
-  "acct.password.why": "Every other device is signed out.",
+  "acct.password.why": "Every other device is signed out, and you get a new recovery code. The old one stops working.",
   "acct.current": "Current password",
   "acct.change": "Change password",
   "acct.changed": "Password changed",
@@ -304,6 +304,7 @@ export const en = {
   "ev.person.invited": "Invited an accountant",
   "ev.person.left": "A person left, and their name was cleared",
   "ev.password.changed": "Changed the password",
+  "ev.recovery.changed": "Made a new recovery code",
   "ev.rules.used": "Started using a version of the tax rules",
   "ev.other": "Another step",
 

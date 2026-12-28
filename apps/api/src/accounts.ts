@@ -87,12 +87,14 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     setCookie(reply, token, DAYS[device] * 86_400);
     return { expiresAt };
   }
-  /** Asks for the password again before something that a borrowed, open browser must not do. */
-  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<void> {
+  const wrongPassword = () => new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
+  /** Asks for the password again before something that a borrowed, open browser must not do. Gives back the hash it matched, which may be replaced meanwhile. */
+  async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<string> {
     const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
     const done = await limitSignIn(u.email, request);
-    if (!(await checkPassword(u.password_hash, password))) throw new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
+    if (!(await checkPassword(u.password_hash, password))) throw wrongPassword();
     await done();
+    return u.password_hash;
   }
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
@@ -157,8 +159,9 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   /** For someone who is signed in and no longer has their code. The one before stops working. */
   app.post<{ Body: { password: string } }>("/v1/me/recovery-code", { schema: body({ password: text(200) }, ["password"]) }, async (request, reply) => {
     const s = await session(request), recoveryCode = newCode();
-    await samePerson(s, request, request.body.password);
-    await inScope(s, (db) => db.query("UPDATE users SET recovery_sha256 = $1 WHERE user_id = $2 AND anonymized_at IS NULL", [codeKey("recovery", recoveryCode), s.userId]));
+    const checked = await samePerson(s, request, request.body.password);
+    const { rowCount } = await inScope(s, (db) => db.query("UPDATE users SET recovery_sha256 = $1 WHERE user_id = $2 AND password_hash = $3", [codeKey("recovery", recoveryCode), s.userId, checked]));
+    if (!rowCount) throw wrongPassword();
     return reply.status(201).send({ recoveryCode });
   });
 
@@ -168,17 +171,19 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     return { userId: s.userId, email: u.email, name: u.display_name, role: s.role, country: s.country, region: s.scope.regionId, homeCurrency: PACKS[s.country].homeCurrency };
   });
 
+  /** Gives a new recovery code too, so a code that someone else made with the old password opens nothing. */
   app.post<{ Body: { current: string; password: string } }>("/v1/me/password", {
     schema: body({ current: text(200), password: newPassword }, ["current", "password"]),
   }, async (request, reply) => {
-    const s = await session(request);
-    await samePerson(s, request, request.body.current);
+    const s = await session(request), recoveryCode = newCode();
+    const checked = await samePerson(s, request, request.body.current);
     const hash = await hashPassword(request.body.password);
     await inScope(s, async (db) => {
-      await db.query("UPDATE users SET password_hash = $1 WHERE user_id = $2", [hash, s.userId]);
+      const { rowCount } = await db.query("UPDATE users SET password_hash = $1, recovery_sha256 = $2 WHERE user_id = $3 AND password_hash = $4", [hash, codeKey("recovery", recoveryCode), s.userId, checked]);
+      if (!rowCount) throw wrongPassword();
       await db.query("DELETE FROM sessions WHERE user_id = $1 AND token_sha256 <> $2", [s.userId, s.tokenSha256]);
     });
-    return reply.status(204).send();
+    return reply.status(201).send({ recoveryCode });
   });
 
   /**

@@ -131,7 +131,7 @@ test("changing the password needs the old one and signs out the other devices", 
   const other = (await call("POST", "/v1/sessions", { email: made.email, password: PASSWORD })).body.token;
   const change = (current: string) => call("POST", "/v1/me/password", { current, password: "a newer pass phrase" }, { token: made.body.token });
   assert.equal((await change("wrong")).status, 401);
-  assert.equal((await change(PASSWORD)).status, 204);
+  assert.equal((await change(PASSWORD)).status, 201);
   assert.equal((await call("GET", "/v1/me", undefined, { token: other })).status, 401);
   assert.equal((await call("GET", "/v1/me", undefined, { token: made.body.token })).status, 200);
 });
@@ -158,7 +158,7 @@ test("renewing one token many times at once gives one session, and none outlives
   for (let round = 0; round < 6; round++) {
     const { email } = await signUp(), copied = (await call("POST", "/v1/sessions", { email, password: PASSWORD })).body.token, own = (await call("POST", "/v1/sessions", { email, password: PASSWORD })).body.token;
     const renewals = (async () => { let token = copied; for (;;) { const r = await call("POST", "/v1/sessions/renew", undefined, { token }); if (r.status !== 201) return token; token = r.body.token; } })();
-    assert.equal((await call("POST", "/v1/me/password", { current: PASSWORD, password: "a newer pass phrase" }, { token: own })).status, 204);
+    assert.equal((await call("POST", "/v1/me/password", { current: PASSWORD, password: "a newer pass phrase" }, { token: own })).status, 201);
     assert.equal((await call("GET", "/v1/me", undefined, { token: await renewals })).status, 401);
     await db.owner.query("DELETE FROM sign_in_attempts");
   }
@@ -204,4 +204,25 @@ test("a window that belongs to someone else writes nothing into this ledger", as
 test("no answer about a person may be kept by a browser", async () => {
   const { body: { token } } = await signUp();
   for (const url of ["/v1/me", "/v1/overview", "/v1/entries", "/v1/entries.csv", "/v1/documents"]) assert.equal((await server.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}` } })).headers["cache-control"], "no-store", url);
+});
+test("a new password brings a new recovery code, so one made before it opens nothing, and the history shows both steps", async () => {
+  const made = await signUp(), o = { token: made.body.token };
+  const { body: { recoveryCode: taken } } = await call("POST", "/v1/me/recovery-code", { password: PASSWORD }, o);
+  const changed = await call("POST", "/v1/me/password", { current: PASSWORD, password: "a newer pass phrase" }, o);
+  const recover = async (code: string) => (await call("POST", "/v1/recovery", { email: made.email, code, password: "another pass phrase" })).status;
+  assert.equal(await recover(taken), 401);
+  assert.deepEqual((await call("GET", "/v1/audit", undefined, o)).body.events.slice(0, 2).map((e: { action: string }) => e.action), ["password.changed", "recovery.changed"]);
+  assert.equal(await recover(changed.body.recoveryCode), 201);
+});
+test("a code or a password asked for with a password that is replaced meanwhile changes nothing", async () => {
+  for (const [path, body] of [["recovery-code", { password: PASSWORD }], ["password", { current: PASSWORD, password: "a newer pass phrase" }]] as const) {
+    const made = await signUp(), kept = async () => (await db.owner.query("SELECT password_hash, recovery_sha256 FROM users WHERE email = $1", [made.email])).rows[0];
+    // The row is held by someone who replaces the password, until the request has checked the old one and waits.
+    const hold = await db.owner.connect(); await hold.query("BEGIN"); await hold.query("SET LOCAL app.actor_kind = 'system'"); await hold.query("UPDATE users SET password_hash = '$argon2id$replaced' WHERE email = $1", [made.email]);
+    const late = call("POST", `/v1/me/${path}`, body, { token: made.body.token });
+    while (!(await db.owner.query("SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'")).rowCount) await new Promise((r) => setTimeout(r, 10));
+    const { recovery_sha256 } = await kept(); await hold.query("COMMIT"); hold.release();
+    assert.equal((await late).status, 401, path);
+    assert.deepEqual(await kept(), { password_hash: "$argon2id$replaced", recovery_sha256 });
+  }
 });
