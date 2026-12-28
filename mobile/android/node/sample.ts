@@ -2,7 +2,7 @@ import {
   type CountryCode, type Currency, DISCLAIMER, type FxSnapshot, LedgerRefusal, type LockedEntry, type Money, type ProposedFields,
   confirmFields, identitySnapshot, isIsoDate, lockEntry, parseRate, rateToString, subtract, taxYearOf, toDecimal, zero,
 } from "@ledger/domain";
-import { deadlinesOut, figureOf } from "@ledger/domain/rules/browser";
+import { NO_CHOICE, deadlinesOut, figureOf, percentIn } from "@ledger/domain/rules/browser";
 import { type Line, PERSON, Workspace } from "../../../apps/demo/src/store.ts";
 import { DEMO_NOW, DEMO_TODAY } from "../../../apps/demo/src/data.ts";
 import type { SamplePage } from "./build.ts";
@@ -70,7 +70,8 @@ export class SampleServer {
     if (call === "GET me") return ok({ userId: role, email: `${role}@example.test`, name, role, country: this.#country, region: this.#ws.scope.regionId, homeCurrency: this.#home });
     if (call === "DELETE sessions") return ok(null, 204);
     if (call === "GET set-aside") return ok(this.#ws.answer());
-    if (call === "GET deadlines") return ok({ disclaimer: DISCLAIMER, today: DEMO_TODAY, deadlines: this.#deadlines() });
+    if (call === "GET deadlines") return ok({ disclaimer: DISCLAIMER, today: DEMO_TODAY, level: this.#ws.rules.level, taxYearStart: this.#ws.rules.taxYearStart, deadlines: this.#deadlines() });
+    if (call === "GET rules") { const { sources, open } = this.#ws.rules; return ok({ disclaimer: DISCLAIMER, sources, open }); }
     if (call === "GET entries") return ok({ entries: [...this.#ws.ledger.history].map((e, i) => [e, i] as const).sort(([a, i], [b, j]) => b.date.localeCompare(a.date) || j - i).map(([e]) => this.#entryOut(e)), next: null });
     if (call === "GET documents") return ok({ documents: this.#pages.map((p) => ({ documentId: p.id, fileName: p.file, mediaType: p.type, uploadedAt: DEMO_NOW, deleted: false, lines: this.#ws.readings.has(p.id) ? this.#lines(p.id).length : null, done: this.#ws.readings.has(p.id) ? this.#lines(p.id).filter((l) => l.entry).length : null })), next: null });
     if (call === "GET overview") {
@@ -93,6 +94,12 @@ export class SampleServer {
         const check = { state, note: note?.trim() || null, by: name, at: DEMO_NOW }; this.#checks.set(id!, check); return ok(check, 201);
       }
       if (role !== "owner") return no(403, "READ_ONLY");
+      if (call === "POST tax-choice") {
+        const { scheme, percent } = body as { scheme?: string; percent?: string }, own = percent === undefined ? null : percentIn(percent);
+        if (percent !== undefined && own === null) return no(422, "BAD_PERCENT");
+        if (scheme !== undefined && !this.#ws.rules.schemes.some((s) => s.id === scheme)) return no(422, "UNKNOWN_SCHEME");
+        this.#ws.choice = { ...NO_CHOICE, schemeId: scheme ?? null, own }; return ok(this.#ws.answer(), 201);
+      }
       if (call === "POST documents") { // the next page of the sample. The bytes of a real file never get here.
         const p = this.#left.shift(); if (!p) return no(404, "NOT_FOUND");
         this.#pages.unshift({ id: p.id, file: p.file, text: p.text, type: p.type }); return ok({ documentId: p.id }, 201);
@@ -100,8 +107,8 @@ export class SampleServer {
       if (call === `POST documents/${id}/extract`) { if (!page) return no(404, "NOT_FOUND"); if (this.#ws.isSettled(page.id)) return no(409, "PAGE_SETTLED"); await this.#ws.read(page.id, page.text); return ok({ extractionId: `read-${page.id}` }, 201); }
       if (call === "POST preview") {
         const sent = body as Sent, entry = this.#entry(sent, sent, "preview"), pack = this.#ws.rules, taxYear = taxYearOf(pack, entry.date), before = this.#ws.ledger.totals(pack, taxYear), key = entry.direction === "in" ? "receipts" : "expenses";
-        const after = { ...before, [key]: { ...before[key], minor: before[key].minor + entry.home.minor } }, total = (t: typeof before) => figureOf(pack, this.#ws.choice, t.receipts, t.expenses).worked?.total ?? zero(this.#home);
-        return ok({ ...this.#locked(entry), disclaimer: DISCLAIMER, taxYear, setAside: moneyOut(total(after)), change: moneyOut(subtract(total(after), total(before))) });
+        const after = { ...before, [key]: { ...before[key], minor: before[key].minor + entry.home.minor } }, figure = (t: typeof before) => figureOf(pack, this.#ws.choice, t.receipts, t.expenses), was = figure(before).worked, is = figure(after);
+        return ok({ ...this.#locked(entry), disclaimer: DISCLAIMER, taxYear, level: pack.level, figure: is.worked !== null, why: is.why, setAside: moneyOut(is.worked?.total ?? zero(this.#home)), change: moneyOut(is.worked && was ? subtract(is.worked.total, was.total) : zero(this.#home)) });
       }
       if (kind === "extractions" && what === "lines" && last === "lock") {
         const doc = id!.slice(5), line = this.#lines(doc)[Number(n)]; if (!line) return no(404, "NOT_FOUND"); if (line.entry) return no(409, "ALREADY_DONE");

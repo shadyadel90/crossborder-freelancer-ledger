@@ -11,6 +11,6 @@ tasks.register<Exec>("nodeAssets") {
     val repo = rootDir.parentFile.parentFile
     workingDir = repo
     commandLine("node", "mobile/android/node/build.ts")
-    inputs.files(fileTree(repo) { include("mobile/android/node/*.ts", "mobile/ios/Ledger/Sources/LedgerCore/Text/Message.swift", "packages/*/src/**", "apps/demo/src/*.ts", "evals/story.ts", "evals/fixtures/*") })
+    inputs.files(fileTree(repo) { include("mobile/android/node/*.ts", "mobile/ios/Ledger/Sources/LedgerCore/Text/Message.swift", "packages/*/src/**", "packages/domain/rules/currencies.json", "apps/demo/src/*.ts", "evals/story.ts", "evals/fixtures/*") })
     outputs.dirs("core/build/node", "app/build/node")
 }

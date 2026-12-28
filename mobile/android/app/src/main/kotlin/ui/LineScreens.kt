@@ -60,7 +60,7 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
     Screen(::back, w("back"), middle = true, progress = part, corner = paper, actions = { MainButton(w("act.lock"), !st.busy, "lock") { go { lock() } }; QuietButton(w("act.edit"), !st.busy, "edit") { desk.edit() } }) {
         warned(); Quiet(w("home.preview")); Gap(8); Big(p.home, out, w("home.preview") + " " + w.amount(p.home, out), "home"); Gap(32)
         Rows(buildList { if (l.description.isNotBlank()) add(w(name(Field.DESCRIPTION, l)) to natural(l.description)); add(w("field.date") to w.date(l.date!!)); if (!same) { add(w(if (l.byHand) "field.amount" else "line.read") to w.amount(p.amount, out)); add(w("line.rate.row") to w.rate(p.amount.currency, p.rate, p.home.currency)) } }) { (k, v) -> Fact(k, v) }
-        Gap(16); Small((if (same) w("line.same") else if (c.input.rate == null) w("line.sample", "date" to w.date(on)) else w("line.from", "source" to natural(l.rateSource), "date" to w.date(on))) + if (p.change.amount.isSomeMoney) "\n" + w("line.effect", "amount" to w.amount(p.change)) else "", align = TextAlign.Center)
+        Gap(16); Small((if (same) w("line.same") else if (c.input.rate == null) w("line.sample", "date" to w.date(on)) else w("line.from", "source" to natural(l.rateSource), "date" to w.date(on))) + (p.change?.takeIf { p.figure && it.amount.isSomeMoney }?.let { "\n" + w("line.effect", "amount" to w.amount(it)) } ?: ""), align = TextAlign.Center)
     }
 }
 
@@ -77,7 +77,7 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
         when (f) {
             Field.DIRECTION -> TwoWays(w("field.in"), w("field.out"), l.direction?.let { it == "in" }, "direction") { yes -> desk.line { copy(direction = if (yes) "in" else "out") }; next() }
             Field.AMOUNT -> Field(l.amount, { v -> desk.line { copy(amount = v) } }, "", w("ask.type"), "amount", latin = true, keyboard = number, onDone = { if (l.answered(f)) next() })
-            Field.CURRENCY -> Rows(listOf(l.home) + CURRENCIES.filter { it != l.home }) { x -> ChoiceRow(x, l.currency == x, "currency.$x") { desk.line { copy(currency = x) }; next() } }
+            Field.CURRENCY -> Rows((listOf(l.home) + st.entries.map { it.amount.currency } + CURRENCIES).distinct()) { x -> ChoiceRow(x, l.currency == x, "currency.$x") { desk.line { copy(currency = x) }; next() } }
             Field.DATE -> Month(l.date, desk.today, { w.month(it.toString()) }, w::date, w("date.less"), w("date.more")) { v -> desk.line { copy(date = v) } }
             Field.DESCRIPTION -> Field(l.description, { v -> desk.line { copy(description = v) } }, "", w("field.description"), "description", keyboard = KeyboardOptions(imeAction = ImeAction.Done), onDone = { if (l.answered(f)) next() })
             Field.REASON -> Field(l.reason, { v -> desk.line { copy(reason = v) } }, "", w("ledger.reason"), "reason", lines = 3)
@@ -92,7 +92,7 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
 
 @Composable fun Ui.Saved(n: Int) = Screen(null, "", middle = true, actions = { MainButton(w("saved.done"), tag = "done") { desk.finish(Tab.HOME) }; QuietButton(w("saved.ledger"), tag = "ledger") { desk.finish(Tab.LEDGER) } }) {
     val s = st.overview?.setAside; Badge(Glyph.Check, false); Gap(32); Title(w(if (n == 1) "saved.one" else "saved.other", "n" to n))
-    if (s != null && !st.offline) { Gap(32); Quiet(w("saved.total")); Gap(8); Big(s.money(s.setAside), said = w("saved.total") + " " + w.amount(s.money(s.setAside)), tag = "aside") }
+    if (s != null && s.figure && !st.offline) { Gap(32); Quiet(w("saved.total")); Gap(8); Big(s.money(s.setAside), said = w("saved.total") + " " + w.amount(s.money(s.setAside)), tag = "aside") }
 }
 
 /** The page itself, to hold a line against. */

@@ -1,5 +1,6 @@
 package app.keepside.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -46,7 +47,7 @@ class Ui(val desk: Desk, val st: State, val phone: Phone, private val scope: Cor
             Phase.CODE -> x.RecoveryCode()
             Phase.READY -> when (val page = x.st.page) {
                 null -> when (x.st.tab) { Tab.HOME -> x.Home(); Tab.LEDGER -> x.Ledger(); Tab.DATES -> x.Dates() }
-                Page.Made -> x.Made(); Page.How -> x.How(); Page.Income -> x.Income(); Page.Add -> x.AddWays(); Page.Statements -> x.Statements()
+                Page.Made -> x.Made(); Page.How -> x.How(); Page.Income -> x.Income(); Page.Choice -> x.Choice(); Page.Sources -> x.Sources(); Page.Add -> x.AddWays(); Page.Statements -> x.Statements()
                 is Page.Statement -> x.Statement(); is Page.Paper -> x.PaperView(page.id); Page.ByHand -> x.st.line?.let { l -> x.LineView(l) } ?: Unit; is Page.Saved -> x.Saved(page.lines)
                 is Page.One -> x.OneEntry(page.entry); is Page.Correct -> x.Correct(page.entry); is Page.Question -> x.Question(page.entry); is Page.Date -> x.OneDate(page)
                 Page.Account -> x.Account(); Page.Password -> x.Password(); Page.Invite -> x.Invite(); Page.Close -> x.Close(); Page.Csv -> x.Csv()
@@ -68,7 +69,7 @@ private val secretKeys = KeyboardOptions(keyboardType = KeyboardType.Password, a
         st.door != Door.WELCOME -> Enter()
         picking -> Screen(if (desk.hasServer) ({ picking = false }) else null, w("back"), actions = { QuietButton(otherLangName, tag = "lang") { otherLang() } }) {
             Gap(24); Sheet(); Gap(32); Title(w(if (desk.hasServer) "sample.title" else "app.name")); Gap(8); Quiet(w("sample.why")); Gap(32); Notice(st.error, st.note)
-            if (st.busy) Spinner() else Rows(Country.entries) { x -> LinkRow(w("country.$x"), tag = "sample.$x") { go { openSample(x) } } }
+            if (st.busy) Spinner() else Rows(SAMPLE_COUNTRIES) { x -> LinkRow(w.country(x), tag = "sample.$x") { go { openSample(x) } } }
         }
         else -> Screen(null, "", middle = true, actions = { MainButton(w("in.go"), tag = "door.in") { desk.go(Door.SIGN_IN) }; QuietButton(w("sample.title"), tag = "sample") { picking = true }; QuietButton(otherLangName, tag = "lang") { otherLang() } }) {
             Sheet(); Gap(32); Title(w("app.name")); Gap(8); Quiet(w("over.fresh")); Gap(32); Notice(st.error, st.note); if (st.note != null) Gap(16)
@@ -77,7 +78,9 @@ private val secretKeys = KeyboardOptions(keyboardType = KeyboardType.Password, a
     }
 }
 @Composable private fun Ui.Enter() {
-    val door = st.door; var email by rememberSaveable { mutableStateOf("") }; var name by rememberSaveable { mutableStateOf("") }; var code by rememberSaveable { mutableStateOf("") }; var password by remember { mutableStateOf("") }; var country by rememberSaveable { mutableStateOf<Country?>(null) }
+    val door = st.door; var email by rememberSaveable { mutableStateOf("") }; var name by rememberSaveable { mutableStateOf("") }; var code by rememberSaveable { mutableStateOf("") }; var password by remember { mutableStateOf("") }; var country by rememberSaveable { mutableStateOf<String?>(null) }; var choosing by rememberSaveable { mutableStateOf(false) }
+    if (door == Door.SIGN_UP) LaunchedEffect(Unit) { desk.loadPlaces() }
+    if (door == Door.SIGN_UP && choosing) { Countries(country, { choosing = false }) { country = it; choosing = false }; return }
     val fresh = door != Door.SIGN_IN
     val ready = !st.busy && Typed.isEmail(email) && (if (fresh) Typed.isNewPassword(password) else password.isNotEmpty()) && (door != Door.SIGN_UP || country != null) && (door !in setOf(Door.SIGN_UP, Door.INVITED) || name.isNotBlank()) && (door !in setOf(Door.RECOVER, Door.INVITED) || code.isNotBlank())
     fun enter() { if (ready) go { when (door) { Door.SIGN_IN -> signIn(email, password); Door.SIGN_UP -> signUp(email, password, name, country!!); Door.RECOVER -> recover(email, code, password); else -> accept(code, email, password, name) } } }
@@ -90,9 +93,18 @@ private val secretKeys = KeyboardOptions(keyboardType = KeyboardType.Password, a
             if (door == Door.SIGN_UP || door == Door.INVITED) Field(name, { name = it }, w("up.name"), tag = "name", keyboard = KeyboardOptions(imeAction = ImeAction.Next))
             Field(email, { email = it }, w("in.email"), tag = "email", latin = true, keyboard = plainKeys)
             Field(password, { password = it }, w(if (door == Door.RECOVER) "back.password" else "in.password"), tag = "password", secret = true, latin = true, keyboard = secretKeys, onDone = ::enter); if (fresh) Small(w("up.password.hint"))
-            if (door == Door.SIGN_UP) { Small(w("up.country")); Rows(Country.entries) { x -> ChoiceRow(w("country.$x"), country == x, "country.$x") { country = x } }; Small(w("up.country.hint")) }
+            if (door == Door.SIGN_UP) { Small(w("up.country")); Rows(listOf(country)) { x -> LinkRow(if (x == null) w("up.place") else w.country(x), st.places?.find { it.code == x }?.let { w.level(it.level) }?.ifEmpty { null }, tag = "country") { choosing = true } }; Small(w("up.country.hint")) }
         }
     }
+}
+/** Every country by its name in the language of the app, with how far its rules are. */
+@Composable private fun Ui.Countries(chosen: String?, onBack: () -> Unit, onPick: (String) -> Unit) {
+    var typed by rememberSaveable { mutableStateOf("") }; val all = remember(st.places, st.lang) { w.places(st.places.orEmpty()) }; val found = remember(all, typed) { w.find(all, typed) }
+    BackHandler(onBack = onBack)
+    ListScreen(onBack, w("back"), found, { it.place.code }, head = { Title(w("up.country"), START); Gap(16); Field(typed, { typed = it }, "", w("up.find"), "find", keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search)); Gap(16) }, none = {
+        val problem = st.placesProblem
+        if (st.places != null) Quiet(w("up.nofind")) else if (problem != null) { Notice(problem, null); Gap(16); QuietButton(w("common.retry"), tag = "retry") { go { loadPlaces() } } } else Spinner()
+    }) { x -> ChoiceRow(x.name, chosen == x.place.code, "country.${x.place.code}", w.level(x.place.level), Words.ltr(x.place.currency)) { onPick(x.place.code) } }
 }
 @Composable fun Ui.RecoveryCode() = Screen(null, "", middle = true, actions = { MainButton(w("code.saved"), !st.busy, "code.saved") { go { codeIsSaved() } } }) {
     Title(w("code.title")); Gap(8); Quiet(w("code.why")); Gap(32); Card { Box(Modifier0.padding(vertical = 24.dp), androidx.compose.ui.Alignment.Center) { androidx.compose.foundation.text.selection.SelectionContainer { Txt(Words.ltr(st.code.orEmpty()), Modifier0, Type.Title, align = TextAlign.Center) } } }
@@ -115,13 +127,13 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
     }) {
         Stale()
         if (fresh) { Sheet(); Gap(32); Title(w("home.none")); Gap(8); Quiet(w("over.fresh")); if (st.kept.isEmpty()) return@Screen; Gap(32) }
-        else { Quiet(w("over.aside")); Gap(8); Big(s.money(s.setAside), said = w("over.aside") + " " + w.amount(s.money(s.setAside)), tag = "aside"); Gap(4); Small(w("over.of", "amount" to w.amount(s.money(s.receipts)), "year" to w.taxYear(s.taxYear)), align = TextAlign.Center); Gap(40) }
+        else { Headline(s, "aside"); if (s.figure) { Gap(4); Small(w("over.of", "amount" to w.amount(s.money(s.receipts)), "year" to w.taxYear(s.taxYear, s.taxYearStart)), align = TextAlign.Center); if (s.own != null) Small(w("tax.own.on", "percent" to Words.ltr(Words.percent(s.own!!))), align = TextAlign.Center) else if (s.level == "estimate") Small(w("level.estimate"), align = TextAlign.Center) }; Gap(40) }
         val first = o.waiting.lines.firstOrNull()
         Rows(buildList<Triple<String, String, () -> Unit>> {
             if (o.waiting.count > 0) add(Triple(w(if (o.waiting.count == 1) "over.wait.one" else "over.wait.other", "n" to o.waiting.count), "waiting") { open(if (first != null) Page.Statement(first.documentId) else Page.Statements) })
             if (st.kept.isNotEmpty()) add(Triple(w("file.waiting", "n" to st.kept.size), "kept") { open(Page.Statements) })
             if (o.questions > 0) add(Triple(w("over.questions", "n" to o.questions), "questions") { st.entries.firstOrNull { it.check?.state == "question" && !it.replaced }?.let { open(Page.One(it.entryId)) } ?: desk.show(Tab.LEDGER) })
-            if (!fresh) add(Triple(w("home.made"), "made") { open(Page.Made) })
+            if (!fresh) { if (!s.figure && s.canChoose && st.isOwner) add(Triple(w("${w.why(s)}.go"), "choose") { open(Page.Made) }) else add(Triple(w("home.made"), "made") { open(Page.Made) }) }
             add(Triple(w("nav.documents"), "statements") { open(Page.Statements) })
         }) { (text, tag, open) -> LinkRow(text, tag = tag, onClick = open) }
     }
@@ -129,21 +141,54 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
 
 // Set aside, and where it comes from
 
+/** The one large figure. Without a tax figure it is the income, and one quiet line says why. */
+@Composable private fun Ui.Headline(s: SetAside, tag: String) {
+    if (s.figure) { Quiet(w("over.aside")); Gap(8); Big(s.money(s.setAside), said = w("over.aside") + " " + w.amount(s.money(s.setAside)), tag = tag); return }
+    val name = w("tax.received", "year" to w.taxYear(s.taxYear, s.taxYearStart)); Quiet(name); Gap(8); Big(s.money(s.receipts), said = name + " " + w.amount(s.money(s.receipts)), tag = "received"); Gap(8); Small(w(w.why(s)), align = TextAlign.Center)
+}
 @Composable fun Ui.Made() {
-    val s = st.overview?.setAside ?: return
-    Screen(::back, w("back")) {
-        Gap(8); Quiet(w("over.aside")); Gap(8); Big(s.money(s.setAside), said = w.amount(s.money(s.setAside))); Gap(4); Small(w("set.sub", "year" to w.taxYear(s.taxYear), "n" to s.entries), align = TextAlign.Center); Gap(32)
-        Rows(s.buckets.map { w(it.labelKey) to it.amount } + listOf(w("set.yours") to s.yours)) { (name, v) -> Fact(name, w.figure(s.money(v))) }; Gap(24)
+    val s = st.overview?.setAside ?: return; val may = st.isOwner && s.canChoose; val here = may && !s.figure; var percent by ownPercent(s)
+    Screen(::back, w("back"), actions = { if (here) OwnButtons(s, percent) }) {
+        if (st.offline) Stale()
+        Gap(8); Headline(s, "big"); Gap(4); Small(w("set.sub", "year" to w.taxYear(s.taxYear, s.taxYearStart), "n" to s.entries), align = TextAlign.Center)
+        if (s.own != null) Small(w("tax.own.on", "percent" to Words.ltr(Words.percent(s.own!!))), align = TextAlign.Center); for (line in w.levelLines(s)) Small(line, align = TextAlign.Center); Gap(32)
+        // Without a figure the choice stands in plain view, because it is the one thing to do here.
+        if (here) { Ways(s, percent) { percent = it }; Gap(24) }
+        if (s.figure) { Rows(s.buckets.map { w.named(it.name, it.labelKey) to it.amount } + listOf(w("set.yours") to s.yours)) { (name, v) -> Fact(name, w.figure(s.money(v))) }; Gap(24) }
         Rows(listOf("set.receipts" to s.receipts, "set.expenses" to s.expenses, "set.profit" to s.profit)) { (name, v) -> Fact(w(name), w.figure(s.money(v))) }; Gap(24)
-        Rows(listOf("set.how" to Page.How, "over.income" to Page.Income)) { (name, page) -> LinkRow(w(name), tag = name) { open(page) } }; Gap(24)
-        Small(w("set.rates") + ". " + w("notice"), align = TextAlign.Center)
+        Rows(buildList<Pair<String, Page>> { if (may && s.figure) add("tax.choose" to Page.Choice); if (s.figure) add("set.how" to Page.How); add("over.income" to Page.Income); if (!st.rules?.sources.isNullOrEmpty()) add("set.sources" to Page.Sources) }) { (name, page) -> LinkRow(w(name), tag = name) { open(page) } }; Gap(24)
+        if (s.notCounted.isNotEmpty()) { Small(w("tax.missing"), Modifier0); Gap(8); Rows(s.notCounted) { x -> Sentence(w.both(x)) }; Gap(24) }
+        Small((if (s.level == "basic") "" else w("set.rates") + ". ") + w("notice"), align = TextAlign.Center)
+    }
+}
+@Composable private fun Sentence(text: String) = Box(Modifier0.padding(vertical = 14.dp)) { Txt(text, type = Type.Row) }
+@Composable private fun ownPercent(s: SetAside): MutableState<String> = rememberSaveable(s.own) { mutableStateOf(s.own?.let { Words.percent(it).dropLast(1) } ?: "") }
+/** The ways of counting a country has, and the person's own percentage. Only the owner gets this. */
+@Composable private fun Ui.Ways(s: SetAside, percent: String, onPercent: (String) -> Unit) = Column(Modifier0, Arrangement.spacedBy(8.dp)) {
+    if (s.schemes.size > 1) { Rows(s.schemes) { x -> val on = x.id == s.scheme; ChoiceRow(w.both(x.name), on, "way.${x.id}", listOfNotNull(x.whom?.let(w::both), if (on) w("tax.inuse") else null).joinToString("\n")) { if (!on && !st.busy) go { choose(scheme = x.id) } } }; Gap(8) }
+    Notice(st.error, null)
+    Field(percent, onPercent, w("tax.own") + " (%)", tag = "percent", latin = true, keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), onDone = { if (percent.isNotBlank()) go { choose(percent = percent) } })
+    Small(w("tax.own.hint"))
+}
+@Composable private fun Ui.OwnButtons(s: SetAside, percent: String) { MainButton(w("tax.own.go"), !st.busy && percent.isNotBlank(), "own.use") { go { choose(percent = percent) } }; if (s.own != null) QuietButton(w("tax.own.off"), !st.busy, "own.off") { go { choose() } } }
+@Composable fun Ui.Choice() {
+    val s = st.overview?.setAside ?: return; var percent by ownPercent(s)
+    Screen(::back, w("back"), actions = { if (st.isOwner) OwnButtons(s, percent) }) { Title(w("tax.choose"), START); Gap(24); if (st.isOwner) Ways(s, percent) { percent = it } }
+}
+@Composable fun Ui.Sources() {
+    val s = st.overview?.setAside ?: return; val r = st.rules ?: return
+    Screen(::back, w("back")) {
+        Title(w("set.sources"), START); Gap(8); Quiet(w("set.pack", "id" to Words.ltr(s.pack.id), "version" to Words.ltr(s.pack.version)), align = START); Gap(24)
+        Rows(r.sources) { x -> val web = x.url.startsWith("https://"); LinkRow(natural(x.title), listOf(natural(x.publisher), natural(x.supports), w("set.checked", "date" to w.date(x.checkedOn))).filter { it.length > 2 }.joinToString("\n"), arrow = web, tag = "source") { if (web) phone.openLink(x.url) } }
+        if (r.open.isNotEmpty()) { Gap(24); Small(w("tax.open"), Modifier0); Gap(8); Rows(r.open) { x -> Sentence(w.both(x)) } }
+        Gap(24); Small(w("tax.unchecked"), Modifier0)
     }
 }
 @Composable fun Ui.How() {
     val s = st.overview?.setAside ?: return
     Screen(::back, w("back")) {
         Title(w("set.how"), START); Gap(24)
-        for (b in s.buckets) { Small(w(b.labelKey), Modifier0); Gap(8); Rows(b.bands) { x -> LinkRowPlain(if (x.to == null) w("set.bandtop", "from" to w.figure(s.money(x.from))) else w("set.band", "from" to w.figure(s.money(x.from)), "to" to w.figure(s.money(x.to!!))), w("set.share", "rate" to Words.ltr(Words.percent(x.basisPoints)), "amount" to w.amount(s.money(x.inBand)))) }; Gap(24) }
+        for (b in s.buckets) { Small(w.named(b.name, b.labelKey), Modifier0); Gap(8); Rows(b.bands) { x -> LinkRowPlain(if (x.to == null) w("set.bandtop", "from" to w.figure(s.money(x.from))) else w("set.band", "from" to w.figure(s.money(x.from)), "to" to w.figure(s.money(x.to!!))), w("set.share", "rate" to Words.ltr(Words.percent(x.basisPoints)), "amount" to w.amount(s.money(x.inBand)))) }; Gap(24) }
         Small(w("set.pack", "id" to Words.ltr(s.pack.id), "version" to s.pack.version) + ". " + w("set.rates") + ".", Modifier0)
     }
 }
