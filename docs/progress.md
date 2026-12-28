@@ -8,6 +8,16 @@
 
 - الخطة والقرارات (ADRs) لكل الدول والعملات والتذكير والمحاسب: [الخطة](all-countries/scope.md)، [القرارات](adr/README.md).
 
+## الأمان
+
+راجعنا الكود على قوايم OWASP، وكل تصليح معاه اختبار:
+
+- طول الملف بيتشاف قبل قرايته: [60](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/60).
+- ملفات PDF بتتقري لوحدها وبحدود: [61](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/61).
+- الطلبات الكبيرة للرفع بس، وبعد الدخول: [62](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/62).
+- خط الإنترنت الواحد بيتحسب عنوان واحد: [63](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/63).
+- صورتين بس بيتقروا في نفس الوقت، والباقي بالدور: [69](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/69).
+
 ## شغالين فيه
 
 - المحرك اللي بيحسب من نِسب ليها مصدر، وملف لكل دولة ولكل سنة ضريبية. أول دولة: مصر 2026.
