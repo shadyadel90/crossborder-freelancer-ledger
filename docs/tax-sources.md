@@ -272,3 +272,168 @@ These three have no file. They stay at currency and dates only.
 | Bahrain | Four pages of the Economic Development Board opened and say nothing of tax on people. The finance ministry's translation of the income tax decree 22 of 1979 and the questions page of the commerce ministry did not open | An official page that says people pay no income tax, or whom the tax covers. A zero without one would be a guess |
 | Jordan | The tax department's page of rates, its English law and two of its return forms did not open. One page of the department opened, and it holds the rates of the older law of 2014 | The rates now in force |
 | Pakistan | The Federal Board of Revenue's rate card, circulars 1 of 2025-26 and 2 of 2026-27, its budget summaries and the income tax ordinance. The ordinance opened only in its first part, and the table of rates is at its end | The bands for a person with business income. The rate card does give 0.25 percent on exports of IT services by someone registered with the software export board, and 1 percent on other exports of services, until tax year 2029. A file with those two alone would mislead everybody else |
+
+## Second batch, from 29 December 2026
+
+Eleven files, on the same terms as the first batch: a single person who works for themselves, without employees, resident there, and only official pages that were opened on 29 December 2026. A tool read each page and may have used a stored copy. Where a page has no figure for 2026, its year stands in brackets. No accountant has checked the files.
+
+### Spain
+
+`packages/domain/rules/ES-2026.json`. **Level: general estimate.** Three regions, because each region sets half of the income tax and the person's choice changes the figure. The scales are of 2025: the manual for 2026 is not out. The rate of social security is 31.40 percent in the text of its page and 31.50 by the parts on the same page. The file uses the parts. The order in the official gazette (BOE) did not open.
+
+| What was read | Source |
+|---|---|
+| 2026: the lowest base for each step of monthly net income, from 653.59 EUR to 1,928.10. Net income is before the contributions and less 7 percent. The parts of the rate: 28.30, 1.30, 0.90, 0.10 and 0.90 percent. | [Social Security, Importass, Guide to self-employment, contributions 2026](https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia) |
+| 5 percent of positive net income for costs that are hard to prove, at most 2,000 EUR a year. | [Agencia Tributaria, Simplified direct assessment, net income](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/folleto-actividades-economicas/3-impuesto-sobre-renta-personas-fisicas/3_5-estimacion-directa-simplificada/3_5_2-calculo-rendimiento-neto.html) (2025) |
+| 9.5 percent to 12,450 EUR, 12 to 20,200, 15 to 35,200, 18.5 to 60,000, 22.5 to 300,000, 24.5 above. The tax on the personal minimum comes off. | [Agencia Tributaria, Income tax manual 2025, state scale](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-estatal.html) (2025) |
+| 5,550 EUR for the state and Catalonia, 5,956.65 in Madrid, 5,790 in Andalusia. | [Agencia Tributaria, Income tax manual 2025, personal minimum](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html) (2025) |
+| A base of 23,900 EUR gives 2,667.75 by the state scale, less 527.25 for the minimum: 2,140.50. | [Agencia Tributaria, Income tax manual 2025, worked example](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html) (2025) |
+| 8.5 percent to 13,362.22 EUR, 10.7 to 19,004.63, 12.8 to 35,425.68, 17.4 to 57,320.40, 20.5 above. | [Agencia Tributaria, Income tax manual 2025, scale of Madrid](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-madrid.html) (2025) |
+| 9.5 percent to 12,500 EUR, 12.5 to 22,000, 16 to 33,000, 19 to 53,000, 21.5 to 90,000, 23.5 to 120,000, 24.5 to 175,000, 25.5 above. | [Agencia Tributaria, Income tax manual 2025, scale of Catalonia](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-cataluna.html) (2025) |
+| 9.5 percent to 13,000 EUR, 12 to 21,100, 15 to 35,200, 18.5 to 60,000, 22.5 above. | [Agencia Tributaria, Income tax manual 2025, scale of Andalusia](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-andalucia.html) (2025) |
+| From 1 to 20 April, July and October, and from 1 to 30 January. | [Agencia Tributaria, Form 130, income tax instalments](https://sede.agenciatributaria.gob.es/Sede/procedimientos/G601.shtml) |
+| Online from 8 April to 30 June 2026. | [Agencia Tributaria, Dates of the income tax campaign](https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/fechas-campana-renta-patrimonio.html) (2025) |
+
+### France
+
+`packages/domain/rules/FR-2026.json`. **Level: general estimate.** Two ways for a micro-entrepreneur in an unregulated profession. The scale is that of income of 2025, because the finance act for 2027 sets the one for 2026. The reduction for a small tax gives the brochure's own limit of 17,596 EUR.
+
+| What was read | Source |
+|---|---|
+| 2026: 25.6 percent for unregulated professions, 21.2 for commercial and craft services, 23.2 for Cipav. Turnover limit of 83,600 EUR for services. | [Service Public, Entreprendre, Micro-social regime](https://entreprendre.service-public.gouv.fr/vosdroits/F37353?lang=en) |
+| 2026: the same rates, and a training contribution of 0.2 percent for services and professions. | [Ministry of the Economy, What a micro-enterprise pays in social contributions](https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprises-quel-est-le-montant-de-vos-cotisations-sociales) |
+| Income of 2025: nothing to 11,600 EUR, 11 percent to 29,579, 30 to 84,577, 41 to 181,917, 45 above. Its example: 30,000 of taxable income gives 2,103.99. | [Service Public, What is the income tax scale?](https://www.service-public.gouv.fr/particuliers/vosdroits/F1419?lang=en) (2025) |
+| The same scale for income of 2025. | [Public finances directorate, Income tax, calculation of the gross tax, BOI-IR-LIQ-20-10](https://bofip.impots.gouv.fr/bofip/2491-PGP.html/identifiant=BOI-IR-LIQ-20-10-20260407) (2025) |
+| Single, tax under 1,982 EUR: 897 less 45.25 percent of the tax comes off. Nothing is due under 61. So no tax up to 17,596 of taxable income. | [Public finances directorate, Practical brochure 2026, calculation of the tax](https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf) (2025) |
+| 2026: 34 percent off for BNC, or 2.2 percent of turnover, for a single person with a reference income under 29,579 EUR. VAT free to 37,500, and 41,250 in the year. Its example: 50,000 of turnover gives 33,000 taxable, or 1,100 of flat tax. | [Service Public, Entreprendre, Taxation of a micro-entrepreneur](https://entreprendre.service-public.gouv.fr/vosdroits/F36244?lang=en) |
+| Quarters: 30 April, 31 July, 31 October and 31 January. Months: the last day of the next month. | [Service Public, Entreprendre, When to declare your turnover](https://entreprendre.service-public.gouv.fr/vosdroits/F23257?lang=en) |
+| Online by 21 May, 28 May or 4 June 2026 by department, on paper by 19 May. | [Public finances directorate, Calendar of the income tax return 2026](https://www.impots.gouv.fr/sites/default/files/formulaires/2042/2026/2042_5477.pdf) (2025) |
+
+### Italy
+
+`packages/domain/rules/IT-2026.json`. **Level: general estimate.** The ordinary system only. **The flat-rate system, which many freelancers use, has no figure**: the tables of the tax agency with the share for each activity did not open, nor did a second copy of the law. No page with payment dates opened, so there is no date. The rates come from two official pages together: the three bands from the Chamber of Deputies (2025) and the cut from 35 to 33 percent from INPS (2026).
+
+| What was read | Source |
+|---|---|
+| 2026: 26.07 percent for professionals with a VAT number and no other insurance, on at most 122,295 EUR. Paid on the days of income tax. | [INPS, Circular 8 of 3 February 2026, separate scheme](https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15153/Allegati/16573_Circolare-numero-8-del-03-02-2026.pdf) |
+| The second rate falls from 35 to 33 percent for income above 28,000 EUR and up to 50,000, by article 1, paragraph 3 of the budget law for 2026. | [INPS, Press release on the Irpef rates, February 2026](https://www.inps.it/content/dam/inps-site/it/scorporati/comunicati-stampa/2026/02/Allegati/4009_CS_Aliquote_Irpef_e_incremento_MG.pdf) |
+| The three bands since the budget law for 2025: 23 percent to 28,000 EUR, 35 to 50,000, 43 above. The page is of May 2025, before the cut to 33. | [Chamber of Deputies, Personal income tax, topic page](https://temi.camera.it/leg19/temi/19_tl18_irpef.html) (2025) |
+| In force to 31 December 2026, for self-employment: 1,265 EUR to 5,500 of total income, then 500 and 765 times (28,000 less income) / 22,500, then 500 times (50,000 less income) / 22,000. | [Normattiva, Income tax code, article 13](https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=086U0917&amp=&atto.dataPubblicazioneGazzetta=1986-12-31&amp=&atto.articolo.numero=13) |
+| Entry up to 85,000 EUR, end in the same year above 100,000. 15 percent, or 5 for the first five years, in place of Irpef and its additions. | [Agenzia delle Entrate, Circular 32/E of 5 December 2023, flat-rate system](https://www.agenziaentrate.gov.it/portale/documents/20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f) (2023) |
+| Paragraph 64: a fixed share of fees by activity, less compulsory contributions, and what is left of them comes off total income. The text is that of October 2020. | [Normattiva, Law 190 of 2014, paragraphs 54 to 89](https://www.normattiva.it/eli/id/2014/12/29/14G00203/CONSOLIDATED/20201013) (2020) |
+
+### Netherlands
+
+`packages/domain/rules/NL-2026.json`. **Level: general estimate.** The figure has two credits that shrink with income, and a lower benefit of deductions in the top band. Everything is of 2026. It is an estimate for one reason: no page that opened says whether the health contribution is on profit before or after the deductions.
+
+| What was read | Source |
+|---|---|
+| 2026, under pension age: 35.75 percent to 38,883 EUR, 37.56 to 78,426, 49.50 above. With income before deductions above 78,426 the benefit of deductions is lower. | [Belastingdienst, How the tax is calculated, 2026](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/belastingberekening) |
+| 3,115 EUR to 29,736 of income, less 6.398 percent of what is above, and nothing from 78,427. | [Belastingdienst, Table of the general credit 2026](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/algemene_heffingskorting/tabel-algemene-heffingskorting-2026) |
+| 8.324 percent to 11,965 EUR, 996 and 31.009 percent to 25,845, 5,300 and 1.950 percent to 45,592, then 5,685 less 6.510 percent, and nothing from 132,921. | [Belastingdienst, Table of the work credit 2026](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/arbeidskorting/tabel-arbeidskorting-2026) |
+| Self-employed deduction of 1,200 EUR with 1,225 hours, starters 2,123 more, and an exemption of 12.7 percent of the profit after them. | [Belastingdienst, Deductions for entrepreneurs 2026](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/ondernemersaftrek_en_investeringsaftrek) |
+| 12.7 percent, with a benefit at 37.56 percent at most. Its example: 100,000 of profit less 10,000 gives an exemption of 11,430. | [Belastingdienst, Profit exemption 2026](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/mkb-winstvrijstelling-2026) |
+| 4.85 percent for profit, on at most 79,409 EUR. | [Belastingdienst, Income-related health care contribution 2026](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/inkomensafhankelijke_bijdrage_zorgverzekeringswet) |
+| For the work credit profit counts before the deductions and before the exemption. | [Belastingdienst, Tax credits 2026](https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen) |
+| By the day in the letter, often 1 May. The page is about the return for 2025. | [Belastingdienst, When must my return be in?](https://www.belastingdienst.nl/wps/wcm/connect/nl/belastingaangifte/content/wanneer-moet-ik-aangifte-doen) (2025) |
+| Turnover of no more than 20,000 EUR in a calendar year: no VAT to charge, no return, and none back. | [Belastingdienst, Small business scheme (KOR)](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/kleineondernemersregeling/kleineondernemersregeling) |
+
+### Poland
+
+`packages/domain/rules/PL-2026.json`. **Level: general estimate.** Three forms of tax. Social insurance is a fixed amount for twelve months. The rate of 12 percent for software is from the act as published in 2022, because the ministry's page now lists the rates from 2027 only. Both say 12.
+
+| What was read | Source |
+|---|---|
+| A month in 2026: 1,649.82 PLN of social insurance without sickness, and 138.47 for the Labour Fund. Health: 9 percent on the scale, 4.9 linear, at least 432.54. Lump sum: 498.35 to 60,000 of revenue, 830.58 to 300,000, 1,495.04 above. | [ZUS, Contributions of entrepreneurs in 2026](https://www.zus.pl/documents/10182/13364587/Sk%C5%82adki+przedsi%C4%99biorc%C3%B3w+w+2026+roku_DFF.pdf/c8d4e1dc-c80b-91d6-7453-02309976f713?t=1772712579703) |
+| Since 2022: 12 percent to 120,000 PLN less 3,600, and 32 above. Linear tax of 19 percent. The lump sum rates are listed as from 2027, with 12 percent for software services too. | [Ministry of Finance, podatki.gov.pl, Income tax of businesses, rates and limits](https://podatki.gov.pl/podatki-firmowe/pit/stawki-i-limity) |
+| 2026: up to 14,100 PLN comes off for the linear tax. Half of it comes off revenue for the lump sum. Nothing on the scale. | [Ministry of Finance, podatki.gov.pl, Deduction of the health contribution](https://podatki.gov.pl/ulgi-i-odliczenia/odliczenie-skladek-na-ubezpieczenie-zdrowotne-pit) |
+| Article 12: 12 percent for services linked to software, 8.5 for other services, 15 for some. | [Journal of Laws, Lump sum tax act, consolidated text of 2022](https://eli.gov.pl/api/acts/DU/2022/2540/text.pdf) (2022) |
+| PIT-28 between 15 February and 30 April. Deductions for social and health insurance. | [Ministry of Finance, podatki.gov.pl, Settling revenue taxed by the lump sum](https://podatki.gov.pl/podatki-firmowe/pit/informacje-podstawowe/co-jest-opodatkowane/rozliczenie-przychodow-opodatkowanych-ryczaltem) |
+| The choice of a form of tax by the 20th of the month after the first income. Advances by the 20th, the last one by 20 January. | [Ministry of Finance, podatki.gov.pl, Starting a business](https://podatki.gov.pl/poradniki-i-informatory/rozpoczecie-dzialalnosci-gospodarczej) |
+| From 1 January 2026 the VAT exemption is up to 240,000 PLN of sales. | [Ministry of Finance, podatki.gov.pl, Taxes 2026, guide for investors](https://podatki.gov.pl/media/rr5pgg25/podatki-2026-przewodnik-dla-inwestorow.pdf) |
+
+### Portugal
+
+`packages/domain/rules/PT-2026.json`. **Level: general estimate.** The rates were cut on 4 November 2026 for the whole year, and the file has the new ones. The older table of January still turns up in searches. Social security is 21.4 percent in the law of 2018. The guide on gov.pt says 29.6, and the pages of social security did not open. **A person should settle which one holds.**
+
+| What was read | Source |
+|---|---|
+| For all income of 2026, from 1 January: 12.2 percent to 8,342 EUR, 15.2 to 12,587, 20.7 to 17,838, 23.6 to 23,089, 30.6 to 29,397, 34.6 to 43,090, 43.1 to 46,566, 44.6 to 86,634, 48 above. Average rate at 86,634: 34.658. | [Tax and Customs Authority, Decree-Law 212/2026 of 4 November, new IRS rates](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/decreto-lei-212-2026.pdf) |
+| 75 percent for the professions of article 151 and 35 for other services. Contributions above 10 percent of receipts come off. The rule of 15 percent, and half and three quarters in the first two years. | [Tax and Customs Authority, Income tax code, article 31, simplified system](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs31.aspx) |
+| 21.4 percent of 70 percent of services, on at most 12 times the IAS a month, and at least 20 EUR a month. Declarations in January, April, July and October, payment from the 10th to the 20th. | [Diário da República, Decree-Law 2/2018, social security of independent workers](https://files.diariodarepublica.pt/1s/2018/01/00600/0023800242.pdf) (2018) |
+| The same IRS rates, and the solidarity addition: 2.5 percent from 80,000 to 250,000 EUR and 5 above. | [Tax and Customs Authority, Portuguese tax system, rates for 2026](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/SFP-Taxas-2026.pdf) |
+| The IAS of 2026 is 537.13 EUR. No contributions in the first year, and at least 20 a month. The page gives a rate of 29.6 percent, against 21.4 in the law. | [gov.pt, Guide for independent workers, taxes and contributions](https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/obrigacoes-fiscais-e-pagamentos-impostos-e-contribuicoes) |
+| Modelo 3 by 30 June 2026. | [Tax and Customs Authority, Declarations in 2026, yearly summary](https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/calendario_fiscal/Pages/Quadro_res_Decl_2026.aspx) (2025) |
+| Exemption with no more than 15,000 EUR of turnover in the year before. | [Tax and Customs Authority, VAT code, article 53](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx) |
+
+### Nigeria
+
+`packages/domain/rules/NG-2026.json`. **Level: official.** The new tax act, in force since 1 January 2026, with the rates from the guidelines of the Joint Revenue Board. The gazette opened up to section 61, before its schedule of rates.
+
+| What was read | Source |
+|---|---|
+| 2026: 0 percent on the first 800,000 NGN, 15 on the next 2,200,000, 18 on the next 9,000,000, 21 on the next 13,000,000, 23 on the next 25,000,000, 25 above 50,000,000. Rent relief, deductions, and the return by 31 March. | [Joint Revenue Board of Nigeria, Personal Income Tax Guidelines, 24 February 2026](https://cms-api.jrb.gov.ng/api/publication-assets/file/2026-pit-guidelines-TJG3n9-T%20(1).pdf) |
+| In force from 1 January 2026. Section 30 has the deductions and rent relief, section 58 sends to the schedule with the rates. The development levy is on companies only. The schedule itself was past the part that opened. | [Federal Republic of Nigeria, copy at the Nigerian Investment Promotion Commission, Nigeria Tax Act, 2025, official gazette](https://nipc.gov.ng/assets/resources/nigeria-tax-act-2025/nigeria-tax-act-2025-gazette.pdf) |
+
+### Kenya
+
+`packages/domain/rules/KE-2026.json`. **Level: general estimate.** Income tax on profit or turnover tax. Turnover tax does not cover professional fees. The health insurance cannot be counted: the authority works out the income itself. The return moved from 30 June to 30 April from 2027. The page of turnover tax has two limits, 25 and 50 million, and the file uses the one in its text.
+
+| What was read | Source |
+|---|---|
+| Since 1 July 2023: 10 percent on the first 288,000 KES, 25 on the next 100,000, 30 on the next 5,612,000, 32.5 on the next 3,600,000, 35 above 9,600,000. Personal relief of 28,800 a year. | [Kenya Revenue Authority, Individual income tax](https://www.kra.go.ke/en/individual/filing-paying/types-of-taxes/individual-income-tax) |
+| 1.5 percent of gross sales, for turnover above 1,000,000 KES and up to 25,000,000. Not for management, professional or training fees. Due by the 20th of the next month. A person may leave it in writing. | [Kenya Revenue Authority, Turnover tax](https://www.kra.go.ke/en/individual/filing-paying/types-of-taxes/turnover-tax-tot) |
+| People without a salary pay 1.5 percent of gross income, by the ninth working day after the end of the month. | [Kenya Revenue Authority, Collection of the Affordable Housing Levy](https://www.kra.go.ke/news-center/public-notices/2099-collection-of-the-affordable-housing-levy-by-kenya-revenue-authority-2) |
+| Four payments of 25 percent on the 20th of the fourth, sixth, ninth and twelfth month, when the year's tax is above 40,000 KES. Not for turnover tax. | [Kenya Revenue Authority, Installment tax](https://www.kra.go.ke/individual/filing-paying/types-of-taxes/installment-tax) |
+| From 1 January 2027 the return of an individual is due by 30 April. | [Kenya Revenue Authority, Finance Act 2026: what it means for you](https://www.kra.go.ke/finance-act-2026-what-it-means-for-you) |
+| Registration from 5,000,000 KES of taxable supplies in a year. | [Kenya Revenue Authority, Value added tax](https://www.kra.go.ke/individual/filing-paying/types-of-taxes/value-added-tax) |
+| Regulation 17: a household without a salary pays 2.75 percent of the income found by means testing, and at least 300 KES a month. | [Ministry of Health, Social Health Insurance (General) Regulations, 2024](https://health.go.ke/sites/default/files/2024-11/Social%20Health%20Insurance%20(General)%20Regulations,%202024_0.pdf) |
+
+### South Africa
+
+`packages/domain/rules/ZA-2026.json`. **Level: official.** The year from 1 March 2026 to the end of February 2027, which the tax office calls 2027. Turnover tax is closed to most professional services.
+
+| What was read | Source |
+|---|---|
+| 1 March 2026 to 28 February 2027: 18 percent to 245,100 ZAR, 26 to 383,100, 31 to 530,200, 36 to 695,800, 39 to 887,000, 41 to 1,878,600, 45 above. Primary rebate of 17,820, so nothing up to 99,000. | [South African Revenue Service, Rates of tax for individuals, 2027 tax year](https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/) |
+| 1 March 2026 to 28 February 2027: nothing to 600,000 ZAR, 1 percent to 950,000, 2 to 1,400,000, 3 above. | [South African Revenue Service, Turnover tax rates, 2027 tax year](https://www.sars.gov.za/tax-rates/turnover-tax/) |
+| Payments within six months of the start of the year, by its last day, and a third one of choice by 30 September. The last working day before, when the day is none. Its dates are for the year before. | [South African Revenue Service, Guide to provisional tax](https://www.sars.gov.za/guide-to-provisional-tax/) |
+| Provisional taxpayers file from 13 July 2026 to 22 January 2027 for the year before. | [South African Revenue Service, Filing season](https://www.sars.gov.za/types-of-tax/personal-income-tax/filing-season/) (2025) |
+| Turnover up to 2,300,000 ZAR for years that start from 1 March 2026. Closed above 20 percent of receipts from professional services. Two interim payments, at the end of August and of February. | [South African Revenue Service, Guide to administration of turnover tax](https://www.sars.gov.za/guide-to-administration-of-turnover-tax/) |
+| 2,300,000 ZAR from 1 April 2026. | [South African Revenue Service, The new threshold for VAT registration](https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/) |
+
+### Singapore
+
+`packages/domain/rules/SG-2026.json`. **Level: official.** The year is the year of the income. Income of 2026 is the year of assessment 2027 at the tax office. MediSave goes by age, so there are three ways to choose from, for people under 50.
+
+| What was read | Source |
+|---|---|
+| For residents from the year of assessment 2024 onwards: nothing on 20,000 SGD, then 2, 3.5, 7, 11.5, 15, 18, 19, 19.5, 20, 22, 23 and 24 percent. 3,350 at 80,000 and 199,150 at 1,000,000. The only rebate named is for the year of assessment 2025. | [Inland Revenue Authority of Singapore, Individual income tax rates](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates) |
+| Nothing to 6,000 SGD. Under 35: 4 percent to 12,000, 480 and 16 percent to 18,000, then 8 percent, at most 7,680. From 35: 4.5, 18 and 9, at most 8,640. From 45: 5, 20 and 10, at most 9,600. | [Central Provident Fund Board, MediSave contribution rates for self-employed persons, work year 2026](https://www.cpf.gov.sg/service/sfc/servlet.shepherd/document/download/069IW00000G4S1QYAV) |
+| From the year of assessment 2026 the whole compulsory MediSave paid in the year before comes off, without a cap. | [Inland Revenue Authority of Singapore, CPF relief for the self-employed](https://www.iras.gov.sg/irashome/Individuals/Locals/Working-Out-Your-Taxes/Deductions-for-Individuals/CPF--Central-Provident-Fund--Relief-for-Self-Employed/) |
+| 1,000 SGD under 55, for a trade or profession too, given without a claim. | [Inland Revenue Authority of Singapore, Earned income relief](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-reliefs-rebates-and-deductions/tax-reliefs/earned-income-relief) |
+| Online returns from 1 March to 18 April. The year of assessment is the year after the income. | [Inland Revenue Authority of Singapore, Basic guide for self-employed persons](https://www.iras.gov.sg/taxes/individual-income-tax/self-employed-and-partnerships/tax-obligations-of-self-employed-persons/basic-guide-for-self-employed-persons) |
+| For self-employed citizens and permanent residents above 6,000 SGD. Its own example: a person of 37 with 65,000 in 2025 pays 5,850. | [Inland Revenue Authority of Singapore, Compulsory MediSave contributions](https://www.iras.gov.sg/taxes/individual-income-tax/employees/deductions-for-individuals/personal-reliefs-and-tax-rebates/compulsory-and-voluntary-medisave-contributions) (2025) |
+| Above 1,000,000 SGD of taxable turnover in a calendar year, within 30 days. The leaflet is of December 2018. | [Inland Revenue Authority of Singapore, Do I need to register for GST?](https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/pdf/do-you-need-to-register-for-gst_companies.pdf?sfvrsn=e9401e46_7) (2018) |
+
+### Brazil
+
+`packages/domain/rules/BR-2026.json`. **Level: general estimate.** A person without a company who is paid by people or from abroad, and a MEI. Companies in the Simples Nacional are not counted. The city's tax on services is left out.
+
+| What was read | Source |
+|---|---|
+| Year 2026: nothing to 29,145.60 BRL, 7.5 percent to 33,919.80, 15 to 45,012.60, 22.5 to 55,976.16, 27.5 above. Reduction: up to 2,694.15 with income to 60,000, then 8,429.73 less 9.5575 percent of income, to 88,200. | [Receita Federal, Taxation of 2026, tables](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026) |
+| 2026: 20 percent from 1,621.00 to 8,475.55 BRL a month, so between 324.20 and 1,695.11. MEI: 81.05. | [INSS, Monthly contribution table](https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal) |
+| Official social security comes off, and so do costs in the cash book, up to the income of the month. | [Receita Federal, Deductions in the carnê-leão](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao/deducoes) |
+| 2026: 81.05 BRL for INSS and 5.00 for ISS, together 86.05 a month for services. | [Simples Nacional, Receita Federal, Values of the DAS of the MEI in 2026](https://www8.receita.fazenda.gov.br/simplesnacional/noticias/NoticiaCompleta.aspx?id=c3b2044c-ff97-432a-b33c-ecf2a3df6dc3) |
+| Turnover up to 81,000 BRL a year, activities on the official list, payment on the 20th, and the yearly declaration by 31 May. | [Portal do Empreendedor, Frequent questions of the MEI](https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/perguntas-frequentes) |
+| The yearly return for 2025 by 29 May 2026. | [Receita Federal, Tax calendar, 29 May 2026](https://www.gov.br/receitafederal/pt-br/assuntos/agenda-tributaria/2026/maio/dia-29-05-2026) (2025) |
+| Residents paid by people or from abroad, due on the last working day of the next month. | [Receita Federal, Carnê-leão](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao) |
+
+### Left without a figure in the second batch
+
+| Country | What was tried on 29 December 2026 | What is missing |
+|---|---|---|
+| Turkey | The tax administration's tariff of 2026, its guides for professional income and for wages, the income tax law on its site and on mevzuat.gov.tr, the official gazette of 4 June 2026, and the parliament's news of the law that changed the relief for services sold abroad. None opened | The bands of 2026, and the present share of the relief for service exports. The social security institution's page did open: 11,808.23 TRY a month at the lowest, or 10,156.73 for those who pay on time. A file with that alone would mislead |
+
+These official pages did not open and were not replaced by copies: the order on social security in Spain's gazette, the pages of Italy's tax agency on the flat-rate system and on dates, the French calendar on economie.gouv.fr, three pages of biznes.gov.pl, and the guides of Portugal's social security.

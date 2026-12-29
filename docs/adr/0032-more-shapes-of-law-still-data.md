@@ -23,6 +23,8 @@ A bucket stays data. It may now say:
 | `credit`, `minimum`, `maximum` | Fixed yearly amounts after the bands |
 | `creditOf` | A share of an earlier bucket taken off the tax itself. Added on 29 December 2026 for the pension credit of Canada |
 | `minimumWith` | One minimum over this bucket and earlier ones. Added on 29 December 2026 for Ireland, where one insurance changes its rate during the year |
+| `add`, in a table | A fixed yearly amount on top of the bands, due as soon as there are receipts. Added on 29 December 2026 for Poland and Spain, where social insurance is an amount and not a rate |
+| `aside` | The bucket is worked out for the ones after it, and is neither paid nor shown. Added on 29 December 2026 for credits that shrink with income, in the Netherlands, Italy, France and Brazil |
 | `receiptsOver` | The bucket starts only above this turnover |
 | `profitFrom` | The bucket starts only at this profit. Added on 29 December 2026 for the same Irish insurance |
 
