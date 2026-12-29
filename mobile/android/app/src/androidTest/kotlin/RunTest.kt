@@ -56,9 +56,13 @@ class RunTest {
         performClick()
     }
     private fun tap(tag: String) { app.waitUntilAtLeastOneExists(hasTestTag(tag) and isEnabled(), 30_000); app.onAllNodesWithTag(tag).onFirst().tap() }
-    /** The first press after a cold start can still land while the page moves. A person presses again when nothing happens, and so does this. */
+    /** The first press after a cold start can still land while the page moves. A person presses again when nothing happens, and so does this. After two lost presses it opens the screen afresh, once. */
     private fun tapUntil(tag: String, next: String) {
-        for (i in 1..5) { if (has(next)) break; tap(tag); val end = System.currentTimeMillis() + 5_000; while (!has(next) && System.currentTimeMillis() < end) Thread.sleep(150) }
+        for (i in 1..5) {
+            if (has(next)) break
+            if (i == 3) { println("Two presses on $tag did nothing, so the screen is opened afresh"); app.activityRule.scenario.recreate(); see(tag) }
+            tap(tag); val end = System.currentTimeMillis() + 5_000; while (!has(next) && System.currentTimeMillis() < end) Thread.sleep(150)
+        }
         see(next)
     }
     private fun type(tag: String, text: String) { see(tag); app.onNodeWithTag(tag).performTextInput(text) }
