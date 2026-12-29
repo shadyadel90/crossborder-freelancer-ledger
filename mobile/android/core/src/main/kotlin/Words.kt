@@ -54,6 +54,8 @@ class Words(val lang: Lang, private val country: String? = null) {
     /** A UTC time from the server, on this phone's clock. */
     fun time(text: String, zone: ZoneId = ZoneId.systemDefault()) = runCatching { say(if (american) "MMM d, uuuu, h:mm a" else if (arabic) "d MMMM uuuu، h:mm a" else "d MMM uuuu, HH:mm", Instant.parse(text).atZone(zone)) }.getOrDefault(ltr(text))
     fun daysLeft(today: String, date: String): String { val n = ChronoUnit.DAYS.between(day(today) ?: return "", day(date) ?: return "").toInt(); return if (n == 0) this("cal.today") else this(when { n == 1 -> "cal.days.one"; arabic && n == 2 -> "cal.days.two"; arabic && n % 100 in 3..10 -> "cal.days.few"; else -> "cal.days.other" }, "n" to n) }
+    /** A number of days before a date, as a choice. */
+    fun days(n: Int): String = this(when { n == 1 -> "rem.d.one"; arabic && n % 100 in 3..10 -> "rem.d.few"; else -> "rem.d.other" }, "n" to n)
     /** A year that crosses January is written with both years. An older server does not say when it starts, and then only the UK year does. */
     fun taxYear(y: Int, start: YearStart? = null) = if (if (start != null) start.month != 1 else country == "GB") ltr("$y/${(y + 1).toString().takeLast(2)}") else y.toString()
 
@@ -61,6 +63,10 @@ class Words(val lang: Lang, private val country: String? = null) {
 
     fun country(code: String): String = nameIn(locale, code)
     private fun nameIn(l: Locale, code: String) = runCatching { Locale.Builder().setRegion(code).build().getDisplayCountry(l) }.getOrDefault("").ifBlank { code }
+    /** Codes such as `ar`, by the phone's own names. */
+    fun languages(codes: List<String>): String = codes.joinToString(comma) { Locale.forLanguageTag(it).getDisplayLanguage(locale).ifBlank { it } }
+    /** The accountant who signed this version of the rules. */
+    fun signed(s: Signature, version: String) = this("tip.signed", "name" to natural(s.name), "licence" to ltr(s.licence), "date" to date(s.on), "version" to ltr(version))
     /** How far the rules of a country are. A level from a newer server has no words here, and says nothing. */
     fun level(level: String) = if (has("pick.$level")) this("pick.$level") else ""
     class Named(val place: Place, val name: String, other: String) { internal val find = listOf(plain(name), plain(other), place.code.lowercase()) }

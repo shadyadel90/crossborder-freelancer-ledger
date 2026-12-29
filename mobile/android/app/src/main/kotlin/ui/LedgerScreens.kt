@@ -67,7 +67,7 @@ import app.keepside.core.Words.Companion.natural
         Gap(24); Quiet(w.named(first.name, first.labelKey)); Gap(8); Title(w.short(first.date)); Gap(4); Quiet(w.daysLeft(d.today, first.date)); Gap(32)
         Rows(listOf(first)) { x -> LinkRow(w("cal.who"), tag = "date") { open(Page.Date(x.id, x.date)) } }
         if (d.deadlines.size > 1) { Gap(24); Rows(d.deadlines.drop(1)) { x -> LinkRow(w.named(x.name, x.labelKey), w.date(x.date), tag = "date") { open(Page.Date(x.id, x.date)) } } }
-        Gap(24); Small(w("cal.noremind") + " " + w("notice"), align = TextAlign.Center)
+        Gap(24); Remind(); Small(w("cal.noremind") + " " + w("notice"), align = TextAlign.Center)
     }
 }
 @Composable fun Ui.OneDate(p: Page.Date) {

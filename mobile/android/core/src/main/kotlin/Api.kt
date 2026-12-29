@@ -147,6 +147,20 @@ class Api(private val server: Server, session: Session, private val now: () -> I
     suspend fun overview() = get(Overview.serializer(), "overview")
     suspend fun deadlines() = get(Deadlines.serializer(), "deadlines")
     suspend fun rules() = get(RuleNotes.serializer(), "rules")
+
+    suspend fun suggestions() = get(Suggestions.serializer(), "suggestions")
+    suspend fun putAway(suggestion: String, taxYear: Int) { post("suggestions/$suggestion/away?taxYear=$taxYear") }
+    suspend fun help() = get(Help.serializer(), "help")
+    /** Sent once and kept nowhere on the phone, also when it does not arrive. */
+    suspend fun ask(question: String, lang: Lang) = read(Help.serializer(), post("help", text("question" to question, "language" to lang.name)))
+    /** The accountant who was on the screen. If the team has offered another one since, nobody is let in. */
+    suspend fun letIn(request: String, accountant: String) = read(Invitation.serializer(), post("help/$request/accept", text("accountantId" to accountant)))
+    suspend fun decline(request: String, accountant: String) { post("help/$request/decline", text("accountantId" to accountant)) }
+    suspend fun closeHelp(request: String) { post("help/$request/close") }
+
+    suspend fun reminders() = get(Reminders.serializer(), "reminders")
+    suspend fun remind(daysAhead: Int, web: Boolean) = read(Reminders.serializer(), raw { Ask("PUT", "/v1/reminders", it, buildJsonObject { put("daysAhead", daysAhead); put("web", web) }) })
+
     /** One of the ways the country has, a percentage of the person's own, or neither to go back to the first way. It answers with the new figure. */
     suspend fun choose(taxYear: Int, scheme: String?, percent: String?) = read(SetAside.serializer(), post("tax-choice", buildJsonObject { put("taxYear", taxYear); scheme?.let { put("scheme", it) }; percent?.let { put("percent", it) } }))
 }

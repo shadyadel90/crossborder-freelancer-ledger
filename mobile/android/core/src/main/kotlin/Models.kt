@@ -90,7 +90,22 @@ data class Input(val date: String?, val description: String, val direction: Stri
 }
 @Serializable data class Source(val title: String, val publisher: String, val url: String, val checkedOn: String, val supports: String = "")
 /** The part of a rule file that a screen shows as it is. */
-@Serializable data class RuleNotes(val sources: List<Source> = emptyList(), val open: List<Both> = emptyList())
+@Serializable data class RuleNotes(val sources: List<Source> = emptyList(), val open: List<Both> = emptyList(), val version: String? = null, val signed: Signature? = null) {
+    /** A sample signature never takes away the line that nobody has checked. */
+    val checked get() = signed != null && !signed.sample
+}
+/** An accountant's name under one version of the rules. */
+@Serializable data class Signature(val name: String, val licence: String, val on: String, val sample: Boolean = true)
+/** General information from the country's file, with the page it rests on. Never advice. `ask` is something the app does not know, asked and never assumed. */
+@Serializable data class Suggestion(val id: String, val text: Both, val ask: Both? = null, val source: Source, /** Put away for this tax year. */ val away: Boolean = false)
+@Serializable data class Suggestions(val taxYear: Int, val suggestions: List<Suggestion> = emptyList()) { val standing get() = suggestions.filter { !it.away } }
+/** Somebody the team checked, and offers for one question. `sample` means invented, and every screen says so. */
+@Serializable data class Accountant(val id: String, val name: String, val country: String, val licence: String, val issuer: String, val languages: List<String> = emptyList(), val checkedBy: String, val checkedOn: String, val sample: Boolean = false)
+@Serializable data class HelpRequest(val id: String, val taxYear: Int, val question: String, val state: Step, val askedAt: String, val accountant: Accountant? = null) { @Serializable enum class Step { open, offered, accepted } }
+/** `listed` is whether the team knows a real accountant for the country, and `request` the one that is not closed. */
+@Serializable data class Help(val listed: Boolean, val request: HelpRequest? = null)
+/** What the server keeps about reminders. `web` is the choice of the web app, and the phone sends it back as it was. */
+@Serializable data class Reminders(val daysAhead: Int? = null, val web: Boolean = false)
 @Serializable data class Deadline(val id: String, val labelKey: String = "", val name: Both? = null, @SerialName("when") val whom: Both? = null, val taxYear: Int, val date: String, val movedFrom: String? = null, val appliesWhen: String = "", val confidence: String? = null, val source: Source)
 @Serializable data class Deadlines(val today: String, val deadlines: List<Deadline> = emptyList(), val level: String = "", val taxYearStart: YearStart? = null)
 @Serializable data class Overview(val today: String, val setAside: SetAside, val waiting: Waiting, val pages: Pages, val questions: Int = 0, val income: Income) {
