@@ -99,3 +99,12 @@ test("the server does not start on tables that are behind", async () => {
   try { const s = await start({}); await s.stop(); assert.equal(s.url, undefined); assert.match(s.said(), /npm run db:prepare/); }
   finally { await db.owner.query("INSERT INTO schema_migrations (name) VALUES ($1)", [last]); }
 });
+test("every answer carries the safety headers, also one that is not there", async () => {
+  for (const url of ["/v1/me", "/v1/entries.csv", "/healthz", "/nothing-here"]) {
+    const { headers } = await server.inject(url);
+    assert.deepEqual([headers["x-content-type-options"], headers["referrer-policy"], headers["content-security-policy"], headers["strict-transport-security"]],
+      ["nosniff", "no-referrer", "default-src 'none'; frame-ancestors 'none'", undefined], url);
+  }
+  const secure = build({ secureCookies: true });
+  assert.equal((await secure.inject("/v1/me")).headers["strict-transport-security"], "max-age=31536000"); await secure.close();
+});

@@ -22,6 +22,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, (_r, b, done) => done(null, b));
   // What these answer belongs to one person, so no browser or proxy keeps a copy that outlives the session.
   app.addHook("onRequest", async (request, reply) => { if (/^\/(admin\/)?v1\//.test(request.url)) reply.header("cache-control", "no-store"); });
+  // An answer is data, so a browser may not guess its type, run it or show it in a frame. The pages of the site set their own policy over this.
+  const safe = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'; frame-ancestors 'none'", ...(options.secureCookies ? { "strict-transport-security": "max-age=31536000" } : {}) };
+  app.addHook("onRequest", async (_request, reply) => { reply.headers(safe); });
   logRequests(app, ctx.log);
   answerInJson(app, ctx.log);
   healthRoutes(app, options);
