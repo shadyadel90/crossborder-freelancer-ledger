@@ -12,6 +12,14 @@ async function fill(page, look) {
   await look("saved");
   for (const file of ["d10-statement-arabic.pdf", "d14-receipt-unreadable.jpg", "d16-receipt-injected.png"]) await addPage(page, file);
 }
+/** The owner's side once the team has suggested someone: the choice, the code, and the signature on the figure. */
+export async function helpTour({ page }, look, { email }) {
+  // The tour of the panel put this person on hold for a moment, which signed them out.
+  await page.goto(new URL("/#sign-in", page.url()).href); await page.reload(); await page.waitForSelector("#go");
+  await page.fill("#email", email); await page.fill("#password", PASSWORD); await page.click("#go"); await page.waitForSelector(".board"); await look("overview-tips");
+  await go(page, "help", "#help-accept"); await look("help-offered"); await page.click("#help-accept"); await page.waitForSelector("#invitation-code"); await look("help-code");
+  await go(page, "setaside", ".tips"); await look("set-aside-tips");
+}
 /** Calls `look(name)` on each screen, in the language the visit was opened with. */
 export async function tour({ page, context }, look, { email, lang = "en" }) {
   await page.waitForSelector("#go"); await look("sign-in");
@@ -30,8 +38,10 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   if (await page.locator("[data-act=rate]").count()) { await page.locator("[data-act=rate]").first().click(); await look("confirm-refused"); }
   await go(page, "ledger", ".entry"); await page.locator(".entry summary").first().click(); await page.locator("[data-act=fix]").first().click(); await look("ledger");
   await page.click("#hand-open"); await page.waitForSelector("#date-hand"); await look("by-hand");
-  await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await look("set-aside-open");
-  await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await page.click("[data-fold=cal-notes] > summary"); await look("dates-open");
+  await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await page.click("[data-fold=choose] > summary"); await page.click("[data-fold=sources] > summary"); await look("set-aside-open");
+  await go(page, "help", "#question"); await look("help"); await page.fill("#question", lang === "ar" ? "هل النظام المبسط مناسب لي؟" : "Does the simplified system fit my work?"); await page.click("#go"); await page.waitForSelector("#help-close"); await look("help-waiting");
+  await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await look("dates-open");
+  await page.selectOption("#days-ahead", "7"); await page.click("#days-save"); await page.waitForSelector("#web-on, #web-denied"); await page.click("#link-make"); await page.waitForSelector("#calendar-address"); await look("dates-reminders");
   await go(page, "account", "#out"); await look("account"); await page.click("#invite"); await page.waitForSelector("#invitation-code"); await look("account-invited");
   await page.click("#to-history"); await page.waitForSelector(".events"); await page.click("#verify"); await page.waitForSelector(".proof .checked"); await look("history");
   let release; const held = new Promise((r) => { release = r; });
@@ -48,6 +58,9 @@ export async function adminTour({ page }, look, { email }) {
   await page.fill("#email", email); await page.fill("#password", FIRST); await page.click("#go"); await page.waitForSelector("#change"); await look("admin-first-password");
   await page.fill("#current", FIRST); await page.fill("#fresh", PASSWORD); await page.click("#change"); await page.waitForSelector(".counts"); await look("admin-numbers");
   await go(page, "people", ".rows-list"); await page.locator("[data-act=suspend]").first().click(); await page.waitForSelector("[data-act=restore]"); await look("admin-people"); await page.locator("[data-act=restore]").first().click();
+  await go(page, "countries", ".counts"); await look("admin-countries"); await page.selectOption("#show", "all"); await page.click("#find"); await look("admin-countries-all");
+  await go(page, "accountants", "#add"); await page.fill("#name", "Sample accountant"); await page.selectOption("#place", "EG"); await page.fill("#licence", `SAMPLE-${email}`); await page.fill("#issuer", "Sample register"); await page.fill("#languages", "ar, en"); await page.fill("#checked", "2026-12-20"); await page.click("#add"); await page.waitForSelector("[data-act=stop]"); await look("admin-accountants");
+  await go(page, "countries", ".counts"); await go(page, "requests", "[data-act=offer]"); await look("admin-requests"); await page.locator("[data-act=offer]").first().click(); await page.waitForSelector("main .state"); await look("admin-requests-none");
   await go(page, "team", "#add"); await page.fill("#name", "Sam Sample"); await page.fill("#email", `new-${email}`); await page.click("#add"); await page.waitForSelector("#first-password"); await look("admin-team");
   await go(page, "log", ".events"); await look("admin-log");
   await go(page, "me", "#out"); await look("admin-you");

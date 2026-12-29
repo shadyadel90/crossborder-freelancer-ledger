@@ -19,7 +19,7 @@ struct AccountView: View {
                 Text(verbatim: Isolate.leftToRight(me.email)).font(.note).foregroundStyle(Palette.soft)
                 if !workspace.canChange { Text(t(.accountViewer)).font(.note) }
             }
-            Pairs(rows: [(t(.countryPick), t(me.country.name)), (t(.accountRegion), Isolate.leftToRight(me.region))])
+            Pairs(rows: [(t(.countryPick), t.name(of: me.country)), (t(.accountRegion), Isolate.leftToRight(me.region))])
             LanguagePicker()
             CSVPart()
             VStack(alignment: .leading, spacing: 8) {
@@ -73,7 +73,7 @@ private struct CSVPart: View {
                     TaskButton(t(.accountCsvGet)) {
                         problem = nil
                         switch await workspace.csv() {
-                        case .success(let data): file = LedgerFile(data: data, name: "ledger-\(workspace.me.country.rawValue.lowercased()).csv")
+                        case .success(let data): file = LedgerFile(data: data, name: "ledger-\(workspace.me.country.code.lowercased()).csv")
                         case .failure(let failure): problem = failure
                         }
                     }

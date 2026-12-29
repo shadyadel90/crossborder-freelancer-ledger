@@ -6,8 +6,9 @@ export type Level = "info" | "warn" | "error";
 export type Log = (level: Level, event: string, fields?: Readonly<Record<string, unknown>>) => void;
 
 const HIDDEN: readonly [RegExp, string][] = [
+  [/\/calendar\/(?!:)[^\s"'<>?]+/g, "/calendar/[secret]"],
   [/[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+/g, "[email]"],
-  [/\b(?:EG|GB|US)\.[0-9a-f-]{36}\.[\w-]{20,}/g, "[token]"],
+  [/\b[A-Z]{2}\.[0-9a-f-]{36}\.[\w-]{20,}/g, "[token]"],
   [/\bsk-[\w-]{8,}|\bBearer\s+\S+/gi, "[key]"],
   [/\b[0-9A-HJKMNP-TV-Z]{5}(?:-[0-9A-HJKMNP-TV-Z]{5}){3}\b/g, "[code]"],
   [/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b/g, "[account]"],

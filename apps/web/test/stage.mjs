@@ -64,3 +64,8 @@ export async function addPage(page, file) {
 }
 /** The bar and Home have a way to most screens. The rest open by address, as a bookmark would. */
 export const go = async (page, view, ready) => { const way = page.locator(`#n-${view}`); if (await way.count()) await way.click(); else await page.evaluate((v) => { location.hash = v; }, view); await page.waitForSelector(ready); };
+/** An entry typed by hand, up to the button that checks it. */
+export const byHand = async (page, amount) => {
+  await go(page, "ledger", "#hand-open"); await page.click("#hand-open");
+  await page.fill("#date-hand", "2026-05-06"); await page.fill("#amount-hand", amount); await page.selectOption("#direction-hand", "in"); await page.fill("#description-hand", "Retainer");
+};

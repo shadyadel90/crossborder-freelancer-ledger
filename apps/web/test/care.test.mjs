@@ -1,17 +1,13 @@
 /** What must hold when things overlap: slow answers, two windows, a lost connection. Each of these went wrong once. */
 import assert from "node:assert/strict";
 import { after, before, test as run } from "node:test";
-import { PASSWORD, addPage, go, openStage, signUp } from "./stage.mjs";
+import { byHand, PASSWORD, addPage, go, openStage, signUp } from "./stage.mjs";
 
 let stage;
 before(async () => { stage = await openStage("care"); });
 after(() => stage.close());
 const test = (name, body) => run(name, async () => { try { await body(); } catch (e) { e.message += await stage.explain(); throw e; } });
 
-const byHand = async (page, amount) => {
-  await go(page, "ledger", "#hand-open"); await page.click("#hand-open");
-  await page.fill("#date-hand", "2026-05-06"); await page.fill("#amount-hand", amount); await page.selectOption("#direction-hand", "in"); await page.fill("#description-hand", "Retainer");
-};
 test("typing while the check is on its way never locks a figure that was not shown", async () => {
   const { page, errors } = await stage.visit();
   await signUp(page, { email: "slow@example.test", country: "GB" }); await byHand(page, "100");

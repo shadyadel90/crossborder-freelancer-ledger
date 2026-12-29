@@ -157,14 +157,14 @@ class SessionTest {
     @Test fun `after signing out every call of that person fails`() = runBlocking { val f = Fake(); val a = Api(f, Session("t", "2027-01-22T12:00:00Z", "a"), { now }) {}; a.end(); assertEquals("DELETE", f.asked.single().method); assertEquals("SIGN_IN", runCatching { a.lock(Line.of(whole, "x", 0, 1, "GBP").input(), "x", 0) }.exceptionOrNull()?.message); assertEquals(1, f.asked.size) }
     @Test fun `the recovery code stays until the person has saved it`() = runBlocking {
         val f = Fake(); var kept: Session? = null; val s = Services(f, { f }, { kept = it }, { kept }, { MemoryShelf() }, now = { now }); f.reply("accounts", { Answer(201, """{"token":"t","expiresAt":"2027-01-22T12:00:00Z","recoveryCode":"AAAAA-BBBBB"}""") })
-        Desk(s, Lang.en).signUp("a@example.test", "long enough password", "A", Country.GB); val again = Desk(s, Lang.en); again.start(); assertEquals("AAAAA-BBBBB", again.state.value.code); again.codeIsSaved(); assertNull(kept!!.unsavedCode); assertEquals(Phase.READY, again.state.value.phase)
+        Desk(s, Lang.en).signUp("a@example.test", "long enough password", "A", "GB"); val again = Desk(s, Lang.en); again.start(); assertEquals("AAAAA-BBBBB", again.state.value.code); again.codeIsSaved(); assertNull(kept!!.unsavedCode); assertEquals(Phase.READY, again.state.value.phase)
     }
 }
 
 /** What the real server answered about the sample people. The same files are read by the tests of the iPhone app. */
 class ContractTest {
     @Test fun `the app reads every answer of the server, in every country`() {
-        for (country in Country.entries) { val a = answers(country.name)
+        for (country in SAMPLE_COUNTRIES) { val a = answers(country)
             json.decodeFromJsonElement<Me>(a.getValue("me")); json.decodeFromJsonElement<Me>(a.getValue("accountant")); val o = json.decodeFromJsonElement<Overview>(a.getValue("overview")); assertEquals(12, o.income.months.size); json.decodeFromJsonElement<SetAside>(a.getValue("setAside"))
             assertTrue(json.decodeFromJsonElement<Deadlines>(a.getValue("deadlines")).deadlines.all { it.source.url.startsWith("https://") }); json.decodeFromJsonElement<Api.Pages>(a.getValue("documents")); a.getValue("pages").jsonArray.forEach { json.decodeFromJsonElement<PageDetail>(it) }
             json.decodeFromJsonElement<Preview>(a.getValue("preview")); json.decodeFromJsonElement<Locked>(a.getValue("locked")); json.decodeFromJsonElement<Invitation>(a.getValue("invitation")); assertTrue(json.decodeFromJsonElement<Api.Entries>(a.getValue("entries")).entries.any { it.replaced }); json.decodeFromJsonElement<Api.Entries>(a.getValue("afterTheAccountantLeft")) }
@@ -175,11 +175,63 @@ class ContractTest {
     }
 }
 
+/** Every country, and not only the three of the sample. */
+class EveryCountryTest {
+    private val en = Words(Lang.en, "KW"); private val ar = Words(Lang.ar, "KW")
+    /** What the server says about a country whose rules nobody has read, with a currency of three digits. */
+    private val basic = """{"disclaimer":"x","pack":{"id":"KW-2026","version":"0"},"taxYear":2026,"taxYearStart":{"month":1,"day":1},"currency":"KWD","entries":1,"receipts":"1250.125","expenses":"0.000","profit":"1250.125","setAside":"0.000","yours":"1250.125","buckets":[],"figure":false,"why":"NO_RULES","level":"basic","borrowed":null,"readOn":null,"scheme":null,"schemes":[],"own":null,"notCounted":[{"en":"Every tax.","ar":"كل الضرائب."}],"was":null}"""
+    private fun figures(text: String) = json.decodeFromString(SetAside.serializer(), text)
+    private fun gbWith(vararg more: Pair<String, String>) = figures(JsonObject(gb.getValue("setAside").jsonObject + more.associate { (k, v) -> k to json.parseToJsonElement(v) }).toString())
+
+    @Test fun `a country without rules has no figure, and three decimals stay three`() {
+        val s = figures(basic); assertFalse(s.figure); assertTrue(s.canChoose); assertEquals("tax.none", en.why(s)); assertTrue(en.has("tax.none.go")); assertEquals("\u20661,250.125 KWD\u2069", en.amount(s.money(s.receipts))); assertEquals("كل الضرائب.", ar.both(s.notCounted.single()))
+        assertEquals(listOf(en("tax.grouping")), en.levelLines(s)); assertEquals("tax.closed", en.why(s.copy(why = "CLOSED"))); assertEquals("tax.which", en.why(s.copy(why = "CHOOSE"))); assertEquals("1,250", Words.grouped("1250"))
+    }
+    @Test fun `a newer server and an older one are both understood`() {
+        val newer = figures(basic.replace("\"NO_RULES\"", "\"MOONLIGHT\"").replace("\"basic\"", "\"certain\"").replace("\"was\":null", "\"was\":null,\"extra\":{\"a\":[1]}")); assertEquals("tax.none", en.why(newer)); assertTrue(en.levelLines(newer).isEmpty()); assertEquals("", en.level(newer.level))
+        val old = figures("""{"pack":{"id":"gb","version":"1"},"taxYear":2026,"currency":"GBP","entries":0,"receipts":"1.00","expenses":"0.00","profit":"1.00","setAside":"0.10","yours":"0.90","buckets":[{"id":"income-tax","labelKey":"bucket.gb.income","amount":"0.10","bands":[]}]}""")
+        assertTrue(old.figure); assertFalse(old.canChoose); assertNull(old.why); assertTrue(en.levelLines(old).isEmpty()); assertEquals("Income tax", en.named(old.buckets[0].name, old.buckets[0].labelKey))
+        assertNull(json.decodeFromString(Preview.serializer(), """{"amount":{"amount":"1.000","currency":"KWD"},"home":{"amount":"1.000","currency":"KWD"},"rate":"1","taxYear":2026,"figure":false,"change":null,"setAside":null}""").change)
+    }
+    @Test fun `the lines beside a figure say how sure it is`() {
+        val w = Words(Lang.en, "GB"); assertTrue("27 December 2026" in w.levelLines(gbWith()).single()); assertEquals(listOf(w("level.estimate")), w.levelLines(gbWith("level" to "\"estimate\"")))
+        val borrowed = w.levelLines(gbWith("borrowed" to "2025")); assertEquals(2, borrowed.size); assertTrue("2025/26" in borrowed[1] && "2026/27" in borrowed[1])
+        assertTrue(w.levelLines(gbWith("own" to "2250", "borrowed" to "2025")).isEmpty()); assertTrue("10.00 GBP" in w.levelLines(gbWith("was" to """{"version":"GB-2026 1","setAside":"10.00"}"""))[1]); assertEquals(w("tax.was.gone"), w.levelLines(gbWith("was" to """{"version":"GB-2026 1","setAside":null}"""))[1])
+    }
+    @Test fun `names and whom a date is for come from the server in both languages`() {
+        val d = json.decodeFromString(Deadline.serializer(), """{"id":"a","labelKey":"cal.title","name":{"en":"File it","ar":"قدّمه"},"when":{"en":"Everyone.","ar":"الكل."},"taxYear":2026,"date":"2027-01-31","source":{"title":"t","publisher":"p","url":"https://example.test","checkedOn":"2026-12-01","official":true}}""")
+        assertEquals("File it", en.named(d.name, d.labelKey)); assertEquals("قدّمه", ar.named(d.name, d.labelKey)); assertEquals("الكل.", ar.whom(d)); assertEquals("Old note", en.whom(d.copy(whom = null, appliesWhen = "Old note")))
+        assertEquals("\u20662026/27\u2069", en.taxYear(2026, YearStart(4, 6))); assertEquals("2026", en.taxYear(2026, YearStart()))
+    }
+    @Test fun `countries are named by the phone, sorted by that name, and found in either language`() {
+        val all = listOf(Place("US", "USD", "estimate"), Place("KW", "KWD", "basic"), Place("DE", "EUR", "estimate"), Place("CI", "XOF"))
+        val list = en.places(all); assertEquals(listOf("DE", "KW", "US"), list.map { it.place.code } - "CI"); assertEquals("Germany", list.first { it.place.code == "DE" }.name); assertEquals("الكويت", ar.country("KW"))
+        assertEquals(listOf("KW"), en.find(list, " kuw ").map { it.place.code }); assertEquals(listOf("KW"), en.find(list, "الكويت").map { it.place.code }); assertEquals(listOf("CI"), en.find(list, "cote").map { it.place.code }); assertEquals(listOf("US"), en.find(list, "us").filter { it.place.code == "US" }.map { it.place.code }); assertTrue(en.find(list, "nowhere").isEmpty()); assertEquals(4, en.find(list, "").size)
+        assertEquals("no tax figure yet", en.level("basic")); assertEquals("not a code", en.country("not a code"))
+    }
+    @Test fun `the currencies are those of the server`() { assertEquals(155, CURRENCIES.size); assertTrue(CURRENCIES.containsAll(listOf("KWD", "JPY", "NGN", "EGP"))) }
+    @Test fun `a person of any country signs up, and the list waits for a connection`() = runBlocking {
+        val f = Fake(); val d = Desk(Services(f, { f }, shelf = { MemoryShelf() }, now = { now }), Lang.en); f.reply("countries", { throw ConnectException() }, { Answer(200, """{"countries":[{"code":"KW","currency":"KWD","level":"basic"},{"code":"DE","currency":"EUR","level":"estimate","new":1}]}""") })
+        d.loadPlaces(); assertNull(d.state.value.places); assertEquals(Words(Lang.en)("err.OFFLINE"), d.state.value.placesProblem); d.loadPlaces(); assertEquals(listOf("KW", "DE"), d.state.value.places!!.map { it.code }); assertNull(d.state.value.placesProblem)
+        d.loadPlaces(); assertEquals(2, f.asked.count { it.path == "/v1/countries" })
+        f.reply("accounts", { Answer(201, """{"token":"t","expiresAt":"2027-01-22T12:00:00Z"}""") }); f.reply("me", { Answer(200, """{"email":"a@example.test","name":"A","role":"owner","country":"KW","region":"eu","homeCurrency":"KWD"}""") }); f.reply("overview", { Answer(200, JsonObject(gb.getValue("overview").jsonObject + ("setAside" to json.parseToJsonElement(basic))).toString()) })
+        d.signUp("a@example.test", "long enough password", "A", "KW"); assertEquals(Phase.READY, d.state.value.phase, d.state.value.error); assertEquals("KW", f.asked.first { it.path == "/v1/accounts" }.body!!.jsonObject.getValue("country").jsonPrimitive.content); assertEquals("KW", d.state.value.me!!.country); assertFalse(d.state.value.overview!!.setAside.figure)
+    }
+    @Test fun `a choice is sent once and its answer is the new figure`() = runBlocking {
+        val f = Fake(); val d = desk(f); val made = gb.getValue("setAside").jsonObject; fun answer(own: String) = Answer(201, JsonObject(made + mapOf("own" to json.parseToJsonElement(own), "setAside" to json.parseToJsonElement("\"225.00\""))).toString())
+        f.reply("rules", { Answer(200, """{"sources":[{"title":"t","publisher":"p","url":"https://example.test","checkedOn":"2026-12-01","supports":"s"}],"open":[{"en":"a","ar":"ب"}],"schemes":[1]}""") }); d.open(Page.Made); assertEquals("p", d.state.value.rules!!.sources.single().publisher); d.open(Page.Choice)
+        f.reply("tax-choice", { no(422, "BAD_PERCENT") }, { answer("2250") }, { answer("null") }, { answer("null") }); d.choose(percent = "101"); assertEquals(Words(Lang.en)("err.BAD_PERCENT"), d.state.value.error); assertEquals(Page.Choice, d.state.value.page)
+        d.choose(percent = "٢٢٫٥"); assertEquals(Page.Made, d.state.value.page); assertEquals(2250, d.state.value.overview!!.setAside.own); assertEquals("225.00", d.state.value.overview!!.setAside.setAside); d.choose(scheme = "normal"); d.choose()
+        assertEquals(listOf("""{"taxYear":2026,"percent":"101"}""", """{"taxYear":2026,"percent":"22.5"}""", """{"taxYear":2026,"scheme":"normal"}""", """{"taxYear":2026}"""), f.asked.filter { it.path == "/v1/tax-choice" }.map { it.body.toString() })
+    }
+    @Test fun `a server without rules leaves that part out, and says nothing of it`() = runBlocking { val f = Fake(); val d = desk(f); f.reply("rules", { no(404, "NOT_FOUND") }); d.open(Page.Made); assertNull(d.state.value.rules); assertNull(d.state.value.error); assertFalse(d.state.value.offline) }
+}
+
 class WordsTest {
-    private val en = Words(Lang.en, Country.GB); private val ar = Words(Lang.ar, Country.EG)
+    private val en = Words(Lang.en, "GB"); private val ar = Words(Lang.ar, "EG")
     @Test fun `amounts keep every digit, and their signs stay on the left`() { assertEquals("1,234,567.890", Words.grouped("1234567.890")); assertEquals("999", Words.grouped("999")); assertEquals("−1,000.00", Words.grouped("-1000.00")); assertEquals("12a", Words.grouped("12a")); assertEquals("\u2066−1,250.00 EGP\u2069", ar.amount(Money("1250.00", "EGP"), out = true)) }
     @Test fun `rates and years`() { assertEquals("17%", Words.percent(1700)); assertEquals("2.75%", Words.percent(275)); assertEquals("14.1%", Words.percent(1410)); assertEquals("\u20662026/27\u2069", en.taxYear(2026)); assertEquals("2026", ar.taxYear(2026)) }
-    @Test fun `dates are the same day everywhere, with western digits`() { assertEquals("2 November 2026", en.date("2026-11-02")); assertEquals("November 2, 2026", Words(Lang.en, Country.US).date("2026-11-02")); assertTrue("2026" in ar.date("2026-11-02")); assertEquals("not a date", en.date("not a date").trim('\u2066', '\u2069')); assertTrue("14:00" in en.time("2026-11-02T12:00:00.000Z", ZoneId.of("Africa/Cairo"))) }
+    @Test fun `dates are the same day everywhere, with western digits`() { assertEquals("2 November 2026", en.date("2026-11-02")); assertEquals("November 2, 2026", Words(Lang.en, "US").date("2026-11-02")); assertTrue("2026" in ar.date("2026-11-02")); assertEquals("not a date", en.date("not a date").trim('\u2066', '\u2069')); assertTrue("14:00" in en.time("2026-11-02T12:00:00.000Z", ZoneId.of("Africa/Cairo"))) }
     @Test fun `Arabic counts its days`() { val at = "2026-12-23"; assertEquals(4, setOf(ar.daysLeft(at, "2026-12-24"), ar.daysLeft(at, "2026-12-25"), ar.daysLeft(at, "2026-12-28"), ar.daysLeft(at, "2027-01-20")).map { it.filter { c -> !c.isDigit() } }.toSet().size); assertEquals("in 98 days", en.daysLeft(at, "2027-03-31")) }
     @Test fun `a value with braces is not read as a gap`() { assertTrue("{n}" in en("line.rate", "amount" to "{n} \$1", "rate" to "2")) }
 }

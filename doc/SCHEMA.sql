@@ -1,5 +1,5 @@
 -- Keepside schema snapshot. Read-only reference.
--- Source of truth: packages/db/migrations/001_schema.sql through 013_corrections_and_voids.sql
+-- Source of truth: packages/db/migrations/001_schema.sql through 013_corrections_and_voids.sql. 014 is not in it yet
 -- Generated 25 December 2026 from a fresh PostgreSQL 16 database after those files ran in order.
 -- Do not apply this file to a live database. Add a new migration instead.
 -- staff_read policies on users and ai_usage still use USING (true); see doc/security_issues.md.

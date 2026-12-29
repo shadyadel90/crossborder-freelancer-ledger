@@ -1,20 +1,15 @@
 import type { FastifyInstance } from "fastify";
 import type { TenantScope } from "@ledger/ai";
-import type { PoolClient } from "@ledger/db";
 import {
-  type Currency, DISCLAIMER, type Money, PACKS, type RulePack, calculateSetAside, isCurrency, isIsoDate, money, rateToString, reminderTimes, taxYearOf, taxYearRange, toDecimal, todayIn, upcomingDeadlines,
+  type Currency, DISCLAIMER, isCurrency, isIsoDate, money, rateToString, taxYearRange, toDecimal, todayIn,
 } from "@ledger/domain";
+import { countryOf } from "@ledger/domain/countries";
+import { clockOf, deadlinesOut, rulesFor, rulesOn } from "@ledger/domain/rules";
 import type { Context } from "./context.ts";
 import { moneyOut } from "./entries.ts";
 import type { PgQuotaStore } from "./quota.ts";
-
-/** Money in and out for one tax year, added up by the database. Entries that were corrected or voided do not count. */
-export async function yearTotals(db: PoolClient, pack: RulePack, taxYear: number): Promise<{ receipts: Money; expenses: Money; used: number }> {
-  const { start, end } = taxYearRange(pack, taxYear);
-  const rows = (await db.query("SELECT direction, sum(home_minor)::bigint AS total, count(*)::int AS n FROM effective_entries WHERE entry_date BETWEEN $1 AND $2 GROUP BY direction", [start, end])).rows;
-  const of = (d: string) => money(rows.find((r) => r.direction === d)?.total ?? 0n, pack.homeCurrency);
-  return { receipts: of("in"), expenses: of("out"), used: rows.reduce((n, r) => n + r.n, 0) };
-}
+import { taxYearQuery } from "./rules.ts";
+import { readYear, yearOut } from "./tax-year.ts";
 
 /** Lines of the newest reading of each page that nobody has confirmed. Pages with nothing left to do are not opened. */
 const WAITING = `WITH waiting AS (SELECT d.document_id, x.extraction_id, (l.place - 1)::int AS line, l.fields, d.uploaded_at FROM documents d
@@ -24,35 +19,25 @@ const WAITING = `WITH waiting AS (SELECT d.document_id, x.extraction_id, (l.plac
 
 export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaStore): void {
   const { now, session, inScope } = ctx;
-  const setAsideOut = (pack: RulePack, taxYear: number, t: Awaited<ReturnType<typeof yearTotals>>) => {
-    const r = calculateSetAside(pack, t.receipts, t.expenses);
-    return {
-      disclaimer: DISCLAIMER, rates: "ILLUSTRATIVE_NOT_OFFICIAL", pack: { id: pack.id, version: pack.version }, taxYear, currency: pack.homeCurrency, entries: t.used,
-      receipts: toDecimal(r.receipts), expenses: toDecimal(r.expenses), profit: toDecimal(r.profit), setAside: toDecimal(r.total), yours: toDecimal(r.yours),
-      buckets: r.buckets.map((b) => ({ id: b.bucketId, labelKey: b.labelKey, amount: toDecimal(b.amount), bands: b.bands.map((x) => ({ from: toDecimal(x.from), to: x.to && toDecimal(x.to), inBand: toDecimal(x.inBand), basisPoints: Number(x.basisPoints) })) })),
-    };
-  };
-  const deadlinesOut = (pack: RulePack, today: string) => upcomingDeadlines(pack, today).map((d) => ({
-    id: d.rule.id, labelKey: d.rule.labelKey, taxYear: d.taxYear, date: d.date, movedFrom: d.movedFrom, appliesWhen: d.rule.appliesWhen, confidence: d.rule.confidence, source: pack.citations[d.rule.citation], reminders: reminderTimes(d, pack),
-  }));
+  const dates = (country: string, today: string) => deadlinesOut(rulesOn(country, today).rules, today, (y) => rulesFor(country, y).rules);
 
-  app.get<{ Querystring: { taxYear?: number } }>("/v1/set-aside", { schema: { querystring: { type: "object", properties: { taxYear: { type: "integer", minimum: 2000, maximum: 2100 } } } } }, async (request) => {
-    const s = await session(request), pack = PACKS[s.country], taxYear = request.query.taxYear ?? taxYearOf(pack, todayIn(pack, now()));
-    return setAsideOut(pack, taxYear, await inScope(s, (db) => yearTotals(db, pack, taxYear)));
+  app.get<{ Querystring: { taxYear?: number } }>("/v1/set-aside", taxYearQuery, async (request) => {
+    const s = await session(request), taxYear = request.query.taxYear ?? rulesOn(s.country, todayIn(clockOf(s.country), now())).taxYear;
+    return yearOut(await inScope(s, (db) => readYear(db, s.country, taxYear)));
   });
 
   app.get("/v1/deadlines", async (request) => {
-    const s = await session(request), pack = PACKS[s.country];
-    return { disclaimer: DISCLAIMER, today: todayIn(pack, now()), deadlines: deadlinesOut(pack, todayIn(pack, now())) };
+    const { country } = await session(request), today = todayIn(clockOf(country), now()), { rules } = rulesOn(country, today);
+    return { disclaimer: DISCLAIMER, today, level: rules.level, taxYearStart: rules.taxYearStart, deadlines: dates(country, today) };
   });
 
   /** Everything the first screen shows, in one transaction, so its figures agree with each other. */
   app.get("/v1/overview", async (request) => {
-    const s = await session(request), pack = PACKS[s.country], home = pack.homeCurrency, today = todayIn(pack, now()), taxYear = taxYearOf(pack, today);
-    const { start, end } = taxYearRange(pack, taxYear), first = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1;
+    const s = await session(request), home = countryOf(s.country).currency, today = todayIn(clockOf(s.country), now()), { rules, taxYear } = rulesOn(s.country, today);
+    const { start, end } = taxYearRange(rules, taxYear), first = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1;
     const slotOf = (date: string) => Math.min(11, Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1 - first);
-    const { totals, income, waiting, marks, pages, latest, questions } = await inScope(s, async (db) => ({
-      totals: await yearTotals(db, pack, taxYear),
+    const { year, income, waiting, marks, pages, latest, questions } = await inScope(s, async (db) => ({
+      year: await readYear(db, s.country, taxYear),
       income: (await db.query(
         // The UK year starts on the 6th, so its first days next April share the last month.
         `SELECT currency, least(11, extract(year FROM entry_date)::int * 12 + extract(month FROM entry_date)::int - 1 - $3) AS slot, sum(amount_minor)::bigint AS original, sum(home_minor)::bigint AS home
@@ -75,7 +60,7 @@ export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaS
     // A waiting line only leaves a mark. Its amount is not used, because nobody has confirmed it.
     for (const m of marks) if (m.currency && isCurrency(m.currency) && isIsoDate(m.date)) row(m.currency).waiting[slotOf(m.date)]! += m.n;
     return {
-      today, setAside: setAsideOut(pack, taxYear, totals), deadlines: deadlinesOut(pack, today).slice(0, 3),
+      today, setAside: yearOut(year), deadlines: dates(s.country, today).slice(0, 3),
       waiting: { count: waiting[0]?.all ?? 0, lines: waiting.map((w) => ({ documentId: w.document_id, extractionId: w.extraction_id, line: w.line, fields: pickFields(w.fields) })) },
       pages, questions,
       income: {

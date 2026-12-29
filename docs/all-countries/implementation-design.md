@@ -30,11 +30,11 @@ A few fields came with the first file. A table may say `under` in place of `upTo
 
 ## How a bucket is worked out
 
-1. Start from the year's profit, or from receipts.
+1. Start from the year's profit, from receipts, or from what an earlier bucket came to (`base: "bucket"` with its name in `of`).
 2. If `receiptsOver` is set and receipts are not above it, the bucket is zero.
 3. Take `share` percent, then `deduct`, then each `minus` (a percent of an earlier bucket). Not below zero.
-4. Pick the first table whose `upTo` holds the taxable amount, and apply its bands. Or apply the `curve`.
-5. Take off `credit`, not below zero. Raise to `minimum` when there is profit. Cap at `maximum`.
+4. Pick the first table whose `upTo` holds the taxable amount, and apply its bands, up to `atMostShare` percent of the taxable amount when it is set. Or apply the `curve`.
+5. Take off `credit`, not below zero. Raise to `minimum` when step 1 gave more than zero. Cap at `maximum`.
 
 Amounts are held in a fixed scale of 10^16 parts of a minor unit, which is exact for two shares and two rates in a row. The validator refuses a longer chain. The total is rounded once, half away from zero, and split over the buckets by largest remainder.
 
@@ -54,7 +54,7 @@ A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandt
 
 ## Accountant requests
 
-`help_requests`: workspace, country, language, tax year, question, state (`open`, `offered`, `accepted`, `closed`). `accountants`: name, country, licence, issuer, checked by, checked on, sample mark. `rule_signatures`: accountant, country, tax year, version, SHA-256 of the file, day. The panel's role reads requests through functions that also write the staff log.
+`help_requests`: workspace, country, language, tax year, question, state (`open`, `offered`, `accepted`, `closed`). `accountants`: name, country, licence, issuer, checked by, checked on, sample mark. `rule_signatures`: accountant, country, tax year, version, SHA-256 of the file, day. The panel's role reads requests through functions that also write the staff log. `suggestions_away`: tax year and suggestion, append only. A request also keeps whom the person turned down, so nobody is offered twice. The words of a question go when its owner closes the account, and the team no longer sees them once a request is closed.
 
 ## Reminders
 

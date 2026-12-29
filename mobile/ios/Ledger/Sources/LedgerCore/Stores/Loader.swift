@@ -29,6 +29,12 @@ public final class Loader<Value: Sendable> {
         }
     }
 
+    /// A newer value that came another way. An answer that is still on its way is older, and is dropped.
+    public func show(_ fresh: Value) {
+        turn += 1
+        (value, problem, isLoading) = (fresh, nil, false)
+    }
+
     nonisolated private static func outcome(of fetch: @Sendable () async throws -> Value) async -> Result<Value, Problem> {
         do { return .success(try await fetch()) } catch { return .failure(Problem(error)) }
     }

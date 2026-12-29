@@ -7,6 +7,7 @@ const RATES: Record<"EGP" | "GBP" | "USD", readonly (readonly [from: string, Par
   GBP: [["2025-01-01", { USD: "0.7600", EUR: "0.8550", EGP: "0.0152", KWD: "2.4700", JPY: "0.0050", AED: "0.2070", SAR: "0.2030", BHD: "2.0150", JOD: "1.0700", TND: "0.2490" }], ["2026-07-01", { USD: "0.7450", EUR: "0.8680", EGP: "0.0149", KWD: "2.4350", JPY: "0.0051", AED: "0.2030", SAR: "0.1990", BHD: "1.9750", JOD: "1.0500", TND: "0.2540" }]],
   USD: [["2025-01-01", { EUR: "1.1250", GBP: "1.3150", EGP: "0.0202", KWD: "3.2500", JPY: "0.0066", AED: "0.2720", SAR: "0.2670", BHD: "2.6500", JOD: "1.4100", TND: "0.3280" }], ["2026-07-01", { EUR: "1.1650", GBP: "1.3420", EGP: "0.0199", KWD: "3.2700", JPY: "0.0068", AED: "0.2720", SAR: "0.2670", BHD: "2.6500", JOD: "1.4100", TND: "0.3410" }]],
 };
+export const hasSampleRate = (home: "EGP" | "GBP" | "USD", base: Currency) => Object.hasOwn(RATES[home][0]![1], base);
 export function sampleRate(home: "EGP" | "GBP" | "USD", base: Currency, date: string): { rate: string; asOf: string } {
   const table = RATES[home].filter(([from]) => from <= date).at(-1) ?? RATES[home][0]!;
   const rate = table[1][base];

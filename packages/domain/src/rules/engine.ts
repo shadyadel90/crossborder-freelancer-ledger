@@ -1,6 +1,6 @@
 import { type Currency, type Money, MoneyError, allocate, divideRounded, exponentOf, money, subtract } from "../money.ts";
 import type { BandLine, BucketAmount, SetAside } from "../set-aside.ts";
-import { type Bucket, type RateTable, type Rules, RulesError, type Words, onCurve } from "./format.ts";
+import { type Bucket, type RateTable, type Rules, RulesError, type Scheme, type Words, onCurve } from "./format.ts";
 
 export interface WorkedBucket extends BucketAmount {
   readonly name: Words;
@@ -8,7 +8,8 @@ export interface WorkedBucket extends BucketAmount {
   readonly taxable: Money;
 }
 export interface WorkedOut extends Omit<SetAside, "buckets"> {
-  readonly schemeId: string;
+  /** Null when the person gave a percentage of their own. */
+  readonly schemeId: string | null;
   readonly buckets: readonly WorkedBucket[];
 }
 
@@ -33,14 +34,14 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
     if (m.minor < 0n) throw new MoneyError("Receipts and expenses are entered as positive totals");
   }
   const unit = 10n ** BigInt(exponentOf(currency)) * SCALE;
-  if (scheme.receiptsUpTo !== null && receipts.minor * SCALE > scheme.receiptsUpTo * unit) {
+  if (isClosed(scheme, receipts)) {
     throw new RulesError(`${id}@${rules.version}: ${schemeId} is closed above ${scheme.receiptsUpTo} ${currency} of receipts`);
   }
   const profit = subtract(receipts, expenses);
   const done = new Map<string, bigint>();
 
   const exact = scheme.buckets.map((b) => {
-    const start = atLeastZero(b.base === "profit" ? profit.minor : receipts.minor) * SCALE;
+    const start = b.of !== null ? done.get(b.of)! : atLeastZero(b.base === "profit" ? profit.minor : receipts.minor) * SCALE;
     const starts = b.receiptsOver === null || receipts.minor * SCALE > b.receiptsOver * unit;
     let taxable = 0n, amount = 0n, bands: BandLine[] = [];
     if (starts) {
@@ -50,9 +51,17 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
       if (b.tables) {
         const lines = applyTable(pick(b.tables, taxable, unit), taxable, unit, currency);
         amount = lines.amount; bands = lines.bands;
+        const most = b.atMostShare === null ? null : percentOf(taxable, b.atMostShare);
+        if (most !== null && amount > most) {
+          amount = most;
+          // The screen shows the share that counted, not the bands it replaced.
+          const all = money(divideRounded(taxable, SCALE), currency);
+          bands = [{ from: money(0n, currency), to: null, inBand: all, basisPoints: b.atMostShare! }];
+        }
       } else amount = applyCurve(b, taxable, unit);
       amount = atLeastZero(amount - b.credit * unit);
-      if (profit.minor > 0n && amount < b.minimum * unit) amount = b.minimum * unit;
+      // A minimum on receipts is due in a losing year too. One on profit is not.
+      if (start > 0n && amount < b.minimum * unit) amount = b.minimum * unit;
       if (b.maximum !== null && amount > b.maximum * unit) amount = b.maximum * unit;
     }
     done.set(b.id, amount);
@@ -68,6 +77,44 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
       bucketId: x.b.id, labelKey: x.b.id, name: x.b.name, amount: parts[i]!,
       taxable: money(divideRounded(x.taxable, SCALE), currency), bands: x.bands,
     })),
+    yours: subtract(profit, total),
+  };
+}
+
+/** What a person chose for a tax year. Neither means the first scheme of the country. */
+export interface TaxChoice { readonly schemeId: string | null; readonly own: bigint | null }
+export const NO_CHOICE: TaxChoice = { schemeId: null, own: null };
+/** NO_RULES: nobody has read this country's rules. CLOSED: the scheme does not take receipts this high. CHOOSE: the law has one way for some people and another for others, and the person has not said which. */
+export type NoFigure = "NO_RULES" | "CLOSED" | "CHOOSE";
+export type Figure = { readonly worked: WorkedOut; readonly why: null } | { readonly worked: null; readonly why: NoFigure };
+
+/** A percentage as a person types it, in hundredths of a percent. Null when it is not one. */
+export function percentIn(text: string): bigint | null {
+  const m = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(text.trim()), n = m ? BigInt(m[1]! + (m[2] ?? "").padEnd(2, "0")) : null;
+  return n !== null && n <= 10_000n ? n : null;
+}
+
+export const OWN_NAME: Words = { en: "Your own percentage", ar: "النسبة التي حددتها" };
+/** The scheme that counts: the one chosen while the file still has it, else the first, unless the file says that the person has to choose. */
+export const schemeOf = (rules: Rules, choice: TaxChoice) => rules.schemes.find((s) => s.id === choice.schemeId) ?? (rules.choose ? null : rules.schemes[0] ?? null);
+
+/** The one way to a figure, for the server, the demo and the sample on a phone. When there is none it says why, and never gives zero. */
+export function figureOf(rules: Rules, choice: TaxChoice, receipts: Money, expenses: Money): Figure {
+  if (choice.own !== null) return { worked: ownShare(rules, choice.own, receipts, expenses), why: null };
+  const scheme = schemeOf(rules, choice);
+  if (!scheme) return { worked: null, why: rules.choose ? "CHOOSE" : "NO_RULES" };
+  if (isClosed(scheme, receipts)) return { worked: null, why: "CLOSED" };
+  return { worked: workOut(rules, scheme.id, receipts, expenses), why: null };
+}
+const isClosed = (scheme: Scheme, receipts: Money) => scheme.receiptsUpTo !== null && receipts.minor > scheme.receiptsUpTo * 10n ** BigInt(exponentOf(receipts.currency));
+
+/** A percentage of profit that the person gave (ADR 0033). */
+function ownShare(rules: Rules, own: bigint, receipts: Money, expenses: Money): WorkedOut {
+  const { currency } = rules, profit = subtract(receipts, expenses), taxable = money(atLeastZero(profit.minor), currency);
+  const total = money(divideRounded(taxable.minor * own, 10_000n), currency);
+  return {
+    packId: `${rules.country}-${rules.taxYear}`, packVersion: rules.version, schemeId: null, receipts, expenses, profit, total,
+    buckets: [{ bucketId: "own", labelKey: "own", name: OWN_NAME, amount: total, taxable, bands: [{ from: money(0n, currency), to: null, inBand: taxable, basisPoints: own }] }],
     yours: subtract(profit, total),
   };
 }

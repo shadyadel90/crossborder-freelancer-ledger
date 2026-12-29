@@ -1,7 +1,6 @@
 import { type FxSnapshot, convert } from "./fx.ts";
 import { type Currency, type Money, isCurrency, parseDecimal, sum } from "./money.ts";
 import { type IsoDate, isIsoDate, taxYearOf } from "./calendar.ts";
-import type { RulePack } from "./rule-pack.ts";
 
 export type Direction = "in" | "out";
 
@@ -72,7 +71,7 @@ export function confirmFields(
   }
   let amount: Money;
   try {
-    amount = parseDecimal(submitted.amount ?? "", submitted.currency as Currency);
+    amount = parseDecimal(submitted.amount ?? "", submitted.currency);
   } catch (error) {
     throw new LedgerRefusal("BAD_AMOUNT", (error as Error).message);
   }
@@ -126,9 +125,9 @@ export class Ledger {
     return this.#entries.filter((e) => !superseded.has(e.entryId));
   }
 
-  totals(pack: RulePack, taxYear: number): { receipts: Money; expenses: Money } {
+  totals(pack: { readonly currency: Currency; readonly taxYearStart: { readonly month: number; readonly day: number } }, taxYear: number): { receipts: Money; expenses: Money } {
     const inYear = this.effective.filter((e) => taxYearOf(pack, e.date) === taxYear);
-    const total = (d: Direction) => sum(inYear.filter((e) => e.direction === d).map((e) => e.home), pack.homeCurrency);
+    const total = (d: Direction) => sum(inYear.filter((e) => e.direction === d).map((e) => e.home), pack.currency);
     return { receipts: total("in"), expenses: total("out") };
   }
 }

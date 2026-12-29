@@ -15,9 +15,15 @@ struct OverviewView: View {
                     Middle(symbol: "doc.text", title: t(.homeNone), text: t(workspace.canChange ? .overFresh : .docsEmptyViewer))
                 } else {
                     VStack(spacing: 4) {
-                        Text(t(.overAside)).font(.row).foregroundStyle(Palette.soft)
-                        BigAmount(overview.setAside.setAside, overview.setAside.currency).accessibilityIdentifier("setAside")
-                        Text(t(.overOf, ["amount": t.amount(overview.setAside.receipts, overview.setAside.currency), "year": t.taxYear(overview.setAside.taxYear)])).font(.note).foregroundStyle(Palette.soft)
+                        Headline(figures: overview.setAside, id: "setAside")
+                        if overview.setAside.figure {
+                            Text(t(.overOf, ["amount": t.amount(overview.setAside.receipts, overview.setAside.currency), "year": t.taxYear(overview.setAside.taxYear, from: overview.setAside.taxYearStart)])).font(.note).foregroundStyle(Palette.soft)
+                            if let own = overview.setAside.own {
+                                Text(t(.taxOwnOn, ["percent": Isolate.leftToRight(Wording.percent(basisPoints: own))])).font(.note).foregroundStyle(Palette.soft)
+                            } else if overview.setAside.level == "estimate" {
+                                Text(t(.levelEstimate)).font(.note).foregroundStyle(Palette.soft)
+                            }
+                        }
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -78,7 +84,11 @@ private struct WaitingPart: View {
             }
             if overview.pages.unreadable > 0 { Go(t(.overUnreadable, ["n": String(overview.pages.unreadable)]), value: Route.documents); Rule() }
             if overview.pages.unread > 0 { Go(t(.overUnread, ["n": String(overview.pages.unread)]), value: Route.documents); Rule() }
-            Go(t(.homeMade), value: Route.setAside).accessibilityIdentifier("made")
+            if !overview.setAside.figure, overview.setAside.canChoose, workspace.canChange {
+                Go(t(t.why(overview.setAside).way), value: Route.setAside).accessibilityIdentifier("choose")
+            } else {
+                Go(t(.homeMade), value: Route.setAside).accessibilityIdentifier("made")
+            }
         }
     }
 }

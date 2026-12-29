@@ -8,9 +8,9 @@ On 23 December 2026. GitHub repeats all of it on every pull request, except the 
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 102 of 102 pass | Node 22 |
-| Server and database tests | 136 of 136 pass | A real PostgreSQL 16, through the unprivileged roles |
-| Web app, end to end | 19 of 19 pass. No axe-core violation on 30 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| Unit tests | 163 of 163 pass | Node 22 |
+| Server and database tests | 172, all but the one for the iPhone answers pass on the machine this was written on with a stand-in for the text reader | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 23 of 23 pass, with the same stand-in. No axe-core violation on 46 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
 | iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. The screens are walked through on a simulated iPhone |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -32,17 +32,22 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Names and account numbers hidden from the model | Built and tested on invented pages. **It misses a bare name** with no label, title or "from" beside it |
 | Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
 | Costs shown | **Simulated**, from invented prices |
-| Reminder sending | Logic built and tested. **The channels are test doubles**, nothing is sent |
+| Reminders by email and on the phone | Logic of sending built and tested. **The channels are test doubles**, nothing is sent |
+| Reminders in a calendar and in the open web app | Built and tested: a file to download, a private address that only its hash is kept of, a line on Home and browser notices. The file was not tried in Google, Apple or Outlook calendars. Not on the phones, and not in the demo |
 | Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |
 | Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
 | iPhone app: sign-up, pages, locking, ledger, set-aside, dates, accountant | The logic is built and tested with Swift 6 on Linux. GitHub builds the screens on a Mac for every change and walks through them on a simulated iPhone, in both languages: [pictures](design/screenshots/iphone). **It has not run on a real iPhone**, so the camera is untried |
 | Android app: the same, for a freelancer and an accountant | Real. Built on every change, and run on an emulator with the sample and with the API. Not on a real phone, and in no store |
 | StoreKit | **Stub.** No product, no price, no billing |
 | Accountant access, checks and questions | Built and tested |
+| Suggestions from the rule files, each with its source | Built and tested on the web. Not on the phones, and not in the demo |
+| Asking for an accountant, and signatures on rule files | Built and tested, with staged accountants. **Nobody real is listed, and no file is signed.** The app sends nothing: the code is passed on by hand |
 | Audit history, chained by hash | Built and tested. It cannot see events cut off its end without a copy of the last hash |
-| Admin panel | Built and tested. **No second factor yet** |
-| Exchange rates | **Samples**, marked as such on every entry |
-| Tax rates | **Illustrative**, not official |
+| Admin panel, with countries, requests and accountants | Built and tested. **No second factor yet** |
+| Exchange rates | Typed by the person, with its source. The demo has **samples**, marked as such on every entry |
+| Tax rates | From sourced files. The United Kingdom and the United Arab Emirates `official`, Egypt, the United States, Saudi Arabia and Germany `estimate`, the other 237 countries `basic`: a ledger, no tax figure and no dates. **No accountant has checked any of them** |
+| Countries and currencies | Sign-up in 243 countries and territories, entries in 155 currencies. The demo page has three countries. The phone apps take the same list from the server. Their new screens are written and checked in parts, and GitHub has not built them yet |
+| A percentage of your own, and a choice between ways of counting | Built and tested, on the web and in the demo. Written for both phones, with tests of the logic |
 
 ## Sample data
 

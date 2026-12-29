@@ -132,6 +132,10 @@ summary::-webkit-details-marker { display: none; }
 @keyframes read { to { top: 88%; } }
 .saved { display: grid; justify-items: center; gap: 40px; text-align: center; padding-block: 40px; } .saved h2 { font-size: 28px; }
 .tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--r); background: var(--fill); color: var(--mark); }
+.slip .none a { white-space: nowrap; }
+.ways, .left-out { display: grid; gap: 24px; } .left-out { gap: 12px; } .left-out h2 { font-size: 17px; }
+.way { display: grid; gap: 12px; } .way + .way { border-top: 1px solid var(--rule); padding-top: 24px; } .way .checked { display: flex; gap: 8px; align-items: center; }
+.chosen { padding-block: 24px; } .chosen .f input { background: var(--ground); } .chosen .f select { background-color: var(--ground); }
 .work { display: grid; gap: 24px; }
 .bucket h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-bottom: 8px; }
 .bucket tr { display: grid; grid-template-columns: 1fr auto; padding-block: 10px; border-top: 1px solid var(--rule); }

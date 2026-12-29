@@ -21,12 +21,16 @@ export interface Bucket {
   readonly id: string;
   readonly kind: "income" | "social" | "other";
   readonly name: Words;
-  readonly base: "profit" | "receipts";
+  /** `bucket` starts from what the earlier bucket named in `of` came to: a tax on a tax. */
+  readonly base: "profit" | "receipts" | "bucket";
+  readonly of: string | null;
   readonly share: BasisPoints;
   readonly deduct: bigint;
   readonly minus: readonly { readonly bucket: string; readonly share: BasisPoints }[];
   readonly tables: readonly RateTable[] | null;
   readonly curve: readonly CurveZone[] | null;
+  /** The tables never take more than this share of the taxable amount. */
+  readonly atMostShare: BasisPoints | null;
   readonly credit: bigint;
   readonly minimum: bigint;
   readonly maximum: bigint | null;
@@ -90,6 +94,8 @@ export interface Rules {
   readonly taxYearStart: { readonly month: number; readonly day: number };
   readonly disclaimer: typeof DISCLAIMER;
   readonly schemes: readonly Scheme[];
+  /** Which scheme applies depends on who the person is, so none is taken for granted. */
+  readonly choose: boolean;
   readonly notCounted: readonly NotCounted[];
   readonly deadlines: readonly RuleDeadline[];
   readonly holidays: readonly RuleHoliday[];
@@ -175,7 +181,7 @@ export function readRules(json: unknown): Rules {
   };
   claim(json, "file");
 
-  const f = bag(json, "file", ["country", "taxYear", "version", "level", "currency", "timeZone", "taxYearStart", "schemes", "notCounted", "deadlines", "suggestions", "sources", "open", "examples"], ["holidays"]);
+  const f = bag(json, "file", ["country", "taxYear", "version", "level", "currency", "timeZone", "taxYearStart", "schemes", "notCounted", "deadlines", "suggestions", "sources", "open", "examples"], ["holidays", "choose"]);
   const country = text(f.country, "country"), taxYear = whole(f.taxYear, "taxYear", 2000, 2100), version = text(f.version, "version");
   if (!/^[A-Z]{2}$/.test(country)) fail("country", "must be two capital letters");
   if (!new RegExp(`^${taxYear}\\.[1-9]\\d*$`).test(version)) fail("version", `must look like ${taxYear}.1`);
@@ -189,7 +195,7 @@ export function readRules(json: unknown): Rules {
   const sources = list(f.sources, "sources").map((v, i): Source => {
     const at = `sources[${i}]`, s = bag(v, at, ["title", "publisher", "official", "taxYear", "url", "checkedOn", "supports"]);
     const url = text(s.url, `${at}.url`), checkedOn = text(s.checkedOn, `${at}.checkedOn`);
-    if (!url.startsWith("https://") || !URL.canParse(url)) fail(`${at}.url`, "needs an https address");
+    if (!url.startsWith("https://") || !isAddress(url)) fail(`${at}.url`, "needs an https address");
     if (!isIsoDate(checkedOn)) fail(`${at}.checkedOn`, "needs the date it was read");
     return {
       title: text(s.title, `${at}.title`), publisher: text(s.publisher, `${at}.publisher`), official: yes(s.official, `${at}.official`),
@@ -264,11 +270,14 @@ export function readRules(json: unknown): Rules {
     const steps = s.steps === undefined ? false : yes(s.steps, `${at}.steps`);
     let stepped = false, highest = 0n;
     // Percentages multiplied in a row before the rounding, per bucket. The engine's scale holds four.
-    const chain = new Map<string, number>();
+    const chain = new Map<string, number>(), slopes = new Map<string, bigint>();
     const buckets = list(s.buckets, `${at}.buckets`).map((bv, bi): Bucket => {
       const p = `${at}.buckets[${bi}]`;
-      const b = bag(bv, p, ["id", "kind", "name", "base"], ["share", "deduct", "minus", "tables", "curve", "credit", "minimum", "maximum", "receiptsOver", "cite"]);
+      const b = bag(bv, p, ["id", "kind", "name", "base"], ["of", "share", "deduct", "minus", "tables", "curve", "atMostShare", "credit", "minimum", "maximum", "receiptsOver", "cite"]);
       const id = text(b.id, `${p}.id`), share = b.share === undefined ? HUNDRED : percent(b.share, `${p}.share`);
+      const base = oneOf(b.base, `${p}.base`, ["profit", "receipts", "bucket"]), of = b.of === undefined ? null : text(b.of, `${p}.of`);
+      if ((base === "bucket") !== (of !== null)) fail(p, "of goes with the base bucket, and only with it");
+      if (of !== null && !chain.has(of)) fail(`${p}.of`, `${of} is not an earlier bucket`);
       const minus = b.minus === undefined ? [] : list(b.minus, `${p}.minus`).map((m, i) => {
         const q = `${p}.minus[${i}]`, o = bag(m, q, ["bucket", "share"]), bucket = text(o.bucket, `${q}.bucket`);
         if (!chain.has(bucket)) fail(q, `${bucket} is not an earlier bucket`);
@@ -278,7 +287,9 @@ export function readRules(json: unknown): Rules {
       const banded = b.tables === undefined ? null : tablesOf(b.tables, `${p}.tables`, steps);
       if (banded?.stepped) stepped = true;
       const curve = b.curve === undefined ? null : curveOf(b.curve, `${p}.curve`);
-      const depth = Math.max(share === HUNDRED ? 0 : 1, ...minus.map((m) => chain.get(m.bucket)! + (m.share === HUNDRED ? 0 : 1)));
+      const atMostShare = b.atMostShare === undefined ? null : percent(b.atMostShare, `${p}.atMostShare`);
+      if (atMostShare !== null && curve) fail(p, "atMostShare is for tables only");
+      const depth = Math.max((of === null ? 0 : chain.get(of)!) + (share === HUNDRED ? 0 : 1), ...minus.map((m) => chain.get(m.bucket)! + (m.share === HUNDRED ? 0 : 1)));
       const links = curve ? depth : depth + 1;
       if (links > 4) fail(p, "more than four percentages in a row cannot be held exactly");
       // A curve ends in whole units, so the count starts again.
@@ -289,20 +300,23 @@ export function readRules(json: unknown): Rules {
       if (maximum !== null && maximum < minimum) fail(p, "the maximum is below the minimum");
       const bucket: Bucket = {
         id, kind: oneOf(b.kind, `${p}.kind`, ["income", "social", "other"]), name: words(b.name, `${p}.name`),
-        base: oneOf(b.base, `${p}.base`, ["profit", "receipts"]), share, deduct: unitsOr(b.deduct, `${p}.deduct`, 0n), minus,
-        tables: banded?.tables ?? null, curve, credit: unitsOr(b.credit, `${p}.credit`, 0n), minimum, maximum,
+        base, of, share, deduct: unitsOr(b.deduct, `${p}.deduct`, 0n), minus,
+        tables: banded?.tables ?? null, curve, atMostShare, credit: unitsOr(b.credit, `${p}.credit`, 0n), minimum, maximum,
         receiptsOver: unitsOr(b.receiptsOver, `${p}.receiptsOver`, null), cite,
       };
-      highest += share * steepest(bucket);
+      // A tax on a tax rises by its own rate times the rate of the tax below it.
+      const slope = (share * steepest(bucket) * (of === null ? HUNDRED : slopes.get(of)!) + HUNDRED * HUNDRED - 1n) / (HUNDRED * HUNDRED);
+      slopes.set(id, slope); highest += slope;
       return bucket;
     });
     if (buckets.length === 0) fail(at, "needs a bucket");
     unique(buckets.map((b) => b.id), `${at}.buckets`);
-    if (highest > HUNDRED * HUNDRED) fail(at, "all buckets together could take more than the whole");
+    if (highest > HUNDRED) fail(at, "all buckets together could take more than the whole");
     if (steps && !stepped) fail(at, "says steps and has none");
     return { id: text(s.id, `${at}.id`), name: words(s.name, `${at}.name`), when: s.when === null ? null : words(s.when, `${at}.when`), receiptsUpTo: unitsOr(s.receiptsUpTo, `${at}.receiptsUpTo`, null), steps, buckets };
   });
   unique(schemes.map((s) => s.id), "schemes");
+  if (f.choose !== undefined && (f.choose !== true || schemes.length < 2)) fail("choose", "is only for a country with more than one scheme");
 
   const notCounted = list(f.notCounted, "notCounted").map((v, i): NotCounted => {
     const at = `notCounted[${i}]`, n = bag(v, at, ["en", "ar"], ["most"]);
@@ -365,7 +379,9 @@ export function readRules(json: unknown): Rules {
   for (const s of schemes) if (!examples.some((e) => e.scheme === s.id)) fail("examples", `${s.id} has no worked example`);
 
   return {
-    country, taxYear, version, level, currency, timeZone, taxYearStart, disclaimer: DISCLAIMER, schemes, notCounted, deadlines, holidays, suggestions, sources,
+    country, taxYear, version, level, currency, timeZone, taxYearStart, disclaimer: DISCLAIMER, schemes, choose: f.choose === true, notCounted, deadlines, holidays, suggestions, sources,
     open: list(f.open, "open").map((v, i) => words(v, `open[${i}]`)), examples,
   };
 }
+/** `URL.canParse` is missing in browsers of 2023, and in the web view of phones from that year. */
+function isAddress(text: string): boolean { try { return new URL(text).hostname !== ""; } catch { return false; } }

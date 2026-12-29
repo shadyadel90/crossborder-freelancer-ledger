@@ -73,6 +73,24 @@ Find one request: `npm run -s api | grep 0af7651916cd43dd8448eb211c80319c`
 
 Emails, tokens, keys, codes, account numbers and long numbers are taken out of every line. Names cannot be recognised, so the code never passes one.
 
+## A request for an accountant
+
+Open `/admin`, Countries, Requests. The longest wait is first. You see the country, the tax year and the question, and not who asked.
+
+1. Find someone licensed in that country. First check with a lawyer what that country allows, because in some of them only certain people may give tax advice, or be recommended for it.
+2. Look the licence up at whoever issued it, yourself. Then add the person under Accountants, with the day you looked. Your name is kept as the one who checked, and the owner sees it.
+3. Suggest them on the request. Only an admin can, and only for the same country.
+4. The owner sees the name, the licence and your check, and decides. A no opens the request again, and that person is not suggested twice.
+5. A yes makes a code that works once, for a week. The owner sees it and passes it on, to the accountant or to you. The app sends nothing. Never ask for a password.
+
+One email leads to one workspace, so an accountant needs another email for each freelancer.
+
+**A signature.** When an accountant has read a rule file and signed it outside the app, record the day under Accountants. It counts for that country, year, version and exact file. A new version starts without one. Never record one for a file they have not read.
+
+**Someone to stop trusting.** Press "Stop suggesting". Open offers go back, and their signatures no longer show. If an owner let them in already, only the owner can end that.
+
+A licence that starts with `SAMPLE-` marks an invented person on every screen.
+
 ## A wrong tax rule
 
 1. Do not edit the pack in use. Copy it with a new version, correct it and add its source.

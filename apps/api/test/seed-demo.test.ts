@@ -27,6 +27,15 @@ test("the sample people can sign in, and each country has something to do", asyn
     assert.equal((await get("/v1/audit/check")).intact, true);
   }
 });
+test("the accountants on the list are marked as samples, one question waits and one was offered", async () => {
+  const help = async (email: string) => {
+    const { token } = (await server.inject({ method: "POST", url: "/v1/sessions", payload: { email, password: SAMPLE_PASSWORD, device: "phone" } })).json();
+    return (await server.inject({ url: "/v1/help", headers: { authorization: `Bearer ${token}` } })).json();
+  };
+  const eg = await help(SAMPLES.EG.owner[1]), gb = await help(SAMPLES.GB.owner[1]), us = await help(SAMPLES.US.owner[1]);
+  assert.deepEqual([eg.request.state, eg.request.accountant, eg.listed, us.request], ["open", null, false, null]);
+  assert.deepEqual([gb.request.state, gb.request.accountant.name, gb.request.accountant.licence, gb.request.accountant.sample, gb.listed], ["offered", "Sample accountant", "SAMPLE-0002", true, false]);
+});
 test("the sample team signs in without choosing a password first", async () => {
   for (const [, email] of TEAM) {
     const r = await server.inject({ method: "POST", url: "/admin/v1/sessions", headers: { "x-ledger-client": "web" }, payload: { email, password: SAMPLE_PASSWORD } });

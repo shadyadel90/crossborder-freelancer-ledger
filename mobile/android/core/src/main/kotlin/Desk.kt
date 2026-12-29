@@ -18,6 +18,9 @@ sealed interface Page {
     data object Made : Page
     data object How : Page
     data object Income : Page
+    /** The way the tax is counted, and the person's own percentage. */
+    data object Choice : Page
+    data object Sources : Page
     data object Add : Page
     data object Statements : Page
     /** One statement: read it, then its lines, one after the other. */
@@ -43,6 +46,7 @@ data class State(
     /** The statement that is open, and the line that a person is looking at. */
     val statement: PageDetail? = null, /** An entry that is open and not in the part of the ledger that is loaded. */ val entry: Entry? = null, val line: Line? = null, val saved: Int = 0, val paper: Paper? = null, val paperAt: Int = 1,
     val kept: List<Kept> = emptyList(), val sending: Boolean = false, val canKeep: Boolean = true,
+    /** Every country for the sign-up page, and why it is not here. */ val places: List<Place>? = null, val placesProblem: String? = null, val rules: RuleNotes? = null,
     val invitation: Invitation? = null, val loaded: Boolean = false, val offline: Boolean = false, val busy: Boolean = false, val reading: Boolean = false, val note: String? = null, val error: String? = null,
 ) {
     val words get() = Words(lang, me?.country)
@@ -52,7 +56,7 @@ data class State(
 
 /** What differs between the phone, the sample and a test. */
 class Services(
-    val server: Server?, val sample: (Country) -> Server, val saveSession: (Session?) -> Unit = {}, val session: () -> Session? = { null },
+    val server: Server?, val sample: (String) -> Server, val saveSession: (Session?) -> Unit = {}, val session: () -> Session? = { null },
     /** One shelf for each person. Null when the phone cannot keep a page safely. */
     val shelf: (email: String) -> Shelf?, val saveLang: (Lang) -> Unit = {}, val now: () -> Instant = Instant::now,
 )
@@ -79,8 +83,13 @@ class Desk(private val s: Services, lang: Lang) {
         if (kept.unsavedCode != null) set { it.copy(phase = Phase.CODE, code = kept.unsavedCode) } else enter(a)
     }
     fun go(door: Door) = set { it.copy(door = door, error = null, note = null) }
+    /** Asked once. The form stays as it is when this does not work, and the list says why. */
+    suspend fun loadPlaces() {
+        if (st.places != null) return; val server = s.server ?: return; set { it.copy(placesProblem = null) }
+        try { val all = Doors(server).countries(); set { it.copy(places = all) } } catch (e: ApiError) { set { it.copy(placesProblem = w.problem(e)) } }
+    }
     suspend fun signIn(email: String, password: String) = begin(email) { it.signIn(email.trim(), password) }
-    suspend fun signUp(email: String, password: String, name: String, country: Country) = begin(email) { it.signUp(email.trim(), password, name.trim(), country) }
+    suspend fun signUp(email: String, password: String, name: String, country: String) = begin(email) { it.signUp(email.trim(), password, name.trim(), country) }
     suspend fun recover(email: String, code: String, password: String) = begin(email) { it.recover(email.trim(), code.trim(), password) }
     suspend fun accept(code: String, email: String, password: String, name: String) = begin(email) { it.accept(code.trim(), email.trim(), password, name.trim()) }
     private suspend fun begin(email: String, open: suspend (Doors) -> Issued) = busy {
@@ -91,7 +100,7 @@ class Desk(private val s: Services, lang: Lang) {
     }
     suspend fun codeIsSaved() { val a = api ?: return; a.remember { it.copy(unsavedCode = null) }; set { it.copy(code = null, phase = Phase.STARTING) }; enter(a) }
     /** The sample: invented people on a server inside the app. */
-    suspend fun openSample(country: Country, role: Role = Role.owner) = busy {
+    suspend fun openSample(country: String, role: Role = Role.owner) = busy {
         leave(null); val server = s.sample(country); val issued = Doors(server).signIn(role.name, "sample"); val a = Api(server, Session(issued.token, issued.expiresAt, role.name), { SAMPLE_NOW }) {}; api = a
         set { it.copy(sample = true) }; enter(a)
     }
@@ -105,7 +114,7 @@ class Desk(private val s: Services, lang: Lang) {
     suspend fun signOut() { val a = api; leave(null); a?.end() }
     private fun leave(note: String?) {
         if (!st.sample && api != null) runCatching { s.saveSession(null) }
-        api = null; outbox = null; flow.value = State(st.lang, Phase.SIGNED_OUT, note = note, busy = st.busy)
+        api = null; outbox = null; flow.value = State(st.lang, Phase.SIGNED_OUT, places = st.places, note = note, busy = st.busy)
     }
     suspend fun setLang(lang: Lang) { if (lang == st.lang) return; s.saveLang(lang); set { it.copy(lang = lang, note = null, error = null) } }
 
@@ -128,6 +137,7 @@ class Desk(private val s: Services, lang: Lang) {
             is Page.Paper -> { set { it.copy(paper = null, paperAt = 1) }; loadPaper(page.id, 1) }
             Page.ByHand -> set { it.copy(line = Line.byHand(it.me!!.homeCurrency)) }
             is Page.One -> loadEntry()
+            Page.Made -> loadRules()
             Page.Statements -> guard { val p = api!!.pages(); set { it.copy(statements = p.documents, olderStatements = p.next) } }
             else -> {}
         }
@@ -173,6 +183,17 @@ class Desk(private val s: Services, lang: Lang) {
     suspend fun retry() { set { it.copy(error = null) }; if (st.phase == Phase.READY) refresh() else { set { it.copy(phase = Phase.STARTING) }; start() } }
     suspend fun loadOlder() = guard { val p = api!!.entries(st.older ?: return); set { it.copy(entries = (it.entries + p.entries).distinctBy { e -> e.entryId }, older = p.next) } }
     suspend fun loadOlderStatements() = guard { val p = api!!.pages(st.olderStatements ?: return); set { it.copy(statements = (it.statements + p.documents).distinctBy { d -> d.documentId }, olderStatements = p.next) } }
+
+    // How the tax is counted
+
+    /** Where the rules come from. A server that does not have them yet refuses, and then the screen leaves that part out. */
+    private suspend fun loadRules() { val a = api ?: return; try { val r = a.rules(); if (a === api) set { it.copy(rules = r) } } catch (e: ApiError) { if (a === api) { if (e.endsSession) leave(w("auth.ended")) else set { it.copy(offline = it.offline || e.isOffline) } } } }
+    /** The server keeps the choice and answers with the new figure. With neither, it goes back to the first way. */
+    suspend fun choose(scheme: String? = null, percent: String? = null) = busy {
+        val year = st.overview?.setAside?.taxYear ?: return@busy
+        val s = try { api!!.choose(year, scheme, percent?.let { Typed.number(it) }) } catch (e: ApiError) { throw if (e.code == "BAD_REQUEST") ApiError("BAD_PERCENT", e.status) else e }
+        set { it.copy(overview = it.overview?.copy(setAside = s), pages = if (it.page == Page.Choice) it.pages.dropLast(1) else it.pages) }
+    }
 
     // A page of paper
 

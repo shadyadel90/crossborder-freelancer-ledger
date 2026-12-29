@@ -32,7 +32,7 @@ test("signing up opens an empty workspace in the region of its country", async (
   assert.equal(made.status, 201);
   const me = await call("GET", "/v1/me", undefined, { token: made.body.token });
   assert.match(me.body.userId, /^[0-9a-f-]{36}$/);
-  assert.deepEqual(me.body, { userId: me.body.userId, email: made.email, name: "Synthetic Person", role: "owner", country: "EG", region: "me-central", homeCurrency: "EGP" });
+  assert.deepEqual(me.body, { userId: me.body.userId, email: made.email, name: "Synthetic Person", role: "owner", country: "EG", region: "me-central", homeCurrency: "EGP", currencies: ["EGP"] });
   assert.deepEqual((await call("GET", "/v1/entries", undefined, { token: made.body.token })).body.entries, []);
 });
 test("an email signs in without naming a workspace, whatever its case", async () => {
@@ -48,7 +48,7 @@ test("an email has one account, in any country, and a failed sign-up leaves noth
   assert.equal(await count(), before);
 });
 test("a short password or a broken email is refused", async () => {
-  for (const change of [{ password: "short" }, { email: "nobody" }, { name: "" }, { country: "FR" }]) {
+  for (const change of [{ password: "short" }, { email: "nobody" }, { name: "" }, { country: "ZZ" }, { country: "AQ" }, { country: "constructor" }]) {
     assert.equal((await call("POST", "/v1/accounts", { email: "x@example.test", password: PASSWORD, name: "X", country: "GB", ...change })).status, 400, JSON.stringify(change));
   }
 });

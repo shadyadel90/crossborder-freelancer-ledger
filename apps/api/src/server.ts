@@ -4,12 +4,15 @@ import { adminRoutes } from "./admin.ts";
 import { type ServerOptions, createContext } from "./context.ts";
 import { documentRoutes } from "./documents.ts";
 import { entryRoutes } from "./entries.ts";
+import { helpRoutes } from "./help.ts";
 import { healthRoutes } from "./health.ts";
 import { answerInJson } from "./http.ts";
 import { logRequests } from "./log.ts";
 import { peopleRoutes } from "./people.ts";
 import { PgQuotaStore } from "./quota.ts";
+import { reminderRoutes } from "./reminders.ts";
 import { reportRoutes } from "./reports.ts";
+import { ruleRoutes } from "./rules.ts";
 
 export function buildServer(options: ServerOptions): FastifyInstance {
   const ctx = createContext(options), quota = new PgQuotaStore(options.extractor);
@@ -28,5 +31,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   documentRoutes(app, ctx, quota);
   entryRoutes(app, ctx);
   reportRoutes(app, ctx, quota);
+  ruleRoutes(app, ctx);
+  helpRoutes(app, ctx);
+  reminderRoutes(app, ctx, gate);
   return app;
 }

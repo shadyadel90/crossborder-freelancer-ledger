@@ -6,22 +6,23 @@ What the web app and the iPhone app use. JSON over HTTP, on `http://127.0.0.1:87
 - **Dates** are `YYYY-MM-DD`. Times are UTC in ISO form.
 - **Refusals** look like `{ "error": { "code": "RATE_NEEDED", "message": "..." } }`. Clients translate the code. The message is for a person reading the response by hand.
 - **Unknown fields** in a request are refused, and so is an empty body that claims to be JSON.
-- **Currencies:** AED, BHD, EGP, EUR, GBP, JOD, JPY, KWD, SAR, TND, USD.
+- **Currencies:** the 155 of [currencies.json](../packages/domain/rules/currencies.json), each with the decimals of ISO 4217.
+- **Countries:** the 243 codes that `GET /v1/countries` gives.
 - **Any route** can answer `BAD_REQUEST` (400), `SIGN_IN` (401), `NOT_FOUND` (404) or `INTERNAL` (500). After the last one nothing was saved.
 - **A phone** sends `Authorization: Bearer <token>`. **The web page** holds the token in a cookie and sends `x-ledger-client: web`, without which nothing can be changed. It may also send `x-ledger-person` with the `userId` it was opened for, and gets 409 `OTHER_PERSON` when someone else is signed in by now.
-- **Nothing is kept:** every answer says `cache-control: no-store`.
+- **Nothing is kept:** every answer says `cache-control: no-store`, except `GET /v1/countries`, which is the same for everyone and may be kept for an hour.
 - **A viewer** can read everything in its workspace. Routes that change something answer 403 `READ_ONLY`.
 
 ## People
 
 | Route | Send | Get |
 |---|---|---|
-| `POST /v1/accounts` | `email`, `password` (10 to 200), `name`, `country` (`EG`, `GB`, `US`), `device` (`browser` or `phone`) | `token`, `expiresAt`, `recoveryCode`, shown once |
+| `POST /v1/accounts` | `email`, `password` (10 to 200), `name`, `country`, two letters, `device` (`browser` or `phone`) | `token`, `expiresAt`, `recoveryCode`, shown once |
 | `POST /v1/sessions` | `email`, `password`, `device` | `token`, `expiresAt` |
 | `POST /v1/sessions/renew` | nothing | A new `token`. The old one stops working |
 | `DELETE /v1/sessions` | nothing | 204. Ends this session |
 | `POST /v1/recovery` | `email`, `code`, `password`, `device` | `token`, `expiresAt`, the next `recoveryCode`. Every other session ends |
-| `GET /v1/me` | | `userId`, `email`, `name`, `role`, `country`, `region`, `homeCurrency` |
+| `GET /v1/me` | | `userId`, `email`, `name`, `role`, `country`, `region`, `homeCurrency`, `currencies` (home first, then the ones used lately) |
 | `POST /v1/me/password` | `current`, `password` | 204. Other sessions end |
 | `POST /v1/me/recovery-code` | `password` | A new `recoveryCode`. The old one stops working |
 | `POST /v1/me/close` | `password` | 204. The person is cleared and the ledger stays. When it is the owner, everyone they let in loses access and open invitations end |
@@ -40,7 +41,21 @@ An owner invites someone to look. That person reads the whole workspace, leaves 
 | `POST /v1/people/:id/remove` | Owner | nothing | 204. Signs the accountant out for good. Their checks stay without a name |
 | `POST /v1/entries/:id/checks` | Accountant | `state` (`checked` or `question`), `note`, needed for a question | `state`, `note`, `by`, `at`. The newest check of an entry counts |
 
-Codes: `WRONG_INVITATION`, `TOO_MANY_INVITATIONS`, `EMAIL_TAKEN`, `WAIT`, `SECOND_PERSON`, `NOTE_NEEDED`.
+## Suggestions, and asking an accountant
+
+| Route | Who | Send | Get |
+|---|---|---|---|
+| `GET /v1/suggestions?taxYear=` | Both | | `taxYear`, `borrowed`, `disclaimer`, `suggestions`: `id`, `text`, `ask` (a question the app cannot answer, or null), `source`, `away`. Only those whose condition fits what came in that year. Empty for a country without a file |
+| `POST /v1/suggestions/:id/away?taxYear=` | Owner | nothing | 204. It stays away for that tax year |
+| `GET /v1/help` | Both | | `listed`, whether the team knows a real accountant for the country, and `request`, or null: `id`, `question`, `language`, `taxYear`, `state` (`open`, `offered`, `accepted`), `askedAt`, `accountant` (`id`, `name`, `country`, `licence`, `issuer`, `languages`, `checkedBy`, `checkedOn`, `sample`) once one is offered |
+| `POST /v1/help` | Owner | `question`, up to 1000 characters, `language` | 201, as above. One request at a time and five a day |
+| `POST /v1/help/:id/accept` | Owner | `accountantId`, the one that was shown | 201 with an invitation: `code`, shown once, and `expiresAt`. Nothing is sent |
+| `POST /v1/help/:id/decline` | Owner | `accountantId` | 204. The request is open again, and that accountant is not offered twice |
+| `POST /v1/help/:id/close` | Owner | nothing | 204, from any state |
+
+Codes: `ONE_REQUEST`, `TOO_MANY_REQUESTS` (429), `HELP_STEP`, `NOTE_NEEDED`. The history of the workspace gets ids and never the words of the question.
+
+Codes of invitations and checks: `WRONG_INVITATION`, `TOO_MANY_INVITATIONS`, `EMAIL_TAKEN`, `WAIT`, `SECOND_PERSON`, `NOTE_NEEDED`.
 
 ## Pages
 
@@ -66,7 +81,7 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 
 | Route | Send | Get |
 |---|---|---|
-| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`. Stores nothing |
+| `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`, `level`, `figure`, `why`. `change` is 0.00 when there is no figure before or after. Stores nothing |
 | `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
 | `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |
@@ -82,11 +97,29 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 | Route | Get |
 |---|---|
 | `GET /v1/overview` | `today`, `setAside`, `waiting` (`count` and the first five lines with `documentId`, `extractionId`, `line`, `fields`), `pages` (`unread`, `unreadable`), `questions`, entries an accountant asked about, `deadlines` (three), `income` (`months`, then `rows` with `currency`, `original`, `home`, `byMonth`, `waiting`), `conversions` (four) |
-| `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with their bands, `entries` counted, `pack`, `disclaimer` |
-| `GET /v1/deadlines` | `today`, `deadlines`: `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/set-aside?taxYear=` | `taxYear`, `currency`, `receipts`, `expenses`, `profit`, `setAside`, `yours`, `buckets` with `name` (`en`, `ar`) and their bands, `entries` counted, `pack`, `taxYearStart`, `disclaimer`, and how the figure came about: `level` (`official`, `estimate`, `basic`), `figure`, `why` (`NO_RULES`, `CLOSED` or null), `scheme`, `schemes`, `own` in hundredths of a percent, `borrowed` (the year of the rules when it is not this one), `readOn`, `notCounted`, `was` (the version the last entry used, when the rules changed since). **When `figure` is false, `setAside` is a zero for older apps and must not be shown as "no tax"** |
+| `POST /v1/tax-choice`, owner only, with `taxYear` and `scheme` or `percent` (`"22.5"`), or neither to go back | 201 with the new `set-aside`. Codes: `UNKNOWN_SCHEME`, `BAD_PERCENT` |
+| `GET /v1/countries`, no session | `countries`: `code`, `currency`, `level`. Names come from the system of whoever shows them |
+| `GET /v1/rules?taxYear=` | The rule file of the person's country as it is, with `askedYear`, `borrowed`, `disclaimer` and `signed`: null, or `name`, `licence`, `on` and `sample` of the accountant who signed exactly this file. A country without a file gets one with no scheme and no date |
+| `GET /v1/deadlines` | `today`, `level`, `taxYearStart`, `deadlines`: `id`, `kind`, `name` and `when` in both languages, `labelKey`, `date`, `movedFrom`, `taxYear`, `confidence`, `appliesWhen`, `source`, `reminders` |
+| `GET /v1/deadlines.ics?language=` | The same dates as a calendar file to download, in `en` or `ar`. A country without dates gets an empty calendar |
 | `GET /v1/usage` | `calls`, `microUsd`, `simulatedMicroUsd` for today |
 | `GET /v1/audit?before=<next>` | `events`, newest first, 50 at a time: `seq`, `at`, `action`, `subjectId`, `actorKind`, `by`, `assistedBy`, `detail`, `sha256`. `next` or null |
 | `GET /v1/audit/check` | `events`, `intact`, `brokenAt`, and `last`, the newest hash. Every hash is computed again |
+
+## Reminders
+
+Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **Email and phone notices do not exist yet, and the server sends nothing.**
+
+| Route | Send | Get |
+|---|---|---|
+| `GET /v1/reminders` | | `daysAhead` (1, 3, 7, 14, 30 or null for off), `web`, whether the web app shows notices while it is open, and `calendar`: null, or `madeAt` of the live address |
+| `PUT /v1/reminders` | `daysAhead`, `web` | The same. `web` needs a number of days |
+| `POST /v1/calendar-link` | `language` | 201 with `path`, shown once. The client puts the address of the server before it. The address made before ends |
+| `DELETE /v1/calendar-link` | | 204, or 404 when there is none |
+| `GET /calendar/<secret>.ics`, no session | | The dates as RFC 5545, `Cache-Control: private, no-store`: the duty, its day and the source, with an alarm the chosen days before. No amount and no name. A wrong address and an ended one get the same 404. After 30 misses from one place the answer is 429 `WAIT` |
+
+Only a hash of the secret is kept. The log has the pattern of the route and not the address. A proxy in front of the server keeps a log of its own, and has to leave this path out of it. Closing the account ends the address, and an account on hold gives none. Code: `DAYS_NEEDED`.
 
 ## Admin
 
@@ -96,13 +129,20 @@ For the people who run the service, on `/admin`, with a sign-in of its own. Only
 |---|---|---|
 | `POST /admin/v1/sessions`, `DELETE /admin/v1/sessions`, `GET /admin/v1/me`, `POST /admin/v1/me/password` | Staff | Sign in, sign out, who I am, a new password |
 | `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost |
-| `GET /admin/v1/people?search=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
+| `GET /admin/v1/people?search=&country=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
 | `POST /admin/v1/people/:id/suspend`, `.../restore` | Admin | 204 |
 | `GET /admin/v1/staff` | Staff | The team |
 | `POST /admin/v1/staff`, with `email`, `name`, `role` | Admin | `staffId`, and `password`, shown once |
 | `POST /admin/v1/staff/:id`, with `role` or `disabled` | Admin | 204. They have to sign in again |
 | `GET /admin/v1/log?before=` | Staff | `events`, `next`, and `check`, which says whether the chain fits |
+| `GET /admin/v1/countries` | Staff | `countries`, all of them: `code`, `level`, `version`, `readOn` (oldest source), `signed`, `workspaces`, `waiting` |
+| `GET /admin/v1/requests?state=&country=&after=` | Staff | `requests`, the longest wait first, `open` when no state is given: `id`, `country`, `language`, `taxYear`, `state`, `question` (null once closed), `askedAt`, `accountant`, `sample`, `turnedDown`. `next` or null. No name and no email |
+| `POST /admin/v1/requests/:id/offer`, with `accountantId` | Admin | 204. Only one of the same country who is not disabled and was not turned down |
+| `GET /admin/v1/accountants` | Staff | `accountants`, with `file`: the version they can sign and `signedOn` |
+| `POST /admin/v1/accountants`, with `name`, `country`, `licence`, `issuer`, `languages`, `checkedOn` | Admin | `accountantId`. A licence that starts with `SAMPLE-` makes a sample |
+| `POST /admin/v1/accountants/:id/disable` | Admin | 204. Open offers of this accountant are taken back, and their signatures stop showing |
+| `POST /admin/v1/accountants/:id/signatures`, with `country`, `taxYear`, `version`, `signedOn` | Admin | 204. The server takes the hash from its own file |
 
-Codes: `NEW_PASSWORD`, `SAME_PASSWORD`, `ADMIN_ONLY`, `NOT_YOURSELF`. A person on hold gets `SUSPENDED` (403) when they sign in.
+Codes: `WRONG_ACCOUNTANT`, `ALREADY_LISTED`, `ALREADY_SIGNED`, `UNKNOWN_RULES`, `BAD_DATE`, `FUTURE_DATE`, `NEW_PASSWORD`, `SAME_PASSWORD`, `ADMIN_ONLY`, `NOT_YOURSELF`. A person on hold gets `SUSPENDED` (403) when they sign in.
 
 Every response with a tax figure carries the disclaimer. Clients show it in those words.

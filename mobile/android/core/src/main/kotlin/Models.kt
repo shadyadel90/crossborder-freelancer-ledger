@@ -1,27 +1,36 @@
 package app.keepside.core
 
 import java.time.LocalDate
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
 @Serializable enum class Lang { en, ar }
-@Serializable enum class Country { EG, GB, US }
 @Serializable enum class Role { owner, viewer }
 
 /** An amount as the server wrote it. It stays text: the phone shows amounts and never adds them. */
 @Serializable data class Money(val amount: String, val currency: String)
-/** The currencies the server knows. A code that is missing here can still arrive from a page, and is shown as it is. */
-val CURRENCIES = listOf("AED", "BHD", "EGP", "EUR", "GBP", "JOD", "JPY", "KWD", "SAR", "TND", "USD")
+/** The currencies the server knows, from its own table. A code that is missing here can still arrive from a page, and is shown as it is. */
+val CURRENCIES: List<String> by lazy { json.parseToJsonElement(file("currencies.json")).jsonObject.keys.toList() }
+/** The people of the sample. A real account can be in any country of `GET /v1/countries`. */
+val SAMPLE_COUNTRIES = listOf("EG", "GB", "US")
+/** Text of a rule file, in both languages. */
+@Serializable data class Both(val en: String, val ar: String)
+/** A country as the server lists it: a code, its currency and how far its rules are. Its name comes from the phone. */
+@Serializable data class Place(val code: String, val currency: String = "", val level: String = "basic")
+/** The day a tax year starts on. One that crosses January is written with both years. */
+@Serializable data class YearStart(val month: Int = 1, val day: Int = 1)
 /** Whether an amount is anything but zero. It looks at the digits and does not make a number. */
 val String.isSomeMoney get() = any { it in '1'..'9' }
 fun day(text: String?): LocalDate? = runCatching { LocalDate.parse(text!!.take(10)) }.getOrNull()
 
-@Serializable data class Me(val email: String, val name: String, val role: Role, val country: Country, val region: String, val homeCurrency: String)
+@Serializable data class Me(val email: String, val name: String, val role: Role, val country: String, val region: String, val homeCurrency: String)
 /** The answer to signing up, signing in, renewing, recovering and accepting an invitation. */
 @Serializable data class Issued(val token: String, val expiresAt: String, val recoveryCode: String? = null)
 @Serializable data class Invitation(val code: String, val expiresAt: String)
@@ -47,7 +56,7 @@ data class Input(val date: String?, val description: String, val direction: Stri
         key?.let { put("key", it) }
     }
 }
-@Serializable data class Preview(val amount: Money, val home: Money, val rate: String, val taxYear: Int, val setAside: Money, val change: Money)
+@Serializable data class Preview(val amount: Money, val home: Money, val rate: String, val taxYear: Int, val setAside: Money? = null, val change: Money? = null, /** False when there is no tax figure. The two amounts then mean nothing. */ val figure: Boolean = true)
 @Serializable data class Locked(val entryId: String? = null, val amount: Money, val home: Money, val rate: String)
 
 @Serializable data class Entry(
@@ -63,17 +72,27 @@ data class Input(val date: String?, val description: String, val direction: Stri
 }
 
 @Serializable data class SetAside(
-    val pack: Pack, val taxYear: Int, val currency: String, val entries: Int, val receipts: String, val expenses: String, val profit: String, val setAside: String, val yours: String, val buckets: List<Bucket>,
+    val pack: Pack, val taxYear: Int, val currency: String, val entries: Int, val receipts: String, val expenses: String, val profit: String, val setAside: String, val yours: String, val buckets: List<Bucket> = emptyList(),
+    /** False when there is no tax figure. `setAside` is then a zero that means nothing, and no screen may show it. */ val figure: Boolean = true,
+    /** NO_RULES, CLOSED or CHOOSE. */ val why: String? = null, /** official, estimate or basic. Empty from a server that does not know levels yet. */ val level: String = "",
+    val taxYearStart: YearStart? = null, /** The year of the rules, when it is not `taxYear`. */ val borrowed: Int? = null, val readOn: String? = null,
+    val scheme: String? = null, val schemes: List<Scheme> = emptyList(), /** The person's own percentage, in hundredths of a percent. */ val own: Int? = null, val notCounted: List<Both> = emptyList(), val was: Was? = null,
 ) {
+    @Serializable data class Scheme(val id: String, val name: Both, @SerialName("when") val whom: Both? = null)
+    /** What the last entry was made with, when the rules changed since. The amount is missing when it cannot be worked out any more. */
+    @Serializable data class Was(val version: String = "", val setAside: String? = null)
     @Serializable data class Pack(val id: String, val version: String)
     @Serializable data class Band(val from: String, val to: String? = null, val inBand: String, val basisPoints: Int)
-    @Serializable data class Bucket(val id: String, val labelKey: String, val amount: String, val bands: List<Band> = emptyList())
+    @Serializable data class Bucket(val id: String, val labelKey: String = "", val amount: String, val name: Both? = null, val bands: List<Band> = emptyList())
     fun money(amount: String) = Money(amount, currency)
+    /** A server that knows levels also takes a choice. */
+    val canChoose get() = level.isNotEmpty()
 }
-@Serializable data class Deadline(val id: String, val labelKey: String, val taxYear: Int, val date: String, val movedFrom: String? = null, val appliesWhen: String = "", val confidence: String? = null, val source: Source) {
-    @Serializable data class Source(val title: String, val publisher: String, val url: String, val checkedOn: String)
-}
-@Serializable data class Deadlines(val today: String, val deadlines: List<Deadline>)
+@Serializable data class Source(val title: String, val publisher: String, val url: String, val checkedOn: String, val supports: String = "")
+/** The part of a rule file that a screen shows as it is. */
+@Serializable data class RuleNotes(val sources: List<Source> = emptyList(), val open: List<Both> = emptyList())
+@Serializable data class Deadline(val id: String, val labelKey: String = "", val name: Both? = null, @SerialName("when") val whom: Both? = null, val taxYear: Int, val date: String, val movedFrom: String? = null, val appliesWhen: String = "", val confidence: String? = null, val source: Source)
+@Serializable data class Deadlines(val today: String, val deadlines: List<Deadline> = emptyList(), val level: String = "", val taxYearStart: YearStart? = null)
 @Serializable data class Overview(val today: String, val setAside: SetAside, val waiting: Waiting, val pages: Pages, val questions: Int = 0, val income: Income) {
     @Serializable data class Line(val documentId: String, val extractionId: String, val line: Int, val fields: Proposed)
     @Serializable data class Waiting(val count: Int, val lines: List<Line> = emptyList())

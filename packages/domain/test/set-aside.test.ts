@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DISCLAIMER, PACKS, calculateSetAside, marginalSetAside, money, parseDecimal, sum, validatePack, zero } from "../src/index.ts";
-import type { Money, RulePack } from "../src/index.ts";
+import { DISCLAIMER, calculateSetAside, marginalSetAside, money, parseDecimal, sum, zero } from "../src/index.ts";
+import type { Money } from "../src/index.ts";
+import { PACKS } from "../src/packs/index.ts";
+import { type RulePack, validatePack } from "../src/rule-pack.ts";
 import { random } from "./random.ts";
 
 const gbp = (s: string) => parseDecimal(s, "GBP");
