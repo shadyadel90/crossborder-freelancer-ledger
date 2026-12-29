@@ -33,7 +33,7 @@ jobs:
       run:
         working-directory: mobile/ios/Ledger
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: swift --version
       - run: swift build
       - run: swift test
@@ -55,18 +55,20 @@ jobs:
       LEDGER_STORAGE: /tmp/ledger-storage
       PG_DIR: /tmp/ledger-pgdata
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       # Homebrew would build all of these from their source on an Intel Mac. Here they are ready made.
       - name: Get PostgreSQL, the readers of photos and PDF files, and XcodeGen
         run: |
-          curl -fsSL --retry 3 https://micro.mamba.pm/api/micromamba/osx-64/latest | tar -xj -C "$RUNNER_TEMP" bin/micromamba
-          "$RUNNER_TEMP/bin/micromamba" create -q -y -p "$RUNNER_TEMP/tools" -c conda-forge postgresql=16 tesseract poppler
+          curl -fsSL --retry 3 https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-1/micromamba-osx-64 -o "$RUNNER_TEMP/micromamba"
+          echo "0d6a447ffb45a422089b10da0ee284a975e3c511e8445d561ce527626c542324  $RUNNER_TEMP/micromamba" | shasum -a 256 --check
+          chmod +x "$RUNNER_TEMP/micromamba"
+          "$RUNNER_TEMP/micromamba" create -q -y -p "$RUNNER_TEMP/tools" -c conda-forge postgresql=16 tesseract poppler
           curl -fsSL --retry 3 https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          for l in eng ara; do curl -fsSL --retry 3 https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/$l.traineddata -o "$RUNNER_TEMP/tools/share/tessdata/$l.traineddata"; done
+          for l in eng ara; do curl -fsSL --retry 3 https://github.com/tesseract-ocr/tessdata_fast/raw/65727574dfcd264acbb0c3e07860e4e9e9b22185/$l.traineddata -o "$RUNNER_TEMP/tools/share/tessdata/$l.traineddata"; done
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           echo "TESSDATA_PREFIX=$RUNNER_TEMP/tools/share/tessdata" >> "$GITHUB_ENV"
       - name: Start the server with its invented people
@@ -107,7 +109,7 @@ jobs:
           tail -60 xcodebuild.log; exit 1
       - name: Keep the pictures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: "pictures-${{ strategy.job-index }}", path: docs/design/screenshots/iphone, retention-days: 7 }
       - if: failure()
         run: tail -40 api.log; grep -B2 -A12 "error:" xcodebuild.log | head -150

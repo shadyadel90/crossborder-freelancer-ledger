@@ -25,3 +25,10 @@ test("every link between documents leads somewhere", () => {
 test("every package says what it is for", () => {
   for (const dir of ["packages", "apps"]) for (const p of readdirSync(join(root, dir))) assert.ok(existsSync(join(root, dir, p, "README.md")), `${dir}/${p}`);
 });
+test("every workflow names each action by its full commit, and downloads no \"latest\"", () => {
+  for (const f of files.filter((x) => /^\.github\/workflows\/.*\.ya?ml$/.test(x))) {
+    const text = read(f);
+    for (const [line] of text.matchAll(/uses:.*/g)) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${f}: ${line}`);
+    assert.doesNotMatch(text, /https?:\/\/\S*\/latest\b/, f);
+  }
+});
