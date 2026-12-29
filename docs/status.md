@@ -32,7 +32,7 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Names and account numbers hidden from the model | Built and tested on invented pages. **It misses a bare name** with no label, title or "from" beside it |
 | Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
 | Costs shown | **Simulated**, from invented prices |
-| Reminders by email | Logic of sending built and tested. **The channels are test doubles**, nothing is sent |
+| Reminders by email | An outbox, one hourly job behind `LEDGER_REMINDERS=1`, the choice on the dates screen and counts in the panel: built and tested. **Nothing is sent.** The only adapter marks a message as staged, until there is a mail account. The phone apps do not show the choice |
 | Reminders in a calendar and in the open web app | Built and tested: a file to download, a private address that only its hash is kept of, a line on Home and browser notices. The file was not tried in Google, Apple or Outlook calendars. Not in the demo |
 | Reminders on the phones | Each phone sets its own notices, with the duty and its date and no amount. The part that decides has tests. The Android tests were run with stand-ins for its libraries. **GitHub has not built the apps with it yet, and no phone has shown one** |
 | Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |

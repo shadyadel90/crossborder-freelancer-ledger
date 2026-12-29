@@ -19,7 +19,7 @@ test("a person chooses the days, gets a private address once, and is told once a
   });
   await p.reload(); await signUp(p, { email: "remind@example.test", country: "GB" });
   assert.equal(await p.locator("#n-due").count(), 0, "off until it is chosen");
-  await go(p, "calendar", "#reminders"); assert.match(await p.innerText("main"), /Email notices do not exist yet/); assert.equal(await p.locator("#web-on").count(), 0);
+  await go(p, "calendar", "#reminders"); assert.match(await p.innerText("main"), /This server does not send email yet/); assert.equal(await p.locator("#web-on").count(), 0);
   await p.selectOption("#days-ahead", "14"); await p.focus("#days-save"); await p.keyboard.press("Enter"); await p.waitForSelector("#web-on");
   assert.equal(await p.evaluate(() => window.asked), 0);
 
@@ -36,6 +36,7 @@ test("a person chooses the days, gets a private address once, and is told once a
   await p.reload(); await p.waitForSelector("#n-due"); assert.deepEqual(await p.evaluate(() => window.told), [], "not twice in a day");
   await byHand(p, "100"); await p.click("#ok-hand"); await p.click("#k-hand"); await p.waitForSelector(".entry"); await go(p, "overview", "#n-due");
   await p.click("#l-ar"); await p.click("#n-due"); await p.waitForSelector("#reminders"); assert.match(await p.innerText("#reminders"), /التذكيرات/);
+  await p.click("#email-on"); await p.waitForFunction(() => document.activeElement.id === "email-off"); assert.match(await p.innerText("#by-email"), /لا يرسل بريدًا بعد/); await p.reload(); await p.click("#email-off"); await p.waitForSelector("#email-on");
   await p.click("#web-off"); await p.waitForSelector("#web-on"); assert.deepEqual(errors, []);
 });
 for (const lang of ["en", "ar"]) test(`the reminders are clean for axe and for our own measurements, on a narrow screen too, ${lang}`, async () => {

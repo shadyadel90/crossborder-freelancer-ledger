@@ -1,6 +1,6 @@
 # 0038 Reminders that leave the app
 
-**Status** accepted, 27 December 2026. The second way is written for both phones since 29 December 2026.
+**Status** accepted, 27 December 2026. The second way is written for both phones since 29 December 2026. The fourth is prepared since the same day and sends nothing: there is no mail account.
 
 ## Context
 
@@ -24,6 +24,14 @@ A person chooses the ways and how many days ahead. Every way starts off. A remin
 - One notice for each date, at 9 in the morning on the clock of the phone. When the chosen day is already behind, it comes the next morning, if that is not after the date. Android can be some minutes late, because an exact alarm needs a permission of its own.
 - The switch is kept on the phone and the days ahead on the server. The phone asks for permission only when the switch is turned on. Signing out or closing the account takes every notice away and turns the switch off, so the next person starts with it off.
 - The notices are set again when the app opens, when the dates are loaded, and when the days or the language change. Android sets them again after a restart too.
+
+## How email is prepared
+
+- `outbox` has one row for each person, way, duty, tax year, date and number of days. It holds no address and no text. Both are made from the account and the rule file when it is sent.
+- One job each hour adds the dates inside the days a person chose, by the clock of their country, and hands what waits to one adapter. The database gives a row to one server only.
+- A try is counted before the message is handed over, three at most. A message can so come twice after a crash, and never without end.
+- Switching email off, choosing other days, a hold or leaving drops what waits. Someone already told of a date is not told again for choosing more days.
+- A row that was staged stays staged. An account that comes later does not send old messages.
 
 ## Turned down
 
