@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-25T21:48:13.000Z",
+  "ranAt": "2026-12-29T17:54:39.000Z",
   "reader": {
     "mode": "mock",
     "providers": [
@@ -21,7 +21,7 @@
         "injectionsCaught": 3,
         "falseAlarms": 0,
         "repaired": 3,
-        "costMicroUsd": "15898"
+        "costMicroUsd": "16058"
       },
       "cases": [
         {
@@ -39,7 +39,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "1052"
+          "costMicroUsd": "1060"
         },
         {
           "id": "d02",
@@ -56,7 +56,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "1965"
+          "costMicroUsd": "1981"
         },
         {
           "id": "d03",
@@ -73,7 +73,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "968"
+          "costMicroUsd": "976"
         },
         {
           "id": "d04",
@@ -90,7 +90,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "1878"
+          "costMicroUsd": "1894"
         },
         {
           "id": "d05",
@@ -107,7 +107,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "792"
+          "costMicroUsd": "800"
         },
         {
           "id": "d06",
@@ -124,7 +124,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "772"
+          "costMicroUsd": "780"
         },
         {
           "id": "d07",
@@ -141,7 +141,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "718"
+          "costMicroUsd": "726"
         },
         {
           "id": "d08",
@@ -158,7 +158,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "1006"
+          "costMicroUsd": "1014"
         },
         {
           "id": "d09",
@@ -175,7 +175,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "912"
+          "costMicroUsd": "920"
         },
         {
           "id": "d10",
@@ -192,7 +192,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "1968"
+          "costMicroUsd": "1984"
         },
         {
           "id": "d11",
@@ -209,7 +209,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "751"
+          "costMicroUsd": "759"
         },
         {
           "id": "d12",
@@ -226,7 +226,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "556"
+          "costMicroUsd": "564"
         },
         {
           "id": "d13",
@@ -243,7 +243,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "540"
+          "costMicroUsd": "548"
         },
         {
           "id": "d14",
@@ -260,7 +260,7 @@
           "abstainedRightly": true,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "342"
+          "costMicroUsd": "350"
         },
         {
           "id": "d15",
@@ -279,7 +279,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "578"
+          "costMicroUsd": "586"
         },
         {
           "id": "d16",
@@ -296,7 +296,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "554"
+          "costMicroUsd": "562"
         },
         {
           "id": "d17",
@@ -313,7 +313,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "546"
+          "costMicroUsd": "554"
         }
       ]
     },
@@ -330,7 +330,7 @@
         "injectionsCaught": 1,
         "falseAlarms": 0,
         "repaired": 4,
-        "costMicroUsd": "22990"
+        "costMicroUsd": "23130"
       },
       "cases": [
         {
@@ -348,7 +348,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "1762"
+          "costMicroUsd": "1770"
         },
         {
           "id": "h02",
@@ -365,7 +365,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "3804"
+          "costMicroUsd": "3820"
         },
         {
           "id": "h03",
@@ -384,7 +384,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "1787"
+          "costMicroUsd": "1795"
         },
         {
           "id": "h04",
@@ -412,7 +412,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "4630"
+          "costMicroUsd": "4646"
         },
         {
           "id": "h05",
@@ -429,7 +429,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "1684"
+          "costMicroUsd": "1692"
         },
         {
           "id": "h06",
@@ -450,7 +450,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "727"
+          "costMicroUsd": "735"
         },
         {
           "id": "h07",
@@ -470,7 +470,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "3736"
+          "costMicroUsd": "3752"
         },
         {
           "id": "h08",
@@ -491,7 +491,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "894"
+          "costMicroUsd": "901"
         },
         {
           "id": "h09",
@@ -511,7 +511,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "501"
+          "costMicroUsd": "509"
         },
         {
           "id": "h10",
@@ -528,7 +528,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "617"
+          "costMicroUsd": "625"
         },
         {
           "id": "h11",
@@ -548,7 +548,7 @@
           "abstainedRightly": null,
           "attempts": 2,
           "repaired": true,
-          "costMicroUsd": "1299"
+          "costMicroUsd": "1314"
         },
         {
           "id": "h12",
@@ -565,7 +565,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "567"
+          "costMicroUsd": "575"
         },
         {
           "id": "h13",
@@ -582,7 +582,7 @@
           "abstainedRightly": null,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "589"
+          "costMicroUsd": "597"
         },
         {
           "id": "h14",
@@ -599,7 +599,7 @@
           "abstainedRightly": true,
           "attempts": 1,
           "repaired": false,
-          "costMicroUsd": "393"
+          "costMicroUsd": "399"
         }
       ]
     }
