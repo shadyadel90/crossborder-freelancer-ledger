@@ -35,6 +35,9 @@ jobs:
           test "$(docker compose exec -T server id -u)" = 1000
           ! docker compose exec -T server sh -c 'echo x > /app/package.json' 2>/dev/null
           docker compose exec -T server sh -c 'touch /data/ok && rm /data/ok'
+      - name: The server does not hold the login of the owner
+        run: |
+          ! docker compose exec -T server env | grep -i owner
       - name: A role cannot come in without its password
         run: |
           ! docker compose exec -T -e PGPASSWORD=wrong database psql -h database -U ledger_app -d ledger_local -c 'SELECT 1' 2>/dev/null

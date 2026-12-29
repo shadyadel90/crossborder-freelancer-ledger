@@ -19,6 +19,8 @@ export interface Scope {
 export type DbActor = { kind: "human"; userId: string } | { kind: "ai" } | { kind: "system" };
 
 export const OWNER_URL = process.env.LEDGER_OWNER_URL ?? "postgres://ledger_owner@127.0.0.1:54329/postgres";
+/** Where the database is. The server gets this address and no login of the owner. */
+const DATABASE_URL = process.env.LEDGER_DATABASE_URL ?? OWNER_URL;
 
 /** The roles the server works as. None of them owns a table or can pass row security. */
 const ROLES = ["ledger_app", "ledger_extractor", "ledger_admin", "ledger_keeper"] as const;
@@ -26,8 +28,8 @@ const ROLES = ["ledger_app", "ledger_extractor", "ledger_admin", "ledger_keeper"
 const passwordOf = (role: string) => createHmac("sha256", process.env.LEDGER_DB_SECRET!).update(role).digest("hex");
 
 export function urlFor(role: string, database: string): string {
-  const url = new URL(OWNER_URL);
-  if (role !== url.username) { url.username = role; url.password = process.env.LEDGER_DB_SECRET ? passwordOf(role) : ""; }
+  const owner = new URL(OWNER_URL), url = role === owner.username ? owner : new URL(DATABASE_URL);
+  if (url !== owner) { url.username = role; url.password = process.env.LEDGER_DB_SECRET ? passwordOf(role) : ""; }
   url.pathname = `/${database}`;
   return url.toString();
 }
@@ -89,16 +91,17 @@ async function findByHash(pool: pg.Pool, setting: string, hash: Buffer, sql: str
   }
 }
 
+const DIR = new URL("../migrations/", import.meta.url);
+const migrations = () => readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
 export async function migrate(client: pg.Client | pg.PoolClient): Promise<string[]> {
-  const dir = new URL("../migrations/", import.meta.url);
   await client.query("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
   const done = new Set((await client.query("SELECT name FROM schema_migrations")).rows.map((r) => r.name));
   const applied: string[] = [];
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
+  for (const name of migrations()) {
     if (done.has(name)) continue;
     await client.query("BEGIN");
     try {
-      await client.query(readFileSync(new URL(name, dir), "utf8"));
+      await client.query(readFileSync(new URL(name, DIR), "utf8"));
       await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [name]);
       await client.query("COMMIT");
     } catch (error) {
@@ -110,26 +113,46 @@ export async function migrate(client: pg.Client | pg.PoolClient): Promise<string
   return applied;
 }
 
-/** Connects to a database by name, making and migrating it first when needed. */
-export async function openDatabase(name: string) {
-  if (!/^[a-z][a-z0-9_]{0,62}$/.test(name)) throw new Error(`Not a plain database name: ${name}`);
+const quiet = <T extends pg.Pool>(p: T) => p.on("error", () => {}); // an idle connection may be cut from the other side
+const plain = (name: string) => { if (!/^[a-z][a-z0-9_]{0,62}$/.test(name)) throw new Error(`Not a plain database name: ${name}`); };
+
+/** As the owner: makes the database when it is not there, brings its tables up to date and sets the password of each role. */
+export async function prepareDatabase(name: string): Promise<void> {
+  plain(name);
   const server = new pg.Client(OWNER_URL);
   await server.connect();
   try {
     if (!(await server.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount) await server.query(`CREATE DATABASE ${name}`);
   } finally { await server.end(); }
-  const owner = new pg.Pool({ connectionString: urlFor(new URL(OWNER_URL).username, name), max: 2 });
-  const c = await owner.connect();
+  const c = new pg.Client(urlFor(new URL(OWNER_URL).username, name));
+  await c.connect();
   try {
     await migrate(c);
     if (process.env.LEDGER_DB_SECRET) for (const role of ROLES) await c.query(`ALTER ROLE ${role} PASSWORD '${passwordOf(role)}'`);
-  } finally { c.release(); }
+  } finally { await c.end(); }
+}
+/** Connects as the narrow roles and nothing else. This is all that the server uses. */
+export async function connectDatabase(name: string) {
+  plain(name);
   const app = new pg.Pool({ connectionString: urlFor("ledger_app", name), max: 10 });
   const extractor = new pg.Pool({ connectionString: urlFor("ledger_extractor", name), max: 2 });
   const admin = new pg.Pool({ connectionString: urlFor("ledger_admin", name), max: 3 });
   const keeper = new pg.Pool({ connectionString: urlFor("ledger_keeper", name), max: 1 });
-  for (const p of [owner, app, extractor, admin, keeper]) p.on("error", () => {}); // an idle connection may be cut from the other side
-  return { name, owner, app, extractor, admin, keeper, async close() { await Promise.all([owner, app, extractor, admin, keeper].map((p) => p.end())); } };
+  const all = [app, extractor, admin, keeper].map(quiet), close = async () => { await Promise.all(all.map((p) => p.end())); };
+  try {
+    const done = new Set((await app.query("SELECT name FROM schema_migrations")).rows.map((r) => r.name));
+    if (!migrations().every((m) => done.has(m))) throw new Error("some migrations have not run");
+  } catch (error) {
+    await close();
+    throw new Error(`The database ${name} cannot be used: ${(error as Error).message || (error as { code?: string }).code}. If its tables are behind, run npm run db:prepare`, { cause: error });
+  }
+  return { name, app, extractor, admin, keeper, close };
+}
+/** Both, with a connection of the owner, for commands and tests. */
+export async function openDatabase(name: string) {
+  await prepareDatabase(name);
+  const db = await connectDatabase(name), owner = quiet(new pg.Pool({ connectionString: urlFor(new URL(OWNER_URL).username, name), max: 2 }));
+  return { ...db, owner, async close() { await Promise.all([owner.end(), db.close()]); } };
 }
 export type Database = Awaited<ReturnType<typeof openDatabase>>;
 
