@@ -1,0 +1,191 @@
+{
+  "country": "AU",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "AUD",
+  "timeZone": "Australia/Sydney",
+  "taxYearStart": { "month": 7, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax and Medicare levy", "ar": "ضريبة الدخل ورسم ميديكير" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [18200, "15"], [37500, "20"], [45000, "31.5"], [66666, "31"], [66667, "30"], [135000, "37"], [190000, "45"]] }],
+          "credit": 700,
+          "cite": [0, 1]
+        },
+        {
+          "id": "medicare-levy",
+          "kind": "social",
+          "name": { "en": "Medicare levy", "ar": "رسم ميديكير" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [28011, "10"]] }],
+          "atMostShare": "2",
+          "cite": [0, 2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The limits for a smaller Medicare levy in 2026-27 were not read. The figure uses those of 2025-26: nothing up to 28,011 AUD and the full 2 percent from 35,013.",
+      "ar": "حدود رسم ميديكير المخفّض لسنة 2026-27 لسه ما اتقرتش. الرقم بيستخدم حدود 2025-26: مفيش رسم لحد 28,011 دولار، و2 في المئة كاملة من 35,013."
+    },
+    {
+      "en": "The small business income tax offset: 16 percent of the tax on business income, up to 1,000 AUD. It can make the figure too high.",
+      "ar": "إعفاء ضريبة دخل المشروع الصغير: 16 في المئة من ضريبة دخل النشاط، لحد 1,000 دولار. ده ممكن يخلي الرقم أعلى من اللازم."
+    },
+    {
+      "en": "The Medicare levy surcharge for higher incomes without private hospital cover, and study loan repayments.",
+      "ar": "الرسم الإضافي لميديكير على الدخل الأعلى من غير تأمين مستشفى خاص، وأقساط قروض الدراسة."
+    },
+    {
+      "en": "Superannuation. The tax office says you do not have to pay it for yourself, and may choose to.",
+      "ar": "ادخار التقاعد. مكتب الضرائب بيقول إنه مش لازم تدفعه لنفسك، وتقدر تختار تدفع."
+    },
+    { "en": "Goods and services tax, and pay from a job in the same year.", "ar": "ضريبة السلع والخدمات، وأي مرتب من وظيفة في نفس السنة." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return", "ar": "إقرار ضريبة الدخل" },
+      "when": {
+        "en": "When you lodge it yourself, for the year that ended on 30 June. A registered tax agent has dates of their own. The date is shown as it is, even on a weekend.",
+        "ar": "لو بتقدّمه بنفسك، عن السنة اللي خلصت يوم 30 يونيو. وكيل الضرائب المسجّل له مواعيده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "tax-year",
+      "if": {},
+      "text": {
+        "en": "The tax year here runs from 1 July 2026 to 30 June 2027. Enter only what falls inside it.",
+        "ar": "السنة الضريبية هنا من 1 يوليو 2026 لحد 30 يونيو 2027. اكتب بس اللي جواها."
+      },
+      "cite": 0
+    },
+    {
+      "id": "gst",
+      "if": { "receiptsFrom": 75000 },
+      "text": {
+        "en": "From 75,000 AUD of business turnover you have to register for goods and services tax, within 21 days.",
+        "ar": "من 75,000 دولار رقم أعمال لازم تسجّل في ضريبة السلع والخدمات، خلال 21 يوم."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 6
+    },
+    {
+      "id": "offset",
+      "if": { "receiptsUnder": 5000000 },
+      "text": {
+        "en": "A business with turnover under 5,000,000 AUD may get the small business income tax offset. The tax office works it out from your return.",
+        "ar": "النشاط اللي رقم أعماله أقل من 5,000,000 دولار ممكن ياخد إعفاء المشروع الصغير. مكتب الضرائب بيحسبه من إقرارك."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalments",
+      "if": {},
+      "text": {
+        "en": "A sole trader may choose to pay income tax ahead in instalments, or be asked to.",
+        "ar": "اللي بيشتغل لحسابه ممكن يختار يدفع ضريبة الدخل مقدم على أقساط، أو يتطلب منه ده."
+      },
+      "cite": 4
+    }
+  ],
+  "sources": [
+    {
+      "title": "Tax rates, Australian residents",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents",
+      "checkedOn": "2026-12-29",
+      "supports": "2026-27: nothing to 18,200 AUD, 15 percent to 45,000, 30 to 135,000, 37 to 190,000 and 45 above, with 4,020, 31,020 and 51,370 at the start of the last three. The Medicare levy of 2 percent is apart."
+    },
+    {
+      "title": "Low income tax offset",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/tax-offsets/low-income-tax-offset",
+      "checkedOn": "2026-12-29",
+      "supports": "700 AUD up to 37,500, less 5 cents a dollar to 45,000, then 325 less 1.5 cents a dollar to 66,667. Updated on 1 December 2026. The page names no year."
+    },
+    {
+      "title": "Medicare levy reduction for low-income earners",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy/medicare-levy-reduction/medicare-levy-reduction-for-low-income-earners",
+      "checkedOn": "2026-12-29",
+      "supports": "2025-26, single: from 28,011 to 35,013 AUD the levy is smaller. Its own example: 29,000 gives 98.90, which is 10 percent of the part above 28,011."
+    },
+    {
+      "title": "Small business income tax offset",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income-and-deductions-for-business/concessions-offsets-and-rebates/small-business-income-tax-offset",
+      "checkedOn": "2026-12-29",
+      "supports": "16 percent, at most 1,000 AUD, for turnover under 5 million."
+    },
+    {
+      "title": "Business structures and their key tax obligations",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ato.gov.au/businesses-and-organisations/starting-registering-or-closing-a-business/starting-your-own-business/business-structures-key-tax-obligations",
+      "checkedOn": "2026-12-29",
+      "supports": "A sole trader reports business income in their own return, may pay instalments, and has no duty to pay super for themselves."
+    },
+    {
+      "title": "Income tax return",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/reports-and-returns/income-tax-return",
+      "checkedOn": "2026-12-29",
+      "supports": "A sole trader who lodges their own return does it by 31 October."
+    },
+    {
+      "title": "Registering for GST",
+      "publisher": "Australian Taxation Office",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst",
+      "checkedOn": "2026-12-29",
+      "supports": "GST turnover of 75,000 AUD or more, within 21 days."
+    }
+  ],
+  "open": [
+    { "en": "The Medicare levy limits for 2026-27.", "ar": "حدود رسم ميديكير لسنة 2026-27." },
+    {
+      "en": "The day the tax itself is due after a return for 2026-27. The page we read gives it for 2024 only.",
+      "ar": "يوم دفع الضريبة نفسها بعد إقرار 2026-27. الصفحة اللي قريناها بتذكره لـ 2024 بس."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "18200", "expenses": "0", "expect": { "income-tax": "0", "medicare-levy": "0" } },
+    { "scheme": "normal", "receipts": "30000", "expenses": "1000", "expect": { "income-tax": "920", "medicare-levy": "98.90" } },
+    { "scheme": "normal", "receipts": "45000", "expenses": "0", "expect": { "income-tax": "3695", "medicare-levy": "900" } },
+    { "scheme": "normal", "receipts": "60000", "expenses": "10000", "expect": { "income-tax": "5270", "medicare-levy": "1000" } },
+    { "scheme": "normal", "receipts": "66667", "expenses": "0", "expect": { "income-tax": "10520.10", "medicare-levy": "1333.34" } },
+    { "scheme": "normal", "receipts": "135000", "expenses": "0", "expect": { "income-tax": "31020", "medicare-levy": "2700" } },
+    { "scheme": "normal", "receipts": "250000", "expenses": "50000", "expect": { "income-tax": "55870", "medicare-levy": "4000" } }
+  ]
+}

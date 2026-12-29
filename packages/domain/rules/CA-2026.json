@@ -1,0 +1,293 @@
+{
+  "country": "CA",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "CAD",
+  "timeZone": "America/Toronto",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Federal tax and Canada Pension Plan", "ar": "الضريبة الفيدرالية وخطة معاشات كندا" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "cpp-base",
+          "kind": "social",
+          "name": { "en": "Pension Plan, base", "ar": "خطة المعاشات، الأساس" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [3500, "9.9"], [74600, "0"]] }],
+          "cite": [2, 4]
+        },
+        {
+          "id": "cpp-first",
+          "kind": "social",
+          "name": { "en": "Pension Plan, first addition", "ar": "خطة المعاشات، الإضافة الأولى" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [3500, "2"], [74600, "0"]] }],
+          "cite": [2, 4]
+        },
+        {
+          "id": "cpp-second",
+          "kind": "social",
+          "name": { "en": "Pension Plan, second addition", "ar": "خطة المعاشات، الإضافة التانية" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [74600, "8"], [85000, "0"]] }],
+          "cite": [3, 4]
+        },
+        {
+          "id": "federal-tax",
+          "kind": "income",
+          "name": { "en": "Federal income tax", "ar": "ضريبة الدخل الفيدرالية" },
+          "base": "profit",
+          "minus": [{ "bucket": "cpp-base", "share": "50" }, { "bucket": "cpp-first", "share": "100" }, { "bucket": "cpp-second", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [16452, "14"], [58523, "20.5"], [117045, "26"], [181440, "29"], [258482, "33"]] }],
+          "creditOf": [{ "bucket": "cpp-base", "share": "7" }],
+          "cite": [0, 1, 4]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Provincial or territorial income tax. Every province and territory has its own, on top of this figure.",
+      "ar": "ضريبة دخل المقاطعة أو الإقليم. كل مقاطعة وإقليم له ضريبته، فوق الرقم ده."
+    },
+    { "en": "Quebec, which has its own pension plan and a different federal share.", "ar": "كيبيك، لها خطة معاشات خاصة بيها وحسبة فيدرالية مختلفة." },
+    {
+      "en": "The personal amount gets smaller for high incomes, from 16,452 to 14,829 CAD. The figure keeps the full amount, so it can be up to 227.22 CAD too low.",
+      "ar": "المبلغ الشخصي بيقل مع الدخل العالي، من 16,452 لـ 14,829 دولار. الرقم هنا سايب المبلغ كامل، فممكن يكون أقل من اللازم لحد 227.22 دولار."
+    },
+    {
+      "en": "Employment insurance, other credits and deductions, and pay from a job in the same year.",
+      "ar": "تأمين البطالة، وباقي الإعفاءات والخصومات، وأي مرتب من وظيفة في نفس السنة."
+    },
+    { "en": "Goods and services tax, and the sales tax of a province.", "ar": "ضريبة السلع والخدمات، وضريبة المبيعات بتاعة المقاطعة." }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-q1",
+      "kind": "pay",
+      "month": 3,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Tax instalment: March", "ar": "قسط الضريبة: مارس" },
+      "when": {
+        "en": "Only if the Canada Revenue Agency asks you for instalments. The page moves a weekend or holiday to the next business day. Holidays are not in this date.",
+        "ar": "بس لو وكالة الإيرادات الكندية طلبت منك أقساط. الصفحة بتنقل يوم الإجازة لأول يوم عمل بعده. العطلات الرسمية مش محسوبة في التاريخ ده."
+      },
+      "cite": 5
+    },
+    {
+      "id": "instalment-q2",
+      "kind": "pay",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Tax instalment: June", "ar": "قسط الضريبة: يونيو" },
+      "when": {
+        "en": "Only if the Canada Revenue Agency asks you for instalments. The page moves a weekend or holiday to the next business day. Holidays are not in this date.",
+        "ar": "بس لو وكالة الإيرادات الكندية طلبت منك أقساط. الصفحة بتنقل يوم الإجازة لأول يوم عمل بعده. العطلات الرسمية مش محسوبة في التاريخ ده."
+      },
+      "cite": 5
+    },
+    {
+      "id": "instalment-q3",
+      "kind": "pay",
+      "month": 9,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Tax instalment: September", "ar": "قسط الضريبة: سبتمبر" },
+      "when": {
+        "en": "Only if the Canada Revenue Agency asks you for instalments. The page moves a weekend or holiday to the next business day. Holidays are not in this date.",
+        "ar": "بس لو وكالة الإيرادات الكندية طلبت منك أقساط. الصفحة بتنقل يوم الإجازة لأول يوم عمل بعده. العطلات الرسمية مش محسوبة في التاريخ ده."
+      },
+      "cite": 5
+    },
+    {
+      "id": "instalment-q4",
+      "kind": "pay",
+      "month": 12,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "next-weekday",
+      "name": { "en": "Tax instalment: December", "ar": "قسط الضريبة: ديسمبر" },
+      "when": {
+        "en": "Only if the Canada Revenue Agency asks you for instalments. The page moves a weekend or holiday to the next business day. Holidays are not in this date.",
+        "ar": "بس لو وكالة الإيرادات الكندية طلبت منك أقساط. الصفحة بتنقل يوم الإجازة لأول يوم عمل بعده. العطلات الرسمية مش محسوبة في التاريخ ده."
+      },
+      "cite": 5
+    },
+    {
+      "id": "payment",
+      "kind": "pay",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Pay what is owed for the year", "ar": "دفع المستحق عن السنة" },
+      "when": {
+        "en": "The day tax is due, even when your return is due later. The date is shown as it is, even on a weekend.",
+        "ar": "يوم استحقاق الضريبة، حتى لو ميعاد إقرارك بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 6
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return for the self-employed", "ar": "إقرار ضريبة الدخل للي بيشتغل لحسابه" },
+      "when": {
+        "en": "When you, or your spouse or partner, work for yourselves. The date is shown as it is, even on a weekend.",
+        "ar": "لو أنت أو شريك حياتك بتشتغلوا لحسابكم. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 6
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "province",
+      "if": {},
+      "text": {
+        "en": "This is the federal part only. Set money aside for your province or territory as well.",
+        "ar": "ده الجزء الفيدرالي بس. حط فلوس على جنب لمقاطعتك أو إقليمك كمان."
+      },
+      "ask": { "en": "Which province or territory do you live in on 31 December?", "ar": "هتكون ساكن في أنهي مقاطعة أو إقليم يوم 31 ديسمبر؟" },
+      "cite": 1
+    },
+    {
+      "id": "pay-first",
+      "if": {},
+      "text": {
+        "en": "The money is due by 30 April although the return is due by 15 June.",
+        "ar": "الفلوس مستحقة لحد 30 أبريل، مع إن الإقرار ميعاده لحد 15 يونيو."
+      },
+      "cite": 6
+    },
+    {
+      "id": "gst",
+      "if": { "receiptsOver": 30000 },
+      "text": {
+        "en": "You stop being a small supplier for goods and services tax when taxable revenue passes 30,000 CAD in one quarter or over four quarters in a row.",
+        "ar": "مش بتفضل مورّد صغير في ضريبة السلع والخدمات لو إيرادك الخاضع عدّى 30,000 دولار في ربع واحد أو في أربع أرباع ورا بعض."
+      },
+      "ask": { "en": "Are you registered for GST/HST already?", "ar": "هل أنت مسجّل في GST/HST بالفعل؟" },
+      "cite": 7
+    }
+  ],
+  "sources": [
+    {
+      "title": "Current year tax rates and income brackets (2026)",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html",
+      "checkedOn": "2026-12-29",
+      "supports": "14 percent to 58,523 CAD, 20.5 to 117,045, 26 to 181,440, 29 to 258,482 and 33 above."
+    },
+    {
+      "title": "Payroll deductions tables for Ontario, January 2026",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.canada.ca/content/dam/cra-arc/migration/cra-arc/tx/bsnss/tpcs/pyrll/t4032/2026/t4032-on-1-26e.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The federal basic personal amount: at most 16,452 and at least 14,829 CAD. Credits count at 14 percent."
+    },
+    {
+      "title": "CPP contribution rates, maximums and exemptions",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: earnings from 3,500 to 74,600 CAD, and at most 8,460.90 for the self-employed."
+    },
+    {
+      "title": "Second additional CPP contribution rates and maximums",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: earnings up to 85,000 CAD, and at most 832 for the self-employed."
+    },
+    {
+      "title": "The Canada Pension Plan enhancement: what it means for you",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.canada.ca/en/revenue-agency/news/2023/05/the-canada-pension-plan-enhancement--businesses-individuals-and-self-employed-what-it-means-for-you.html",
+      "checkedOn": "2026-12-29",
+      "supports": "The self-employed pay 9.9, 2 and 8 percent. Half of the base is a credit and half a deduction. The two additions are deductions. Its example is for 2025."
+    },
+    {
+      "title": "Payment due dates for tax instalments",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.canada.ca/en/revenue-agency/services/payments/payments-cra/individual-payments/income-tax-instalments/due-dates.html",
+      "checkedOn": "2026-12-29",
+      "supports": "15 March, June, September and December 2026, and the next business day after a weekend or holiday."
+    },
+    {
+      "title": "Due dates and payment dates, personal income tax",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html",
+      "checkedOn": "2026-12-29",
+      "supports": "For the taxes of 2025: pay by 30 April 2026, and file by 15 June 2026 when self-employed."
+    },
+    {
+      "title": "General information for GST/HST registrants",
+      "publisher": "Canada Revenue Agency",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html",
+      "checkedOn": "2026-12-29",
+      "supports": "A small supplier has 30,000 CAD or less in any one quarter and in the last four."
+    }
+  ],
+  "open": [{ "en": "The tax of each province and territory. Each one needs a file of its own.", "ar": "ضريبة كل مقاطعة وإقليم. كل واحدة محتاجة ملف لوحدها." }],
+  "examples": [
+    {
+      "scheme": "normal",
+      "receipts": "3500",
+      "expenses": "0",
+      "expect": { "cpp-base": "0", "cpp-first": "0", "cpp-second": "0", "federal-tax": "0" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "55000",
+      "expenses": "5000",
+      "expect": { "cpp-base": "4603.50", "cpp-first": "930", "cpp-second": "0", "federal-tax": "3922.03" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "85000",
+      "expenses": "0",
+      "expect": { "cpp-base": "7038.90", "cpp-first": "1422", "cpp-second": "832", "federal-tax": "9641.44" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "120000",
+      "expenses": "20000",
+      "expect": { "cpp-base": "7038.90", "cpp-first": "1422", "cpp-second": "832", "federal-tax": "12716.44" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "200000",
+      "expenses": "0",
+      "expect": { "cpp-base": "7038.90", "cpp-first": "1422", "cpp-second": "832", "federal-tax": "37845.03" }
+    }
+  ]
+}
