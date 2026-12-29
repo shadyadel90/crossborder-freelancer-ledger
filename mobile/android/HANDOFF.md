@@ -13,7 +13,8 @@ For whoever picks this up next. How it is built is in the [README](README.md) be
 
 - Try the camera, the photo picker and the share sheet. They are built, and only a page made by a test has been sent.
 - Walk through sign-up, the list of countries and the choice on the emulator. The stories there start from people who have an account, and the sample has three countries.
-- Reminders for the dates. The iPhone app has none either.
+- See a notice of a date arrive, on an emulator or a phone: with the app closed, after a restart, and after a change of the time zone. `NoticePlan` in `core` decides and has tests, and `Notices.kt` in `app` has none.
+- Walk through a whole question to an accountant on the emulator. The sample answers it with an invented one.
 - Try it on a real phone, and with TalkBack.
 - A release build. It needs a signing key and a Play Store account, which are the owner's.
 - An address for a server. Until a build is given one, it opens on the sample.

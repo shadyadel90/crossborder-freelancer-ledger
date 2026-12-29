@@ -413,6 +413,9 @@ public struct RuleSource: Codable, Equatable, Sendable {
 public struct RuleNotes: Codable, Equatable, Sendable {
     public let sources: [RuleSource]
     public let open: [Both]
+    /// Nothing from an older server.
+    public let version: String?
+    public let signed: Signature?
 }
 
 /// How a person wants the tax of a year to be counted.

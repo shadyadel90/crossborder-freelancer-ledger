@@ -2,6 +2,7 @@ package app.keepside.core
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -21,6 +22,8 @@ sealed interface Page {
     /** The way the tax is counted, and the person's own percentage. */
     data object Choice : Page
     data object Sources : Page
+    /** One question to the team, and the accountant they offer. */
+    data object Help : Page
     data object Add : Page
     data object Statements : Page
     /** One statement: read it, then its lines, one after the other. */
@@ -47,6 +50,8 @@ data class State(
     val statement: PageDetail? = null, /** An entry that is open and not in the part of the ledger that is loaded. */ val entry: Entry? = null, val line: Line? = null, val saved: Int = 0, val paper: Paper? = null, val paperAt: Int = 1,
     val kept: List<Kept> = emptyList(), val sending: Boolean = false, val canKeep: Boolean = true,
     /** Every country for the sign-up page, and why it is not here. */ val places: List<Place>? = null, val placesProblem: String? = null, val rules: RuleNotes? = null,
+    /** Missing from an older server, and then the screens leave that part out. */ val tips: Suggestions? = null, val help: Help? = null, val reminders: Reminders? = null,
+    /** Whether this phone gives notices of the dates, and whether Android refused them just now. */ val notices: Boolean = false, val refused: Boolean = false,
     val invitation: Invitation? = null, val loaded: Boolean = false, val offline: Boolean = false, val busy: Boolean = false, val reading: Boolean = false, val note: String? = null, val error: String? = null,
 ) {
     val words get() = Words(lang, me?.country)
@@ -59,6 +64,7 @@ class Services(
     val server: Server?, val sample: (String) -> Server, val saveSession: (Session?) -> Unit = {}, val session: () -> Session? = { null },
     /** One shelf for each person. Null when the phone cannot keep a page safely. */
     val shelf: (email: String) -> Shelf?, val saveLang: (Lang) -> Unit = {}, val now: () -> Instant = Instant::now,
+    val bell: Bell = NoBell, /** The clock on the wall, for the notices. */ val clock: () -> LocalDateTime = LocalDateTime::now,
 )
 
 /** Everything the app knows and does, without a single view. Runs on one thread, so nothing here is locked. */
@@ -78,7 +84,7 @@ class Desk(private val s: Services, lang: Lang) {
 
     suspend fun start() {
         val kept = if (s.server == null) null else try { s.session() } catch (_: Exception) { set { it.copy(phase = Phase.STUCK, error = w("auth.locked")) }; return }
-        if (kept == null) { set { it.copy(phase = Phase.SIGNED_OUT) }; return }
+        if (kept == null) { quiet(); set { it.copy(phase = Phase.SIGNED_OUT) }; return } // the sample of the last time may have left notices
         val a = Api(s.server!!, kept, s.now) { runCatching { s.saveSession(it) } }; api = a
         if (kept.unsavedCode != null) set { it.copy(phase = Phase.CODE, code = kept.unsavedCode) } else enter(a)
     }
@@ -114,9 +120,10 @@ class Desk(private val s: Services, lang: Lang) {
     suspend fun signOut() { val a = api; leave(null); a?.end() }
     private fun leave(note: String?) {
         if (!st.sample && api != null) runCatching { s.saveSession(null) }
+        quiet()
         api = null; outbox = null; flow.value = State(st.lang, Phase.SIGNED_OUT, places = st.places, note = note, busy = st.busy)
     }
-    suspend fun setLang(lang: Lang) { if (lang == st.lang) return; s.saveLang(lang); set { it.copy(lang = lang, note = null, error = null) } }
+    suspend fun setLang(lang: Lang) { if (lang == st.lang) return; s.saveLang(lang); set { it.copy(lang = lang, note = null, error = null) }; ring() }
 
     /** Runs one piece of work and says what went wrong. An answer to somebody who has signed out is dropped. */
     private suspend inline fun guard(work: () -> Unit) {
@@ -138,6 +145,7 @@ class Desk(private val s: Services, lang: Lang) {
             Page.ByHand -> set { it.copy(line = Line.byHand(it.me!!.homeCurrency)) }
             is Page.One -> loadEntry()
             Page.Made -> loadRules()
+            Page.Help -> guard { loadHelp() }
             Page.Statements -> guard { val p = api!!.pages(); set { it.copy(statements = p.documents, olderStatements = p.next) } }
             else -> {}
         }
@@ -169,7 +177,7 @@ class Desk(private val s: Services, lang: Lang) {
             coroutineScope {
                 val o = async { a.overview() }; val e = async { a.entries() }; val d = async { a.deadlines() }
                 val (over, list, dates) = Triple(o.await(), e.await(), d.await()); if (a !== api) return@coroutineScope
-                set { it.copy(overview = over, entries = list.entries, older = list.next, dates = dates, loaded = true, offline = false) }; loadEntry()
+                set { it.copy(overview = over, entries = list.entries, older = list.next, dates = dates, loaded = true, offline = false) }; loadEntry(); loadMore(a)
             }
         } catch (e: ApiError) { if (a !== api) return; if (e.endsSession) leave(w("auth.ended")) else set { it.copy(offline = e.isOffline, error = if (it.loaded) it.error else w.problem(e)) } }
     }
@@ -183,6 +191,45 @@ class Desk(private val s: Services, lang: Lang) {
     suspend fun retry() { set { it.copy(error = null) }; if (st.phase == Phase.READY) refresh() else { set { it.copy(phase = Phase.STARTING) }; start() } }
     suspend fun loadOlder() = guard { val p = api!!.entries(st.older ?: return); set { it.copy(entries = (it.entries + p.entries).distinctBy { e -> e.entryId }, older = p.next) } }
     suspend fun loadOlderStatements() = guard { val p = api!!.pages(st.olderStatements ?: return); set { it.copy(statements = (it.statements + p.documents).distinctBy { d -> d.documentId }, olderStatements = p.next) } }
+
+    // Suggestions, and asking an accountant
+
+    /** What an older server does not have. Without it the rest of the screens still stand. */
+    private suspend fun loadMore(a: Api) = coroutineScope {
+        val t = async { optional { a.suggestions() } }; val r = async { optional { a.reminders() } }; val (tips, reminders) = t.await() to r.await(); if (a !== api) return@coroutineScope
+        set { it.copy(tips = tips ?: it.tips, reminders = reminders ?: it.reminders) }; ring()
+    }
+    private suspend fun <T> optional(ask: suspend () -> T): T? = try { ask() } catch (e: ApiError) { if (e.endsSession) throw e; null }
+    /** Out of sight for this tax year. */
+    suspend fun putAway(id: String) = busy { val tips = st.tips ?: return@busy; api!!.putAway(id, tips.taxYear); set { it.copy(tips = tips.copy(suggestions = tips.suggestions.map { x -> if (x.id == id) x.copy(away = true) else x }), note = w("tip.gone")) } }
+    private suspend fun loadHelp() { val h = api!!.help(); set { it.copy(help = h) } }
+    /** The question goes to the team and nowhere else. Without a connection it is not kept to be sent later. Gives whether it arrived. */
+    suspend fun ask(question: String): Boolean { var sent = false; busy { current { val h = api!!.ask(question.trim(), st.lang); set { it.copy(help = h) }; sent = true } }; return sent }
+    /** Lets in the accountant who is on the screen. The code is shown once, and nothing is sent to anyone. */
+    suspend fun letIn() = busy { current { val r = st.help?.request ?: return@busy; val i = api!!.letIn(r.id, r.accountant?.id ?: return@busy); set { it.copy(invitation = i, help = it.help?.copy(request = r.copy(state = HelpRequest.Step.accepted))) } } }
+    suspend fun decline() = busy { current { val r = st.help?.request ?: return@busy; api!!.decline(r.id, r.accountant?.id ?: return@busy); loadHelp() } }
+    suspend fun closeHelp() = busy { current { val r = st.help?.request ?: return@busy; api!!.closeHelp(r.id); set { it.copy(invitation = null, help = it.help?.copy(request = null)) } } }
+    /** The team works on the same request, so a refusal means that the screen is old. */
+    private suspend inline fun current(work: () -> Unit) = try { work() } catch (e: ApiError) { if (e.code in setOf("HELP_STEP", "ONE_REQUEST", "NOT_FOUND")) optional { loadHelp() }; throw e }
+
+    // Notices on this phone
+
+    /** `allowed` is what Android said when it was asked, right after the person turned the switch on. */
+    suspend fun notices(on: Boolean, allowed: Boolean = true) = busy {
+        set { it.copy(refused = false) }; if (!on) { s.bell.on = false; ring(); return@busy }
+        if (!allowed) { set { it.copy(refused = true) }; return@busy }
+        if (st.reminders?.daysAhead == null) saveDays(NoticePlan.USUAL); s.bell.on = true; ring()
+    }
+    suspend fun remind(daysAhead: Int) = busy { saveDays(daysAhead); ring() }
+    /** The choice of the web app is read right before, and goes back as it is. */
+    private suspend fun saveDays(n: Int) { val a = api!!; val r = a.remind(n, a.reminders().web); if (a !== api) throw ApiError("SIGN_IN"); set { it.copy(reminders = r) } }
+    /** Sets every notice again, from the dates that are here. Before they are here, what was set the last time stays. */
+    private fun ring() {
+        if (st.phase != Phase.READY) return; val bell = s.bell; val on = bell.on && bell.allowed(); set { it.copy(notices = on, refused = it.refused || (bell.on && !on)) }
+        if (!on) bell.set(emptyList(), "") else { val d = st.dates ?: return; val r = st.reminders ?: return; bell.set(NoticePlan.of(d.deadlines, r.daysAhead, w, s.clock(), bell.told()), w("rem.title")) }
+    }
+    /** Whoever signs in next starts with the switch off. */
+    private fun quiet() { s.bell.on = false; s.bell.clear() }
 
     // How the tax is counted
 

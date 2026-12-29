@@ -1,6 +1,6 @@
 # 0038 Reminders that leave the app
 
-**Status** accepted, 27 December 2026.
+**Status** accepted, 27 December 2026. The second way is written for both phones since 29 December 2026.
 
 ## Context
 
@@ -18,11 +18,20 @@ In this order, because the first two need no account:
 
 A person chooses the ways and how many days ahead. Every way starts off. A reminder holds the name of the duty and its date, never an amount. It goes out once: the outbox has one row for each person, date, way and day.
 
+## How the phones do it
+
+- The part that decides is plain code with tests: the dates, the days ahead, the language and the time go in, and a list of notices comes out. The nearest 60 are set, because iOS keeps 64.
+- One notice for each date, at 9 in the morning on the clock of the phone. When the chosen day is already behind, it comes the next morning, if that is not after the date. Android can be some minutes late, because an exact alarm needs a permission of its own.
+- The switch is kept on the phone and the days ahead on the server. The phone asks for permission only when the switch is turned on. Signing out or closing the account takes every notice away and turns the switch off, so the next person starts with it off.
+- The notices are set again when the app opens, when the dates are loaded, and when the days or the language change. Android sets them again after a restart too.
+
 ## Turned down
 
 - **A push service first.** Needs an Apple and a Google account, and a store app.
 - **Text messages.** They cost money for each one.
 
 ## What it costs
+
+A phone that has not opened the app for months has only the dates it knew then.
 
 A calendar decides itself how often it looks at the address, so a changed date can be late there.

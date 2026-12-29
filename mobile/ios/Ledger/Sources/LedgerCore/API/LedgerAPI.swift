@@ -132,6 +132,40 @@ public struct LedgerAPI: Sendable {
         return try await post("/v1/tax-choice", body)
     }
 
+    // MARK: Suggestions, and asking an accountant
+
+    public func suggestions() async throws -> SuggestionList { try await get("/v1/suggestions") }
+
+    public func putAway(_ suggestion: String, taxYear: Int) async throws {
+        _ = try await send(HTTPRequest("POST", "/v1/suggestions/\(suggestion)/away", query: [URLQueryItem(name: "taxYear", value: String(taxYear))]))
+    }
+
+    public func help() async throws -> HelpAnswer { try await get("/v1/help") }
+
+    /// Sent once and kept nowhere on the phone, also when it does not arrive.
+    public func ask(_ question: String, language: Language) async throws -> HelpAnswer {
+        try await post("/v1/help", ["question": question, "language": language.rawValue])
+    }
+
+    /// The accountant who was on the screen. If the team has offered another one since, nobody is let in.
+    public func letIn(_ accountant: String, request: String) async throws -> Invitation {
+        try await post("/v1/help/\(request)/accept", ["accountantId": accountant])
+    }
+
+    public func decline(_ accountant: String, request: String) async throws {
+        _ = try await send(HTTPRequest("POST", "/v1/help/\(request)/decline", headers: json, body: write(["accountantId": accountant])))
+    }
+
+    public func closeHelp(_ request: String) async throws { _ = try await send(HTTPRequest("POST", "/v1/help/\(request)/close")) }
+
+    // MARK: Reminders
+
+    public func reminders() async throws -> ReminderChoice { try await get("/v1/reminders") }
+
+    public func remind(daysAhead: Int, web: Bool) async throws -> ReminderChoice {
+        try await read(ReminderChoice.self, from: send(HTTPRequest("PUT", "/v1/reminders", headers: json, body: write(ReminderChoice(daysAhead: daysAhead, web: web)))))
+    }
+
     // MARK: Sending
 
     private func cursor(_ before: String?) -> [URLQueryItem] { before.map { [URLQueryItem(name: "before", value: $0)] } ?? [] }

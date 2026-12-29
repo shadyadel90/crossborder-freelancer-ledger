@@ -5,6 +5,7 @@ import java.net.ConnectException
 import java.nio.file.Files
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,7 +168,10 @@ class ContractTest {
         for (country in SAMPLE_COUNTRIES) { val a = answers(country)
             json.decodeFromJsonElement<Me>(a.getValue("me")); json.decodeFromJsonElement<Me>(a.getValue("accountant")); val o = json.decodeFromJsonElement<Overview>(a.getValue("overview")); assertEquals(12, o.income.months.size); json.decodeFromJsonElement<SetAside>(a.getValue("setAside"))
             assertTrue(json.decodeFromJsonElement<Deadlines>(a.getValue("deadlines")).deadlines.all { it.source.url.startsWith("https://") }); json.decodeFromJsonElement<Api.Pages>(a.getValue("documents")); a.getValue("pages").jsonArray.forEach { json.decodeFromJsonElement<PageDetail>(it) }
-            json.decodeFromJsonElement<Preview>(a.getValue("preview")); json.decodeFromJsonElement<Locked>(a.getValue("locked")); json.decodeFromJsonElement<Invitation>(a.getValue("invitation")); assertTrue(json.decodeFromJsonElement<Api.Entries>(a.getValue("entries")).entries.any { it.replaced }); json.decodeFromJsonElement<Api.Entries>(a.getValue("afterTheAccountantLeft")) }
+            json.decodeFromJsonElement<Preview>(a.getValue("preview")); json.decodeFromJsonElement<Locked>(a.getValue("locked")); json.decodeFromJsonElement<Invitation>(a.getValue("invitation")); assertTrue(json.decodeFromJsonElement<Api.Entries>(a.getValue("entries")).entries.any { it.replaced }); json.decodeFromJsonElement<Api.Entries>(a.getValue("afterTheAccountantLeft"))
+            val tips = json.decodeFromJsonElement<Suggestions>(a.getValue("suggestions")); assertTrue(tips.standing.isNotEmpty() && tips.standing.any { it.ask != null } && tips.standing.all { it.source.url.startsWith("https://") }); val rules = json.decodeFromJsonElement<RuleNotes>(a.getValue("rules")); assertNotNull(rules.version); assertFalse(rules.checked)
+            val help = json.decodeFromJsonElement<Help>(a.getValue("help")); assertFalse(help.listed); assertEquals(mapOf("EG" to HelpRequest.Step.open, "GB" to HelpRequest.Step.offered)[country], help.request?.state); help.request?.accountant?.let { assertTrue(it.sample); json.decodeFromJsonElement<Invitation>(a.getValue("letIn")); assertEquals(HelpRequest.Step.accepted, json.decodeFromJsonElement<Help>(a.getValue("accepted")).request!!.state) }
+            assertEquals(Reminders(), json.decodeFromJsonElement<Reminders>(a.getValue("reminders"))); assertEquals(Reminders(7), json.decodeFromJsonElement<Reminders>(a.getValue("reminded"))) }
     }
     @Test fun `every refusal has words of its own, and the ones about a field open it`() {
         val w = Words(Lang.en); val codes = gb.getValue("refusals").jsonObject.mapValues { it.value.jsonObject.getValue("error").jsonObject.getValue("code").jsonPrimitive.content }
@@ -225,6 +229,68 @@ class EveryCountryTest {
         assertEquals(listOf("""{"taxYear":2026,"percent":"101"}""", """{"taxYear":2026,"percent":"22.5"}""", """{"taxYear":2026,"scheme":"normal"}""", """{"taxYear":2026}"""), f.asked.filter { it.path == "/v1/tax-choice" }.map { it.body.toString() })
     }
     @Test fun `a server without rules leaves that part out, and says nothing of it`() = runBlocking { val f = Fake(); val d = desk(f); f.reply("rules", { no(404, "NOT_FOUND") }); d.open(Page.Made); assertNull(d.state.value.rules); assertNull(d.state.value.error); assertFalse(d.state.value.offline) }
+}
+
+/** Which notices are set, without a phone. */
+class NoticePlanTest {
+    private val en = Words(Lang.en, "GB"); private val ar = Words(Lang.ar, "EG"); private val ten = LocalDateTime.parse("2026-12-23T10:00")
+    private fun duty(id: String, date: String) = Deadline(id = id, name = Both("File $id", "قدّم $id"), taxYear = 2026, date = date, source = Source("t", "p", "https://example.test", "2026-12-01"))
+    @Test fun `a notice has the duty and its date, and no amount`() {
+        assertEquals(listOf(DateNotice("a|2027-01-31|7", "2027-01-24T09:00", "2027-01-31", "File a", "31 January 2027")), NoticePlan.of(listOf(duty("a", "2027-01-31")), 7, en, ten)); assertTrue(NoticePlan.of(listOf(duty("a", "2027-01-31")), null, en, ten).isEmpty())
+    }
+    @Test fun `nothing is in the past, and a day that is behind comes the next morning`() {
+        val dates = listOf(duty("gone", "2026-12-22"), duty("today", "2026-12-23"), duty("near", "2026-12-25"), duty("far", "2027-03-31"))
+        for (n in NoticePlan.CHOICES) { val all = NoticePlan.of(dates, n, en, ten); assertEquals(listOf("File near", "File far"), all.map { it.title }); assertTrue(all.all { it.time > ten && it.time.hour == NoticePlan.HOUR }) }
+        assertEquals("2026-12-24T09:00", NoticePlan.of(dates, 30, en, ten).first().at); assertEquals(listOf("File far"), NoticePlan.of(dates, 30, en, ten, setOf("near|2026-12-25|30")).map { it.title })
+        assertEquals("2026-12-23T09:00", NoticePlan.of(listOf(duty("today", "2026-12-23")), 1, en, LocalDateTime.parse("2026-12-23T08:59")).single().at); assertTrue(NoticePlan.of(listOf(duty("today", "2026-12-23")), 1, en, LocalDateTime.parse("2026-12-23T09:00")).isEmpty())
+    }
+    @Test fun `the nearest come first, each once, and never more than the limit`() {
+        val many = (0..99).map { duty("d$it", LocalDate.parse("2027-02-01").plusDays(99L - it).toString()) }; val all = NoticePlan.of(many + many, 7, en, ten)
+        assertEquals(NoticePlan.LIMIT, all.size); assertTrue(NoticePlan.LIMIT < 64); assertEquals(all.size, all.map { it.id }.toSet().size); assertEquals("File d99", all.first().title); assertEquals(all.map { it.time }.sorted(), all.map { it.time })
+    }
+    @Test fun `other days and another language make other notices`() {
+        val dates = listOf(duty("a", "2027-01-31")); assertEquals("2027-01-30T09:00", NoticePlan.of(dates, 1, en, ten).single().at); assertEquals(NoticePlan.CHOICES.size, NoticePlan.CHOICES.map { NoticePlan.of(dates, it, en, ten).single().id }.toSet().size)
+        val said = NoticePlan.of(dates, 7, ar, ten).single(); assertEquals("قدّم a", said.title); assertEquals(ar.date("2027-01-31"), said.text); assertEquals("1 day", en.days(1)); assertEquals("30 days", en.days(30)); assertEquals(3, setOf(ar.days(1), ar.days(7), ar.days(30)).map { it.filter { c -> !c.isDigit() } }.toSet().size)
+    }
+}
+/** Stands in for Android. */
+private class TestBell(var allows: Boolean = true) : Bell {
+    override var on = false; val rung = mutableListOf<List<DateNotice>>(); var cleared = 0; var name = ""
+    override fun allowed() = allows; override fun told() = emptySet<String>(); override fun set(notices: List<DateNotice>, name: String) { rung += notices; this.name = name }; override fun clear() { cleared++; rung += emptyList<DateNotice>() }
+}
+class RemindTest {
+    private fun kept(days: Int?) = Answer(200, """{"daysAhead":$days,"web":true,"calendar":null}""")
+    private fun desk(f: Fake, bell: Bell): Desk { f.reply("reminders", { kept(null) }, { kept(null) }, { kept(7) }, { kept(7) }, { kept(14) }); return Desk(Services(f, { f }, shelf = { MemoryShelf() }, now = { now }, bell = bell, clock = { LocalDateTime.parse("2026-12-23T12:00") }), Lang.en).also { runBlocking { it.signIn("robin@example.test", "long enough password") } } }
+    @Test fun `the switch starts off, and every change sets the notices again`() = runBlocking {
+        val f = Fake(); val bell = TestBell(); val d = desk(f, bell); assertFalse(d.state.value.notices); assertTrue(bell.rung.all { it.isEmpty() })
+        d.notices(true); assertNull(d.state.value.error); assertTrue(d.state.value.notices); assertTrue(bell.rung.last().isNotEmpty()); assertTrue(bell.rung.last().all { it.id.endsWith("|7") }); assertEquals("""{"daysAhead":7,"web":true}""", f.asked.last { it.method == "PUT" }.body.toString())
+        d.remind(14); assertTrue(bell.rung.last().all { it.id.endsWith("|14") }); val english = bell.rung.last(); d.setLang(Lang.ar); assertEquals(english.map { it.id }, bell.rung.last().map { it.id }); assertFalse(english.map { it.title } == bell.rung.last().map { it.title }); assertEquals(Words(Lang.ar)("rem.title"), bell.name)
+        d.notices(false); assertFalse(bell.on); assertTrue(bell.rung.last().isEmpty())
+    }
+    @Test fun `a refusal puts the switch back and says so`() = runBlocking {
+        val f = Fake(); val bell = TestBell(allows = false); val d = desk(f, bell); d.notices(true, allowed = false); assertFalse(d.state.value.notices); assertTrue(d.state.value.refused); assertFalse(bell.on); assertTrue(f.asked.none { it.method == "PUT" })
+    }
+    @Test fun `signing out and closing the account take every notice away`() = runBlocking {
+        for (leave in listOf<suspend Desk.() -> Unit>({ signOut() }, { close("long enough password") })) { val bell = TestBell(); val d = desk(Fake(), bell); d.notices(true); assertTrue(bell.on); val before = bell.cleared; d.leave(); assertEquals(Phase.SIGNED_OUT, d.state.value.phase); assertFalse(bell.on); assertEquals(before + 1, bell.cleared); assertTrue(bell.rung.last().isEmpty()) }
+    }
+}
+class HelpTest {
+    private fun saved(name: String, country: String = "GB") = Answer(200, answers(country).getValue(name).toString())
+    @Test fun `a suggestion is put away for its year`() = runBlocking {
+        val f = Fake(); f.reply("suggestions", { saved("suggestions") }, { Answer(204, "") }); val d = desk(f); val all = d.state.value.tips!!.standing; d.putAway(all.first().id); assertEquals(all.drop(1), d.state.value.tips!!.standing); assertEquals("/v1/suggestions/${all.first().id}/away?taxYear=2026", f.asked.last().path)
+    }
+    @Test fun `the offered accountant is let in with a code that is shown once`() = runBlocking {
+        val f = Fake(); val d = desk(f); f.reply("help", { saved("help") }, { no(409, "HELP_STEP") }, { saved("help") }, { saved("letIn") }); d.open(Page.Help); val who = d.state.value.help!!.request!!.accountant!!
+        d.letIn(); assertEquals(Words(Lang.en)("err.HELP_STEP"), d.state.value.error); assertNull(d.state.value.invitation); d.letIn(); assertNotNull(d.state.value.invitation); assertEquals(HelpRequest.Step.accepted, d.state.value.help!!.request!!.state); assertEquals("""{"accountantId":"${who.id}"}""", f.asked.last().body.toString())
+        d.closeHelp(); assertNull(d.state.value.help!!.request); assertNull(d.state.value.invitation)
+    }
+    @Test fun `a question that did not arrive is not kept to be sent later`() = runBlocking {
+        val f = Fake(); val d = desk(f); f.reply("help", { throw ConnectException() }); assertFalse(d.ask(" What about VAT? ")); assertEquals(Words(Lang.en)("err.OFFLINE"), d.state.value.error); assertTrue(d.state.value.kept.isEmpty()); assertEquals("""{"question":"What about VAT?","language":"en"}""", f.asked.last().body.toString()); d.reconnected(); assertEquals(1, f.asked.count { it.path == "/v1/help" })
+    }
+    @Test fun `a signature names the accountant and the version, and a sample one checks nothing`() {
+        val r = json.decodeFromString(RuleNotes.serializer(), """{"version":"2026.1","signed":{"name":"Sample accountant","licence":"SAMPLE-1","on":"2026-12-20","sample":true}}"""); val line = Words(Lang.en, "GB").signed(r.signed!!, r.version!!)
+        assertTrue("Sample accountant" in line && "20 December 2026" in line && "2026.1" in line); assertFalse(r.checked); assertTrue(r.copy(signed = r.signed!!.copy(sample = false)).checked)
+    }
 }
 
 class WordsTest {

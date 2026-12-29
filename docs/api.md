@@ -109,7 +109,7 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 
 ## Reminders
 
-Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **Email and phone notices do not exist yet, and the server sends nothing.**
+Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **Email notices do not exist yet, and the server sends nothing.** The phone apps set their notices themselves, from `GET /v1/deadlines` and `daysAhead`. They send `web` back as they found it.
 
 | Route | Send | Get |
 |---|---|---|

@@ -228,7 +228,7 @@ The repository and its packages keep the working name, `crossborder-freelancer-l
 | Working on it | [How work gets in](CONTRIBUTING.md), [handoff for a developer](docs/handoff/developer.md), [the API](docs/api.md), [test plan](docs/test-plan.md) |
 | Running it | [Runbook](docs/runbook.md), [performance](docs/performance.md), [releases](https://github.com/shadyadel90/crossborder-freelancer-ledger/releases) |
 | Why it is this way | [Design](docs/design.md), [37 decisions](docs/adr/README.md), [tax sources](docs/tax-sources.md), [competitors](docs/competitors.md), [AKF brief](doc/BRD.md) |
-| Multi-country plan | [Roadmap](docs/multi-country-roadmap.md). 243 countries and territories to sign up from. Tax rules read from sources so far: Egypt, UK, US. No accountant has checked them |
+| Multi-country plan | [Roadmap](docs/multi-country-roadmap.md). 243 countries and territories to sign up from. Tax rules read from sources for 15 countries: 3 `official` and 12 `estimate`, listed in [tax sources](docs/tax-sources.md). No accountant has checked them |
 | How it looks | [Design notes](docs/design/README.md), [handoff for a designer](docs/handoff/design.md), [handoff for the iPhone app](docs/handoff/iphone.md) |
 | What was done, what is next | [Sprint 1](docs/sprints/sprint-1.md), [sprint 2](docs/sprints/sprint-2.md), [backlog](docs/sprints/backlog.md), [checks](.github/workflows/checks.yml), [latest eval report](evals/reports/mock-latest.md) |
 

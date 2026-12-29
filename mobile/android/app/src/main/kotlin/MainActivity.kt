@@ -1,9 +1,12 @@
 package app.keepside
 
+import android.Manifest
 import android.app.Application
+import android.app.NotificationManager
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.ConnectivityManager
@@ -22,6 +25,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -89,7 +93,7 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         server = BuildConfig.SERVER.takeIf { it.isNotEmpty() }?.also { check(URI(it).run { scheme == "https" || (BuildConfig.DEBUG && host in setOf("10.0.2.2", "localhost")) }) { "keepside.server needs an https address" } }?.let { HttpServer(it) },
         sample = { country -> (app as KeepsideApp).sample.of(country) },
         saveSession = { s -> session.write(s?.let { json.encodeToString(Session.serializer(), it).encodeToByteArray() }) }, session = { session.read()?.let { json.decodeFromString(Session.serializer(), it.decodeToString()) } },
-        shelf = { email -> SealedShelf(File(files, "pages-${hash(email.lowercase().encodeToByteArray())}"), sealer) }, saveLang = { settings.edit().putString("lang", it.name).apply() },
+        shelf = { email -> SealedShelf(File(files, "pages-${hash(email.lowercase().encodeToByteArray())}"), sealer) }, saveLang = { settings.edit().putString("lang", it.name).apply() }, bell = PhoneBell(app),
     ), lang)
     /** The photo stays: a phone short of memory closes this app behind the camera, and starts it again to hand over what was taken. */
     init { File(app.cacheDir, "handed").listFiles()?.forEach { if (it.name != PHOTO) it.delete() }; viewModelScope.launch { desk.start() } }
@@ -124,6 +128,7 @@ class MainActivity : ComponentActivity(), Phone {
     private val camera = registerForActivityResult(TakePicture()) { taken -> val page = home.handed(Home.PHOTO); if (taken && page.length() > 0) home.addPicture(home.link(page)) else page.delete() }
     private val pictures = registerForActivityResult(PickVisualMedia()) { it?.let(home::addPicture) }
     private val documents = registerForActivityResult(OpenDocument()) { it?.let(home::addFile) }
+    private val asking = registerForActivityResult(RequestPermission()) { yes -> home.work { notices(true, yes) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -136,7 +141,7 @@ class MainActivity : ComponentActivity(), Phone {
         }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { watchNetwork() } }
     }
-    /** The phone's own camera app takes the picture, so this app asks for no permission. */
+    /** The phone's own camera app takes the picture, so this app asks for no permission to use it. */
     override fun photograph() = trying("docs.nocamera") { camera.launch(home.link(home.handed(Home.PHOTO))) }
     override fun pickPicture() = trying("docs.notopened") { pictures.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
     override fun pickFile() = trying("docs.notopened") { documents.launch(arrayOf("application/pdf", "image/png", "image/jpeg", "text/csv", "text/comma-separated-values", "text/plain")) }
@@ -144,6 +149,12 @@ class MainActivity : ComponentActivity(), Phone {
     override fun share(csv: ByteArray) {
         val uri = home.link(home.handed("keepside-ledger.csv").apply { writeBytes(csv) })
         runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri).apply { clipData = ClipData.newRawUri(null, uri) }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) }
+    }
+    override fun shareText(text: String) { runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) } }
+    /** Android asks from version 13 on, and only once the person has turned the switch on. Before that there is only what its settings say. */
+    override fun askForNotices() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { asking.launch(Manifest.permission.POST_NOTIFICATIONS); return }
+        val yes = getSystemService(NotificationManager::class.java).areNotificationsEnabled(); home.work { notices(true, yes) }
     }
     private fun trying(key: String, open: () -> Unit) { try { open() } catch (_: RuntimeException) { home.desk.couldNotOpen(key) } }
 

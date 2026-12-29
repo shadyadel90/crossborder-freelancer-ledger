@@ -2,7 +2,7 @@
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-All pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27 December 2026, described at the end of each country.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
+The first pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27, 28 and 29 December 2026, described at the end of each country and in the last sections.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
 
 ## Egypt
 
@@ -150,3 +150,125 @@ States differ in more than rates. [California](https://www.ftb.ca.gov/pay/estima
 | VAT limits for a small business, as a suggestion | [§ 19 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html) |
 
 **Level: general estimate.** Health and care insurance are left out, and [the health ministry](https://www.bundesgesundheitsministerium.de/beitraege) puts the public contribution without sick pay between 222.80 and 982.31 EUR a month before care insurance. The ministry's tax calculator could not be opened, so the formula is checked against the law's own lines at every zone and not against an official table.
+
+
+## First batch, from 29 December 2026
+
+Nine files, for a single person who works for themselves, without employees, and lives in the country. Every rate, limit and date is from an official page that was opened on 29 December 2026 through the same kind of tool, which can return a stored copy and gives only the first part of a very long document. No accountant has checked the files. In the tables, a year in brackets means that the page is for another year than 2026.
+
+### Ireland
+
+`packages/domain/rules/IE-2026.json`. **Level: official.** Income tax, USC and PRSI for a single person. The insurance rate changes on 1 October 2026, so the file has one part for each rate, with one minimum of 650 EUR over both. Together they give the 4.2375 percent that the department names. The page of citizensinformation.ie did not open and was not needed.
+
+| What was read | Source |
+|---|---|
+| 2026, single person: 20 percent on the first 44,000 EUR and 40 on the rest. Personal credit and earned income credit of 2,000 each. The USC bands. | [Revenue, Budget 2026 summary](https://www.revenue.ie/en/corporate/press-office/budget-information/current-year/budget-summary.pdf) |
+| 2026: 0.5 percent to 12,012 EUR, 2 to 28,700, 3 to 70,044, 8 above. Nothing when income is 13,000 or less. 3 percent more on income above 100,000 that is not from a job. | [Revenue, Universal Social Charge, tax and duty manual part 18D](https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-18d/18D-00-01.pdf) |
+| 4.20 percent to 30 September 2026 and 4.35 from 1 October. For the income of 2026: 4.2375 percent, or a minimum of 650 EUR. | [Department of Social Protection, PRSI Class S rates](https://www.gov.ie/en/department-of-social-protection/publications/prsi-class-s-rates/) |
+| Class S from 5,000 EUR of yearly income, 4.2375 percent for 2026, and the minimum of 650. | [Department of Social Protection, PRSI contribution rates and user guide, January 2026](https://assets.gov.ie/static/documents/cb168977/PRSI_C20260116_Contribution_Rates_and_User_Guide_-_SW_14_-_English_Version_-_January_2026_.pdf-web.pdf) |
+| The return is due by 31 October of the next year, with preliminary tax for the current year paid the same day. Its example is the return for 2025. | [Revenue, A guide to self-assessment](https://www.revenue.ie/en/self-assessment-and-self-employment/guide-to-self-assessment/index.aspx) (2025) |
+| 42,500 EUR for services only, and 85,000 for goods. | [Revenue, VAT thresholds](https://www.revenue.ie/en/vat/vat-registration/who-should-register-for-vat/persons-required-register-goods-services-abroad.aspx) |
+
+### Kuwait
+
+`packages/domain/rules/KW-2026.json`. **Level: general estimate.** Zero, because an official page says there is no personal income tax and the law names corporate bodies only. The finance ministry's own copy of the decree did not open, so both pages are those of the investment authority. Social security was not read.
+
+| What was read | Source |
+|---|---|
+| 0 percent personal income tax, and no personal income tax in the country. 15 percent on the profit of foreign companies. Issued in November 2025. | [Kuwait Direct Investment Promotion Authority, Invest in Kuwait, November 2025](https://kdipa.gov.kw/wp-content/uploads/2025/11/Invest-in-Kuwait-Brochure-November-2025-1.pdf) (2025) |
+| Article 1: the tax is for every body corporate that carries on trade or business in Kuwait. The rate is 15 percent. | [Kuwait Direct Investment Promotion Authority, Law 2 of 2008 amending the income tax decree 3 of 1955](https://kdipa.gov.kw/wp-content/uploads/2021/03/E022008.pdf) |
+
+### Qatar
+
+`packages/domain/rules/QA-2026.json`. **Level: general estimate.** 10 percent for a person who is not a citizen of a Gulf state, and an exemption for those who are and live in Qatar. The person picks one. Social insurance was not read. The government portal and the Dhareeba site did not open.
+
+| What was read | Source |
+|---|---|
+| Natural persons pay. Activity means any profession, service or trade. Wages are outside the law. Article 4 exempts Qatari natural persons who live in the State. Article 9: 10 percent. Articles 10, 11 and 20: registration, return, payment. | [General Tax Authority, Law 24 of 2018 on income tax](https://gta.gov.qa/assets/pdf/Law%20No.%20%2824%29%20of%202018%20Promulgating%20the%20Income%20Tax%20Law%20%283%29.pdf) |
+| 10 percent of net income from a trade or profession, for natural persons too. Citizens of Gulf states who live in Qatar are treated as Qatari. Its own example: taxable income of 60,000 gives 6,000. The small craft exemption. | [General Tax Authority, Simplified tax calculation guide](https://gta.gov.qa/assets/pdf/GTA_SimplifiedTaxCalculationGuide_EN.pdf) |
+| Article 2: citizens of Gulf states get the same exemptions. Article 25: 60 days to register. Article 29: four months to file. | [General Tax Authority, Executive regulations of the income tax law, cabinet decision 39 of 2019](https://gta.gov.qa/assets/pdf/Cabinet%20Decision%20No.%2039%20of%202019%20-%20Executive%20Regulations%20of%20the%20Income%20Tax%20Law%20%282%29.pdf) |
+| 10 percent on taxable income, and a return within four months of the end of the tax year. | [General Tax Authority, Taxes information](https://gta.gov.qa/en/taxes-info) |
+
+### Oman
+
+`packages/domain/rules/OM-2026.json`. **Level: general estimate.** A business owned by one person is taxed like a company, at 15 percent, or at 3 when four conditions hold. The person picks one. The page with the conditions is cut off where it speaks of an exemption. The law names some professions, and leaves the rest to a decision that was not read. Tax on people starts in 2028.
+
+| What was read | Source |
+|---|---|
+| An establishment is owned by one natural person. Professions such as medicine, law, accounting and engineering are included. Article 112: 15 percent for an establishment. Article 150: the tax is due on the date of the return. The Arabic text prevails. | [Oman Tax Authority, Income Tax Law, English version](https://tms.taxoman.gov.om/portal/documents/20126/1455220/income+tax+law+english.pdf) |
+| 15 percent of net taxable income for institutions and companies, and 3 percent for small enterprises that meet conditions. | [Oman Tax Authority, Tax rate](https://tms.taxoman.gov.om/portal/web/taxportal/tax-rate) |
+| The tax applies to commercial registers, individual traders included. The conditions of the 3 percent rate. Three months to file at 3 percent, four at 15. | [Oman Tax Authority, Income tax questions and answers](https://tms.taxoman.gov.om/portal/income-tax-faqs) |
+| In force from the beginning of 2028, 5 percent, for people with more than 42,000 OMR a year. | [Oman Tax Authority, Issuance of the personal income tax law](https://tms.taxoman.gov.om/portal/w/issuance-of-personal-income-tax-pit-law) |
+
+### Morocco
+
+`packages/domain/rules/MA-2026.json`. **Level: general estimate.** The scale is the ministry's for 2025. The circular for 2026 gives the same free band and names no change in the parts that were read. The auto-entrepreneur rate is from the guide of 2020 and the 30 percent rule from 2023, because the tax authority's site, which has a guide and a code for 2026, did not open.
+
+| What was read | Source |
+|---|---|
+| The scale for income from 1 January 2025: 0 to 40,000, then 10, 20, 30, 34 and 37 percent, and 500 MAD for each family member. | [Ministry of Economy and Finance, Summary of the tax measures of the finance law for 2025](https://www.finances.gov.ma/Publication/dgi/2024/synthetique-mesures-fiscaleslF2025.pdf) (2025) |
+| Gives the free band as 40,000 MAD in 2026, and names no change to the scale in the parts that were read. | [Ministry of Economy and Finance, Circular 737 on the finance law for 2026](https://www.finances.gov.ma/Publication/dgi/2026/NC737LF2026.pdf) |
+| 1 percent on services up to 200,000 MAD of receipts, tax by the quarter, declared by the end of the next month, and how the system ends. The guide for 2026 did not open. | [Ministry of Economy and Finance, at Maroc PME, Tax guide for the auto-entrepreneur, 2020](https://marocpme.gov.ma/wp-content/uploads/2021/12/MEFRA_Guide-fiscal-Auto-entrepreneur_2020.pdf) (2020) |
+| 30 percent on what a service provider receives above 80,000 MAD from one client, and the minimum contribution of 4 percent for liberal professions. | [Ministry of Economy and Finance, Table of the tax measures of the finance law for 2023](https://www.finances.gov.ma/Publication/dgi/2023/tableau-mesures-lf2023.pdf) (2023) |
+
+### India
+
+`packages/domain/rules/IN-2026.json`. **Level: general estimate.** Tax year from 1 April 2026 to 31 March 2027. The new regime with its rebate, and the presumptive scheme at half of receipts. The bands come from the ministry's memorandum on the bill, because the page of section 202 did not open. State taxes on professions were not read. The relief that softens the surcharge is left out.
+
+| What was read | Source |
+|---|---|
+| The bands of section 202 for tax year 2026-27, the default for individuals. Surcharge of 10, 15 and 25 percent above 50 lakh, 1 crore and 2 crore. Cess of 4 percent. The return by 31 August without an audit. | [Ministry of Finance, Memorandum on the Finance Bill 2026, direct taxes](https://www.indiabudget.gov.in/doc/memo.pdf) |
+| A resident with total income up to 12 lakh under section 202 pays no income tax. Just above it, the tax is no more than what income is above 12 lakh. | [Income Tax Department, Income-tax Act 2025, section 156](https://www.incometaxindia.gov.in/w/section-156-84) |
+| Section 58 of the Income-tax Act 2025: 50 percent of gross receipts for listed professions, limits of 50 and 75 lakh, and all advance tax by 15 March. | [Income Tax Department, Questions on the presumptive taxation scheme](https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-tax-on-presumptive-taxation-scheme) |
+| Advance tax of 15, 45, 75 and 100 percent by 15 June, 15 September, 15 December and 15 March, from 10,000 INR of tax. The page names no year for these dates. | [Income Tax Department, Individual](https://www.incometaxindia.gov.in/individual) |
+| Registration above 20 lakh of turnover, 10 lakh in special category states, and exports of services. The page shows no date. | [Central Board of Indirect Taxes and Customs, Sectoral questions on goods and services tax](https://cbic-gst.gov.in/sectoral-faq.html) |
+
+### Philippines
+
+`packages/domain/rules/PH-2026.json`. **Level: general estimate.** Graduated rates with percentage tax, 8 percent of receipts, or graduated rates with VAT. The person picks one. Social security, health insurance and the housing fund were not read.
+
+| What was read | Source |
+|---|---|
+| The graduated rates from 1 January 2023 onward and the 8 percent rate. Its own examples: receipts of 1,100,000 give 68,000 at 8 percent, and 2,200,000 give 156,000. | [Bureau of Internal Revenue, Revenue Regulations 8-2018](https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%208-2018.pdf) |
+| The same rates from 1 January 2023, the 250,000 at 8 percent, and the return by 15 April. | [Bureau of Internal Revenue, Yearly return for sole proprietors and professionals, form 1701-MS](https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%20No.%2034-2025%20Annex%20A.pdf) |
+| Percentage tax is 3 percent of gross receipts again from 1 July 2023. Not for those who chose the 8 percent rate. | [Bureau of Internal Revenue, Revenue Memorandum Circular 69-2023](https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No.%2069-2023%20v2.pdf) |
+| Dates of the quarterly income tax and percentage tax returns, how to choose the 8 percent rate, and books. The guide is of November 2020. | [Bureau of Internal Revenue, Tax guide for sole proprietors and professionals](https://bir-cdn.bir.gov.ph/BIR/pdf/TAX%20GUIDE%20FOR%20SOLE%20PROPRIETORS%20AND%20PROFESSIONALS%20AS%20OF%201120.pdf) (2020) |
+
+### Canada
+
+`packages/domain/rules/CA-2026.json`. **Level: general estimate.** Federal tax and the pension plan only. Schedule 8 did not open, so the split of the pension contribution between credit and deduction is from the agency's own explanation, whose example is for 2025.
+
+| What was read | Source |
+|---|---|
+| 14 percent to 58,523 CAD, 20.5 to 117,045, 26 to 181,440, 29 to 258,482 and 33 above. | [Canada Revenue Agency, Current year tax rates and income brackets (2026)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html) |
+| The federal basic personal amount: at most 16,452 and at least 14,829 CAD. Credits count at 14 percent. | [Canada Revenue Agency, Payroll deductions tables for Ontario, January 2026](https://www.canada.ca/content/dam/cra-arc/migration/cra-arc/tx/bsnss/tpcs/pyrll/t4032/2026/t4032-on-1-26e.pdf) |
+| 2026: earnings from 3,500 to 74,600 CAD, and at most 8,460.90 for the self-employed. | [Canada Revenue Agency, CPP contribution rates, maximums and exemptions](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html) |
+| 2026: earnings up to 85,000 CAD, and at most 832 for the self-employed. | [Canada Revenue Agency, Second additional CPP contribution rates and maximums](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html) |
+| The self-employed pay 9.9, 2 and 8 percent. Half of the base is a credit and half a deduction. The two additions are deductions. Its example is for 2025. | [Canada Revenue Agency, The Canada Pension Plan enhancement: what it means for you](https://www.canada.ca/en/revenue-agency/news/2023/05/the-canada-pension-plan-enhancement--businesses-individuals-and-self-employed-what-it-means-for-you.html) (2025) |
+| 15 March, June, September and December 2026, and the next business day after a weekend or holiday. | [Canada Revenue Agency, Payment due dates for tax instalments](https://www.canada.ca/en/revenue-agency/services/payments/payments-cra/individual-payments/income-tax-instalments/due-dates.html) |
+| For the taxes of 2025: pay by 30 April 2026, and file by 15 June 2026 when self-employed. | [Canada Revenue Agency, Due dates and payment dates, personal income tax](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html) (2025) |
+| A small supplier has 30,000 CAD or less in any one quarter and in the last four. | [Canada Revenue Agency, General information for GST/HST registrants](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html) |
+
+### Australia
+
+`packages/domain/rules/AU-2026.json`. **Level: general estimate.** Tax year from 1 July 2026 to 30 June 2027. The offset for low incomes is inside the bands, and a test compares them with the page's own way. The limits of the Medicare levy are those of 2025-26, which keeps the level at estimate.
+
+| What was read | Source |
+|---|---|
+| 2026-27: nothing to 18,200 AUD, 15 percent to 45,000, 30 to 135,000, 37 to 190,000 and 45 above, with 4,020, 31,020 and 51,370 at the start of the last three. The Medicare levy of 2 percent is apart. | [Australian Taxation Office, Tax rates, Australian residents](https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents) |
+| 700 AUD up to 37,500, less 5 cents a dollar to 45,000, then 325 less 1.5 cents a dollar to 66,667. Updated on 1 December 2026. The page names no year. | [Australian Taxation Office, Low income tax offset](https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/tax-offsets/low-income-tax-offset) |
+| 2025-26, single: from 28,011 to 35,013 AUD the levy is smaller. Its own example: 29,000 gives 98.90, which is 10 percent of the part above 28,011. | [Australian Taxation Office, Medicare levy reduction for low-income earners](https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy/medicare-levy-reduction/medicare-levy-reduction-for-low-income-earners) (2025) |
+| 16 percent, at most 1,000 AUD, for turnover under 5 million. | [Australian Taxation Office, Small business income tax offset](https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income-and-deductions-for-business/concessions-offsets-and-rebates/small-business-income-tax-offset) |
+| A sole trader reports business income in their own return, may pay instalments, and has no duty to pay super for themselves. | [Australian Taxation Office, Business structures and their key tax obligations](https://www.ato.gov.au/businesses-and-organisations/starting-registering-or-closing-a-business/starting-your-own-business/business-structures-key-tax-obligations) |
+| A sole trader who lodges their own return does it by 31 October. | [Australian Taxation Office, Income tax return](https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/reports-and-returns/income-tax-return) |
+| GST turnover of 75,000 AUD or more, within 21 days. | [Australian Taxation Office, Registering for GST](https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst) |
+
+### Left without a figure
+
+These three have no file. They stay at currency and dates only.
+
+| Country | What was tried on 29 December 2026 | What is missing |
+|---|---|---|
+| Bahrain | Four pages of the Economic Development Board opened and say nothing of tax on people. The finance ministry's translation of the income tax decree 22 of 1979 and the questions page of the commerce ministry did not open | An official page that says people pay no income tax, or whom the tax covers. A zero without one would be a guess |
+| Jordan | The tax department's page of rates, its English law and two of its return forms did not open. One page of the department opened, and it holds the rates of the older law of 2014 | The rates now in force |
+| Pakistan | The Federal Board of Revenue's rate card, circulars 1 of 2025-26 and 2 of 2026-27, its budget summaries and the income tax ordinance. The ordinance opened only in its first part, and the table of rates is at its end | The bands for a person with business income. The rate card does give 0.25 percent on exports of IT services by someone registered with the software export board, and 1 percent on other exports of services, until tax year 2029. A file with those two alone would mislead everybody else |

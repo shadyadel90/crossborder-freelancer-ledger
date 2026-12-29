@@ -75,13 +75,40 @@ test("every worked example, by hand", () => {
   //   80,204: 33,685.68 - 11,135.63 = 22,550.05, so 22,550. 11.9% of 2,200 = 261.80, less than 5.5% of 22,550 = 1,240.25.
   //   120,000: 50,400 - 11,135.63 = 39,264.37, so 39,264. 5.5% = 2,159.52, less than 11.9% of 18,914 = 2,250.77.
   //   300,001: 135,000.45 - 19,470.38 = 115,530.07, so 115,530. 5.5% = 6,354.15.
+  //
+  // Kuwait 2026: no income tax on people.   Qatar: 10%. The guide's own example has 60,000 taxable, so 6,000. 70,000 gives 7,000.
+  // Oman: 30,000 at 15% = 4,500, or at 3% = 900.   150,000.001 at 15% = 22,500.00015, so 22,500.000.
+  //
+  // Morocco 2026: 20,000 at 10% + 20,000 at 20% + 20,000 at 30% = 12,000 at 100,000, and the ministry's table gives 34,000 - 22,000 = 12,000.
+  //   180,000: 12,000 + 27,200 = 39,200.   250,000: 39,200 + 70,000 at 37% = 65,100. The table: 92,500 - 27,400 = 65,100.   Simplified: 1% of receipts.
+  //
+  // India 2026 to 2027. 20,000 + 40,000 = 60,000 at 1,200,000, all of it given back.   1,210,000: 61,500, but no more than the 10,000 above 1,200,000. The cess is 4%.
+  //   1,600,000: 120,000.   2,400,000: 120,000 + 80,000 + 100,000 = 300,000.   5,000,000: 300,000 + 2,600,000 at 30% = 1,080,000.
+  //   6,000,000: 1,380,000 and 10% of it = 1,518,000.   Presumptive: half of 3,000,000 = 1,500,000: 60,000 + 45,000 = 105,000.   Half of 7,500,000: 300,000 + 405,000 = 705,000.
+  //
+  // Philippines 2026. 800,000: 22,500 + 80,000 = 102,500.   2,500,000: 402,500 + 150,000 = 552,500.   9,000,000: 2,202,500 + 350,000 = 2,552,500. Percentage tax: 3% of receipts.
+  //   8%: 850,000 = 68,000, and 1,950,000 = 156,000. Both are the regulation's own examples.
+  //
+  // Canada 2026. The pension base is 9.9%, the first addition 2%, both from 3,500 to 74,600: 7,038.90 + 1,422 = 8,460.90, the page's own maximum. The second: 10,400 at 8% = 832, its maximum too.
+  //   50,000: 4,603.50 + 930. Taxable 50,000 - 2,301.75 - 930 = 46,768.25, less 16,452 = 30,316.25 at 14% = 4,244.275, less 7% of 4,603.50 = 322.245: 3,922.03.
+  //   85,000: taxable 85,000 - 3,519.45 - 1,422 - 832 = 79,226.55: 5,889.94 + 20,703.55 at 20.5% = 10,134.16775, less 492.723 = 9,641.44475.
+  //   100,000: 15,000 at 20.5% = 3,075 more, 12,716.44475.
+  //   200,000: taxable 194,226.55: 5,889.94 + 11,997.01 + 64,395 at 26% = 16,742.70 + 12,786.55 at 29% = 3,708.0995, together 38,337.7495, less 492.723 = 37,845.0265.
+  //
+  // Australia 2026 to 2027. The low income offset is in the bands: 700 off, and 5 or 1.5 cents a dollar more while it shrinks.
+  //   29,000: 10,800 at 15% = 1,620 - 700 = 920. The levy: 989 at 10% = 98.90, the page's own example.   45,000: 4,020 - 325 = 3,695, and 900.
+  //   50,000: 5,520 - 250 = 5,270, and 1,000.   66,667: 4,020 + 6,500.10 = 10,520.10, no offset left.   135,000: 31,020.   200,000: 51,370 + 4,500 = 55,870. The last two starts are the page's own.
+  //
+  // Ireland 2026. 20% of 44,000 = 8,800, less 4,000 = 4,800, then 40%.   100,000: 4,800 + 22,400 = 27,200.   150,000: 47,200.
+  //   USC: 60.06 + 333.76 = 393.82 to 28,700, the manual's own lines.   13,001: 60.06 + 989 at 2% = 79.84.   44,000: 393.82 + 459 = 852.82.   100,000: 393.82 + 1,240.32 + 2,396.48 = 4,030.62.   150,000: 5,500 more.
+  //   PRSI: 75% at 4.2% and 25% at 4.35%, together the 4.2375% of the page, and at least 650 from 5,000.   5,000: 157.50 + 54.375, so 492.50 in the second part.   44,000: 1,386 + 478.50.
   let ran = 0;
   for (const rules of [...CURRENT, ...KEPT]) for (const e of rules.examples) {
     const r = workOut(rules, e.scheme, parseDecimal(e.receipts, rules.currency), parseDecimal(e.expenses, rules.currency));
     for (const b of r.buckets) assert.equal(b.amount.minor, parseDecimal(e.expect[b.bucketId]!, rules.currency).minor, `${rules.country} ${e.scheme} ${e.receipts} ${b.bucketId}`);
     ran += 1;
   }
-  assert.ok(ran >= 49);
+  assert.ok(ran >= 100);
 });
 
 test("Egypt: a level, a disclaimer, two names and lines for the screen", () => {
@@ -150,6 +177,52 @@ test("Germany: the curve gives the law's own lines, zone by zone", () => {
   }
   for (let x = 1n; x < 400_000n; x += 997n) assert.equal(at(x), law(x), `${x}`);
 });
+/** Every bucket of a profit in whole units, in minor units. */
+const taxes = (country: string, profit: bigint, scheme = "normal") => { const { rules } = rulesFor(country, 2026); return workOut(rules, scheme, money(profit * 100n, rules.currency), zero(rules.currency)); };
+/** Tax times 10,000 in minor units, for bands of whole units and hundredths of a percent. */
+const law = (x: bigint, ...bands: [bigint, bigint][]) => bands.reduce((t, [from, rate], i) => { const end = bands[i + 1]?.[0] ?? x, top = x < end ? x : end; return top > from ? t + (top - from) * rate * 100n : t; }, 0n);
+const near = (a: bigint, times: bigint, exact: bigint, why: string) => { const gap = a * times - exact; assert.ok(gap <= times && gap >= -times, `${why}: ${a}, not ${exact} / ${times}`); };
+
+test("Ireland: official, one minimum over two insurance rates, and nothing under each limit", () => {
+  assert.equal(rulesFor("IE", 2026).rules.level, "official");
+  for (let x = 1n; x < 200_000n; x += 997n) {
+    const [income, usc, early, late] = taxes("IE", x).buckets.map((b) => b.amount.minor) as [bigint, bigint, bigint, bigint];
+    const tax = law(x, [0n, 2000n], [44_000n, 4000n]) - 4_000_000_000n; near(income, 10_000n, tax > 0n ? tax : 0n, `tax ${x}`);
+    near(usc, 10_000n, x <= 13_000n ? 0n : law(x, [0n, 50n], [12_012n, 200n], [28_700n, 300n], [70_044n, 800n], [100_000n, 1100n]), `usc ${x}`);
+    const whole = x * 42_375n * 10n; near(early + late, 100_000n, x < 5_000n ? 0n : whole > 6_500_000_000n ? whole : 6_500_000_000n, `prsi ${x}`);
+  }
+});
+test("Australia: the offset in the bands gives the same tax as the page's own way", () => {
+  assert.equal(rulesFor("AU", 2026).rules.level, "estimate"); // The levy limits are of the year before.
+  for (const x of [18_200n, 22_866n, 22_867n, 37_500n, 45_000n, 66_666n, 66_667n, 66_668n, 135_000n, 190_000n, ...Array.from({ length: 250 }, (_, i) => BigInt(i) * 997n)]) {
+    const plain = law(x, [0n, 0n], [18_200n, 1500n], [45_000n, 3000n], [135_000n, 3700n], [190_000n, 4500n]);
+    const offset = 7_000_000n * 100n - law(x < 66_667n ? x : 66_667n, [0n, 0n], [37_500n, 500n], [45_000n, 150n]), tax = plain - (offset > 0n && x < 66_667n ? offset : 0n);
+    const levy = law(x, [0n, 0n], [28_011n, 1000n]), full = x * 200n * 100n;
+    assert.equal(taxes("AU", x).total.minor, ((tax > 0n ? tax : 0n) + (levy < full ? levy : full) + 5_000n) / 10_000n, `${x}`);
+  }
+});
+test("India: nothing at 12 lakh, a soft start above it, and a surcharge that steps", () => {
+  const at = (x: bigint, s?: string) => taxes("IN", x, s).buckets[0]!;
+  assert.deepEqual([1_200_000n, 1_200_001n, 1_270_588n, 1_270_589n].map((x) => at(x).amount.minor), [0n, 100n, 7_058_800n, 7_058_835n]); // 60,000 + 15% of 70,589 = 70,588.35
+  assert.deepEqual(at(1_210_000n).bands.map((b) => [b.inBand.minor, b.basisPoints]), [[120_000_000n, 0n], [1_000_000n, 10_000n]]);
+  assert.deepEqual([at(5_000_000n).amount.minor, at(5_000_001n).amount.minor], [108_000_000n, 118_800_033n]); // 1,080,000.30 and 10 percent of it
+  assert.equal(taxes("IN", 2_400_000n, "presumptive").total.minor, 0n);
+});
+test("Canada: half of the pension base comes off the income and half is a credit", () => {
+  assert.equal(rulesFor("CA", 2026).rules.level, "estimate"); // No province is counted.
+  const parts = taxes("CA", 90_000n).buckets.map((b) => toDecimal(b.amount));
+  assert.deepEqual(parts.slice(0, 3), ["7038.90", "1422.00", "832.00"]); // The two maximums of the agency's pages: 8,460.90 and 832.
+  assert.equal(taxes("CA", 3_500n).total.minor, 0n);
+});
+test("a country whose law has two ways waits for the person to choose", () => {
+  for (const country of ["IN", "MA", "OM", "PH", "QA"]) {
+    const { rules } = rulesFor(country, 2026);
+    assert.ok(rules.choose, country);
+    assert.deepEqual(figureOf(rules, NO_CHOICE, money(100n, rules.currency), zero(rules.currency)), { worked: null, why: "CHOOSE" }, country);
+  }
+  // No file: the rates could not be read on an official page.
+  assert.deepEqual(["BH", "JO", "PK"].map((c) => levelOf(c)), ["basic", "basic", "basic"]);
+});
 test("the new files give the dates that the old packs give, with their holidays", () => {
   for (const country of ["GB", "US"] as const) {
     const { rules } = rulesFor(country, 2026), old = PACKS[country];
@@ -205,6 +278,24 @@ test("credit, minimum, maximum and receiptsOver", () => {
   const over = invented({ tables: rate("10"), minimum: 5, receiptsOver: 1000 });
   assert.deepEqual(parts(over, "1000"), ["0.00"]);
   assert.deepEqual(parts(over, "1000.01"), ["100.00"]);
+});
+test("a credit from another bucket, a shared minimum, a start at a profit, and a soft start", () => {
+  // 10% of 1,000 = 100. Then 20% of 1,000 = 200, less half of the 100 = 150. A credit is never paid out.
+  const credit = invented({ tables: rate("10") }, { tables: rate("20"), creditOf: [{ bucket: "b0", share: "50" }] });
+  assert.deepEqual(parts(credit, "1000"), ["100.00", "150.00"]);
+  assert.deepEqual(parts(invented({ tables: rate("50") }, { tables: rate("10"), creditOf: [{ bucket: "b0", share: "50" }] }), "1000"), ["500.00", "0.00"]);
+  // 1% and 2% of 1,000 are 10 and 20, and together at least 50. Under a profit of 500 nothing starts, and expenses count.
+  const shared = invented({ tables: rate("1"), profitFrom: 500 }, { tables: rate("2"), profitFrom: 500, minimumWith: { buckets: ["b0"], amount: 50 } });
+  assert.deepEqual([parts(shared, "1000"), parts(shared, "2000"), parts(shared, "500"), parts(shared, "499.99"), parts(shared, "1000", "600")], [["10.00", "40.00"], ["20.00", "40.00"], ["5.00", "45.00"], ["0.00", "0.00"], ["0.00", "0.00"]]);
+  // 20% of the whole, but no more than what is above 1,000: 100 at 1,100, and 260 at 1,300.
+  const soft = invented({ tables: rate("20"), atMostAbove: 1000 });
+  assert.deepEqual([parts(soft, "1000"), parts(soft, "1100"), parts(soft, "1300")], [["0.00"], ["100.00"], ["260.00"]]);
+  const no = (b: Json, why: RegExp) => assert.throws(() => readRules(invented({ tables: rate("10") }, b)), why);
+  no({ tables: rate("1"), creditOf: [{ bucket: "b1", share: "50" }] }, /creditOf\[0\]: b1 is not an earlier bucket/);
+  no({ tables: rate("1"), minimumWith: { buckets: ["b1"], amount: 5 } }, /b1 is not an earlier bucket/);
+  no({ tables: rate("1"), minimumWith: { buckets: [], amount: 5 } }, /each earlier bucket once/);
+  no({ tables: rate("1"), atMostAbove: 5, atMostShare: "1" }, /not beside atMostShare/);
+  no({ curve, atMostAbove: 5 }, /for tables only/);
 });
 test("a tax on a tax, a cap as a share, and a minimum on receipts", () => {
   // 10% of 1,000 = 100, nothing on the first 40 of it, 50% of the rest = 30, but never more than 20% of the 100 = 20. At 60: 50% of 20 = 10, under 12.
@@ -318,8 +409,9 @@ test("counts one level for each country, from its newest file", () => {
   const eg = rulesFor("EG", 2026).rules;
   assert.deepEqual(ruleCounts([eg, { ...eg, taxYear: 2025, level: "official" }, { ...eg, country: "FR", level: "official" }]), { official: 1, estimate: 1, basic: COUNTRY_CODES.length - 2 });
   const now = ruleCounts();
-  assert.deepEqual(now, { official: 2, estimate: 4, basic: 237 }); // docs/progress.md and docs/status.md give these counts.
-  assert.deepEqual(["AE", "GB", "DE", "EG", "SA", "US"].map((c) => levelOf(c)), ["official", "official", "estimate", "estimate", "estimate", "estimate"]);
+  assert.deepEqual(now, { official: 3, estimate: 12, basic: 228 }); // docs/progress.md and docs/status.md give these counts.
+  assert.deepEqual(["AE", "GB", "IE"].map((c) => levelOf(c)), ["official", "official", "official"]);
+  for (const c of ["AU", "CA", "DE", "EG", "IN", "KW", "MA", "OM", "PH", "QA", "SA", "US"]) assert.equal(levelOf(c), "estimate", c);
   assert.equal(now.official + now.estimate + now.basic, COUNTRY_CODES.length);
 });
 test("nothing a screen needs imports from node", () => {
