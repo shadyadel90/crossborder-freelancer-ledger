@@ -19,8 +19,12 @@ A bucket stays data. It may now say:
 | `tables` | Bands, chosen by the size of the taxable amount |
 | `curve` | Zones of a quadratic formula, for a country whose law is written that way |
 | `atMostShare` | The bands never take more than this percent of the taxable amount. Added on 28 December 2026 for the German solidarity surcharge |
+| `atMostAbove` | The tax is never more than what the taxable amount is above this limit. Added on 29 December 2026 for the rebate of India |
 | `credit`, `minimum`, `maximum` | Fixed yearly amounts after the bands |
+| `creditOf` | A share of an earlier bucket taken off the tax itself. Added on 29 December 2026 for the pension credit of Canada |
+| `minimumWith` | One minimum over this bucket and earlier ones. Added on 29 December 2026 for Ireland, where one insurance changes its rate during the year |
 | `receiptsOver` | The bucket starts only above this turnover |
+| `profitFrom` | The bucket starts only at this profit. Added on 29 December 2026 for the same Irish insurance |
 
 A pack may hold more than one **scheme**, such as Egypt's normal and simplified system. The person chooses, and the choice is kept with its date. The app never chooses.
 
