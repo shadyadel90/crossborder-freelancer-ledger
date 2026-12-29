@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 /** From a suggestion to an accountant who can look, with the team in between. Three browsers, one server. Run npm run web:build first. */
 import assert from "node:assert/strict";
 import { after, before, test as run } from "node:test";
@@ -6,6 +7,8 @@ import { FIRST, PASSWORD, byHand, go, openStage, signUp } from "./stage.mjs";
 let stage;
 before(async () => { stage = await openStage("web_help"); });
 after(() => stage.close());
+const rules = new URL("../../../packages/domain/rules/", import.meta.url);
+const OFFICIAL = readdirSync(rules).filter((f) => /^[A-Z]{2}-2026\.json$/.test(f) && JSON.parse(readFileSync(new URL(f, rules), "utf8")).level === "official").length;
 const test = (name, body) => run(name, async () => { try { await body(); } catch (e) { e.message += await stage.explain(); throw e; } });
 
 test("a question goes to the team, an accountant is suggested, and the owner lets them in", async () => {
@@ -23,7 +26,7 @@ test("a question goes to the team, an accountant is suggested, and the owner let
 
   await stage.addStaff("ada@staff.test", "Ada Sample"); await s.fill("#email", "ada@staff.test"); await s.fill("#password", FIRST); await s.click("#go"); await s.fill("#current", FIRST); await s.fill("#fresh", PASSWORD); await s.click("#change"); await s.waitForSelector(".counts");
   await go(s, "countries", ".wide"); assert.equal(await s.locator(".wide tbody tr").count(), 1); assert.match(await s.innerText(".wide tbody"), /Egypt\s+1\s+1\s+general estimate/);
-  await s.selectOption("#show", "all"); await s.selectOption("#level", "official"); await s.click("#find"); assert.equal(await s.locator(".wide tbody tr").count(), 2);
+  await s.selectOption("#show", "all"); await s.selectOption("#level", "official"); await s.click("#find"); assert.equal(await s.locator(".wide tbody tr").count(), OFFICIAL);
   await s.selectOption("#level", ""); await s.fill("#byname", "egy"); await s.click("#find"); assert.equal(await s.locator(".wide tbody tr").count(), 1);
   await s.click('a[href="#requests/EG"]'); await s.waitForSelector(".said"); assert.match(await s.innerText(".rows-list"), /Nobody can be suggested/);
   await go(s, "accountants", "#add"); await s.fill("#name", "Sample accountant"); await s.selectOption("#place", "EG"); await s.fill("#licence", "SAMPLE-0001"); await s.fill("#issuer", "Sample register"); await s.fill("#languages", "ar, en"); await s.fill("#checked", "2026-12-20"); await s.click("#add"); await s.waitForSelector("[data-act=sign]");

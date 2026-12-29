@@ -31,10 +31,18 @@ export interface Bucket {
   readonly curve: readonly CurveZone[] | null;
   /** The tables never take more than this share of the taxable amount. */
   readonly atMostShare: BasisPoints | null;
+  /** The amount is never more than what the taxable amount is above this. A relief that lets a tax start softly. */
+  readonly atMostAbove: bigint | null;
   readonly credit: bigint;
+  /** Shares of earlier buckets taken off the tax itself, and not off what is taxed. */
+  readonly creditOf: readonly { readonly bucket: string; readonly share: BasisPoints }[];
   readonly minimum: bigint;
   readonly maximum: bigint | null;
+  /** Earlier buckets that share one minimum with this one. What is missing is added here. */
+  readonly minimumWith: { readonly buckets: readonly string[]; readonly amount: bigint } | null;
   readonly receiptsOver: bigint | null;
+  /** The bucket starts only at this profit. */
+  readonly profitFrom: bigint | null;
   readonly cite: readonly number[];
 }
 export interface Scheme {
@@ -273,27 +281,33 @@ export function readRules(json: unknown): Rules {
     const chain = new Map<string, number>(), slopes = new Map<string, bigint>();
     const buckets = list(s.buckets, `${at}.buckets`).map((bv, bi): Bucket => {
       const p = `${at}.buckets[${bi}]`;
-      const b = bag(bv, p, ["id", "kind", "name", "base"], ["of", "share", "deduct", "minus", "tables", "curve", "atMostShare", "credit", "minimum", "maximum", "receiptsOver", "cite"]);
+      const b = bag(bv, p, ["id", "kind", "name", "base"], ["of", "share", "deduct", "minus", "tables", "curve", "atMostShare", "atMostAbove", "credit", "creditOf", "minimum", "minimumWith", "maximum", "receiptsOver", "profitFrom", "cite"]);
       const id = text(b.id, `${p}.id`), share = b.share === undefined ? HUNDRED : percent(b.share, `${p}.share`);
       const base = oneOf(b.base, `${p}.base`, ["profit", "receipts", "bucket"]), of = b.of === undefined ? null : text(b.of, `${p}.of`);
       if ((base === "bucket") !== (of !== null)) fail(p, "of goes with the base bucket, and only with it");
       if (of !== null && !chain.has(of)) fail(`${p}.of`, `${of} is not an earlier bucket`);
-      const minus = b.minus === undefined ? [] : list(b.minus, `${p}.minus`).map((m, i) => {
-        const q = `${p}.minus[${i}]`, o = bag(m, q, ["bucket", "share"]), bucket = text(o.bucket, `${q}.bucket`);
+      const sharesOf = (v: unknown, field: string) => v === undefined ? [] : list(v, `${p}.${field}`).map((m, i) => {
+        const q = `${p}.${field}[${i}]`, o = bag(m, q, ["bucket", "share"]), bucket = text(o.bucket, `${q}.bucket`);
         if (!chain.has(bucket)) fail(q, `${bucket} is not an earlier bucket`);
         return { bucket, share: percent(o.share, `${q}.share`) };
       });
+      const minus = sharesOf(b.minus, "minus"), creditOf = sharesOf(b.creditOf, "creditOf");
       if ((b.tables === undefined) === (b.curve === undefined)) fail(p, "needs either tables or a curve");
       const banded = b.tables === undefined ? null : tablesOf(b.tables, `${p}.tables`, steps);
       if (banded?.stepped) stepped = true;
       const curve = b.curve === undefined ? null : curveOf(b.curve, `${p}.curve`);
       const atMostShare = b.atMostShare === undefined ? null : percent(b.atMostShare, `${p}.atMostShare`);
       if (atMostShare !== null && curve) fail(p, "atMostShare is for tables only");
+      const atMostAbove = unitsOr(b.atMostAbove, `${p}.atMostAbove`, null);
+      if (atMostAbove !== null && (curve || atMostShare !== null)) fail(p, "atMostAbove is for tables only, and not beside atMostShare");
       const depth = Math.max((of === null ? 0 : chain.get(of)!) + (share === HUNDRED ? 0 : 1), ...minus.map((m) => chain.get(m.bucket)! + (m.share === HUNDRED ? 0 : 1)));
-      const links = curve ? depth : depth + 1;
+      const links = Math.max(curve ? depth : depth + 1, ...creditOf.map((m) => chain.get(m.bucket)! + (m.share === HUNDRED ? 0 : 1)));
       if (links > 4) fail(p, "more than four percentages in a row cannot be held exactly");
-      // A curve ends in whole units, so the count starts again.
-      chain.set(id, curve ? 0 : links);
+      const together = b.minimumWith === undefined ? null : bag(b.minimumWith, `${p}.minimumWith`, ["buckets", "amount"]);
+      const minimumWith = together && { buckets: list(together.buckets, `${p}.minimumWith.buckets`).map((v, i) => { const x = text(v, `${p}.minimumWith.buckets[${i}]`); return chain.has(x) ? x : fail(`${p}.minimumWith`, `${x} is not an earlier bucket`); }), amount: units(together.amount, `${p}.minimumWith.amount`) };
+      if (minimumWith && (minimumWith.buckets.length === 0 || new Set(minimumWith.buckets).size !== minimumWith.buckets.length)) fail(`${p}.minimumWith`, "names each earlier bucket once");
+      // A curve ends in whole units, so the count starts again. A shared minimum is as fine as the buckets it is shared with.
+      chain.set(id, Math.max(curve && creditOf.length === 0 ? 0 : links, ...(minimumWith?.buckets ?? []).map((x) => chain.get(x)!)));
       const cite = b.cite === undefined ? [] : list(b.cite, `${p}.cite`).map((c, i) => cited(c, `${p}.cite[${i}]`));
       if (cite.length === 0) fail(p, "has no source");
       const minimum = unitsOr(b.minimum, `${p}.minimum`, 0n), maximum = unitsOr(b.maximum, `${p}.maximum`, null);
@@ -301,8 +315,8 @@ export function readRules(json: unknown): Rules {
       const bucket: Bucket = {
         id, kind: oneOf(b.kind, `${p}.kind`, ["income", "social", "other"]), name: words(b.name, `${p}.name`),
         base, of, share, deduct: unitsOr(b.deduct, `${p}.deduct`, 0n), minus,
-        tables: banded?.tables ?? null, curve, atMostShare, credit: unitsOr(b.credit, `${p}.credit`, 0n), minimum, maximum,
-        receiptsOver: unitsOr(b.receiptsOver, `${p}.receiptsOver`, null), cite,
+        tables: banded?.tables ?? null, curve, atMostShare, atMostAbove, credit: unitsOr(b.credit, `${p}.credit`, 0n), creditOf, minimum, minimumWith, maximum,
+        receiptsOver: unitsOr(b.receiptsOver, `${p}.receiptsOver`, null), profitFrom: unitsOr(b.profitFrom, `${p}.profitFrom`, null), cite,
       };
       // A tax on a tax rises by its own rate times the rate of the tax below it.
       const slope = (share * steepest(bucket) * (of === null ? HUNDRED : slopes.get(of)!) + HUNDRED * HUNDRED - 1n) / (HUNDRED * HUNDRED);
