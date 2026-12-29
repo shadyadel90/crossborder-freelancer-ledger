@@ -216,6 +216,26 @@ public struct Wording: Sendable, Equatable {
         return self(message, ["n": String(count)])
     }
 
+    /// A number of days before a date, as a choice.
+    public func days(_ count: Int) -> String {
+        let message: Message = switch count {
+        case 1: .remDOne
+        case _ where language == .arabic && (3...10).contains(count % 100): .remDFew
+        default: .remDOther
+        }
+        return self(message, ["n": String(count)])
+    }
+
+    /// Codes such as `ar`, by the phone's own names.
+    public func languages(_ codes: [String]) -> String {
+        codes.map { locale.localizedString(forLanguageCode: $0) ?? $0 }.joined(separator: comma)
+    }
+
+    /// The accountant who signed this version of the rules.
+    public func signed(_ signature: Signature, version: String) -> String {
+        self(.tipSigned, ["name": Isolate.natural(signature.name), "licence": Isolate.leftToRight(signature.licence), "date": date(signature.on), "version": Isolate.leftToRight(version)])
+    }
+
     /// A year that crosses January is written with both years. An older server does not say when it starts, and then only the UK year does.
     public func taxYear(_ year: Int, from start: YearStart? = nil) -> String {
         let crosses = start.map { $0.month != 1 } ?? (country == .GB)

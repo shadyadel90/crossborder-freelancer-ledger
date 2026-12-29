@@ -80,6 +80,7 @@ enum Route: Hashable {
     case byHand
     case setAside
     case choice
+    case help
     case entry(Entry)
 }
 
@@ -99,6 +100,8 @@ private struct TabsView: View {
                 .tabItem { Label(t(.navCalendar), systemImage: "calendar") }.tag(AppTab.dates)
         }
         .environment(workspace)
+        // These screens are made again when the language changes, so this also puts the notices in the new one.
+        .task { await workspace.reminders.wake() }
         .task {
             // A new monitor reports the present state first, so this also runs once at the start.
             for await path in NWPathMonitor() where path.status == .satisfied {
@@ -106,7 +109,10 @@ private struct TabsView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await sendWaiting() } }
+            if phase == .active {
+                Task { await sendWaiting() }
+                Task { await workspace.reminders.wake() }
+            }
         }
     }
 
@@ -132,6 +138,7 @@ private struct Sheets<First: View>: View {
                 case .byHand: LineView(source: .byHand)
                 case .setAside: SetAsideView()
                 case .choice: ChoiceView()
+                case .help: HelpView()
                 case .entry(let entry): EntryView(opened: entry)
                 }
                 }

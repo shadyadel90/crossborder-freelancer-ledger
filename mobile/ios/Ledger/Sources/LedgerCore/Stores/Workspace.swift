@@ -11,6 +11,9 @@ public final class Workspace {
     public let setAside: Loader<SetAside>
     public let deadlines: Loader<DeadlineList>
     public let rules: Loader<RuleNotes>
+    public let suggestions: Loader<SuggestionList>
+    public let help: Loader<HelpAnswer>
+    public let reminders: ReminderStore
     public let documents: PagedLoader<DocumentSummary>
     public let entries: PagedLoader<Entry>
     public let capture: CaptureStore
@@ -19,12 +22,19 @@ public final class Workspace {
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var openPage: PageStore?
 
-    public init(me: Me, api: LedgerAPI, outbox: any OutboxStore, now: @escaping @Sendable () -> Date = { Date() }) {
+    init(
+        me: Me, api: LedgerAPI, outbox: any OutboxStore, settings: any AppSettings, bell: any NoticeBell,
+        now: @escaping @Sendable () -> Date, wording: @escaping @MainActor () -> Wording
+    ) {
         (self.me, self.api, self.now) = (me, api, now)
         overview = Loader { try await api.overview() }
         setAside = Loader { try await api.setAside() }
-        deadlines = Loader { try await api.deadlines() }
+        let dates: Loader<DeadlineList> = Loader { try await api.deadlines() }
+        deadlines = dates
         rules = Loader { try await api.rules() }
+        suggestions = Loader { try await api.suggestions() }
+        help = Loader { try await api.help() }
+        reminders = ReminderStore(api: api, dates: dates, settings: settings, bell: bell, wording: wording, now: now)
         documents = PagedLoader { try await api.documents(before: $0) }
         entries = PagedLoader { try await api.entries(before: $0) }
         capture = CaptureStore(store: outbox, now: now) { try await api.upload($0, fileName: $1) }
@@ -89,6 +99,58 @@ public final class Workspace {
         }
         await overview.load()
         return nil
+    }
+
+    /// Out of sight for this tax year.
+    public func putAway(_ suggestion: Suggestion) async -> Problem? {
+        guard let year = suggestions.value?.taxYear else { return .failed }
+        do { try await api.putAway(suggestion.id, taxYear: year) } catch { return Problem(error) }
+        if var list = suggestions.value {
+            for index in list.suggestions.indices where list.suggestions[index].id == suggestion.id { list.suggestions[index].away = true }
+            suggestions.show(list)
+        }
+        return nil
+    }
+
+    /// The question goes to the team and nowhere else. Without a connection it is not kept to be sent later.
+    public func ask(_ question: String, language: Language) async -> Problem? {
+        do { help.show(try await api.ask(Typed.text(question), language: language)) } catch { return await helpProblem(error) }
+        return nil
+    }
+
+    /// Lets in the accountant who is on the screen. The code is shown once, and nothing is sent to anyone.
+    public func letIn(_ accountant: Accountant) async -> Result<Invitation, Problem> {
+        guard var answer = help.value, let request = answer.request else { return .failure(.failed) }
+        do {
+            let invitation = try await api.letIn(accountant.id, request: request.id)
+            answer.request?.state = .accepted
+            help.show(answer)
+            return .success(invitation)
+        } catch {
+            return .failure(await helpProblem(error))
+        }
+    }
+
+    public func decline(_ accountant: Accountant) async -> Problem? {
+        guard let request = help.value?.request else { return .failed }
+        do { try await api.decline(accountant.id, request: request.id) } catch { return await helpProblem(error) }
+        await help.load()
+        return nil
+    }
+
+    public func closeHelp() async -> Problem? {
+        guard var answer = help.value, let request = answer.request else { return .failed }
+        do { try await api.closeHelp(request.id) } catch { return await helpProblem(error) }
+        answer.request = nil
+        help.show(answer)
+        return nil
+    }
+
+    /// The team works on the same request, so a refusal means that the screen is old.
+    private func helpProblem(_ error: any Error) async -> Problem {
+        let problem = Problem(error)
+        if ["HELP_STEP", "ONE_REQUEST", "NOT_FOUND"].contains(problem.code) { await help.load() }
+        return problem
     }
 
     public func invite() async -> Result<Invitation, Problem> {
