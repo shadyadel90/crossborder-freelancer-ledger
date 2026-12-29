@@ -180,9 +180,12 @@ export function entryRoutes(app: FastifyInstance, ctx: Context): void {
 
 const rateReason = () => new Refused(422, "RATE_REASON", "Another rate was used for this currency and day. Say why this one differs");
 
-/** A cell that starts like a formula is a formula to a spreadsheet, and a description can come from anyone's page. */
+/**
+ * A cell that starts like a formula is a formula to a spreadsheet, and a description can come from anyone's page.
+ * In some regions a semicolon or a tab starts a new cell, even inside quotes.
+ */
 export const csvCell = (value: string) => {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  const safe = value.replace(/^(?=[=+\-@\t\r\n])|(?<=[;\t])(?=[=+\-@])/g, "'");
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 };
 function cursorIn(text: string): [string, string, string] {

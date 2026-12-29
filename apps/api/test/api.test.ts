@@ -9,6 +9,7 @@ import { createTestDatabase } from "@ledger/db";
 import { DISCLAIMER } from "@ledger/domain";
 import { RESIDENCY } from "@ledger/files";
 import { Bulkhead, Busy } from "@ledger/files/bulkhead";
+import { csvCell } from "../src/entries.ts";
 import { seedAccount } from "../src/seed.ts";
 import { buildServer } from "../src/server.ts";
 
@@ -382,4 +383,7 @@ test("deleting an account clears the person, ends the session and keeps the ledg
   assert.equal((await call("GET", "/v1/entries", "eg")).status, 401);
   assert.equal((await call("GET", "/v1/entries", "viewer")).status, 401, "the people they let in leave with them");
   assert.equal((await db.owner.query("SELECT 1 FROM ledger_entries e JOIN users u ON u.user_id = e.locked_by WHERE u.anonymized_at IS NOT NULL")).rowCount, 3);
+});
+test("a formula after a semicolon or a tab in a cell is text too", () => {
+  for (const [value, cell] of [["x;=1+1;y", "x;'=1+1;y"], ["x\t@a", "x\t'@a"], ["=1;+2", "'=1;'+2"], ["\n=1", "\"'\n=1\""], ["-5.00", "'-5.00"], ["a = b; c-d", "a = b; c-d"]] as const) assert.equal(csvCell(value), cell);
 });
