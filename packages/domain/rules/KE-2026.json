@@ -1,0 +1,272 @@
+{
+  "country": "KE",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "KES",
+  "timeZone": "Africa/Nairobi",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax on profit", "ar": "ضريبة الدخل على الربح" },
+      "when": {
+        "en": "You are paid management, professional or training fees, or you left turnover tax in writing, or your turnover is outside its limits.",
+        "ar": "بتاخد أتعاب إدارة أو أتعاب مهنية أو تدريب، أو خرجت من ضريبة رقم الأعمال كتابةً، أو رقم أعمالك برّه حدودها."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "10"], [288000, "25"], [388000, "30"], [6000000, "32.5"], [9600000, "35"]] }],
+          "credit": 28800,
+          "cite": [0]
+        },
+        {
+          "id": "housing-levy",
+          "kind": "other",
+          "name": { "en": "Affordable Housing Levy", "ar": "رسم الإسكان الميسّر" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "1.5"]] }],
+          "cite": [2]
+        }
+      ]
+    },
+    {
+      "id": "turnover",
+      "name": { "en": "Turnover tax", "ar": "ضريبة رقم الأعمال" },
+      "receiptsUpTo": 25000000,
+      "when": {
+        "en": "Your turnover is above 1,000,000 KES and up to 25,000,000, and what you are paid is not a management, professional or training fee.",
+        "ar": "رقم أعمالك فوق 1,000,000 شلن ولحد 25,000,000، واللي بتاخده مش أتعاب إدارة ولا أتعاب مهنية ولا تدريب."
+      },
+      "buckets": [
+        {
+          "id": "turnover-tax",
+          "kind": "income",
+          "name": { "en": "Turnover tax", "ar": "ضريبة رقم الأعمال" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "1.5"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "housing-levy",
+          "kind": "other",
+          "name": { "en": "Affordable Housing Levy", "ar": "رسم الإسكان الميسّر" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "1.5"]] }],
+          "cite": [2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social health insurance, 2.75 percent of an income that the authority itself works out from questions about the household, and at least 300 KES a month. An app cannot work out that income.",
+      "ar": "التأمين الصحي الاجتماعي، 2.75 في المئة من دخل الهيئة نفسها بتحسبه من أسئلة عن الأسرة، وأقل حاجة 300 شلن في الشهر. التطبيق ما يقدرش يحسب الدخل ده."
+    },
+    {
+      "en": "The figure is for one resident person. It takes off the personal relief of 28,800 KES a year.",
+      "ar": "الرقم لشخص واحد مقيم. بيخصم الإعفاء الشخصي 28,800 شلن في السنة."
+    },
+    {
+      "en": "The pension fund. We have not read its rules for people who work for themselves.",
+      "ar": "صندوق المعاشات. لسه ما قريناش قواعده للي شغال لحسابه."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 4,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Instalment tax 1 of 4", "ar": "القسط 1 من 4 لضريبة الدخل" },
+      "when": {
+        "en": "A quarter of the year's tax, when the tax for the year is above 40,000 KES. Not for turnover tax. The date is shown as it is, even on a weekend.",
+        "ar": "ربع ضريبة السنة، لما ضريبة السنة تبقى فوق 40,000 شلن. مش لضريبة رقم الأعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 6,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Instalment tax 2 of 4", "ar": "القسط 2 من 4 لضريبة الدخل" },
+      "when": {
+        "en": "A quarter of the year's tax, when the tax for the year is above 40,000 KES. Not for turnover tax. The date is shown as it is, even on a weekend.",
+        "ar": "ربع ضريبة السنة، لما ضريبة السنة تبقى فوق 40,000 شلن. مش لضريبة رقم الأعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 9,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Instalment tax 3 of 4", "ar": "القسط 3 من 4 لضريبة الدخل" },
+      "when": {
+        "en": "A quarter of the year's tax, when the tax for the year is above 40,000 KES. Not for turnover tax. The date is shown as it is, even on a weekend.",
+        "ar": "ربع ضريبة السنة، لما ضريبة السنة تبقى فوق 40,000 شلن. مش لضريبة رقم الأعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 12,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Instalment tax 4 of 4", "ar": "القسط 4 من 4 لضريبة الدخل" },
+      "when": {
+        "en": "A quarter of the year's tax, when the tax for the year is above 40,000 KES. Not for turnover tax. The date is shown as it is, even on a weekend.",
+        "ar": "ربع ضريبة السنة، لما ضريبة السنة تبقى فوق 40,000 شلن. مش لضريبة رقم الأعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return, and pay the balance", "ar": "إقرار ضريبة الدخل السنوي ودفع الباقي" },
+      "when": {
+        "en": "For the calendar year before. From 1 January 2027 the day is 30 April. It was 30 June. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. من 1 يناير 2027 الميعاد بقى 30 أبريل. كان 30 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "turnover-tax",
+      "if": { "receiptsOver": 1000000, "receiptsUpTo": 25000000 },
+      "text": {
+        "en": "Turnover tax of 1.5 percent is for turnover above 1,000,000 KES and up to 25,000,000. It does not cover management, professional or training fees. It is paid by the 20th of the next month.",
+        "ar": "ضريبة رقم الأعمال 1.5 في المئة للي رقم أعماله فوق 1,000,000 شلن ولحد 25,000,000. ما بتشملش أتعاب الإدارة والأتعاب المهنية والتدريب. بتتدفع لحد يوم 20 من الشهر اللي بعده."
+      },
+      "ask": { "en": "Is your work a professional service?", "ar": "هل شغلك خدمة مهنية؟" },
+      "cite": 1
+    },
+    {
+      "id": "housing-levy",
+      "if": {},
+      "text": {
+        "en": "People without a salary pay the housing levy of 1.5 percent of gross income themselves, by the ninth working day after the month ends.",
+        "ar": "اللي من غير مرتب بيدفعوا رسم الإسكان 1.5 في المئة من إجمالي الدخل بنفسهم، لحد تاسع يوم عمل بعد نهاية الشهر."
+      },
+      "cite": 2
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsFrom": 5000000 },
+      "text": {
+        "en": "From 5,000,000 KES of taxable supplies in a year, registration for VAT is required.",
+        "ar": "من 5,000,000 شلن مبيعات خاضعة في السنة، التسجيل في ضريبة القيمة المضافة مطلوب."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "Individual income tax",
+      "publisher": "Kenya Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.kra.go.ke/en/individual/filing-paying/types-of-taxes/individual-income-tax",
+      "checkedOn": "2026-12-29",
+      "supports": "Since 1 July 2023: 10 percent on the first 288,000 KES, 25 on the next 100,000, 30 on the next 5,612,000, 32.5 on the next 3,600,000, 35 above 9,600,000. Personal relief of 28,800 a year."
+    },
+    {
+      "title": "Turnover tax",
+      "publisher": "Kenya Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.kra.go.ke/en/individual/filing-paying/types-of-taxes/turnover-tax-tot",
+      "checkedOn": "2026-12-29",
+      "supports": "1.5 percent of gross sales, for turnover above 1,000,000 KES and up to 25,000,000. Not for management, professional or training fees. Due by the 20th of the next month. A person may leave it in writing."
+    },
+    {
+      "title": "Collection of the Affordable Housing Levy",
+      "publisher": "Kenya Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.kra.go.ke/news-center/public-notices/2099-collection-of-the-affordable-housing-levy-by-kenya-revenue-authority-2",
+      "checkedOn": "2026-12-29",
+      "supports": "People without a salary pay 1.5 percent of gross income, by the ninth working day after the end of the month."
+    },
+    {
+      "title": "Installment tax",
+      "publisher": "Kenya Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.kra.go.ke/individual/filing-paying/types-of-taxes/installment-tax",
+      "checkedOn": "2026-12-29",
+      "supports": "Four payments of 25 percent on the 20th of the fourth, sixth, ninth and twelfth month, when the year's tax is above 40,000 KES. Not for turnover tax."
+    },
+    {
+      "title": "Finance Act 2026: what it means for you",
+      "publisher": "Kenya Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.kra.go.ke/finance-act-2026-what-it-means-for-you",
+      "checkedOn": "2026-12-29",
+      "supports": "From 1 January 2027 the return of an individual is due by 30 April."
+    },
+    {
+      "title": "Value added tax",
+      "publisher": "Kenya Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.kra.go.ke/individual/filing-paying/types-of-taxes/value-added-tax",
+      "checkedOn": "2026-12-29",
+      "supports": "Registration from 5,000,000 KES of taxable supplies in a year."
+    },
+    {
+      "title": "Social Health Insurance (General) Regulations, 2024",
+      "publisher": "Ministry of Health",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://health.go.ke/sites/default/files/2024-11/Social%20Health%20Insurance%20(General)%20Regulations,%202024_0.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Regulation 17: a household without a salary pays 2.75 percent of the income found by means testing, and at least 300 KES a month."
+    }
+  ],
+  "open": [
+    {
+      "en": "The page of turnover tax gives 25,000,000 KES in its text and 50,000,000 in its description. The file uses the text, and a brochure of October 2024 agrees with it.",
+      "ar": "صفحة ضريبة رقم الأعمال مكتوب في نصها 25,000,000 شلن وفي وصفها 50,000,000. الملف ماشي على النص، وكتيّب أكتوبر 2024 بيقول زيه."
+    },
+    {
+      "en": "Whether the housing levy comes off income before income tax for people without a salary, as it does for employees. The figure does not take it off.",
+      "ar": "هل رسم الإسكان بيتخصم من الدخل قبل الضريبة للي من غير مرتب، زي ما بيحصل للموظفين. الرقم هنا ما بيخصمهوش."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "288000", "expenses": "0", "expect": { "income-tax": "0", "housing-levy": "4320" } },
+    { "scheme": "normal", "receipts": "388000", "expenses": "0", "expect": { "income-tax": "25000", "housing-levy": "5820" } },
+    { "scheme": "normal", "receipts": "1500000", "expenses": "300000", "expect": { "income-tax": "268600", "housing-levy": "22500" } },
+    { "scheme": "normal", "receipts": "11000000", "expenses": "1000000", "expect": { "income-tax": "3018600", "housing-levy": "165000" } },
+    { "scheme": "turnover", "receipts": "2000000", "expenses": "900000", "expect": { "turnover-tax": "30000", "housing-levy": "30000" } },
+    { "scheme": "turnover", "receipts": "25000000", "expenses": "0", "expect": { "turnover-tax": "375000", "housing-levy": "375000" } }
+  ]
+}

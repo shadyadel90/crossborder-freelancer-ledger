@@ -1,0 +1,196 @@
+{
+  "country": "IT",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Rome",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "ordinary",
+      "name": { "en": "Ordinary system: INPS and Irpef", "ar": "النظام العادي: INPS وIrpef" },
+      "when": {
+        "en": "You are in the ordinary system, and not in the flat-rate one (regime forfetario).",
+        "ar": "أنت في النظام العادي، مش في النظام الجزافي (regime forfetario)."
+      },
+      "buckets": [
+        {
+          "id": "inps",
+          "kind": "social",
+          "name": { "en": "INPS, separate scheme", "ar": "تأمين INPS، الصندوق المنفصل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "26.07"], [122295, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "deduction-off",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the credit that shrinks", "ar": "الجزء اللي بيقل من الخصم" },
+          "base": "profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 5500, "square": "0", "line": "340", "plus": "0" },
+            { "from": 28000, "square": "0", "line": "227.27272727", "plus": "765" },
+            { "from": 50000, "square": "0", "line": "0", "plus": "1265" }
+          ],
+          "cite": [3]
+        },
+        {
+          "id": "deduction",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Credit for self-employment", "ar": "خصم العمل الحر" },
+          "base": "profit",
+          "curve": [{ "from": 0, "square": "0", "line": "0", "plus": "1265" }],
+          "creditOf": [{ "bucket": "deduction-off", "share": "100" }],
+          "cite": [3]
+        },
+        {
+          "id": "irpef",
+          "kind": "income",
+          "name": { "en": "Income tax (Irpef)", "ar": "ضريبة الدخل (Irpef)" },
+          "base": "profit",
+          "minus": [{ "bucket": "inps", "share": "100" }],
+          "tables": [{ "bands": [[0, "23"], [28000, "33"], [50000, "43"]] }],
+          "creditOf": [{ "bucket": "deduction", "share": "100" }],
+          "cite": [1, 2, 3]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The regional and municipal additions to Irpef. They depend on where you live.",
+      "ar": "الإضافات الإقليمية والبلدية على Irpef. بتختلف حسب مكان سكنك."
+    },
+    {
+      "most": true,
+      "en": "The flat-rate system (regime forfetario), for fees up to 85,000 EUR a year: 15 percent, or 5 in the first five years, of a fixed share of your fees. The page with the shares for each activity did not open, so it has no figure here. If you are in it, this figure is not yours.",
+      "ar": "النظام الجزافي (regime forfetario)، للأتعاب لحد 85,000 يورو في السنة: 15 في المئة، أو 5 في أول خمس سنين، من حصة ثابتة من أتعابك. الصفحة اللي فيها الحصص لكل نشاط ما فتحتش، فمالوش رقم هنا. لو أنت فيه، الرقم ده مش ليك."
+    },
+    {
+      "en": "The figure is for one person with no other income and no pension fund of a profession, so the contributions go to the separate scheme of INPS. Craft workers and traders pay to another one.",
+      "ar": "الرقم لشخص من غير دخل تاني ومن غير صندوق معاشات مهني، فالاشتراكات بتروح للصندوق المنفصل في INPS. الحرفيين والتجار بيدفعوا لصندوق تاني."
+    },
+    {
+      "en": "An extra credit of 50 EUR for income above 11,000 and up to 17,000, and a cut in other credits above 200,000.",
+      "ar": "خصم زيادة 50 يورو للدخل فوق 11,000 ولحد 17,000، وتقليل خصومات تانية فوق 200,000."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [],
+  "suggestions": [
+    {
+      "id": "flat-rate",
+      "if": { "receiptsUpTo": 85000 },
+      "text": {
+        "en": "Up to 85,000 EUR of fees in the year before there is a flat-rate system with one tax of 15 percent, or 5 at the start of an activity, in place of Irpef and its additions.",
+        "ar": "لحد 85,000 يورو أتعاب في السنة اللي قبلها فيه نظام جزافي بضريبة واحدة 15 في المئة، أو 5 في بداية النشاط، بدل Irpef وإضافاتها."
+      },
+      "ask": { "en": "Are you in the regime forfetario?", "ar": "هل أنت في الـregime forfetario؟" },
+      "cite": 4
+    },
+    {
+      "id": "inps",
+      "if": {},
+      "text": {
+        "en": "Contributions to INPS are paid with the balance and the two advances of income tax, on the same days.",
+        "ar": "اشتراكات INPS بتتدفع مع باقي ضريبة الدخل والدفعتين المقدمتين، في نفس الأيام."
+      },
+      "cite": 0
+    },
+    {
+      "id": "flat-rate-end",
+      "if": { "receiptsOver": 100000 },
+      "text": {
+        "en": "Above 100,000 EUR of fees received the flat-rate system ends in that same year, and VAT starts.",
+        "ar": "فوق 100,000 يورو أتعاب محصّلة النظام الجزافي بينتهي في نفس السنة، والقيمة المضافة بتبدأ."
+      },
+      "cite": 4
+    }
+  ],
+  "sources": [
+    {
+      "title": "Circular 8 of 3 February 2026, separate scheme",
+      "publisher": "INPS",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/02/Circolare_15153/Allegati/16573_Circolare-numero-8-del-03-02-2026.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 26.07 percent for professionals with a VAT number and no other insurance, on at most 122,295 EUR. Paid on the days of income tax."
+    },
+    {
+      "title": "Press release on the Irpef rates, February 2026",
+      "publisher": "INPS",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.inps.it/content/dam/inps-site/it/scorporati/comunicati-stampa/2026/02/Allegati/4009_CS_Aliquote_Irpef_e_incremento_MG.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The second rate falls from 35 to 33 percent for income above 28,000 EUR and up to 50,000, by article 1, paragraph 3 of the budget law for 2026."
+    },
+    {
+      "title": "Personal income tax, topic page",
+      "publisher": "Chamber of Deputies",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://temi.camera.it/leg19/temi/19_tl18_irpef.html",
+      "checkedOn": "2026-12-29",
+      "supports": "The three bands since the budget law for 2025: 23 percent to 28,000 EUR, 35 to 50,000, 43 above. The page is of May 2025, before the cut to 33."
+    },
+    {
+      "title": "Income tax code, article 13",
+      "publisher": "Normattiva",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.codiceRedazionale=086U0917&amp=&atto.dataPubblicazioneGazzetta=1986-12-31&amp=&atto.articolo.numero=13",
+      "checkedOn": "2026-12-29",
+      "supports": "In force to 31 December 2026, for self-employment: 1,265 EUR to 5,500 of total income, then 500 and 765 times (28,000 less income) / 22,500, then 500 times (50,000 less income) / 22,000."
+    },
+    {
+      "title": "Circular 32/E of 5 December 2023, flat-rate system",
+      "publisher": "Agenzia delle Entrate",
+      "official": true,
+      "taxYear": 2023,
+      "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f",
+      "checkedOn": "2026-12-29",
+      "supports": "Entry up to 85,000 EUR, end in the same year above 100,000. 15 percent, or 5 for the first five years, in place of Irpef and its additions."
+    },
+    {
+      "title": "Law 190 of 2014, paragraphs 54 to 89",
+      "publisher": "Normattiva",
+      "official": true,
+      "taxYear": 2020,
+      "url": "https://www.normattiva.it/eli/id/2014/12/29/14G00203/CONSOLIDATED/20201013",
+      "checkedOn": "2026-12-29",
+      "supports": "Paragraph 64: a fixed share of fees by activity, less compulsory contributions, and what is left of them comes off total income. The text is that of October 2020."
+    }
+  ],
+  "open": [
+    {
+      "en": "The fixed share for each activity in the flat-rate system. The tables of the tax agency did not open.",
+      "ar": "الحصة الثابتة لكل نشاط في النظام الجزافي. جداول مصلحة الضرائب ما فتحتش."
+    },
+    {
+      "en": "The days for paying and for the yearly return. No official page with them opened, so the app shows no date for Italy.",
+      "ar": "مواعيد الدفع والإقرار السنوي. مفيش صفحة رسمية بيها فتحت، فالتطبيق ما بيعرضش أي ميعاد لإيطاليا."
+    },
+    {
+      "en": "The credit for self-employment is worked out here on profit before the contributions, because the law says total income.",
+      "ar": "خصم العمل الحر محسوب هنا على الربح قبل الاشتراكات، لأن القانون بيقول إجمالي الدخل."
+    }
+  ],
+  "examples": [
+    { "scheme": "ordinary", "receipts": "5500", "expenses": "0", "expect": { "inps": "1433.85", "irpef": "0" } },
+    { "scheme": "ordinary", "receipts": "28000", "expenses": "0", "expect": { "inps": "7299.60", "irpef": "4261.09" } },
+    { "scheme": "ordinary", "receipts": "40000", "expenses": "5000", "expect": { "inps": "9124.50", "irpef": "5610.37" } },
+    { "scheme": "ordinary", "receipts": "60000", "expenses": "0", "expect": { "inps": "15642", "irpef": "11838.14" } },
+    { "scheme": "ordinary", "receipts": "150000", "expenses": "0", "expect": { "inps": "31882.30", "irpef": "42990.61" } }
+  ]
+}

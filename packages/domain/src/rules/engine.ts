@@ -50,8 +50,10 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
       for (const m of b.minus) taxable -= percentOf(done.get(m.bucket)!, m.share);
       taxable = atLeastZero(taxable);
       if (b.tables) {
-        const lines = applyTable(pick(b.tables, taxable, unit), taxable, unit, currency);
-        amount = lines.amount; bands = lines.bands;
+        const table = pick(b.tables, taxable, unit), lines = applyTable(table, taxable, unit, currency), fixed = table.add > 0n && receipts.minor > 0n;
+        amount = lines.amount + (fixed ? table.add * unit / 100n : 0n);
+        // An amount that is only fixed has no rate to show.
+        bands = table.add > 0n && table.bands.every((x) => x.rate === 0n) ? [] : lines.bands;
         const most = b.atMostShare === null ? null : percentOf(taxable, b.atMostShare);
         if (most !== null && amount > most) {
           amount = most;
@@ -79,11 +81,11 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
   });
 
   // One rounding for the total, then the parts are cut from it, so they always agree.
-  const total = money(divideRounded(exact.reduce((t, x) => t + x.amount, 0n), SCALE), currency);
-  const parts = allocate(total, exact.map((x) => x.amount));
+  const paid = exact.filter((x) => !x.b.aside), total = money(divideRounded(paid.reduce((t, x) => t + x.amount, 0n), SCALE), currency);
+  const parts = allocate(total, paid.map((x) => x.amount));
   return {
     packId: id, packVersion: rules.version, schemeId, receipts, expenses, profit, total,
-    buckets: exact.map((x, i) => ({
+    buckets: paid.map((x, i) => ({
       bucketId: x.b.id, labelKey: x.b.id, name: x.b.name, amount: parts[i]!,
       taxable: money(divideRounded(x.taxable, SCALE), currency), bands: x.bands,
     })),

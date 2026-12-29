@@ -33,7 +33,7 @@ test("the list of countries needs no session and may be kept", async () => {
   assert.deepEqual(levels, ruleCounts());
 });
 /** Two of each storage region, both decimals beside the usual two, and places with a code of their own. */
-const SAMPLE = [["FR", "100.00"], ["JP", "100"], ["BH", "100.000"], ["TN", "100.000"], ["BR", "100.00"], ["CL", "100"], ["NG", "100.00"], ["PK", "100.00"], ["VN", "100"], ["BG", "100.00"], ["XK", "100.00"], ["PF", "100"]] as const;
+const SAMPLE = [["BE", "100.00"], ["JP", "100"], ["BH", "100.000"], ["TN", "100.000"], ["AR", "100.00"], ["CL", "100"], ["GH", "100.00"], ["PK", "100.00"], ["VN", "100"], ["BG", "100.00"], ["XK", "100.00"], ["PF", "100"]] as const;
 test("a person in any country signs up, keeps a ledger in any currency, and is told there is no figure", async () => {
   for (const [country, amount] of SAMPLE) {
     const call = await signUp(country), home = COUNTRIES[country]!.currency, me = (await call("GET", "/v1/me")).body;
@@ -54,7 +54,7 @@ test("a person in any country signs up, keeps a ledger in any currency, and is t
   }
 });
 test("a percentage of your own gives a figure in a country without rules, and taking it off takes the figure away", async () => {
-  const call = await signUp("FR");
+  const call = await signUp("BE");
   await call("POST", "/v1/entries", entry("1000.00", "EUR")); await call("POST", "/v1/entries", entry("200.00", "EUR", "out"));
   const own = await call("POST", "/v1/tax-choice", { taxYear: 2026, percent: "22.5" });
   assert.deepEqual([own.status, own.body.figure, own.body.setAside, own.body.yours, own.body.own], [201, true, "180.00", "620.00", 2250]); // 800 at 22.5 percent
@@ -97,8 +97,8 @@ test("Germany has a figure with both taxes, and Saudi Arabia lets the person cho
   assert.equal((await sa("POST", "/v1/tax-choice", { taxYear: 2026, scheme: "zakat" })).body.setAside, "687.50");
 });
 test("only the owner chooses, and the accountant sees what was chosen", async () => {
-  const a = await seedAccount(db, "FR", "owner@example.test", PASSWORD);
-  await seedAccount(db, "FR", "books@example.test", PASSWORD, "viewer", a.scope.tenantId);
+  const a = await seedAccount(db, "BE", "owner@example.test", PASSWORD);
+  await seedAccount(db, "BE", "books@example.test", PASSWORD, "viewer", a.scope.tenantId);
   const open = async (email: string) => as((await server.inject({ method: "POST", url: "/v1/sessions", payload: { email, password: PASSWORD } })).json().token);
   const owner = await open("owner@example.test"), books = await open("books@example.test");
   assert.equal((await books("POST", "/v1/tax-choice", { taxYear: 2026, percent: "10" })).body.error.code, "READ_ONLY");
@@ -113,8 +113,8 @@ test("the rules arrive as the file has them, with whose year they are", async ()
   assert.equal(signed, null, "nobody signed it, and the file itself cannot say so");
   assert.deepEqual(readRules(file), CURRENT.find((r) => r.country === "GB"));
   assert.deepEqual([(await gb("GET", "/v1/set-aside?taxYear=2028")).body.borrowed, (await gb("GET", "/v1/set-aside")).body.borrowed], [2026, null]);
-  const fr = (await (await signUp("FR"))("GET", "/v1/rules")).body;
-  assert.deepEqual([fr.level, fr.schemes, fr.deadlines, fr.currency], ["basic", [], [], "EUR"]);
+  const be = (await (await signUp("BE"))("GET", "/v1/rules")).body;
+  assert.deepEqual([be.level, be.schemes, be.deadlines, be.currency], ["basic", [], [], "EUR"]);
   assert.equal((await server.inject({ url: "/v1/rules" })).statusCode, 401);
 });
 test("a year that was last worked out with another version says so until the next entry", async () => {
