@@ -25,6 +25,7 @@
 - خط الإنترنت الواحد بيتحسب عنوان واحد: [63](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/63).
 - صورتين بس بيتقروا في نفس الوقت، والباقي بالدور: [69](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/69).
 - السيرفر مابقاش معاه دخول صاحب الجداول، وكل رد معاه هيدرز الحماية، والخروج على الأندرويد وملف CSV وخطوات GitHub اتظبطوا: [73](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/73).
+- الإيميلات وأرقام التليفون ولينكات الحسابات الشخصية والعناوين الواضحة بتتخبى قبل ما الصفحة تروح للموديل: [75](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/75).
 
 ## بعده
 
