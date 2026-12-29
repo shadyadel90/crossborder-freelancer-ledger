@@ -488,7 +488,7 @@ export const en = {
   "saved.one": "{n} line saved", "saved.other": "{n} lines saved", "saved.total": "Now set aside for tax", "saved.done": "Done", "saved.ledger": "Open the ledger",
   "rem.file": "Keepside, tax dates",
   "rem.title": "Reminders",
-  "rem.none": "Email and phone notices do not exist yet. Reminders are in your calendar, and in this page while it is open.",
+  "rem.none": "Email notices do not exist yet. Reminders are in your calendar, in the phone app, and in this page while it is open.",
   "rem.days": "How many days ahead",
   "rem.off": "No reminder",
   "rem.d.one": "{n} day",

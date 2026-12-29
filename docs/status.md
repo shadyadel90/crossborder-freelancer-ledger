@@ -32,16 +32,17 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Names and account numbers hidden from the model | Built and tested on invented pages. **It misses a bare name** with no label, title or "from" beside it |
 | Two real-provider adapters | Built, tested against fake HTTP replies. **Never called live** |
 | Costs shown | **Simulated**, from invented prices |
-| Reminders by email and on the phone | Logic of sending built and tested. **The channels are test doubles**, nothing is sent |
-| Reminders in a calendar and in the open web app | Built and tested: a file to download, a private address that only its hash is kept of, a line on Home and browser notices. The file was not tried in Google, Apple or Outlook calendars. Not on the phones, and not in the demo |
+| Reminders by email | Logic of sending built and tested. **The channels are test doubles**, nothing is sent |
+| Reminders in a calendar and in the open web app | Built and tested: a file to download, a private address that only its hash is kept of, a line on Home and browser notices. The file was not tried in Google, Apple or Outlook calendars. Not in the demo |
+| Reminders on the phones | Each phone sets its own notices, with the duty and its date and no amount. The part that decides has tests. The Android tests were run with stand-ins for its libraries. **GitHub has not built the apps with it yet, and no phone has shown one** |
 | Text-message code limits | Logic built and tested. **No SMS provider, no code sign-in** |
 | Regions | One database with a region on every row, and a region in every storage path. **Separate regional deployments are a design, not built** |
 | iPhone app: sign-up, pages, locking, ledger, set-aside, dates, accountant | The logic is built and tested with Swift 6 on Linux. GitHub builds the screens on a Mac for every change and walks through them on a simulated iPhone, in both languages: [pictures](design/screenshots/iphone). **It has not run on a real iPhone**, so the camera is untried |
 | Android app: the same, for a freelancer and an accountant | Real. Built on every change, and run on an emulator with the sample and with the API. Not on a real phone, and in no store |
 | StoreKit | **Stub.** No product, no price, no billing |
 | Accountant access, checks and questions | Built and tested |
-| Suggestions from the rule files, each with its source | Built and tested on the web. Not on the phones, and not in the demo |
-| Asking for an accountant, and signatures on rule files | Built and tested, with staged accountants. **Nobody real is listed, and no file is signed.** The app sends nothing: the code is passed on by hand |
+| Suggestions from the rule files, each with its source | Built and tested on the web. Written for both phones, and GitHub has not built that yet. Not in the demo |
+| Asking for an accountant, and signatures on rule files | Built and tested, with staged accountants. **Nobody real is listed, and no file is signed.** The app sends nothing: the code is passed on by hand. Written for both phones, and GitHub has not built that yet |
 | Audit history, chained by hash | Built and tested. It cannot see events cut off its end without a copy of the last hash |
 | Admin panel, with countries, requests and accountants | Built and tested. **No second factor yet** |
 | Exchange rates | Typed by the person, with its source. The demo has **samples**, marked as such on every entry |

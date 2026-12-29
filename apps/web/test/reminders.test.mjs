@@ -19,7 +19,7 @@ test("a person chooses the days, gets a private address once, and is told once a
   });
   await p.reload(); await signUp(p, { email: "remind@example.test", country: "GB" });
   assert.equal(await p.locator("#n-due").count(), 0, "off until it is chosen");
-  await go(p, "calendar", "#reminders"); assert.match(await p.innerText("main"), /Email and phone notices do not exist yet/); assert.equal(await p.locator("#web-on").count(), 0);
+  await go(p, "calendar", "#reminders"); assert.match(await p.innerText("main"), /Email notices do not exist yet/); assert.equal(await p.locator("#web-on").count(), 0);
   await p.selectOption("#days-ahead", "14"); await p.focus("#days-save"); await p.keyboard.press("Enter"); await p.waitForSelector("#web-on");
   assert.equal(await p.evaluate(() => window.asked), 0);
 
