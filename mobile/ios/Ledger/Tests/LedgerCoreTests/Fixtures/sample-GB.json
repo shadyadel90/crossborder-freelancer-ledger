@@ -1209,6 +1209,8 @@
  "reminders": {
   "daysAhead": null,
   "web": false,
+  "email": false,
+  "emailDelivery": "staged",
   "calendar": null
  },
  "letIn": {
@@ -1244,6 +1246,8 @@
  "reminded": {
   "daysAhead": 7,
   "web": false,
+  "email": false,
+  "emailDelivery": "staged",
   "calendar": null
  },
  "pages": [
