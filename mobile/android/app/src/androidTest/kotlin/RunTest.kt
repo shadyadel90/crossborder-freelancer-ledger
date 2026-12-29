@@ -56,11 +56,11 @@ class RunTest {
         performClick()
     }
     private fun tap(tag: String) { app.waitUntilAtLeastOneExists(hasTestTag(tag) and isEnabled(), 30_000); app.onAllNodesWithTag(tag).onFirst().tap() }
-    /** The first press after a cold start can still land while the page moves. A person presses again when nothing happens, and so does this. After two lost presses it opens the screen afresh, once. */
+    /** The first press after a cold start can still land while the page moves. A person presses again when nothing happens, and so does this. A phone that has just started can also stop the first screen, which then takes the press and does not show it. So after two presses the screen is opened afresh, once. */
     private fun tapUntil(tag: String, next: String) {
         for (i in 1..5) {
             if (has(next)) break
-            if (i == 3) { println("Two presses on $tag did nothing, so the screen is opened afresh"); app.activityRule.scenario.recreate(); see(tag) }
+            if (i == 3) { println("Two presses on $tag did nothing, so the screen is opened afresh"); app.activityRule.scenario.recreate(); until { has(tag) || has(next) }; if (has(next)) break }
             tap(tag); val end = System.currentTimeMillis() + 5_000; while (!has(next) && System.currentTimeMillis() < end) Thread.sleep(150)
         }
         see(next)
