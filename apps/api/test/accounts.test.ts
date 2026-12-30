@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
 import { createTestDatabase } from "@ledger/db";
-import { FREE_TRIES, emailKey, newCode } from "../src/accounts.ts";
+import { FREE_TRIES, senderOf, emailKey, newCode } from "../src/accounts.ts";
 import { buildServer } from "../src/server.ts";
 
 let db: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -59,6 +59,14 @@ test("guessing a password: the wait starts after five tries, and the right passw
   assert.deepEqual([blocked.status, blocked.body.error.code], [429, "WAIT"]);
   assert.ok(Number(blocked.headers["retry-after"]) > 50);
   assert.equal((await call("POST", "/v1/sessions", { email, password: PASSWORD }, { from: "192.0.2.77" })).status, 201, "the owner can still sign in from elsewhere");
+});
+test("one IPv6 line is one address, however many it uses", async () => {
+  for (const [a, b] of [["2001:db8:1:2::1", "2001:0DB8:0001:0002:ffff:1:2:3"], ["2001:db8::1", "2001:db8:0:0:9::"], ["::1", "0:0:0:0:5:6:7:8"], ["fe80::1%eth0", "fe80::2"], ["::ffff:192.0.2.7", "192.0.2.7"]] as const) assert.equal(senderOf(a), senderOf(b), `${a} and ${b}`);
+  for (const [a, b] of [["2001:db8:1:2::1", "2001:db8:1:3::1"], ["192.0.2.7", "192.0.2.8"], ["2001:db8::1", "2001:db8:0:1::1"]] as const) assert.notEqual(senderOf(a), senderOf(b), `${a} and ${b}`);
+  const statuses: number[] = [];
+  for (let i = 0; i <= FREE_TRIES.address; i++) statuses.push((await call("POST", "/v1/sessions", { email: `line${i}@example.test`, password: "x" }, { from: `2001:db8:77:1::${i + 1}` })).status);
+  assert.deepEqual([statuses.at(-2), statuses.at(-1)], [401, 429]);
+  assert.equal((await call("POST", "/v1/sessions", { email: "line@example.test", password: "x" }, { from: "2001:db8:77:2::1" })).status, 401, "the next line is not touched");
 });
 test("one address cannot try many accounts, and one account cannot be tried from many addresses", async () => {
   const statuses = [];

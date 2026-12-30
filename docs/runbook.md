@@ -9,9 +9,10 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Install | `npm ci` |
 | Demo page | `npm run demo:build && npm run demo`, then open http://127.0.0.1:4173 |
 | Database | `npm run db:local`. Listens on 127.0.0.1:54329 only |
-| Server | `npm run api`. Opens the database `ledger_local`, or `LEDGER_DATABASE`, and brings its tables up to date. Listens on 127.0.0.1:8787, or `PORT` |
-| Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `node --env-file=.env apps/api/src/main.ts` |
-| Sample people | `npm run seed:demo`, once. Prints who can sign in and how. In containers: `docker compose exec server node apps/api/src/seed-demo.ts` |
+| Tables | `npm run db:prepare`, before the server and after every update. Makes `ledger_local`, or `LEDGER_DATABASE`, and brings its tables up to date as the owner, from `LEDGER_OWNER_URL` |
+| Server | `npm run api`. Does the line above, then starts. Listens on 127.0.0.1:8787, or `PORT` |
+| Use a real model | Copy `.env.example` to `.env`, fill in key, model and price, then `npm run db:prepare && node --env-file=.env apps/api/src/main.ts` |
+| Sample people | `npm run seed:demo`, once. Prints who can sign in and how. In containers: `docker compose run --rm prepare node apps/api/src/seed-demo.ts` |
 | Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
 | Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean`, with the same `LEDGER_STORAGE` as the server. Pages whose folder is not there are left and counted as `missing` |
 | Prepare reminders by email | Start the server with `LEDGER_REMINDERS=1`. Off without it. Once an hour, and nothing is sent, see below |
@@ -22,11 +23,15 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Start with nothing | Stop the server, then `dropdb -h 127.0.0.1 -p 54329 -U ledger_owner ledger_local` and delete `.storage` |
 | Stop the database | `/usr/lib/postgresql/16/bin/pg_ctl -D .pgdata stop`, with the path of your PostgreSQL. As root: `su postgres -s /bin/sh -c '/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/ledger-pgdata stop'` |
 
+**On a real host** the two are apart. Give `LEDGER_OWNER_URL` and `LEDGER_DB_SECRET` to `npm run db:prepare` alone, and run it once before each new version. Give the server `LEDGER_DATABASE_URL`, an address without a login, and the same `LEDGER_DB_SECRET`. It does not start while it holds `LEDGER_OWNER_URL`. Why: [ADR 0028](adr/0028-the-server-does-not-hold-the-owner-login.md).
+
 ## When something fails
 
 | You see | Why | Do |
 |---|---|---|
 | `ECONNREFUSED 127.0.0.1:54329` | The database is not running | `npm run db:local` |
+| `The database ... cannot be used` | Its tables are behind, or its address or secret is wrong | Read the reason in the line. For tables, `npm run db:prepare` |
+| `not started` in the log | The server was given `LEDGER_OWNER_URL` | Take it away and set `LEDGER_DATABASE_URL` |
 | `Unknown file extension ".ts"` | Node is older than 22.18 | Update Node |
 | A provider does not start and asks for a price | Calls without a price cannot be metered | Set `..._PRICE_MICRO_USD` from the provider's price page |
 | Every extraction comes back empty | All providers failed, or the circuit is open | Read the trace in the reply. The circuit tries again by itself |

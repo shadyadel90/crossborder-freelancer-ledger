@@ -1,6 +1,6 @@
 /** Runs the server on this machine, on a database that is still there next time. */
 import { providersFromEnv } from "@ledger/ai/live";
-import { openDatabase } from "@ledger/db";
+import { connectDatabase } from "@ledger/db";
 import { mailSettings } from "@ledger/notify/mail";
 import { buildServer } from "./server.ts";
 import { createLog } from "./log.ts";
@@ -9,7 +9,9 @@ import { postHourly } from "./outbox.ts";
 import { siteRoutes } from "./site.ts";
 
 const log = createLog(), mail = mailSettings(process.env);
-const db = await openDatabase(process.env.LEDGER_DATABASE ?? "ledger_local");
+// Whoever gets into this process must not find a login that passes every row rule.
+if (process.env.LEDGER_OWNER_URL) { log("error", "not started", { message: "Take LEDGER_OWNER_URL away from the server. Only npm run db:prepare needs it. Give the server LEDGER_DATABASE_URL" }); process.exit(1); }
+const db = await connectDatabase(process.env.LEDGER_DATABASE ?? "ledger_local");
 const providers = providersFromEnv();
 const storageDir = process.env.LEDGER_STORAGE ?? new URL("../../../.storage", import.meta.url).pathname;
 const server = buildServer({

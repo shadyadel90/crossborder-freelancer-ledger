@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
-import { createTestDatabase } from "@ledger/db";
+import { connectDatabase, createTestDatabase } from "@ledger/db";
 import { type Level, createLog, scrub } from "../src/log.ts";
 import { seedAccount } from "../src/seed.ts";
 import { buildServer } from "../src/server.ts";
@@ -76,4 +77,34 @@ test("what looks private is taken out of a line, and ids stay", () => {
     ["to amira@example.test now", "to [email] now"], ["Bearer abc.def", "[key]"], [`key ${["sk", "ant", "1234567890"].join("-")}`, "key [key]"], ["ABCDE-FGHJK-MNPQR-STVWX", "[code]"],
     ["GB29 NWBK 6016 1331 9268 19", "[account]"], ["call +20 100 123 4567", "call [number]"], [`GB.${id}.${"a".repeat(43)}`, "[token]"], ["took 1250 ms", "took 1250 ms"], ["2026-12-23", "2026-12-23"],
   ] as const) assert.equal(scrub(text), clean, text);
+});
+/** Runs main.ts as its own process until it says that it started, or until it ends. */
+async function start(env: Record<string, string>) {
+  const { LEDGER_OWNER_URL, ...rest } = process.env, at = new URL(LEDGER_OWNER_URL ?? "postgres://127.0.0.1:54329");
+  const child = spawn(process.execPath, [new URL("../src/main.ts", import.meta.url).pathname], { env: { ...rest, LEDGER_DATABASE_URL: `postgres://${at.host}`, LEDGER_DATABASE: db.name, LEDGER_STORAGE: storage, PORT: "0", ...env } });
+  let said = ""; const ended = new Promise<number | null>((yes) => child.once("close", yes));
+  const url = new Promise<string | undefined>((yes) => { for (const s of [child.stdout, child.stderr]) s.on("data", (b) => { said += b; const m = /"event":"started".*?"url":"([^"]+)"/.exec(said); if (m) yes(m[1]); }); void ended.then(() => yes(undefined)); });
+  return { url: await url, said: () => said, stop: () => { child.kill("SIGTERM"); return ended; } };
+}
+test("the server works without the login of the owner, and does not start with it", async () => {
+  const good = await start({}); const ready = good.url && await (await fetch(`${good.url}/readyz`)).json(); await good.stop();
+  assert.deepEqual(ready, { ok: true, parts: { database: true, reader: true, storage: true } }, good.said());
+  const four = await connectDatabase(db.name); await four.close();
+  assert.ok(!("owner" in four));
+  const held = await start({ LEDGER_OWNER_URL: process.env.LEDGER_OWNER_URL ?? "postgres://ledger_owner@127.0.0.1:54329/postgres" }); await held.stop();
+  assert.equal(held.url, undefined); assert.match(held.said(), /LEDGER_OWNER_URL/);
+});
+test("the server does not start on tables that are behind", async () => {
+  const last = (await db.owner.query("DELETE FROM schema_migrations WHERE name = (SELECT max(name) FROM schema_migrations) RETURNING name")).rows[0].name;
+  try { const s = await start({}); await s.stop(); assert.equal(s.url, undefined); assert.match(s.said(), /npm run db:prepare/); }
+  finally { await db.owner.query("INSERT INTO schema_migrations (name) VALUES ($1)", [last]); }
+});
+test("every answer carries the safety headers, also one that is not there", async () => {
+  for (const url of ["/v1/me", "/v1/entries.csv", "/healthz", "/nothing-here"]) {
+    const { headers } = await server.inject(url);
+    assert.deepEqual([headers["x-content-type-options"], headers["referrer-policy"], headers["content-security-policy"], headers["strict-transport-security"]],
+      ["nosniff", "no-referrer", "default-src 'none'; frame-ancestors 'none'", undefined], url);
+  }
+  const secure = build({ secureCookies: true });
+  assert.equal((await secure.inject("/v1/me")).headers["strict-transport-security"], "max-age=31536000"); await secure.close();
 });

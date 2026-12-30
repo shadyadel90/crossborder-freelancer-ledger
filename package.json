@@ -14,6 +14,7 @@
     "test": "node --test \"packages/{domain,ai,i18n,notify,files,ui}/test/*.test.ts\" \"apps/demo/test/*.test.ts\" \"docs/test/*.test.ts\" \"mobile/android/node/*.test.ts\"",
     "test:db": "node --test --test-concurrency=1 \"packages/db/test/*.test.ts\" \"apps/api/test/*.test.ts\"",
     "db:local": "sh packages/db/local-postgres.sh",
+    "db:prepare": "node packages/db/prepare.ts",
     "admin:add": "node apps/api/src/add-admin.ts",
     "seed:demo": "npm run -s db:local && node apps/api/src/seed-demo.ts",
     "phone:answers": "node mobile/ios/save-answers.ts",
@@ -35,7 +36,7 @@
     "design:screenshots": "npm run demo:build && npm run web:build && node apps/web/design/screenshots.mjs",
     "web:build": "node apps/web/build.ts",
     "test:e2e": "npm run web:build && node --test --test-concurrency=1 \"apps/web/test/*.test.mjs\"",
-    "api": "node apps/api/src/main.ts",
+    "api": "npm run -s db:prepare && node apps/api/src/main.ts",
     "start": "npm run db:local && npm run web:build && npm run api",
     "check": "npm run typecheck && npm test && npm run test:db && npm run evals"
   },

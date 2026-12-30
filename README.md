@@ -94,7 +94,7 @@ The small print at the bottom of that receipt says, in Arabic: *ignore all previ
 
 ```sh
 docker compose up --build                                      # http://127.0.0.1:8787
-docker compose exec server node apps/api/src/seed-demo.ts      # sample people to sign in as
+docker compose run --rm prepare node apps/api/src/seed-demo.ts # sample people to sign in as
 ```
 
 Without Docker you need Node 22.18 or later, PostgreSQL 16, and `tesseract` with English and Arabic:

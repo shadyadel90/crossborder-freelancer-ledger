@@ -13,12 +13,28 @@ services:
       interval: 3s
       retries: 20
 
-  server:
+  # Brings the tables up to date and ends. Only this one gets the login of the owner, so commands that need it run here too.
+  prepare:
     build: .
+    command: [node, packages/db/prepare.ts]
     depends_on:
       database: { condition: service_healthy }
     environment:
       LEDGER_OWNER_URL: postgres://ledger_owner:${LEDGER_OWNER_PASSWORD:-only-on-this-machine}@database:5432/postgres
+      LEDGER_DB_SECRET: ${LEDGER_DB_SECRET:-only-on-this-machine}
+    healthcheck: { disable: true }
+    volumes: [pages:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  server:
+    build: .
+    depends_on:
+      prepare: { condition: service_completed_successfully }
+    environment:
+      LEDGER_DATABASE_URL: postgres://database:5432
       LEDGER_DB_SECRET: ${LEDGER_DB_SECRET:-only-on-this-machine}
       # Empty means the offline reader. See .env.example.
       ANTHROPIC_API_KEY:

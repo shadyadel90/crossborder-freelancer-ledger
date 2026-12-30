@@ -30,6 +30,14 @@ test("a page with more names than can be hidden is not sent", async () => {
   await refusal(text);
   assert.equal(hidePeople(text), null);
 });
+test("looking for contact details takes no longer on a page made to be slow", () => {
+  for (const part of ["a", "a.", "a@", "a@a.", "+1 ", "+", "0100 ", "0", "(555) ", "555-", "1 ", "tel", "tel ", "tel: 1 ", " ", "address ", "address: ", "Address:\n", "12 Aa ", "12 Aa Bb Cc Dd\n", "\n", "12 شارع ", "https://", "www.", "t.me/", "t.me/a "]) {
+    const text = part.repeat(Math.ceil(60_000 / part.length)).slice(0, 60_000), started = performance.now();
+    hidePeople(text);
+    const ms = performance.now() - started;
+    assert.ok(ms < 500, `${JSON.stringify(part)} took ${Math.round(ms)} ms`);
+  }
+});
 test("the same few names on many rows are still hidden", () => {
   const hidden = hidePeople(csv(1_500, (i) => nameOf(i % 100)))!;
   assert.equal(hidden.names, 100);

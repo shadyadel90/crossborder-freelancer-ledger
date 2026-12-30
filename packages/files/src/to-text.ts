@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { Worker } from "node:worker_threads";
-import { Bulkhead } from "./bulkhead.ts";
+import { Bulkhead, Busy } from "./bulkhead.ts";
 import { type MediaType, Unreadable } from "./index.ts";
 
 const unreadable = () => new Unreadable("This file cannot be opened. It may be broken or locked with a password");
@@ -16,6 +16,10 @@ const gaveUp = (error: unknown) => typeof (error as { code?: unknown }).code ===
 const programEnv = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
   ...Object.fromEntries(["PATH", "HOME", "LANG", "TESSDATA_PREFIX"].flatMap((k) => (process.env[k] === undefined ? [] : [[k, process.env[k]]]))), ...extra,
 });
+
+/** Apart from the gate for PDFs, because a failed picture asks how many pages there are. */
+const programs = new Bulkhead(2, 8);
+const run = (program: string, args: string[], timeout: number, env = programEnv()) => programs.run(() => promisify(execFile)(program, args, { timeout, env }));
 
 export interface PdfLimits { readonly timeoutMs?: number; readonly memoryMb?: number }
 const gate = new Bulkhead(2, 8);
@@ -49,9 +53,10 @@ export async function pageImage(bytes: Uint8Array, page: number): Promise<Buffer
   try {
     const file = join(dir, "page.pdf");
     await writeFile(file, bytes, { mode: 0o600 });
-    await promisify(execFile)("pdftoppm", ["-r", "110", "-png", "-singlefile", "-f", String(page), "-l", String(page), file, join(dir, "out")], { timeout: 30_000, env: programEnv() });
+    await run("pdftoppm", ["-r", "110", "-png", "-singlefile", "-f", String(page), "-l", String(page), file, join(dir, "out")], 30_000);
     return await readFile(join(dir, "out.png"));
   } catch (error) {
+    if (error instanceof Busy) throw error;
     if ((error as { code?: unknown }).code === "ENOENT" && String((error as { path?: string }).path).endsWith("out.png")) return null;
     if (page > (await pageCount(bytes))) return null;
     throw gaveUp(error) ? unreadable() : error;
@@ -66,7 +71,7 @@ export async function imageToText(bytes: Uint8Array): Promise<string> {
   try {
     const file = join(dir, "page");
     await writeFile(file, bytes);
-    const { stdout } = await promisify(execFile)("tesseract", [file, "stdout", "-l", "eng+ara", "--psm", "6"], { timeout: 60_000, env: programEnv({ OMP_THREAD_LIMIT: "1" }) });
+    const { stdout } = await run("tesseract", [file, "stdout", "-l", "eng+ara", "--psm", "6"], 60_000, programEnv({ OMP_THREAD_LIMIT: "1" }));
     return stdout.trimEnd();
   } catch (error) {
     throw gaveUp(error) ? unreadable() : error;

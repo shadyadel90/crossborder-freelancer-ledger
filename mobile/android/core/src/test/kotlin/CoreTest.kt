@@ -228,6 +228,12 @@ class EveryCountryTest {
         d.choose(percent = "٢٢٫٥"); assertEquals(Page.Made, d.state.value.page); assertEquals(2250, d.state.value.overview!!.setAside.own); assertEquals("225.00", d.state.value.overview!!.setAside.setAside); d.choose(scheme = "normal"); d.choose()
         assertEquals(listOf("""{"taxYear":2026,"percent":"101"}""", """{"taxYear":2026,"percent":"22.5"}""", """{"taxYear":2026,"scheme":"normal"}""", """{"taxYear":2026}"""), f.asked.filter { it.path == "/v1/tax-choice" }.map { it.body.toString() })
     }
+    @Test fun `signing out while the kept session cannot be opened forgets it`() = runBlocking {
+        val f = Fake(); var kept: Session? = Session("t", "2027-01-22T12:00:00Z", "a@example.test"); var locked = true
+        fun make() = Desk(Services(f, { f }, saveSession = { kept = it }, session = { if (locked) throw IOException("locked") else kept }, shelf = { MemoryShelf() }, now = { now }), Lang.en)
+        val d = make(); d.start(); assertEquals(Phase.STUCK, d.state.value.phase); d.signOut(); assertNull(kept)
+        locked = false; val next = make(); next.start(); assertEquals(Phase.SIGNED_OUT, next.state.value.phase)
+    }
     @Test fun `a server without rules leaves that part out, and says nothing of it`() = runBlocking { val f = Fake(); val d = desk(f); f.reply("rules", { no(404, "NOT_FOUND") }); d.open(Page.Made); assertNull(d.state.value.rules); assertNull(d.state.value.error); assertFalse(d.state.value.offline) }
 }
 
