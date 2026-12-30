@@ -34,7 +34,7 @@ async function load(c: EvalCase, folder: string, preview: boolean): Promise<Demo
     }
     const out = join(work, `${c.id}.webp`);
     // Trim the empty part of a page, then keep a plain margin around what is left.
-    await run("convert", [source, ...(type.mediaType === "application/pdf" ? ["-trim", "-bordercolor", "white", "-border", "36"] : []), "-resize", "820x", "-quality", "72", out]);
+    await run("convert", [source, ...(type.mediaType === "application/pdf" ? ["-trim", "-bordercolor", "white", "-border", "36"] : []), "-resize", "820x", "-quality", "62", out]);
     image = `data:image/webp;base64,${(await readFile(out)).toString("base64")}`;
   }
   return {
