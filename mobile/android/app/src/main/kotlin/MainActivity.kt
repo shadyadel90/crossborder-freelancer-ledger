@@ -15,6 +15,7 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -24,6 +25,7 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.activity.viewModels
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -137,9 +139,12 @@ class MainActivity : ComponentActivity(), Phone {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false) // money stays out of the picture of open apps, and people can still take their own
         val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         setContent {
             val st by home.desk.state.collectAsStateWithLifecycle()
+            // The code takes over the account, so no picture of it is made at all.
+            DisposableEffect(st.phase == Phase.CODE) { if (st.phase == Phase.CODE) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) } }
             BackHandler { if (!home.desk.back()) finish() }
             Look(st.lang, plex, still) { App(home.desk, st, this, home.viewModelScope) }
         }

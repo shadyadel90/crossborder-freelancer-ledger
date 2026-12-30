@@ -301,6 +301,21 @@ struct RuledField<Control: View>: View {
     }
 }
 
+extension View {
+    /// iOS takes a picture of the screen for the app switcher when the app is left. This is what it gets to see.
+    func coveredWhenAway() -> some View { modifier(CoveredWhenAway()) }
+}
+
+private struct CoveredWhenAway: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if scenePhase != .active { Palette.ground.ignoresSafeArea() }
+        }
+    }
+}
+
 /// A code that is shown once, with a way to copy it that does not leave it lying around.
 struct OneTimeCode: View {
     let code: String

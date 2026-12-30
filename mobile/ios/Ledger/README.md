@@ -43,7 +43,7 @@ The core alone needs no Xcode: `swift build && swift test` in this folder.
 | Pages that wait to be sent | Files in `Application Support/Outbox` | iOS complete file protection: encrypted with a key that needs the passcode, and unreadable while the phone is locked. **On a phone with no passcode this protects nothing.** Not in backups, so a lost phone loses unsent pages |
 | Language | UserDefaults | Not encrypted. It is not private |
 | Ledger, figures and pages from the server | Memory only | Nothing is written to disk, so they are not there without a connection |
-| The picture iOS takes for the app switcher | Kept by iOS | **Not hidden.** It can show the last screen |
+| The picture iOS takes for the app switcher | Kept by iOS | Shows an empty cover, because the app covers its screens whenever it is not in front |
 | A shared CSV file | Wherever it was sent | **Not encrypted.** The screen says so |
 
 There is no extra encryption by the app itself. `EncryptedOutboxStore` keeps the outbox in a database encrypted with SQLCipher. It is skipped until GRDB is added in a build that includes SQLCipher.
