@@ -142,7 +142,7 @@ test("a page with a locked line is not read again, and an old reading cannot be 
 });
 test("reading a page and locking its line at the same moment never counts the money twice", async () => {
   for (let i = 0; i < 8; i++) {
-    const d = (await upload("us", `race${i}.csv`, Buffer.from(`Date,Description,Amount,Currency\n2026-05-01,race ${i},5.00,USD`))).body.documentId;
+    const d = (await upload("us", `race${i}.csv`, Buffer.from(`Date,Description,Amount,Currency\n2026-05-01,race ${i},${5 + i}.00,USD`))).body.documentId;
     const one = await read("us", d), fields = fieldsOf(one.extraction.lines[0]);
     const [, again] = await Promise.all([call("POST", lineUrl(one.extractionId), "us", fields), read("us", d)]);
     if (again.extractionId) await call("POST", lineUrl(again.extractionId), "us", fields);
@@ -231,7 +231,7 @@ test("the overview agrees with the set-aside and counts what waits", async () =>
   assert.deepEqual(o.conversions.map((c: any) => c.home.amount), ["5012.50"]);
 });
 test("a long ledger comes a page at a time, with nothing lost or repeated", async () => {
-  for (let i = 0; i < 120; i++) await call("POST", "/v1/entries", "eg2", { date: `2026-0${1 + (i % 9)}-15`, description: `row ${i}`, direction: "in", amount: "1.00", currency: "EGP" });
+  for (let i = 0; i < 120; i++) await call("POST", "/v1/entries", "eg2", { date: `2026-0${1 + (i % 9)}-15`, description: `row ${i}`, direction: "in", amount: `${i + 1}.00`, currency: "EGP" });
   const seen: string[] = [];
   for (let next: string | null = ""; next !== null;) {
     const { body } = await call("GET", `/v1/entries${next ? `?before=${next}` : ""}`, "eg2");
@@ -298,10 +298,11 @@ test("a correction takes any field, and asks for a rate when the day or the curr
   }
 });
 test("a voided entry stays with its reason, stops counting, and is neither corrected nor voided again", async () => {
-  const add = async () => (await call("POST", "/v1/entries", "us", { date: "2025-06-01", description: "typed twice", direction: "in", amount: "70.00", currency: "USD" })).body.entryId as string;
+  const typed = { date: "2025-06-01", description: "typed twice", direction: "in", amount: "70.00", currency: "USD" };
+  const add = async (notSameAs?: string[]) => (await call("POST", "/v1/entries", "us", { ...typed, ...(notSameAs && { notSameAs }) })).body.entryId as string;
   const send = (id: string, what: string, body: object, who = "us") => call("POST", `/v1/entries/${id}/${what}`, who, body);
   const receipts = async () => (await call("GET", "/v1/set-aside?taxYear=2025", "us")).body.receipts;
-  const kept = await add(), twice = await add();
+  const kept = await add(), twice = await add([kept]);
   assert.equal(await receipts(), "140.00");
   assert.equal((await send(twice, "void", { reason: "  " })).body.error.code, "REASON_NEEDED");
   assert.equal((await send(twice, "void", {})).status, 400);

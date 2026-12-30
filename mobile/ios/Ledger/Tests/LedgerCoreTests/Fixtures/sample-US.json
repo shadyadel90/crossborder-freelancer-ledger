@@ -1832,7 +1832,10 @@
      "capturedAt": "2026-12-27T17:31:57.135Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "d322312e-83ad-4266-8367-bcbab2d00681"
+    ]
    },
    {
     "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
@@ -2272,7 +2275,10 @@
      "capturedAt": "2026-12-27T17:31:57.135Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "d322312e-83ad-4266-8367-bcbab2d00681"
+    ]
    },
    {
     "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",

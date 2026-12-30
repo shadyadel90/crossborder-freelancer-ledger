@@ -16,7 +16,7 @@ const scopes = [eg, gb, other];
 const system: DbActor = { kind: "system" };
 const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
 const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
-const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices", "suggestions_away", "help_requests", "reminder_settings", "calendar_links", "outbox"];
+const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices", "suggestions_away", "help_requests", "reminder_settings", "calendar_links", "outbox", "payment_repeats"];
 const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
 const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
   const x = e as { code: string; message: string };
@@ -49,6 +49,7 @@ async function seed(s: Scope) {
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO help_requests (tenant_id, region_id, country_code, language, tax_year, question, asked_by) VALUES ($1,$2,$3,'en',2026,'Synthetic words nobody else reads',$4)", [...cols(s), user]));
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO reminder_settings (tenant_id, region_id, country_code, user_id, days_ahead) VALUES ($1,$2,$3,$4,7)", [...cols(s), user]));
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO calendar_links (tenant_id, region_id, country_code, user_id, secret_sha256, language) VALUES ($1,$2,$3,$4,sha256(convert_to($5,'UTF8')),'en')", [...cols(s), user, `calendar ${s.tenantId}${s.countryCode}`]));
+  await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO payment_repeats (tenant_id, region_id, country_code, entry_id, said_by) VALUES ($1,$2,$3,$4,$5)", [...cols(s), entry, user]));
   await db.owner.query("INSERT INTO outbox (tenant_id, region_id, country_code, user_id, way, duty_id, tax_year, due_date, days_ahead, language) VALUES ($1,$2,$3,$4,'email','sample-return',2026,'2027-01-31',7,'en')", [...cols(s), user]);
   const viewer = await withScope(db.app, s, system, async (c) => (await c.query("INSERT INTO users (tenant_id, region_id, country_code, display_name, role) VALUES ($1,$2,$3,'Sample Accountant','viewer') RETURNING user_id", cols(s))).rows[0].user_id as string);
   await withScope(db.app, s, { kind: "human", userId: viewer }, (c) => c.query("INSERT INTO entry_checks (tenant_id, region_id, country_code, entry_id, state, checked_by) VALUES ($1,$2,$3,$4,'checked',$5)", [...cols(s), entry, viewer]));
@@ -216,7 +217,7 @@ test("a rate for another currency is refused", async () => {
   await assert.rejects(withScope(db.app, eg, human(eg), async (c) => lock(c, eg, me.user, await confirm(c, eg, me.user, null, 0, 100n, "EUR"), me.fx, 5005n, "EGP")), /FX_MISMATCH/);
 });
 test("locked entries and their evidence are never changed, even by the owner", async () => {
-  for (const t of ["ledger_entries", "confirmations", "fx_snapshots", "extractions", "audit_log", "entry_checks"]) {
+  for (const t of ["ledger_entries", "confirmations", "fx_snapshots", "extractions", "audit_log", "entry_checks", "payment_repeats"]) {
     await assert.rejects(db.owner.query(`DELETE FROM ${t}`), pgCode("55000", /APPEND_ONLY/), t);
     await assert.rejects(db.owner.query(`TRUNCATE ${t} CASCADE`), pgCode("55000", /APPEND_ONLY/), t);
   }
@@ -370,6 +371,27 @@ test("the outbox is read by its person alone, and moves only through the functio
   assert.deepEqual((await db.admin.query("SELECT * FROM app.outbox_counts()")).rows, [{ waiting: (await db.owner.query("SELECT count(*)::int AS n FROM outbox WHERE state = 'waiting'")).rows[0].n, staged: 0, sent: 0, failed: 0 }], "how many, and never whose");
   assert.equal((await db.keeper.query("SELECT * FROM app.outbox_take(10)")).rowCount, 0, "these people did not choose email");
   await assert.rejects(run(human(eg), "UPDATE reminder_settings SET days_ahead = NULL, email = true"), pgCode("23514"));
+});
+test("the database asks about the same payment by itself, at the same limits, and only the owner answers", async () => {
+  const s: Scope = { tenantId: randomUUID(), regionId: "eu-central", countryCode: "GB" };
+  await createWorkspace(db.owner, s); const me = await seed(s), as: DbActor = { kind: "human", userId: me.user };
+  // The seeded entry: 1,000.00 USD in on 3 November from a page of no known kind, 50,050.00 GBP.
+  const add = (c: Q, date: string, minor: bigint, notSame: string[] = [], who = me.user) => c.query(
+    `WITH c AS (INSERT INTO confirmations (tenant_id, region_id, country_code, confirmed_by, entry_date, description, direction, amount_minor, currency) VALUES ($1,$2,$3,$4,$5,'x','in',$6,'USD') RETURNING confirmation_id) SELECT confirmation_id FROM c`, [...cols(s), who, date, minor])
+    .then(({ rows }) => c.query("INSERT INTO ledger_entries (tenant_id, region_id, country_code, confirmation_id, fx_id, home_minor, home_currency, locked_by, not_same) VALUES ($1,$2,$3,$4,$5,$6,'GBP',$7,$8) RETURNING entry_id, not_same, page_kind", [...cols(s), rows[0].confirmation_id, me.fx, minor * 5005n / 100n, who, notSame]));
+  const run = <T>(work: (c: Q) => Promise<T>, actor: DbActor = as) => withScope(db.app, s, actor, work as never) as Promise<T>;
+  for (const day of ["2026-09-19", "2026-12-18"]) await assert.rejects(run((c) => add(c, day, 100_000n)), /SAME_PAYMENT/, day);
+  await assert.rejects(run((c) => add(c, "2026-12-18", 100_000n, [randomUUID()])), /SAME_PAYMENT/);
+  assert.equal((await run((c) => add(c, "2026-09-18", 100_000n))).rowCount, 1, "46 days");
+  assert.equal((await run((c) => add(c, "2026-11-03", 100_001n, [me.entry]))).rows[0].not_same.length, 0, "only what was asked is kept");
+  assert.deepEqual((await run((c) => add(c, "2026-12-18", 100_000n, [me.entry]))).rows.map((r) => [r.not_same, r.page_kind]), [[[me.entry], "hand"]]);
+  // Two typed entries are one kind of page: 3 days.
+  await assert.rejects(run((c) => add(c, "2026-09-15", 100_000n)), /SAME_PAYMENT/); assert.equal((await run((c) => add(c, "2026-09-14", 100_000n))).rowCount, 1);
+  const say = (c: Q, by: string, line: number | null = null) => c.query("INSERT INTO payment_repeats (tenant_id, region_id, country_code, entry_id, extraction_id, line_index, said_by) VALUES ($1,$2,$3,$4,$5,$6,$7)", [...cols(s), me.entry, line === null ? null : me.extraction, line, by]);
+  await assert.rejects(run((c) => say(c, me.viewer), { kind: "human", userId: me.viewer }), /HUMAN_REQUIRED/); await assert.rejects(run((c) => say(c, me.user), system), /HUMAN_REQUIRED/);
+  await assert.rejects(run((c) => say(c, me.user, 0)), pgCode("23505"), "the line is in the ledger");
+  await run((c) => say(c, me.user, 1)); await assert.rejects(run((c) => confirm(c, s, me.user, me.extraction, 1, 1n)), pgCode("23505"), "a closed line is not locked");
+  await assert.rejects(run((c) => c.query("INSERT INTO entry_voids (tenant_id, region_id, country_code, entry_id, reason, voided_by) VALUES ($1,$2,$3,$4,'x',$5)", [...cols(s), me.entry, me.viewer]), { kind: "human", userId: me.viewer }), /HUMAN_REQUIRED/);
 });
 /** An admin on the team with one staged accountant for Egypt. */
 async function staffAdds(email: string) {

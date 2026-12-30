@@ -53,8 +53,8 @@ const saved = { ranAt: report.ranAt, sets: report.sets, gates: report.gates.map(
 const [fonts, icons, styles] = await Promise.all([readFonts(), readIcons(), readStyles()]);
 const faces = fonts.map((f) => f.css(`data:font/woff2;base64,${f.bytes.toString("base64")}`)).join("\n");
 
-/** Words that only the web app says: signing in, the account, the accountant, the history, the panel, suggestions, reminders. The page has no such screens, and a test asks for every other word it uses. */
-const ELSEWHERE = /^\s*"(?:adm|acct|hist|ev|people|join|code|up|back|in|check|pick|tip|help|rem)\.[\w.]+": (?:"(?:[^"\\]|\\.)*"|`[^`]*`),$/gm;
+/** Words that only the web app says: signing in, the account, the accountant, the history, the panel, suggestions, reminders, two payments that look like one, taking an entry out. The page has no such screens, and a test asks for every other word it uses. */
+const ELSEWHERE = /^\s*"(?:adm|acct|hist|ev|people|join|code|up|back|in|check|pick|tip|help|rem|same|remove)\.[\w.]+": (?:"(?:[^"\\]|\\.)*"|`[^`]*`),$/gm;
 /** Like JSON, with whole numbers of any size. */
 const literal = (v: unknown): string => typeof v === "bigint" ? `${v}n` : Array.isArray(v) ? `[${v.map(literal).join()}]` : v && typeof v === "object" ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}:${literal(x)}`).join()}}` : JSON.stringify(v);
 const bundle = await build({

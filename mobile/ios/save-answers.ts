@@ -34,7 +34,7 @@ export async function collectAnswers(): Promise<Record<string, Record<string, un
       answers.pages = await Promise.all((answers.documents as { documents: { documentId: string }[] }).documents.map((d) => get(`/v1/documents/${d.documentId}`)));
       answers.preview = await post("/v1/preview", { ...typed, rate });
       answers.locked = await post("/v1/entries", { ...typed, rate, key });
-      const other = { ...typed, rate: { ...rate, rate: "1.6" } };
+      const other = { ...typed, rate: { ...rate, rate: "1.6" }, notSameAs: [(answers.locked as { entryId: string }).entryId] }; // the same day and amount, so the server asks
       answers.refusals = {
         noDate: await post("/v1/preview", { ...typed, date: null }), noRate: await post("/v1/preview", typed), twice: await post("/v1/entries", { ...typed, rate, key }),
         otherRate: await post("/v1/entries", other), notTheOwner: await post("/v1/entries", { ...typed, rate }, viewer), ownCheck: await post(`/v1/entries/${(answers.locked as { entryId: string }).entryId}/checks`, { state: "checked", note: null }),

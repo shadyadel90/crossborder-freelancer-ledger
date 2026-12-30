@@ -15,7 +15,8 @@ import { readYear, yearOut } from "./tax-year.ts";
 const WAITING = `WITH waiting AS (SELECT d.document_id, x.extraction_id, (l.place - 1)::int AS line, l.fields, d.uploaded_at FROM documents d
     JOIN extractions x ON (x.tenant_id, x.region_id, x.country_code, x.extraction_id) = (d.tenant_id, d.region_id, d.country_code, d.reading_id)
     CROSS JOIN LATERAL jsonb_array_elements(x.proposal->'lines') WITH ORDINALITY AS l(fields, place)
-    WHERE d.lines_done < d.lines AND (d.lines_done = 0 OR NOT EXISTS (SELECT 1 FROM confirmations c WHERE (c.tenant_id, c.region_id, c.country_code, c.extraction_id, c.line_index) = (x.tenant_id, x.region_id, x.country_code, x.extraction_id, l.place - 1))))`;
+    WHERE d.lines_done < d.lines AND (d.lines_done = 0 OR NOT EXISTS (SELECT 1 FROM confirmations c WHERE (c.tenant_id, c.region_id, c.country_code, c.extraction_id, c.line_index) = (x.tenant_id, x.region_id, x.country_code, x.extraction_id, l.place - 1))
+      AND NOT EXISTS (SELECT 1 FROM payment_repeats p WHERE (p.tenant_id, p.region_id, p.country_code, p.extraction_id, p.line_index) = (x.tenant_id, x.region_id, x.country_code, x.extraction_id, l.place - 1))))`;
 
 export function reportRoutes(app: FastifyInstance, ctx: Context, quota: PgQuotaStore): void {
   const { now, session, inScope } = ctx;
