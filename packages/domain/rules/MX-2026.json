@@ -1,0 +1,206 @@
+{
+  "country": "MX",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "MXN",
+  "timeZone": "America/Mexico_City",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "professional",
+      "name": { "en": "Business and professional activity", "ar": "نشاط تجاري ومهني" },
+      "when": {
+        "en": "You are in the regime of business and professional activity and take off your expenses.",
+        "ar": "أنت في نظام النشاط التجاري والمهني وبتخصم مصاريفك."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [
+            {
+              "bands": [
+                [0, "1.92"],
+                [10135, "6.4"],
+                [86022, "10.88"],
+                [151176, "16"],
+                [175736, "17.92"],
+                [210404, "21.36"],
+                [424354, "23.52"],
+                [668840, "30"],
+                [1276926, "32"],
+                [1702568, "34"],
+                [5107704, "35"]
+              ]
+            }
+          ],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "resico",
+      "name": { "en": "Simplified trust regime (RESICO)", "ar": "النظام المبسّط (RESICO)" },
+      "when": {
+        "en": "You registered for RESICO and your income is up to 3,500,000 MXN a year. Tax goes by income, and expenses do not count.",
+        "ar": "مسجّل في RESICO ودخلك لحد 3,500,000 بيزو في السنة. الضريبة على الدخل كله، والمصاريف ما بتتخصمش."
+      },
+      "receiptsUpTo": 3500000,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "receipts",
+          "tables": [
+            { "upTo": 300000, "bands": [[0, "1"]] },
+            { "upTo": 600000, "bands": [[0, "1.1"]] },
+            { "upTo": 1000000, "bands": [[0, "1.5"]] },
+            { "upTo": 2500000, "bands": [[0, "2"]] },
+            { "bands": [[0, "2.5"]] }
+          ],
+          "cite": [1, 2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure for RESICO treats income as even over the year. The rate goes by each month's income, so uneven months give another figure.",
+      "ar": "رقم RESICO معتبر الدخل متساوي على مدار السنة. النسبة بتتحدد بدخل كل شهر، فلو الشهور مختلفة الرقم هيختلف."
+    },
+    {
+      "en": "Personal deductions, such as medical costs. They have a limit of 15 percent of income or five yearly UMA.",
+      "ar": "الخصومات الشخصية، زي مصاريف العلاج. حدها 15 في المئة من الدخل أو خمسة أمثال وحدة UMA السنوية."
+    },
+    {
+      "en": "Social security of the IMSS and taxes of the states. We have not read their rules for people who work for themselves.",
+      "ar": "تأمينات IMSS وضرائب الولايات. لسه ما قريناش قواعدها للي شغال لحسابه."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return", "ar": "الإقرار السنوي" },
+      "when": {
+        "en": "During April, for the calendar year before. In RESICO there is no yearly return for people who chose to treat the monthly payments as final. The date is shown as it is, even on a weekend.",
+        "ar": "في خلال أبريل، عن السنة الميلادية اللي فاتت. في RESICO مفيش إقرار سنوي للي اختار إن الدفعات الشهرية نهائية. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "monthly",
+      "if": {},
+      "text": {
+        "en": "In RESICO income tax and VAT are paid by the 17th of the next month. The sixth digit of the tax number gives one to five more working days.",
+        "ar": "في RESICO ضريبة الدخل والقيمة المضافة بتتدفع لحد يوم 17 من الشهر اللي بعده. والرقم السادس في رقمك الضريبي بيديك من يوم لخمس أيام شغل زيادة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "resico",
+      "if": { "receiptsUpTo": 3500000 },
+      "text": {
+        "en": "RESICO is for people with income up to 3,500,000 MXN a year. It takes 1 to 2.5 percent of income, with no expenses taken off.",
+        "ar": "RESICO للي دخله لحد 3,500,000 بيزو في السنة. بياخد من 1 لحد 2.5 في المئة من الدخل، من غير خصم مصاريف."
+      },
+      "ask": {
+        "en": "Do you have an active tax number, an electronic signature and invoices for all your income?",
+        "ar": "هل معاك رقم ضريبي شغال وتوقيع إلكتروني وفواتير لكل دخلك؟"
+      },
+      "cite": 2
+    },
+    {
+      "id": "resico-limit",
+      "if": { "receiptsOver": 3500000 },
+      "text": {
+        "en": "Above 3,500,000 MXN a year RESICO ends, and the monthly payments go by the other regime.",
+        "ar": "فوق 3,500,000 بيزو في السنة RESICO بيقف، والدفعات الشهرية بتبقى على النظام التاني."
+      },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Annex 8 of the tax rules for 2026, official gazette of 28 December 2025",
+      "publisher": "Tax Administration Service (SAT)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Yearly tariff for 2026: 1.92 percent to 10,135.11 MXN, 6.4 to 86,022.11, 10.88 to 151,176.19, 16 to 175,735.66, 17.92 to 210,403.69, 21.36 to 424,353.97, 23.52 to 668,840.14, 30 to 1,276,925.98, 32 to 1,702,567.97, 34 to 5,107,703.92, 35 above."
+    },
+    {
+      "title": "Guide to the RESICO return, December 2024",
+      "publisher": "Tax Administration Service (SAT)",
+      "official": true,
+      "taxYear": 2024,
+      "url": "https://wwwmat.sat.gob.mx/cs/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1461176378829&ssbinary=true",
+      "checkedOn": "2026-12-30",
+      "supports": "By month: 1 percent to 25,000 MXN, 1.1 to 50,000, 1.5 to 83,333.33, 2 to 208,333.33, 2.5 to 3,500,000. The rate goes on all the income of the month."
+    },
+    {
+      "title": "The simplified trust regime, note 65 of 2021",
+      "publisher": "Centre for Public Finance Studies, Chamber of Deputies",
+      "official": true,
+      "taxYear": 2021,
+      "url": "https://www.cefp.gob.mx/publicaciones/nota/2021/notacefp0652021.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "The bill of 2021: by year, 1 percent to 300,000 MXN, 1.1 to 600,000, 1.5 to 1,000,000, 2 to 2,500,000, 2.5 to 3,500,000, with no expenses. Conditions, and the yearly return in April."
+    },
+    {
+      "title": "Frequent questions, yearly return of individuals 2025",
+      "publisher": "Tax Administration Service (SAT)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.sat.gob.mx/minisitio/DeclaracionAnual/Personas/documentos/PreguntasFrecuentes_AnualPF2025.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Income of 2025: the return is filed during April. No yearly return in RESICO when monthly payments are final. Above 3,500,000 MXN the other regime applies. Limit of personal deductions."
+    },
+    {
+      "title": "Monthly and final payments, RESICO",
+      "publisher": "Tax Administration Service (SAT)",
+      "official": true,
+      "taxYear": 2024,
+      "url": "https://wwwmat.sat.gob.mx/declaracion/53359/simulador-de-declaraciones-de-pagos-mensuales-y-definitivos",
+      "checkedOn": "2026-12-30",
+      "supports": "By the 17th of the next month, with one to five more working days by the sixth digit of the tax number."
+    }
+  ],
+  "open": [
+    {
+      "en": "The rates of RESICO are from a guide of December 2024 and a note on the bill of 2021. The law itself opened only up to article 20. A change of the regime for 2027 was announced, and its page did not open.",
+      "ar": "نِسب RESICO من دليل ديسمبر 2024 ومذكرة عن مشروع قانون 2021. القانون نفسه فتح لحد المادة 20 بس. فيه تعديل للنظام اتعلن عنه لسنة 2027، وصفحته ما فتحتش."
+    },
+    {
+      "en": "The app has whole pesos at the edges of the tariff. The figure may differ from the official one by less than ten centavos.",
+      "ar": "التطبيق بيستخدم بيزو صحيح عند حدود الشرايح. الرقم ممكن يفرق عن الرسمي بأقل من عشرة سنتافو."
+    }
+  ],
+  "examples": [
+    { "scheme": "professional", "receipts": "424354", "expenses": "0", "expect": { "income-tax": "67981.94" } },
+    { "scheme": "professional", "receipts": "400000", "expenses": "100000", "expect": { "income-tax": "41419.93" } },
+    { "scheme": "professional", "receipts": "5107704", "expenses": "0", "expect": { "income-tax": "1601862.53" } },
+    { "scheme": "resico", "receipts": "300000", "expenses": "0", "expect": { "income-tax": "3000" } },
+    { "scheme": "resico", "receipts": "300001", "expenses": "0", "expect": { "income-tax": "3300.01" } },
+    { "scheme": "resico", "receipts": "1200000", "expenses": "500000", "expect": { "income-tax": "24000" } },
+    { "scheme": "resico", "receipts": "3500000", "expenses": "0", "expect": { "income-tax": "87500" } }
+  ]
+}

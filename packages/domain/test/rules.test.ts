@@ -118,6 +118,16 @@ test("every worked example, by hand", () => {
   // Spain 2026. 30,000: 27,900 a year is the step to 27,960, so 1,274.51 at 31.5% for twelve months = 4,817.65. Taxable 30,000 - 4,817.65 = 25,182.35 less 5% = 23,923.23: 655.50 + 930 + 3,723.23 at 15% = 2,143.98.
   // Poland 2026. 100,000: 1,649.82 and 138.47 for twelve months = 19,797.84 and 1,661.64, so 78,540.52. At 9% = 7,068.65. At 12% less 3,600 = 5,824.86. Linear: less 5,190.48, at 19% = 13,936.51.   Lump sum 60,000: 60,000 - 19,797.84 - 2,990.10 = 37,212.06 at 12% = 4,465.45.
   // Brazil 2026. 60,000: 12,000. Taxable 48,000 gives 2,694.15, the table's own reduction, so nothing.   75,000: 15,000. Taxable 60,000: 5,595.34 less 2,695 - 1,433 = 1,262: 4,333.28.   MEI: 86.05 for twelve months = 1,032.60.
+  // New Zealand 2026 to 2027. 78,100: 1,638 + 37,900 at 17.5% = 6,632.50 + 24,600 at 30% = 7,380, so 15,650.50.   180,000: 101,900 at 33% = 33,627 more, 49,277.50. Levy: 156,641 at 1.75% = 2,741.2175, the tax office's own 2,741.22.
+  // Malaysia 2026. Profit less 9,000. 44,000: 35,000 gives 150 + 450 = 600, less 400 = 200.   44,001: no rebate, 600 + 6% of 1 = 600.06.   59,000 and 109,000: 1,500 and 9,400, both in the tax office's own table.
+  // Romania 2026. 57,000 is ANAF's own example: 25% of 48,600 = 12,150, 10% = 5,700, and 39,150 at 10% = 3,915.   10,000: 1,000, then 1,430 to reach 2,430, and 9,000 at 10% = 900: the 1,430 does not come off.
+  //   97,200: 24,300 and 9,720, 63,180 at 10% = 6,318.   300,000: at most 291,600 at 10% = 29,160. 246,540 at 10% = 24,654.
+  // Ukraine 2026. A year of the lowest contribution: 1,902.34 for twelve months = 22,828.08. Group 2: 20,752.80 + 10,376.40 + 22,828.08 = 53,957.28, the tax service's own total. Group 3 is 22,828.08 and 6% of receipts, also its own.
+  //   General, 103,764: 80,935.92 is left, at 18% = 14,568.4656 and at 5% = 4,046.796.   500,000: 110,000, then 390,000 at 18% and 5%.   2,500,000: at most 2,075,280 at 22% = 456,561.60, then 2,043,438.40 at 18% and 5%.
+  // Mexico 2026. 300,000: 22,282.2208 at 210,404, + 89,596 at 21.36% = 19,137.7056.   424,354: 67,981.9408, and the gazette has 67,981.92.   RESICO: 300,000 at 1%, 300,001 at 1.1%, 1,200,000 at 2%, 3,500,000 at 2.5%.
+  // Indonesia 2026. Less 54 million: 60 million at 5% = 3 million, + 190 million at 15% = 31.5 million, + 250 million at 25% = 94 million.   Final: 300 million and 4,300 million at 0.5%.
+  // Tunisia 2026. 20,000: 750 + 2,500 = 3,250, the code's own 16.25%.   50,000: + 3,000 + 3,300 + 3,600 = 13,150, its 26.30%.   70,000: + 7,600 = 20,750.   Flat: 80% of 100,000 = 80,000, so 24,750, and 0.5% = 400.   5,000: no tax, so the 300.
+  // Pakistan, July 2026 to June 2027. 1,200,000: 90,000.   5,600,000: 90,000 + 80,000 + 480,000 + 960,000 = 1,610,000.   12,000,000: + 6,400,000 at 45% = 4,490,000, and a tenth of it.
   let ran = 0;
   for (const rules of [...CURRENT, ...KEPT]) for (const e of rules.examples) {
     const r = workOut(rules, e.scheme, parseDecimal(e.receipts, rules.currency), parseDecimal(e.expenses, rules.currency));
@@ -274,13 +284,13 @@ test("Poland and Brazil: a fixed amount is due with the first receipts, in a los
   assert.equal(taxes("BR", 60_000n, "self-employed").buckets[1]!.amount.minor, 0n);
 });
 test("a country whose law has two ways waits for the person to choose", () => {
-  for (const country of ["BR", "ES", "FR", "IN", "KE", "MA", "NL", "OM", "PH", "PL", "QA", "SG", "ZA"]) {
+  for (const country of ["BR", "ES", "FR", "ID", "IN", "KE", "MA", "MX", "NL", "OM", "PH", "PK", "PL", "QA", "SG", "TN", "UA", "ZA"]) {
     const { rules } = rulesFor(country, 2026);
     assert.ok(rules.choose, country);
     assert.deepEqual(figureOf(rules, NO_CHOICE, money(100n, rules.currency), zero(rules.currency)), { worked: null, why: "CHOOSE" }, country);
   }
   // No file: the rates could not be read on an official page.
-  assert.deepEqual(["BH", "JO", "PK", "TR"].map((c) => levelOf(c)), ["basic", "basic", "basic", "basic"]);
+  assert.deepEqual(["BD", "BH", "JO", "TR"].map((c) => levelOf(c)), ["basic", "basic", "basic", "basic"]);
 });
 test("the new files give the dates that the old packs give, with their holidays", () => {
   for (const country of ["GB", "US"] as const) {
@@ -485,9 +495,9 @@ test("counts one level for each country, from its newest file", () => {
   const eg = rulesFor("EG", 2026).rules;
   assert.deepEqual(ruleCounts([eg, { ...eg, taxYear: 2025, level: "official" }, { ...eg, country: "FR", level: "official" }]), { official: 1, estimate: 1, basic: COUNTRY_CODES.length - 2 });
   const now = ruleCounts();
-  assert.deepEqual(now, { official: 6, estimate: 20, basic: 217 }); // docs/progress.md and docs/status.md give these counts.
+  assert.deepEqual(now, { official: 6, estimate: 28, basic: 209 }); // docs/progress.md and docs/status.md give these counts.
   assert.deepEqual(["AE", "GB", "IE", "NG", "SG", "ZA"].map((c) => levelOf(c)), Array(6).fill("official"));
-  for (const c of ["AU", "BR", "CA", "DE", "EG", "ES", "FR", "IN", "IT", "KE", "KW", "MA", "NL", "OM", "PH", "PL", "PT", "QA", "SA", "US"]) assert.equal(levelOf(c), "estimate", c);
+  for (const c of ["AU", "BR", "CA", "DE", "EG", "ES", "FR", "ID", "IN", "IT", "KE", "KW", "MA", "MX", "MY", "NL", "NZ", "OM", "PH", "PK", "PL", "PT", "QA", "RO", "SA", "TN", "UA", "US"]) assert.equal(levelOf(c), "estimate", c);
   assert.equal(now.official + now.estimate + now.basic, COUNTRY_CODES.length);
 });
 test("nothing a screen needs imports from node", () => {

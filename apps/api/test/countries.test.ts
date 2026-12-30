@@ -33,7 +33,7 @@ test("the list of countries needs no session and may be kept", async () => {
   assert.deepEqual(levels, ruleCounts());
 });
 /** Two of each storage region, both decimals beside the usual two, and places with a code of their own. */
-const SAMPLE = [["BE", "100.00"], ["JP", "100"], ["BH", "100.000"], ["TN", "100.000"], ["AR", "100.00"], ["CL", "100"], ["GH", "100.00"], ["PK", "100.00"], ["VN", "100"], ["BG", "100.00"], ["XK", "100.00"], ["PF", "100"]] as const;
+const SAMPLE = [["BE", "100.00"], ["JP", "100"], ["BH", "100.000"], ["LY", "100.000"], ["AR", "100.00"], ["CL", "100"], ["GH", "100.00"], ["LK", "100.00"], ["VN", "100"], ["BG", "100.00"], ["XK", "100.00"], ["PF", "100"]] as const;
 test("a person in any country signs up, keeps a ledger in any currency, and is told there is no figure", async () => {
   for (const [country, amount] of SAMPLE) {
     const call = await signUp(country), home = COUNTRIES[country]!.currency, me = (await call("GET", "/v1/me")).body;
