@@ -19,10 +19,15 @@ struct LedgerApp: App {
         #endif
     }
 
-    /// `LEDGER_SERVER` in project.yml. A build without it is a mistake, and this says so at once.
+    /// `LEDGER_SERVER` in project.yml. A build without it, or a release without https, is a mistake, and this says so at once.
     private static var server: URL {
-        guard let text = Bundle.main.object(forInfoDictionaryKey: "LedgerServer") as? String, let url = URL(string: text), url.host() != nil else {
-            preconditionFailure("Set LEDGER_SERVER in App/project.yml")
+        #if DEBUG
+        let isDebug = true
+        #else
+        let isDebug = false
+        #endif
+        guard let text = Bundle.main.object(forInfoDictionaryKey: "LedgerServer") as? String, let url = ServerAddress.url(text, isDebug: isDebug) else {
+            preconditionFailure("Set LEDGER_SERVER in App/project.yml. A release needs https")
         }
         return url
     }

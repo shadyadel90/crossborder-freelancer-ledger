@@ -48,7 +48,7 @@ The core alone needs no Xcode: `swift build && swift test` in this folder.
 
 There is no extra encryption by the app itself. `EncryptedOutboxStore` keeps the outbox in a database encrypted with SQLCipher. It is skipped until GRDB is added in a build that includes SQLCipher.
 
-The connection is as safe as the address: `http` works only for a server on the local network, for development. Anything else must be `https`, which iOS enforces.
+The connection is as safe as the address: `http` works only in a debug build, for a server on the local network. A release starts only with an `https` address.
 
 ## Things that are on purpose
 

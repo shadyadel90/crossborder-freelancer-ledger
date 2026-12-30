@@ -316,7 +316,8 @@ private struct CoveredWhenAway: ViewModifier {
     }
 }
 
-/// A code that is shown once, with a way to copy it that does not leave it lying around.
+/// A code that is shown once, with a way to copy it that does not leave it lying around. It cannot be selected, because the
+/// system's own Copy keeps it longer and on every device.
 struct OneTimeCode: View {
     let code: String
     @Environment(\.wording) private var t
@@ -328,7 +329,6 @@ struct OneTimeCode: View {
                 .font(.system(.title3, design: .monospaced))
                 // Read letter by letter, because it is not a word.
                 .speechSpellsOutCharacters()
-                .textSelection(.enabled)
                 .frame(maxWidth: .infinity)
                 .padding(20)
                 .background(Palette.sheet, in: .rect(cornerRadius: corner))
