@@ -47,7 +47,7 @@ export interface GatewayOptions {
 }
 
 const DEFAULT_LIMITS: QuotaLimits = { callsPerDay: 200, microUsdPerDay: 1_000_000n };
-const MAX_CHARS = 60_000;
+const MAX_CHARS = 60_000, MAX_KEPT = 500;
 
 export async function cacheKey(scope: TenantScope, text: string, providers: readonly Provider[]): Promise<string> {
   return sha256Hex(JSON.stringify([
@@ -161,6 +161,7 @@ export class ExtractionGateway {
             ? finish("proposed", extraction, null)
             : finish("abstained", extraction, "no transaction could be read");
           this.#cache.set(key, result);
+          if (this.#cache.size > MAX_KEPT) this.#cache.delete(this.#cache.keys().next().value!); // the oldest
           return result;
         } catch (error) {
           if (error instanceof QuotaExceeded) throw error;

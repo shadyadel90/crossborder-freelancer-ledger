@@ -24,8 +24,7 @@ export async function pdfToText(bytes: Uint8Array): Promise<string> {
   const pdf = await opened(task.promise);
   const out: string[] = [];
   for (let p = 1; p <= Math.min(pdf.numPages, MAX_PAGES); p++) {
-    const page = await pdf.getPage(p);
-    const { items } = await page.getTextContent();
+    const { items } = await opened(pdf.getPage(p).then((page) => page.getTextContent()));
     if (items.length > MAX_PIECES) throw new Unreadable("A page of this file holds too much to read");
     const rows: { y: number; parts: { x: number; w: number; s: string }[] }[] = [];
     for (const item of items) {
