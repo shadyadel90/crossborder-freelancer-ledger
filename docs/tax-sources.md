@@ -2,7 +2,7 @@
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-The first pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27, 28 and 29 December 2026, described at the end of each country and in the last sections.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
+The first pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27, 28, 29 and 30 December 2026, described at the end of each country and in the last sections.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
 
 ## Egypt
 
@@ -271,7 +271,7 @@ These three have no file. They stay at currency and dates only.
 |---|---|---|
 | Bahrain | Four pages of the Economic Development Board opened and say nothing of tax on people. The finance ministry's translation of the income tax decree 22 of 1979 and the questions page of the commerce ministry did not open | An official page that says people pay no income tax, or whom the tax covers. A zero without one would be a guess |
 | Jordan | The tax department's page of rates, its English law and two of its return forms did not open. One page of the department opened, and it holds the rates of the older law of 2014 | The rates now in force |
-| Pakistan | The Federal Board of Revenue's rate card, circulars 1 of 2025-26 and 2 of 2026-27, its budget summaries and the income tax ordinance. The ordinance opened only in its first part, and the table of rates is at its end | The bands for a person with business income. The rate card does give 0.25 percent on exports of IT services by someone registered with the software export board, and 1 percent on other exports of services, until tax year 2029. A file with those two alone would mislead everybody else |
+| Pakistan (has a file since the third batch) | The Federal Board of Revenue's rate card, circulars 1 of 2025-26 and 2 of 2026-27, its budget summaries and the income tax ordinance. The ordinance opened only in its first part, and the table of rates is at its end | The bands for a person with business income. The rate card does give 0.25 percent on exports of IT services by someone registered with the software export board, and 1 percent on other exports of services, until tax year 2029. A file with those two alone would mislead everybody else |
 
 ## Second batch, from 29 December 2026
 
@@ -437,3 +437,117 @@ Eleven files, on the same terms as the first batch: a single person who works fo
 | Turkey | The tax administration's tariff of 2026, its guides for professional income and for wages, the income tax law on its site and on mevzuat.gov.tr, the official gazette of 4 June 2026, and the parliament's news of the law that changed the relief for services sold abroad. None opened | The bands of 2026, and the present share of the relief for service exports. The social security institution's page did open: 11,808.23 TRY a month at the lowest, or 10,156.73 for those who pay on time. A file with that alone would mislead |
 
 These official pages did not open and were not replaced by copies: the order on social security in Spain's gazette, the pages of Italy's tax agency on the flat-rate system and on dates, the French calendar on economie.gouv.fr, three pages of biznes.gov.pl, and the guides of Portugal's social security.
+
+## Third batch, from 30 December 2026
+
+Eight files, on the same terms as the first two batches: a single person who works for themselves, without employees, resident there, and only official pages that were opened on 30 December 2026. A tool read each page and may have used a stored copy. Long documents opened only in their first part. Where a page has no figure for 2026, its year stands in brackets. No accountant has checked the files.
+
+### New Zealand
+
+`packages/domain/rules/NZ-2026.json`. **Level: general estimate.** The year from 1 April 2026. The levy for injuries at work goes by class of work and is not counted. The page of the bands starts on 1 April 2025 and shows no end.
+
+| What was read | Source |
+|---|---|
+| From 1 April 2025, with no later table: 10.5 percent to 15,600 NZD, 17.5 to 53,500, 30 to 78,100, 33 to 180,000, 39 above. | [Inland Revenue, Tax rates for individuals](https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals) |
+| 1 April 2026 to 31 March 2027: 1.75 percent with GST, on at most 156,641 NZD, so at most 2,741.22. | [Inland Revenue, ACC earners' levy rates](https://www.ird.govt.nz/income-tax/income-tax-for-individuals/acc-clients-and-carers/acc-earners-levy-rates) |
+| Year from 1 April 2026: the lowest income for a full-time self-employed person is 50,501 NZD and the highest is 156,641. The rate of the work levy goes by class of work. | [Accident Compensation Corporation, Calculating your levies](https://www.acc.co.nz/for-business/received-an-invoice/calculate-your-levies) |
+| Standard option, year to 31 March: 28 August, 15 January and 7 May. | [Inland Revenue, Payment dates for provisional tax](https://www.ird.govt.nz/income-tax/provisional-tax/paying-your-provisional-tax/payment-dates-for-provisional-tax) |
+| The return for the year to 31 March 2026 is due by 7 July 2026. ACC invoices self-employed people. Independent earner tax credit: 520 NZD, net income 24,000 to 70,000, less 13 cents a dollar above 66,000. | [Inland Revenue, Individual income tax return guide 2026, IR3G](https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir1---ir99/ir3g/ir3g-2026.pdf) (2025) |
+| Registration from 60,000 NZD of taxable sales a year. | [Inland Revenue, Registering for GST](https://www.ird.govt.nz/gst/registering-for-gst) |
+
+### Malaysia
+
+`packages/domain/rules/MY-2026.json`. **Level: general estimate.** Income of 2026 is the year of assessment 2026. The bands of 2026 are in the rules for employers, and the page of rates stops at 2025 with the same bands. Whether every freelancer must join the social security scheme is open.
+
+| What was read | Source |
+|---|---|
+| 2026: relief of 9,000 MYR for the person. 1 percent above 5,000, 3 above 20,000, 6 above 35,000, 11 above 50,000, 19 above 70,000, 25 above 100,000, 26 above 400,000, 28 above 600,000, 30 above 2,000,000. The rebate of 400 is inside the amounts up to 35,000. | [Inland Revenue Board of Malaysia (HASiL), Amendment to the specification for monthly tax deductions, computerized calculation, 2026](https://www.hasil.gov.my/wp-content/uploads/spesifikasi-kaedah-pengiraan-berkomputer-pcb-2026.pdf) |
+| Year of assessment 2025: the same bands and relief, a rebate of 400 MYR when taxable income is no more than 35,000, Form B by 30 June 2026, and the months of CP500. | [Inland Revenue Board of Malaysia (HASiL), Navigasi HASiL 2026, leaflet](https://www.hasil.gov.my/wp-content/uploads/navigasi-hasil-2026.pdf) (2025) |
+| The same bands, with the tax at each edge: 600 MYR at 35,000, 1,500 at 50,000, 9,400 at 100,000, 528,400 at 2,000,000. | [Inland Revenue Board of Malaysia (HASiL), Tax rate, years of assessment 2023 to 2025](https://www.hasil.gov.my/en/individu/kadar-cukai/) (2025) |
+| Compulsory from 1 October 2021 for passenger and goods transport. Plans of 157.20, 232.80, 442.80 and 592.80 MYR a year. | [Social Security Organisation (PERKESO), Self-Employment Social Security Scheme, leaflet](https://www.perkeso.gov.my/images/sps/risalah/FLYERS_SKSPS_2022_EN_compressed.pdf) (2022) |
+
+### Romania
+
+`packages/domain/rules/RO-2026.json`. **Level: general estimate.** Real income only. The income norm depends on the activity and the county. The rate of 25 percent for the pension is from a guide on income of 2025.
+
+| What was read | Source |
+|---|---|
+| 2026: 10 percent income tax. CAS from 12 minimum wages (48,600 RON), on 48,600 or 97,200. CASS of 10 percent on at least 24,300 and at most 72 minimum wages, with a minimum wage of 4,050. Declaration by 25 May. VAT limit of 395,000. Income norm and its limit of 25,000 EUR. | [National Agency for Fiscal Administration (ANAF), Iași, Independent activity, information material, November 2026](https://static.anaf.ro/static/10/Iasi/material_informativ_23-11-2026.pdf) |
+| Income of 2025: CAS of 25 percent. Both contributions come off before the tax, but not the difference to the lowest CASS. Its example: 95,000 of income less 38,000 gives CAS of 12,150, CASS of 5,700 and tax of 3,915. For 2026 the highest CASS base is 291,600. | [National Agency for Fiscal Administration (ANAF), Cluj, Filling in the single declaration, independent activities, 22 April 2026](https://static.anaf.ro/static/10/Cluj/cj_DU_activ_indep_22apr2026.pdf) (2025) |
+
+### Ukraine
+
+`packages/domain/rules/UA-2026.json`. **Level: general estimate.** Group 3, group 2 and the general system. The page with 18 percent for the general system is older than 2025.
+
+| What was read | Source |
+|---|---|
+| 2026: group 2 pays at most 1,729.40 UAH and 864.70 a month, 53,957.28 a year with the contribution. Group 3 pays 5 percent and 1 percent. The lowest contribution is 1,902.34 a month. A year of group 3 is 22,828.08 plus 6 percent of income. Limits of 7,211,598 and 10,091,049. | [State Tax Service of Ukraine, Cherkasy region, Rates of the single tax, the single contribution and the military levy for 2026](https://ck.tax.gov.ua/media-ark/news-ark/978697.html) |
+| 2026: 1,729.40 UAH a month for group 2 and a military levy of 864.70, by the 20th of each month. | [State Tax Service of Ukraine, 2026 for sole proprietors: new amounts of the single tax and the military levy](https://tax.gov.ua/media-tsentr/novini/968282.html) |
+| Group 2 serves people and other payers of the single tax. Group 3 is the widest. The list of activities that are shut out. The page is of October 2025. | [State Tax Service of Ukraine, Ternopil region, Single tax for sole proprietors: groups, conditions and limits](https://tr.tax.gov.ua/media-ark/news-ark/944858.html) (2025) |
+| Group 2 pays by the 20th of the month. Group 3 files within 40 days after the quarter and pays within 10 days after that. The social contribution is due by the 20th of the month after the quarter. | [State Tax Service of Ukraine, Kherson region, Dates of returns and payments for payers of the single tax](https://kherson.tax.gov.ua/listivki-ta-broshuri/903078.html) (2025) |
+| 18 percent on income less documented expenses. Return before 1 May, payment within 10 days after that. The page is older than 2025 and still has the old military levy of 1.5 percent. | [State Tax Service of Ukraine, Lviv region, Taxation of sole proprietors on the general system](https://lv.tax.gov.ua/media-ark/news-ark/print-726425.html) (2023) |
+| 2026: the base is the income that is subject to income tax, and the contribution is at least 1,902.34 UAH a month, which is 22 percent of 8,647. | [State Tax Service of Ukraine, Rivne region, Single contribution: the base of a sole proprietor on the general system](https://rv.tax.gov.ua/media-ark/news-ark/973908.html) |
+| 2026: the highest base is 172,940 UAH a month. Who does not pay for themselves. | [State Tax Service of Ukraine, Ivano-Frankivsk region, Single contribution: what payers need to know in 2026](https://if.tax.gov.ua/media-ark/news-ark/978737.html) |
+| The paid contribution is an expense under article 177.4, on the day it is paid. The page is of March 2023. | [State Tax Service of Ukraine, Zaporizhzhia region, When a sole proprietor counts the paid single contribution as an expense](https://zp.tax.gov.ua/media-ark/news-ark/665384.html) (2023) |
+| 5 percent of net yearly income on the general system, 1 percent for group 3. The page is of November 2025. | [State Tax Service of Ukraine, Lviv region, Military levy: rates for all payers](https://lv.tax.gov.ua/media-ark/news-ark/956375.html) (2025) |
+| 2026: the limits of the three groups. On the general system VAT registration is required above 1,000,000 UAH of taxable sales in 12 months. | [State Tax Service of Ukraine, Donetsk region, Sole proprietors 2026: income limits](https://dn.tax.gov.ua/media-ark/news-ark/984053.html) |
+| 2026: the same rates and limits. Above a limit a person moves to the general system. | [State Tax Service of Ukraine, Mykolaiv region, Tax figures for 2026, guide for sole proprietors](https://mk.tax.gov.ua/media-ark/news-ark/992491.html) |
+
+### Mexico
+
+`packages/domain/rules/MX-2026.json`. **Level: general estimate.** The ordinary regime by the tariff of 2026, and RESICO by a guide of 2024 and a note of 2021 on the bill. The page on the change of RESICO for 2027 did not open.
+
+| What was read | Source |
+|---|---|
+| Yearly tariff for 2026: 1.92 percent to 10,135.11 MXN, 6.4 to 86,022.11, 10.88 to 151,176.19, 16 to 175,735.66, 17.92 to 210,403.69, 21.36 to 424,353.97, 23.52 to 668,840.14, 30 to 1,276,925.98, 32 to 1,702,567.97, 34 to 5,107,703.92, 35 above. | [Tax Administration Service (SAT), Annex 8 of the tax rules for 2026, official gazette of 28 December 2025](https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/anexos/Anexo-8-RMF-2026_DOF-28122025.pdf) |
+| By month: 1 percent to 25,000 MXN, 1.1 to 50,000, 1.5 to 83,333.33, 2 to 208,333.33, 2.5 to 3,500,000. The rate goes on all the income of the month. | [Tax Administration Service (SAT), Guide to the RESICO return, December 2024](https://wwwmat.sat.gob.mx/cs/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1461176378829&ssbinary=true) (2024) |
+| The bill of 2021: by year, 1 percent to 300,000 MXN, 1.1 to 600,000, 1.5 to 1,000,000, 2 to 2,500,000, 2.5 to 3,500,000, with no expenses. Conditions, and the yearly return in April. | [Centre for Public Finance Studies, Chamber of Deputies, The simplified trust regime, note 65 of 2021](https://www.cefp.gob.mx/publicaciones/nota/2021/notacefp0652021.pdf) (2021) |
+| Income of 2025: the return is filed during April. No yearly return in RESICO when monthly payments are final. Above 3,500,000 MXN the other regime applies. Limit of personal deductions. | [Tax Administration Service (SAT), Frequent questions, yearly return of individuals 2025](https://www.sat.gob.mx/minisitio/DeclaracionAnual/Personas/documentos/PreguntasFrecuentes_AnualPF2025.pdf) (2025) |
+| By the 17th of the next month, with one to five more working days by the sixth digit of the tax number. | [Tax Administration Service (SAT), Monthly and final payments, RESICO](https://wwwmat.sat.gob.mx/declaracion/53359/simulador-de-declaraciones-de-pagos-mensuales-y-definitivos) (2024) |
+
+### Indonesia
+
+`packages/domain/rules/ID-2026.json`. **Level: general estimate.** Ordinary rates, and the final tax of 0.5 percent, which since April 2026 is closed to independent professions. **The deemed profit norm has no figure**: its table did not open. Social insurance is not counted.
+
+| What was read | Source |
+|---|---|
+| Article 17: 5 percent to 60,000,000 IDR, 15 to 250,000,000, 25 to 500,000,000, 30 to 5,000,000,000, 35 above. Article 7: 54,000,000 for the person, and no tax on the first 500,000,000 of turnover for people under the turnover tax. | [Republic of Indonesia, database of the Audit Board (BPK), Law 7 of 2021 on the harmonisation of tax regulations](https://peraturan.bpk.go.id/Download/178620/UU%20Nomor%207%20Tahun%202021.pdf) (2021) |
+| Since 22 April 2026: final tax of 0.5 percent for people with turnover up to 4,800,000,000 IDR. The list of independent professions that are shut out. | [Republic of Indonesia, database of the Audit Board (BPK), Government Regulation 20 of 2026, change of Regulation 55 of 2022](https://peraturan.bpk.go.id/Download/413101/PP%20Nomor%2020%20Tahun%202026.pdf) |
+| The return for 2025 by the end of March 2026. | [Ministry of Finance, Yearly returns of individuals now go through Coretax](https://opini.kemenkeu.go.id/pages/read/tak-lagi-menggunakan-djponline-lapor-spt-tahunan-orang-pribadi-kini-menggunakan-coretax) (2025) |
+
+### Tunisia
+
+`packages/domain/rules/TN-2026.json`. **Level: general estimate.** Real profit, or a flat 80 percent of receipts. Social security is not counted: its pages did not open. The solidarity contribution of 0.5 percent is from the form of 2025. **A person should check it for 2026.**
+
+| What was read | Source |
+|---|---|
+| Article 44: nothing to 5,000 TND, 15 percent to 10,000, 25 to 20,000, 30 to 30,000, 33 to 40,000, 36 to 50,000, 38 to 70,000, 40 above. Average rate of 26.30 percent at 50,000. Minimum of 0.2 percent of receipts and at least 300. Article 22: a flat profit of 80 percent of gross receipts. | [Ministry of Finance, Jibaya portal, Code of income tax and corporate tax, 2026](https://jibaya.tn/wp-content/uploads/2026/03/Code_IRPP_IS_2026_fr.pdf) |
+| Social solidarity contribution of 0.5 percent of net yearly income. The lower rate is for returns filed in 2023 to 2025. The flat profit counts receipts with taxes. | [Ministry of Finance, Jibaya portal, Income tax return of individuals, 2025 form](https://jibaya.tn/wp-content/uploads/2025/09/%D8%A7%D9%84%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD-%D8%A8%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AF%D8%AE%D9%84-2025.pdf) (2025) |
+| 25 May 2026: yearly return of industry, services and non-commercial professions. | [Ministry of Finance, Jibaya portal, Tax calendar, May 2026](https://jibaya.tn/events/mois/2026-05/) |
+| A last day on a holiday or a Sunday moves to the next day. | [Ministry of Finance, Jibaya portal, Agenda](https://jibaya.tn/agenda/) |
+
+### Pakistan
+
+`packages/domain/rules/PK-2026.json`. **Level: general estimate.** The year from 1 July 2026. **The table for business income is from the Finance Bill of 2024 and not from the act.** The act opened only up to its surcharge, the act of 2026 did not open, and the bill of 2026 leaves this table alone. A person should compare it with the ordinance.
+
+| What was read | Source |
+|---|---|
+| First Schedule, clause 1, individuals without a salary: nothing to 600,000 PKR, 15 percent to 1,200,000, 20 to 1,600,000, 30 to 3,200,000, 40 to 5,600,000, 45 above. This is the bill and not the act. | [Federal Board of Revenue, Finance Bill 2024](https://fbr.gov.pk/Budget2024-25/FinanceBill/Finance-Bill-2024.pdf) (2024) |
+| Section 4AB: a surcharge of 10 percent of the income tax when taxable income is above 10,000,000 PKR. The part with the table of rates did not open. | [Federal Board of Revenue, Finance Act, 2024, official gazette](https://download1.fbr.gov.pk/Docs/2024630146346801FinanceAct-2024.pdf) (2024) |
+| Section 154A, tax years 2024 to 2029: 0.25 percent on export of software and IT services by people registered with the Pakistan Software Export Board, 1 percent on other exports of services. | [Federal Board of Revenue, Withholding tax rate card, up to 30 June 2026 with the Finance Act 2026](https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf) |
+| The 0.25 percent and the 1 percent on export money are a final tax. | [Federal Board of Revenue, Circular 15 of 2022-23, explanation of the Finance Act 2022](https://download1.fbr.gov.pk/Docs/2022721177241469circular15of2002-23.pdf) (2022) |
+| Individuals file on or before 30 September. | [Federal Board of Revenue, Income tax due dates](https://www.fbr.gov.pk/categ/income-tax-due-dates/51147/40846/81148) |
+| Individuals: 15 September, 15 December, 15 March and 15 June. | [Federal Board of Revenue, Income tax calendar and schedule for payment of advance tax](https://www.fbr.gov.pk/DisplayDocs/158) |
+| From 1 July 2026: new bands for salaries in clause 2 and an end to their surcharge. The part that opened changes nothing in clause 1. | [Finance Division, Government of Pakistan, Finance Bill 2026](https://www.finance.gov.pk/tpo_updates/Finance_Bill_2026.pdf) |
+| The surcharge of 9 percent in place of 10 was for salaries only. | [Federal Board of Revenue, Salient features, budget 2025-26](https://fbr.gov.pk/Budget2025-26/SalientFeatures/Salient-Feature.pdf) (2025) |
+
+### Left without a figure in the third batch
+
+| Country | What was tried on 30 December 2026 | What is missing |
+|---|---|---|
+| Turkey | The tariff of 2026 on the file server of the tax administration did not open. Its guide on other income of 2026 opened, sends to a notice for the bands of 2026, and has those of 2025. The tax guide of the Investment Office opened with the bands of 2024 | The bands of 2026, and the present share of the relief for services sold abroad |
+| Jordan | The English text of the law as changed in 2018 did not open. The tax department's page on the law opened again with the rates of 2014. The questions page of the Ministry of Investment opened and has no rates for people | The rates now in force |
+| Bahrain | The decree 22 of 1979 on the law portal and its translation at the finance ministry, a tax treaty on the law portal and the state news agency did not open. Two pages of the Economic Development Board opened and say nothing of tax on people. The British tax office lists one Bahraini income tax, under that decree, and calls it the oil tax | A page of Bahrain that says whom the tax covers. The British page is not Bahrain's own, so there is no zero |
+| Bangladesh | The budget speech for 2026 to 2027, the one before it, the Finance Act 2026, the Finance Ordinance 2025 and the yearly circular of the National Board of Revenue all opened, in part or in a script that cannot be read. An older English guide opened, for 2015 to 2016 | The bands of 2026 to 2027. A headline of the state news agency gives a tax-free amount of 375,000 BDT, and it is not the tax authority |
+
+These official pages did not open and were not replaced by copies: the pages of Indonesia's tax office on the profit norm, on dates and on the new regulation, the pages of Tunisia's social security fund, Mexico's income tax law past article 20, and the amendments to that law of November 2026.
