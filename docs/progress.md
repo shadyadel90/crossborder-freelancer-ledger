@@ -15,6 +15,18 @@
 - التذكيرات في التقويم والويب: ملف مواعيد تنزّله، أو عنوان خاص تقويمك يتابعه وتقدر توقفه، وتنبيه في المتصفح والموقع مفتوح. الإيميل والموبايل لسه. [PR 72](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/72)
 - الأندرويد والآيفون بقوا يعرفوا كل الدول والعملات، ويختاروا النظام أو النسبة الخاصة، زي الويب. [PR 68](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/68)
 
+## الأمان
+
+راجعنا الكود على قوايم OWASP، وكل تصليح معاه اختبار:
+
+- طول الملف بيتشاف قبل قرايته: [60](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/60).
+- ملفات PDF بتتقري لوحدها وبحدود: [61](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/61).
+- الطلبات الكبيرة للرفع بس، وبعد الدخول: [62](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/62).
+- خط الإنترنت الواحد بيتحسب عنوان واحد: [63](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/63).
+- صورتين بس بيتقروا في نفس الوقت، والباقي بالدور: [69](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/69).
+- السيرفر مابقاش معاه دخول صاحب الجداول، وكل رد معاه هيدرز الحماية، والخروج على الأندرويد وملف CSV وخطوات GitHub اتظبطوا: [73](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/73).
+- الإيميلات وأرقام التليفون ولينكات الحسابات الشخصية والعناوين الواضحة بتتخبى قبل ما الصفحة تروح للموديل: [75](https://github.com/shadyadel90/crossborder-freelancer-ledger/pull/75).
+
 ## بعده
 
 1. تصليح أو حذف أي قيد من الشاشة، وسؤال لو نفس الفلوس اتحسبت مرتين.

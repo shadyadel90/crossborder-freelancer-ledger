@@ -20,7 +20,8 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
   /** Beside the file, so they live in its region and go when it goes. */
   const textOf = (kept: string) => `${kept}.txt`, traceOf = (kept: string, extractionId: string) => `${kept}.${extractionId}.json`;
 
-  app.post("/v1/documents", async (request, reply) => {
+  // The sign-in is checked before the file is taken in, so a stranger cannot fill the memory. The second check is for a sign-in that ended meanwhile.
+  app.post("/v1/documents", { bodyLimit: 11 * 1024 * 1024, onRequest: async (request) => { await owner(request); } }, async (request, reply) => {
     const s = await owner(request);
     if (!Buffer.isBuffer(request.body)) throw new Refused(415, "BAD_REQUEST", "Send the file as application/octet-stream");
     const bytes = request.body, name = fileName(request.headers["x-file-name"]);

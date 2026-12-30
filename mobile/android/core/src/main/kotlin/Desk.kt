@@ -113,7 +113,7 @@ class Desk(private val s: Services, lang: Lang) {
     /** Pages that were not sent stay on the phone, for when the same person signs in again. */
     suspend fun signOut() { val a = api; leave(null); a?.end() }
     private fun leave(note: String?) {
-        if (!st.sample && api != null) runCatching { s.saveSession(null) }
+        if (!st.sample) runCatching { s.saveSession(null) }
         api = null; outbox = null; flow.value = State(st.lang, Phase.SIGNED_OUT, places = st.places, note = note, busy = st.busy)
     }
     suspend fun setLang(lang: Lang) { if (lang == st.lang) return; s.saveLang(lang); set { it.copy(lang = lang, note = null, error = null) } }

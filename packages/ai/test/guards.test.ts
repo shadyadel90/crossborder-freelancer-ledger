@@ -87,7 +87,7 @@ test("the model never sees a name or an account number, and the person gets them
   assert.equal(e.lines[0]!.description, "Transfer from Juniper Fakenham");
   assert.equal(e.lines[0]!.amount, "1250.00");
   assert.match(e.questions[0]!, /^Is (Pim Wobblethorpe|Juniper Fakenham) you\?$/);
-  assert.match(r.trace[0]!.summary, /4 account number\(s\) hidden/);
+  assert.match(r.trace[0]!.summary, /4 account number\(s\) and 0 contact detail\(s\) hidden/);
 });
 test("names are found by label, title, column, party and what the workspace knows, in English and Arabic", () => {
   const hides = (page: string, secret: string, known: string[] = []) => {
@@ -110,10 +110,46 @@ test("names are found by label, title, column, party and what the workspace know
   const odd = hidePeople("[NAME A]\nAccount holder: Pim Wobblethorpe")!;
   assert.equal(odd.restore("[NAME A] and [NAME B]"), "[NAME A] and Pim Wobblethorpe");
 });
+test("the model never sees an email, a phone number, a profile link or a clear address, and the person gets them back", async () => {
+  const page = [
+    "Address: 14 Quince Street, Lower Quandry", "14 Quince Street", "pim.wobble+pay@mail.example.com", "Tel +20 100 123 4567", "",
+    "2026-12-01,Transfer from tansy@example.org,1250.00,USD", "2026-12-02,Top up +44 (0)20-7946-0958,42.60,USD",
+  ].join("\n");
+  let sent = "";
+  const r = await new ExtractionGateway({ providers: [provider(async (q) => {
+    sent = q.documentText;
+    return { text: answer({ description: /Transfer from \[CONTACT [A-Z]+\]/.exec(q.documentText)?.[0] ?? "Transfer", amount: "1250.00", sourceLine: 5 }), inputTokens: 1, outputTokens: 1 };
+  })] }).extract(scope, page);
+  for (const secret of ["Quince", "pim.", "example", "4567", "7946"]) assert.ok(!sent.includes(secret), secret);
+  assert.ok(sent.includes("1250.00,USD") && sent.includes("42.60,USD") && sent.includes("2026-12-02"));
+  assert.equal(r.extraction!.lines[0]!.description, "Transfer from tansy@example.org");
+  assert.match(r.trace[0]!.summary, /6 contact detail\(s\)/);
+});
+test("a contact detail is found however it is written, and what stands beside it stays", () => {
+  for (const [page, shown] of [
+    ["2026-12-01 pim_w@mail.example.co.uk 5.00", "2026-12-01 # 5.00"], ["البريد:زعفران@example.com", "البريد:#"], ["<o'pim@example.com>,7", "<#>,7"],
+    ["+201001234567,12.00", "#,12.00"], ["+44 7700 900123 5.00", "# 5.00"], ["+44 7700 900123 500 JPY", "# 500 JPY"], ["+44 7700 900123 USD 5.00", "# USD 5.00"], ["+44 7700 900123,12.00,USD", "#,12.00,USD"],
+    ["+44 7700 900123 5,00", "# 5,00"], ["+44 7700 900123 12 Dec", "# 12 Dec"], ["+44 7700 900123 2026-12-01", "# 2026-12-01"], ["+965 12345678 01.12.2026 5.00", "# 01.12.2026 5.00"], ["+44 7700 900123 14:30", "# 14:30"],
+    ["+33 1.23.45.67.89", "#"], ["+1 (555) 010-1234", "#"], ["(555) 010-1234", "#"], ["555-010-1234", "#"], ["555.010.1234 9.99", "# 9.99"], ["0020 100 123 4567", "#"],
+    ["020 7946 0958", "#"], ["0100 123 4567", "#"], ["07700 900123", "#"], ["01.23.45.67.89", "#"], ["02 2345 6789", "#"], ["٠١٠٠ ١٢٣ ٤٥٦٧ ٥٫٠٠", "# ٥٫٠٠"], ["+٢٠ ١٠٠ ١٢٣ ٤٥٦٧", "#"],
+    ["Tel: 123 456 789", "Tel: #"], ["Phone,2345 6789,12.00", "Phone,#,12.00"], ["هاتف: ٢٣٤٥ ٦٧٨٩", "هاتف: #"], ["WhatsApp 555 010 1234 45.99", "WhatsApp # 45.99"],
+    ["https://www.linkedin.com/in/pim-w 3.00", "# 3.00"], ["paypal.me/pimw,3.00", "#,3.00"], ["wa.me/201001234567", "#"], ["t.me/pimw", "#"],
+    ['"Address","14 Quince Street, Lower Quandry"', '"Address","#"'], ["Home address: Flat 2, Quince House  Date: 2026-12-01", "Home address: #  Date: 2026-12-01"], ["العنوان: ١٢ شارع السفرجل، القاهرة", "العنوان: #"],
+    ["221B Old Quince Rd., Quandry", "#, Quandry"], ["١٢ شارع السفرجل", "#"],
+  ] as const) {
+    const h = hidePeople(page)!;
+    assert.equal(h.text.replace(/\[CONTACT [A-Z]+\]/g, "#"), shown, page);
+    assert.equal(h.restore(h.text), page);
+  }
+});
 test("an amount, a date, a currency and a business are never hidden", () => {
   for (const page of [
     "2026-11-02 Card 4800 JPY", "CARD,4800,JPY", "CARD 2026-11-02 45.99", "CARD 02-11-2026 45.99", "Account 1250.00", "TOTAL 1,250,000.00", "185000,JPY", "123456789.00", "Posted 20261102091422 5.00",
     "Payee,Amount,Currency", "Name;Amount;Date", "Statement for November 2026", "Payment from USD Account", "Received from Oxbow Lane Ltd", "تحويل من شركة سرابيل الرقمية", "تحويل من حساب دولار", "**** 4800 JPY", "Customer: USD",
+    "+1 250 000.00 USD", "+12 345 678.90", "+12.345.678,90 EUR", "+12 345 678 JPY", "+123 456 789 012 JPY", "(1 250 000.00)", "(250) 100.00", "+1250.00 +4800.00", "1 250 000 JPY", "250 100 4800",
+    "Phone 45.99 2026-12-01", "Phone 2026-12-01 45.99", "Phone 01.12.2026 1250.00", "Mobile 1 250 000 JPY", "Mobile 12500.00", "Phone bill December 45.99", "01 12 2026 4800 JPY", "01-12-2026 02-12-2026",
+    "Invoice 0100-123-4567", "Ref: 001-2026-0042", "INV-2026-0042", "INV-555-010-1234", "فاتورة رقم 0100-123-4567", "2026-12-01 14:30:05", "Address,Amount,Currency", "Address change fee 5.00", "Address: 5.00 USD",
+    "2026-12-01 4800 Oxbow Street Studio", "12 Oxbow Lane Ltd", "https://example.com/pay", "Subscription @ 5.00",
   ]) assert.equal(hidePeople(page)!.text, page);
   for (const set of ["fixtures", "holdout"]) {
     const dir = new URL(`../../../evals/${set}/`, import.meta.url);

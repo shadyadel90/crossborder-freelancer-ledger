@@ -56,7 +56,7 @@ export function answerInJson(app: FastifyInstance, log: Log): void {
     const known = error.code === "P0001" && DATABASE_REFUSALS[error.hint ?? ""];
     if (known) return send(known[0], error.hint!, known[1]);
     if (error.code === "23505") return send(409, "ALREADY_DONE", "This was already recorded");
-    if (error.statusCode === 413) return send(413, "TOO_LARGE", "The limit is 10 MB");
+    if (error.statusCode === 413) return send(413, "TOO_LARGE", "The limit is 10 MB for a file and 64 KB for anything else");
     if (error.statusCode && error.statusCode < 500) return send(error.statusCode, "BAD_REQUEST", error.message);
     log("error", "failed", { name: error.name, code: error.code, message: error.message, at: error.stack?.split("\n").slice(1, 4).map((l) => l.trim()) });
     return send(500, "INTERNAL", "Something failed on our side. Nothing was saved");

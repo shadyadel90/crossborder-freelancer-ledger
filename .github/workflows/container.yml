@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Build and start, and wait until both say they are ready
         run: docker compose up --build --detach --wait --wait-timeout 180
       - name: It is ready, it serves the app, and an account can be opened
@@ -35,6 +35,9 @@ jobs:
           test "$(docker compose exec -T server id -u)" = 1000
           ! docker compose exec -T server sh -c 'echo x > /app/package.json' 2>/dev/null
           docker compose exec -T server sh -c 'touch /data/ok && rm /data/ok'
+      - name: The server does not hold the login of the owner
+        run: |
+          ! docker compose exec -T server env | grep -i owner
       - name: A role cannot come in without its password
         run: |
           ! docker compose exec -T -e PGPASSWORD=wrong database psql -h database -U ledger_app -d ledger_local -c 'SELECT 1' 2>/dev/null
