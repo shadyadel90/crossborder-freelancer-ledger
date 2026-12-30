@@ -43,9 +43,11 @@ import app.keepside.core.SealedShelf
 import app.keepside.core.Sealer
 import app.keepside.core.Services
 import app.keepside.core.Session
+import app.keepside.core.UPLOAD_LIMIT
 import app.keepside.core.hash
 import app.keepside.core.json
 import app.keepside.core.nameFor
+import app.keepside.core.upTo
 import app.keepside.ui.App
 import app.keepside.ui.Look
 import app.keepside.ui.Phone
@@ -105,12 +107,12 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         handed(PHOTO).delete(); if (bytes == null) couldNotOpen("docs.notopened") else add(bytes)
     }
     fun addFile(uri: Uri) = work {
-        val found = withContext(Dispatchers.IO) { runCatching { app.contentResolver.openInputStream(uri)!!.use { it.readBytes() } to app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() }
+        val found = withContext(Dispatchers.IO) { runCatching { app.contentResolver.openInputStream(uri)!!.use { it.upTo(UPLOAD_LIMIT + 1) } to app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() }
         if (found == null) { couldNotOpen("docs.notopened"); return@work }
         val (bytes, name) = found; add(bytes, name?.takeIf { it.substringAfterLast('.').lowercase() in setOf("pdf", "png", "jpg", "jpeg", "csv") } ?: nameFor(bytes))
     }
     private fun shrunk(uri: Uri): ByteArray {
-        if (Build.VERSION.SDK_INT < 28) return app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        if (Build.VERSION.SDK_INT < 28) return app.contentResolver.openInputStream(uri)!!.use { it.upTo(UPLOAD_LIMIT + 1) }
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, uri)) { d, info, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE; val long = maxOf(info.size.width, info.size.height); if (long > LONG_SIDE) d.setTargetSize(maxOf(1, info.size.width * LONG_SIDE / long), maxOf(1, info.size.height * LONG_SIDE / long)) }
         return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
     }
