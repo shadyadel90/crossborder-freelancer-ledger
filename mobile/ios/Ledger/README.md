@@ -56,7 +56,7 @@ The connection is as safe as the address: `http` works only for a server on the 
 - **No figure is not zero.** The server knows every country and has rules for some. Where it has none it says `figure: false`, and the app shows what was received and why there is no tax figure.
 - **Countries are codes.** The list comes from `GET /v1/countries` and the names from iOS. `Model/Currencies.swift` has the codes of the server's table, and a test compares the two.
 - **A page arrives once.** Its key is the SHA-256 of its bytes. It leaves the phone after the server says that it has it, and `DUPLICATE` says exactly that. Sending happens while the app is open. There is no upload in the background, because the files cannot be read while the phone is locked.
-- **A photo from the library goes as it is** when it is a JPEG or PNG, with whatever the camera wrote into it, which can include a place. The system's photo picker has a switch for that under Options. HEIC becomes a JPEG without it.
+- **A photo from the library goes as it is** when it is a JPEG or PNG, so the same photo has the same key. The server takes out what the camera wrote into it, which can include a place, before it keeps the photo. HEIC becomes a JPEG without it.
 - **Blue means copied and not checked.** It turns to ink when a person changes or confirms it. The words beside it say the same.
 - **IBM Plex Sans Arabic**, as on the web page. It is inside the package, has the Latin letters too, and follows the reader's text size.
 - **Western digits in Arabic**, as on the web page.

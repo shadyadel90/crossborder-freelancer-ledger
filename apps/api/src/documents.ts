@@ -5,6 +5,7 @@ import type { FastifyInstance } from "fastify";
 import { type Extraction, ExtractionGateway, type TenantScope, type TraceStep } from "@ledger/ai";
 import { withScope } from "@ledger/db";
 import { type MediaType, Unreadable, RESIDENCY, type Region, deleteAfter, inspect, storageKey } from "@ledger/files";
+import { withoutPlace } from "@ledger/files/place";
 import { pageCount, pageImage, toText } from "@ledger/files/to-text";
 import { placeOf as placeIn, removePage } from "./keep.ts";
 import type { Context, Session } from "./context.ts";
@@ -36,6 +37,9 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
       const type = inspect(name, new Uint8Array(await readFile(held)));
       if (!type.ok) throw new Refused(422, type.refusal, "This file was refused. Send a PDF, PNG, JPEG or CSV whose name matches its content");
       if (type.mediaType === "application/pdf") await pageCount(new Uint8Array(bytes)); // refuses one that no later step could open
+      // The hash above is of what arrived, so the same photo is still known when it comes again.
+      const clean = withoutPlace(type.mediaType, bytes);
+      if (!clean.equals(bytes)) await writeFile(held, clean, { mode: 0o600 });
       // Answered after the transaction has ended. Before that, the next request would not find the page.
       const done = await inScope(s, async (db) => {
         const made = (await db.query(
