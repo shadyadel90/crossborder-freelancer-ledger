@@ -84,6 +84,11 @@ import Testing
             let refusals: [String: Refused]
             let countries: [Place]
             let rules: RuleNotes
+            let suggestions: SuggestionList
+            let help: HelpAnswer
+            let asked: HelpAnswer?, accepted: HelpAnswer?
+            let letIn: Invitation?
+            let reminders: ReminderChoice, reminded: ReminderChoice
         }
         struct Refused: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
         let all = try fixture("sample-\(country.code)", as: Answers.self)
@@ -104,6 +109,15 @@ import Testing
         #expect(all.setAside.buckets.allSatisfy { $0.name != nil } && all.deadlines.deadlines.allSatisfy { $0.name != nil && $0.when != nil })
         #expect(Set(all.deadlines.deadlines.map(\.id)).count == all.deadlines.deadlines.count)
         #expect(!all.rules.sources.isEmpty && !Wording(.arabic, country: country).levelLines(all.setAside).isEmpty)
+        #expect(!all.suggestions.standing.isEmpty && all.suggestions.standing.allSatisfy { URL(string: $0.source.url)?.scheme == "https" })
+        #expect(all.suggestions.standing.contains { $0.ask != nil })
+        #expect(all.reminders == ReminderChoice(daysAhead: nil, web: false) && all.reminded == ReminderChoice(daysAhead: 7, web: false))
+        #expect(all.rules.version != nil && all.rules.signed == nil)
+        // One person has nobody yet, one was offered somebody, and one has asked nothing.
+        let states: [Country: HelpRequest.State] = [.EG: .open, .GB: .offered]
+        #expect(all.help.request?.state == states[country] && !all.help.listed)
+        if let offered = all.help.request?.accountant { #expect(offered.sample && all.accepted?.request?.state == .accepted && all.letIn?.code.isEmpty == false) }
+        if all.help.request == nil { #expect(all.asked?.request?.state == .open) }
         #expect(all.countries.contains { $0.code == country && $0.currency == all.me.homeCurrency })
     }
 

@@ -1,0 +1,237 @@
+{
+  "country": "IE",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "EUR",
+  "timeZone": "Europe/Dublin",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax, USC and PRSI", "ar": "ضريبة الدخل وUSC وPRSI" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "20"], [44000, "40"]] }],
+          "credit": 4000,
+          "cite": [0]
+        },
+        {
+          "id": "usc",
+          "kind": "income",
+          "name": { "en": "Universal Social Charge (USC)", "ar": "الرسم الاجتماعي العام (USC)" },
+          "base": "profit",
+          "tables": [{ "upTo": 13000, "bands": [[0, "0"]] }, { "bands": [[0, "0.5"], [12012, "2"], [28700, "3"], [70044, "8"], [100000, "11"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "prsi-early",
+          "kind": "social",
+          "name": { "en": "PRSI, for January to September", "ar": "تأمين PRSI، من يناير لسبتمبر" },
+          "base": "profit",
+          "share": "75",
+          "tables": [{ "bands": [[0, "4.2"]] }],
+          "profitFrom": 5000,
+          "cite": [2, 3]
+        },
+        {
+          "id": "prsi-late",
+          "kind": "social",
+          "name": { "en": "PRSI, for October to December", "ar": "تأمين PRSI، من أكتوبر لديسمبر" },
+          "base": "profit",
+          "share": "25",
+          "tables": [{ "bands": [[0, "4.35"]] }],
+          "minimumWith": { "buckets": ["prsi-early"], "amount": 650 },
+          "profitFrom": 5000,
+          "cite": [2, 3]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for a single person under 66 with no children and no job beside the business. It takes off two credits, the personal one and the earned income one, of 2,000 EUR each.",
+      "ar": "الرقم لشخص أعزب أقل من 66 سنة، من غير أولاد ومن غير وظيفة جنب النشاط. بيخصم إعفائين، الشخصي وإعفاء الدخل المكتسب، كل واحد 2,000 يورو."
+    },
+    {
+      "en": "Other credits and reliefs, such as pension payments, rent and health costs.",
+      "ar": "باقي الإعفاءات والخصومات، زي اشتراك المعاش والإيجار ومصاريف العلاج."
+    },
+    {
+      "en": "The lower USC rates for people aged 70 or over and holders of a full medical card, up to 60,000 EUR.",
+      "ar": "نِسب USC الأقل للي عمرهم 70 أو أكتر وأصحاب البطاقة الطبية الكاملة، لحد 60,000 يورو."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "preliminary-tax",
+      "kind": "pay",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Preliminary tax for this year", "ar": "الضريبة المبدئية عن السنة دي" },
+      "when": {
+        "en": "Paid during the tax year, on the same day as last year's return. USC is paid with it. The date is shown as it is, even on a weekend.",
+        "ar": "بتتدفع خلال السنة الضريبية نفسها، في نفس يوم إقرار السنة اللي فاتت. وUSC بيتدفع معاها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return, and pay the balance", "ar": "إقرار ضريبة الدخل ودفع الباقي" },
+      "when": {
+        "en": "For the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "preliminary",
+      "if": {},
+      "text": {
+        "en": "Tax for a year is partly paid inside that same year: preliminary tax is due by 31 October, before the year is over.",
+        "ar": "جزء من ضريبة السنة بيتدفع جواها: الضريبة المبدئية مستحقة لحد 31 أكتوبر، قبل ما السنة تخلص."
+      },
+      "cite": 4
+    },
+    {
+      "id": "prsi-minimum",
+      "if": { "receiptsFrom": 5000 },
+      "text": {
+        "en": "From 5,000 EUR of yearly income PRSI is at least 650 EUR, even when the rate alone would give less.",
+        "ar": "من 5,000 يورو دخل في السنة، تأمين PRSI أقل حاجة فيه 650 يورو، حتى لو النسبة لوحدها تطلع أقل."
+      },
+      "cite": 3
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 42500 },
+      "text": {
+        "en": "For someone who sells services only, the limit for VAT registration is 42,500 EUR of turnover.",
+        "ar": "للي بيبيع خدمات بس، حد التسجيل في ضريبة القيمة المضافة 42,500 يورو رقم أعمال."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "Budget 2026 summary",
+      "publisher": "Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.revenue.ie/en/corporate/press-office/budget-information/current-year/budget-summary.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "2026, single person: 20 percent on the first 44,000 EUR and 40 on the rest. Personal credit and earned income credit of 2,000 each. The USC bands."
+    },
+    {
+      "title": "Universal Social Charge, tax and duty manual part 18D",
+      "publisher": "Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-18d/18D-00-01.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 0.5 percent to 12,012 EUR, 2 to 28,700, 3 to 70,044, 8 above. Nothing when income is 13,000 or less. 3 percent more on income above 100,000 that is not from a job."
+    },
+    {
+      "title": "PRSI Class S rates",
+      "publisher": "Department of Social Protection",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.ie/en/department-of-social-protection/publications/prsi-class-s-rates/",
+      "checkedOn": "2026-12-29",
+      "supports": "4.20 percent to 30 September 2026 and 4.35 from 1 October. For the income of 2026: 4.2375 percent, or a minimum of 650 EUR."
+    },
+    {
+      "title": "PRSI contribution rates and user guide, January 2026",
+      "publisher": "Department of Social Protection",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://assets.gov.ie/static/documents/cb168977/PRSI_C20260116_Contribution_Rates_and_User_Guide_-_SW_14_-_English_Version_-_January_2026_.pdf-web.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Class S from 5,000 EUR of yearly income, 4.2375 percent for 2026, and the minimum of 650."
+    },
+    {
+      "title": "A guide to self-assessment",
+      "publisher": "Revenue",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.revenue.ie/en/self-assessment-and-self-employment/guide-to-self-assessment/index.aspx",
+      "checkedOn": "2026-12-29",
+      "supports": "The return is due by 31 October of the next year, with preliminary tax for the current year paid the same day. Its example is the return for 2025."
+    },
+    {
+      "title": "VAT thresholds",
+      "publisher": "Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.revenue.ie/en/vat/vat-registration/who-should-register-for-vat/persons-required-register-goods-services-abroad.aspx",
+      "checkedOn": "2026-12-29",
+      "supports": "42,500 EUR for services only, and 85,000 for goods."
+    }
+  ],
+  "open": [
+    {
+      "en": "The later day that Revenue gives people who pay and file online. We have not read it for the return of 2026.",
+      "ar": "الميعاد المتأخر اللي مصلحة الإيرادات بتديه للي بيقدّم ويدفع أونلاين. لسه ما قريناهوش لإقرار 2026."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "4999", "expenses": "0", "expect": { "income-tax": "0", "usc": "0", "prsi-early": "0", "prsi-late": "0" } },
+    {
+      "scheme": "normal",
+      "receipts": "5000",
+      "expenses": "0",
+      "expect": { "income-tax": "0", "usc": "0", "prsi-early": "157.50", "prsi-late": "492.50" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "13000",
+      "expenses": "0",
+      "expect": { "income-tax": "0", "usc": "0", "prsi-early": "409.50", "prsi-late": "240.50" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "13001",
+      "expenses": "0",
+      "expect": { "income-tax": "0", "usc": "79.84", "prsi-early": "409.53", "prsi-late": "240.47" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "50000",
+      "expenses": "6000",
+      "expect": { "income-tax": "4800", "usc": "852.82", "prsi-early": "1386", "prsi-late": "478.50" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "100000",
+      "expenses": "0",
+      "expect": { "income-tax": "27200", "usc": "4030.62", "prsi-early": "3150", "prsi-late": "1087.50" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "170000",
+      "expenses": "20000",
+      "expect": { "income-tax": "47200", "usc": "9530.62", "prsi-early": "4725", "prsi-late": "1631.25" }
+    }
+  ]
+}

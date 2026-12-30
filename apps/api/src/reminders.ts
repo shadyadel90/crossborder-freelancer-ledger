@@ -12,21 +12,24 @@ import { Refused, body, missing, sha256 } from "./http.ts";
 export const DAYS_AHEAD = [1, 3, 7, 14, 30] as const;
 const language = { enum: ["en", "ar"] }, secretKey = (secret: string) => sha256(`calendar:${secret}`);
 
-/** The dates in a person's own calendar, and what the web app needs to remind them while it is open (ADR 0038). Nothing is sent from here. */
+/** The dates in a person's own calendar, and what the web app needs to remind them while it is open (ADR 0038). Email is chosen here and prepared in outbox.ts. Nothing is sent from here. */
 export function reminderRoutes(app: FastifyInstance, ctx: Context, gate: AccountGate): void {
   const { now, session, inScope, keys, options } = ctx;
 
   const current = async (db: PoolClient) => {
-    const { rows: [r] } = await db.query("SELECT (SELECT days_ahead FROM reminder_settings) AS days, coalesce((SELECT web FROM reminder_settings), false) AS web, (SELECT created_at FROM calendar_links WHERE ended_at IS NULL) AS made");
-    return { daysAhead: r.days as number | null, web: r.web as boolean, calendar: r.made ? { madeAt: r.made as Date } : null };
+    const { rows: [r] } = await db.query("SELECT (SELECT days_ahead FROM reminder_settings) AS days, coalesce((SELECT web FROM reminder_settings), false) AS web, coalesce((SELECT email FROM reminder_settings), false) AS email, (SELECT created_at FROM calendar_links WHERE ended_at IS NULL) AS made");
+    return { daysAhead: r.days as number | null, web: r.web as boolean, email: r.email as boolean, emailDelivery: options.mail ?? "staged", calendar: r.made ? { madeAt: r.made as Date } : null };
   };
   app.get("/v1/reminders", async (request) => inScope(await session(request), current));
-  app.put<{ Body: { daysAhead: number | null; web: boolean } }>("/v1/reminders", { schema: body({ daysAhead: { enum: [null, ...DAYS_AHEAD] }, web: { type: "boolean" } }, ["daysAhead", "web"]) }, async (request) => {
-    const s = await session(request), { daysAhead, web } = request.body;
-    if (web && daysAhead === null) throw new Refused(422, "DAYS_NEEDED", "Say how many days ahead first");
+  // `email` and `language` may be left out: the phone apps of before know neither, and must not change them.
+  app.put<{ Body: { daysAhead: number | null; web: boolean; email?: boolean; language?: Lang } }>("/v1/reminders", { schema: body({ daysAhead: { enum: [null, ...DAYS_AHEAD] }, web: { type: "boolean" }, email: { type: "boolean" }, language }, ["daysAhead", "web"]) }, async (request) => {
+    const s = await session(request), { daysAhead, web, email = null, language: lang = null } = request.body;
+    if ((web || email) && daysAhead === null) throw new Refused(422, "DAYS_NEEDED", "Say how many days ahead first");
     return inScope(s, async (db) => {
-      await db.query(`INSERT INTO reminder_settings AS r (tenant_id, region_id, country_code, user_id, days_ahead, web) VALUES ($1,$2,$3,$4,$5,$6)
-        ON CONFLICT (tenant_id, region_id, country_code, user_id) DO UPDATE SET days_ahead = excluded.days_ahead, web = excluded.web WHERE (r.days_ahead, r.web) IS DISTINCT FROM (excluded.days_ahead, excluded.web)`, [...keys(s), s.userId, daysAhead, web]);
+      // Without a number of days nothing is on, so email goes off with it.
+      await db.query(`INSERT INTO reminder_settings AS r (tenant_id, region_id, country_code, user_id, days_ahead, web, email, language) VALUES ($1,$2,$3,$4,$5,$6,coalesce($7::boolean, false),coalesce($8::text, 'en'))
+        ON CONFLICT (tenant_id, region_id, country_code, user_id) DO UPDATE SET days_ahead = excluded.days_ahead, web = excluded.web, email = excluded.days_ahead IS NOT NULL AND coalesce($7::boolean, r.email), language = coalesce($8::text, r.language)
+        WHERE (r.days_ahead, r.web, r.email, r.language) IS DISTINCT FROM (excluded.days_ahead, excluded.web, excluded.days_ahead IS NOT NULL AND coalesce($7::boolean, r.email), coalesce($8::text, r.language))`, [...keys(s), s.userId, daysAhead, web, email, lang]);
       return current(db);
     });
   });

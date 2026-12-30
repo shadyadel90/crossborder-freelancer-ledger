@@ -109,12 +109,12 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 
 ## Reminders
 
-Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **Email and phone notices do not exist yet, and the server sends nothing.**
+Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **The server sends no email yet: messages are only prepared.** The phone apps set their notices themselves, from `GET /v1/deadlines` and `daysAhead`. They send `web` back as they found it.
 
 | Route | Send | Get |
 |---|---|---|
-| `GET /v1/reminders` | | `daysAhead` (1, 3, 7, 14, 30 or null for off), `web`, whether the web app shows notices while it is open, and `calendar`: null, or `madeAt` of the live address |
-| `PUT /v1/reminders` | `daysAhead`, `web` | The same. `web` needs a number of days |
+| `GET /v1/reminders` | | `daysAhead` (1, 3, 7, 14, 30 or null for off), `web`, whether the web app shows notices while it is open, `email`, `emailDelivery`: `"staged"` means that no email leaves this server, and `calendar`: null, or `madeAt` of the live address |
+| `PUT /v1/reminders` | `daysAhead`, `web`, optional `email` and `language` (`en`, `ar`, for the messages) | The same. `web` and `email` need a number of days. What is left out stays as it is, except that `daysAhead` null turns `email` off |
 | `POST /v1/calendar-link` | `language` | 201 with `path`, shown once. The client puts the address of the server before it. The address made before ends |
 | `DELETE /v1/calendar-link` | | 204, or 404 when there is none |
 | `GET /calendar/<secret>.ics`, no session | | The dates as RFC 5545, `Cache-Control: private, no-store`: the duty, its day and the source, with an alarm the chosen days before. No amount and no name. A wrong address and an ended one get the same 404. After 30 misses from one place the answer is 429 `WAIT` |
@@ -128,7 +128,7 @@ For the people who run the service, on `/admin`, with a sign-in of its own. Only
 | Route | Who | Get |
 |---|---|---|
 | `POST /admin/v1/sessions`, `DELETE /admin/v1/sessions`, `GET /admin/v1/me`, `POST /admin/v1/me/password` | Staff | Sign in, sign out, who I am, a new password |
-| `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost |
+| `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost, `mail` with `mode` and how many messages are `waiting`, `staged`, `sent` and `failed` |
 | `GET /admin/v1/people?search=&country=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
 | `POST /admin/v1/people/:id/suspend`, `.../restore` | Admin | 204 |
 | `GET /admin/v1/staff` | Staff | The team |

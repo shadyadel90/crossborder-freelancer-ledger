@@ -36,13 +36,14 @@ struct SetAsideView: View {
                 // Without a figure the choice stands in plain view, because it is the one thing to do here.
                 if workspace.canChange, figures.canChoose, !figures.figure { ChoicePart(figures: figures) }
                 Pairs(rows: rows(figures))
-                if figures.level != "basic" { Text(t(.setRates)).font(.note).foregroundStyle(Palette.soft) }
+                SignaturePart(hasRules: figures.level != "basic")
                 if workspace.canChange, figures.canChoose, figures.figure { Card { Go(t(.taxChoose), value: Route.choice).accessibilityIdentifier("choose") } }
                 if figures.figure { HowPart(figures: figures) }
                 if !figures.notCounted.isEmpty {
                     PartTitle(t(.taxMissing))
                     Sentences(texts: figures.notCounted)
                 }
+                SuggestionsPart()
                 SourcesPart(pack: figures.pack)
             }
             Notice()
@@ -55,6 +56,7 @@ struct SetAsideView: View {
     private func load() async {
         await workspace.setAside.load()
         await workspace.rules.load()
+        await workspace.suggestions.load()
     }
 
     private func rows(_ figures: SetAside) -> [(label: String, value: String)] {

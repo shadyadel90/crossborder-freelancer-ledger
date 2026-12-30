@@ -83,6 +83,8 @@ actor Log<Item: Sendable> {
 final class MemorySettings: AppSettings {
     var language: Language?
     var hasRunBefore: Bool
+    var givesNotices = false
+    var noticeTimes: [String: Date] = [:]
     init(hasRunBefore: Bool = true) { self.hasRunBefore = hasRunBefore }
 }
 

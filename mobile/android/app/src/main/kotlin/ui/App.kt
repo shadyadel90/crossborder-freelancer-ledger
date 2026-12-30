@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** What only the phone can do. */
-interface Phone { fun photograph(); fun pickPicture(); fun pickFile(); fun openLink(url: String); fun share(csv: ByteArray) }
+interface Phone { fun photograph(); fun pickPicture(); fun pickFile(); fun openLink(url: String); fun share(csv: ByteArray); fun shareText(text: String); fun askForNotices() }
 
 /** What a screen may touch: the state it draws, the desk that changes it, and the phone. */
 class Ui(val desk: Desk, val st: State, val phone: Phone, private val scope: CoroutineScope) {
@@ -47,7 +47,7 @@ class Ui(val desk: Desk, val st: State, val phone: Phone, private val scope: Cor
             Phase.CODE -> x.RecoveryCode()
             Phase.READY -> when (val page = x.st.page) {
                 null -> when (x.st.tab) { Tab.HOME -> x.Home(); Tab.LEDGER -> x.Ledger(); Tab.DATES -> x.Dates() }
-                Page.Made -> x.Made(); Page.How -> x.How(); Page.Income -> x.Income(); Page.Choice -> x.Choice(); Page.Sources -> x.Sources(); Page.Add -> x.AddWays(); Page.Statements -> x.Statements()
+                Page.Made -> x.Made(); Page.How -> x.How(); Page.Income -> x.Income(); Page.Choice -> x.Choice(); Page.Sources -> x.Sources(); Page.Help -> x.HelpPage(); Page.Add -> x.AddWays(); Page.Statements -> x.Statements()
                 is Page.Statement -> x.Statement(); is Page.Paper -> x.PaperView(page.id); Page.ByHand -> x.st.line?.let { l -> x.LineView(l) } ?: Unit; is Page.Saved -> x.Saved(page.lines)
                 is Page.One -> x.OneEntry(page.entry); is Page.Correct -> x.Correct(page.entry); is Page.Question -> x.Question(page.entry); is Page.Date -> x.OneDate(page)
                 Page.Account -> x.Account(); Page.Password -> x.Password(); Page.Invite -> x.Invite(); Page.Close -> x.Close(); Page.Csv -> x.Csv()
@@ -133,6 +133,7 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
             if (o.waiting.count > 0) add(Triple(w(if (o.waiting.count == 1) "over.wait.one" else "over.wait.other", "n" to o.waiting.count), "waiting") { open(if (first != null) Page.Statement(first.documentId) else Page.Statements) })
             if (st.kept.isNotEmpty()) add(Triple(w("file.waiting", "n" to st.kept.size), "kept") { open(Page.Statements) })
             if (o.questions > 0) add(Triple(w("over.questions", "n" to o.questions), "questions") { st.entries.firstOrNull { it.check?.state == "question" && !it.replaced }?.let { open(Page.One(it.entryId)) } ?: desk.show(Tab.LEDGER) })
+            val tips = st.tips?.standing.orEmpty().size; if (!fresh && tips > 0) add(Triple(w("tip.home", "n" to tips), "tips") { open(Page.Made) })
             if (!fresh) { if (!s.figure && s.canChoose && st.isOwner) add(Triple(w("${w.why(s)}.go"), "choose") { open(Page.Made) }) else add(Triple(w("home.made"), "made") { open(Page.Made) }) }
             add(Triple(w("nav.documents"), "statements") { open(Page.Statements) })
         }) { (text, tag, open) -> LinkRow(text, tag = tag, onClick = open) }
@@ -158,7 +159,8 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
         Rows(listOf("set.receipts" to s.receipts, "set.expenses" to s.expenses, "set.profit" to s.profit)) { (name, v) -> Fact(w(name), w.figure(s.money(v))) }; Gap(24)
         Rows(buildList<Pair<String, Page>> { if (may && s.figure) add("tax.choose" to Page.Choice); if (s.figure) add("set.how" to Page.How); add("over.income" to Page.Income); if (!st.rules?.sources.isNullOrEmpty()) add("set.sources" to Page.Sources) }) { (name, page) -> LinkRow(w(name), tag = name) { open(page) } }; Gap(24)
         if (s.notCounted.isNotEmpty()) { Small(w("tax.missing"), Modifier0); Gap(8); Rows(s.notCounted) { x -> Sentence(w.both(x)) }; Gap(24) }
-        Small((if (s.level == "basic") "" else w("set.rates") + ". ") + w("notice"), align = TextAlign.Center)
+        Tips(showsError = !here); SignedBy()
+        Small((if (s.level == "basic" || st.rules?.checked == true) "" else w("set.rates") + ". ") + w("notice"), align = TextAlign.Center)
     }
 }
 @Composable private fun Sentence(text: String) = Box(Modifier0.padding(vertical = 14.dp)) { Txt(text, type = Type.Row) }
@@ -181,7 +183,7 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
         Title(w("set.sources"), START); Gap(8); Quiet(w("set.pack", "id" to Words.ltr(s.pack.id), "version" to Words.ltr(s.pack.version)), align = START); Gap(24)
         Rows(r.sources) { x -> val web = x.url.startsWith("https://"); LinkRow(natural(x.title), listOf(natural(x.publisher), natural(x.supports), w("set.checked", "date" to w.date(x.checkedOn))).filter { it.length > 2 }.joinToString("\n"), arrow = web, tag = "source") { if (web) phone.openLink(x.url) } }
         if (r.open.isNotEmpty()) { Gap(24); Small(w("tax.open"), Modifier0); Gap(8); Rows(r.open) { x -> Sentence(w.both(x)) } }
-        Gap(24); Small(w("tax.unchecked"), Modifier0)
+        Gap(24); SignedBy(); if (!r.checked) Small(w("tax.unchecked"), Modifier0)
     }
 }
 @Composable fun Ui.How() {
@@ -189,7 +191,7 @@ internal val Modifier0 = androidx.compose.ui.Modifier.fillMaxWidth()
     Screen(::back, w("back")) {
         Title(w("set.how"), START); Gap(24)
         for (b in s.buckets) { Small(w.named(b.name, b.labelKey), Modifier0); Gap(8); Rows(b.bands) { x -> LinkRowPlain(if (x.to == null) w("set.bandtop", "from" to w.figure(s.money(x.from))) else w("set.band", "from" to w.figure(s.money(x.from)), "to" to w.figure(s.money(x.to!!))), w("set.share", "rate" to Words.ltr(Words.percent(x.basisPoints)), "amount" to w.amount(s.money(x.inBand)))) }; Gap(24) }
-        Small(w("set.pack", "id" to Words.ltr(s.pack.id), "version" to s.pack.version) + ". " + w("set.rates") + ".", Modifier0)
+        Small(w("set.pack", "id" to Words.ltr(s.pack.id), "version" to s.pack.version) + ". " + (if (st.rules?.checked == true) "" else w("set.rates") + "."), Modifier0)
     }
 }
 @Composable internal fun LinkRowPlain(title: String, more: String) = Column(Modifier0.padding(vertical = 14.dp)) { Txt(title, type = Type.Row); Small(more) }

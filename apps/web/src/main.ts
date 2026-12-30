@@ -461,6 +461,8 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
     await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: true }); await load(true); document.getElementById("web-off")?.focus(); return false;
   },
   async "web-off"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: false }); await load(true); document.getElementById("web-on")?.focus(); return false; },
+  async "email-on"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: state.data.reminders.web, email: true, language: state.lang }); await load(true); document.getElementById("email-off")?.focus(); return false; },
+  async "email-off"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: state.data.reminders.web, email: false }); await load(true); document.getElementById("email-on")?.focus(); return false; },
   async "link-make"() { const { path } = await api("POST", "/v1/calendar-link", { language: state.lang }); state.address = { url: new URL(path, location.origin).href, copied: false }; await load(true); document.getElementById("calendar-address")?.focus(); return false; },
   async "link-copy"() { await navigator.clipboard?.writeText(state.address!.url).then(() => { state.address!.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("calendar-address")!)); },
   async "link-end"() { await api("DELETE", "/v1/calendar-link"); state.address = null; say(t("rem.ended")); await load(true); document.getElementById("link-make")?.focus(); return false; },

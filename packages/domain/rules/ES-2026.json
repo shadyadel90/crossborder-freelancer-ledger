@@ -1,0 +1,474 @@
+{
+  "country": "ES",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Madrid",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "madrid",
+      "name": { "en": "Community of Madrid", "ar": "مدريد" },
+      "when": {
+        "en": "You live in the community of Madrid. The region sets half of the income tax.",
+        "ar": "أنت ساكن في مدريد. الإقليم هو اللي بيحدد نص ضريبة الدخل."
+      },
+      "steps": true,
+      "buckets": [
+        {
+          "id": "reta",
+          "kind": "social",
+          "name": { "en": "Social security (RETA), lowest base", "ar": "التأمينات (RETA)، أقل قاعدة" },
+          "base": "profit",
+          "share": "93",
+          "tables": [
+            { "upTo": 8040, "add": "2470.57", "bands": [[0, "0"]] },
+            { "upTo": 10800, "add": "2717.63", "bands": [[0, "0"]] },
+            { "upTo": 14000, "add": "3211.75", "bands": [[0, "0"]] },
+            { "upTo": 15600, "add": "3594.70", "bands": [[0, "0"]] },
+            { "upTo": 20400, "add": "3631.75", "bands": [[0, "0"]] },
+            { "upTo": 22200, "add": "4323.53", "bands": [[0, "0"]] },
+            { "upTo": 24360, "add": "4570.59", "bands": [[0, "0"]] },
+            { "upTo": 27960, "add": "4817.65", "bands": [[0, "0"]] },
+            { "upTo": 33120, "add": "5126.47", "bands": [[0, "0"]] },
+            { "upTo": 38280, "add": "5435.30", "bands": [[0, "0"]] },
+            { "upTo": 43440, "add": "5744.13", "bands": [[0, "0"]] },
+            { "upTo": 48600, "add": "6052.95", "bands": [[0, "0"]] },
+            { "upTo": 72000, "add": "6547.07", "bands": [[0, "0"]] },
+            { "add": "7288.22", "bands": [[0, "0"]] }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "unproven",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Costs that are hard to prove", "ar": "مصاريف صعب إثباتها" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }],
+          "tables": [{ "bands": [[0, "5"]] }],
+          "maximum": 2000,
+          "cite": [1]
+        },
+        {
+          "id": "irpf-state",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF), state part", "ar": "ضريبة الدخل (IRPF)، جزء الدولة" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }, { "bucket": "unproven", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [5550, "9.5"], [12450, "12"], [20200, "15"], [35200, "18.5"], [60000, "22.5"], [300000, "24.5"]] }],
+          "cite": [1, 2, 3]
+        },
+        {
+          "id": "irpf-region",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF), regional part", "ar": "ضريبة الدخل (IRPF)، جزء الإقليم" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }, { "bucket": "unproven", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [5957, "8.5"], [13362, "10.7"], [19005, "12.8"], [35426, "17.4"], [57320, "20.5"]] }],
+          "cite": [1, 3, 5]
+        }
+      ]
+    },
+    {
+      "id": "catalonia",
+      "name": { "en": "Catalonia", "ar": "كتالونيا" },
+      "when": {
+        "en": "You live in Catalonia. The region sets half of the income tax.",
+        "ar": "أنت ساكن في كتالونيا. الإقليم هو اللي بيحدد نص ضريبة الدخل."
+      },
+      "steps": true,
+      "buckets": [
+        {
+          "id": "reta",
+          "kind": "social",
+          "name": { "en": "Social security (RETA), lowest base", "ar": "التأمينات (RETA)، أقل قاعدة" },
+          "base": "profit",
+          "share": "93",
+          "tables": [
+            { "upTo": 8040, "add": "2470.57", "bands": [[0, "0"]] },
+            { "upTo": 10800, "add": "2717.63", "bands": [[0, "0"]] },
+            { "upTo": 14000, "add": "3211.75", "bands": [[0, "0"]] },
+            { "upTo": 15600, "add": "3594.70", "bands": [[0, "0"]] },
+            { "upTo": 20400, "add": "3631.75", "bands": [[0, "0"]] },
+            { "upTo": 22200, "add": "4323.53", "bands": [[0, "0"]] },
+            { "upTo": 24360, "add": "4570.59", "bands": [[0, "0"]] },
+            { "upTo": 27960, "add": "4817.65", "bands": [[0, "0"]] },
+            { "upTo": 33120, "add": "5126.47", "bands": [[0, "0"]] },
+            { "upTo": 38280, "add": "5435.30", "bands": [[0, "0"]] },
+            { "upTo": 43440, "add": "5744.13", "bands": [[0, "0"]] },
+            { "upTo": 48600, "add": "6052.95", "bands": [[0, "0"]] },
+            { "upTo": 72000, "add": "6547.07", "bands": [[0, "0"]] },
+            { "add": "7288.22", "bands": [[0, "0"]] }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "unproven",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Costs that are hard to prove", "ar": "مصاريف صعب إثباتها" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }],
+          "tables": [{ "bands": [[0, "5"]] }],
+          "maximum": 2000,
+          "cite": [1]
+        },
+        {
+          "id": "irpf-state",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF), state part", "ar": "ضريبة الدخل (IRPF)، جزء الدولة" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }, { "bucket": "unproven", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [5550, "9.5"], [12450, "12"], [20200, "15"], [35200, "18.5"], [60000, "22.5"], [300000, "24.5"]] }],
+          "cite": [1, 2, 3]
+        },
+        {
+          "id": "irpf-region",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF), regional part", "ar": "ضريبة الدخل (IRPF)، جزء الإقليم" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }, { "bucket": "unproven", "share": "100" }],
+          "tables": [
+            {
+              "bands": [
+                [0, "0"],
+                [5550, "9.5"],
+                [12500, "12.5"],
+                [22000, "16"],
+                [33000, "19"],
+                [53000, "21.5"],
+                [90000, "23.5"],
+                [120000, "24.5"],
+                [175000, "25.5"]
+              ]
+            }
+          ],
+          "cite": [1, 3, 6]
+        }
+      ]
+    },
+    {
+      "id": "andalusia",
+      "name": { "en": "Andalusia", "ar": "الأندلس" },
+      "when": {
+        "en": "You live in Andalusia. The region sets half of the income tax.",
+        "ar": "أنت ساكن في الأندلس. الإقليم هو اللي بيحدد نص ضريبة الدخل."
+      },
+      "steps": true,
+      "buckets": [
+        {
+          "id": "reta",
+          "kind": "social",
+          "name": { "en": "Social security (RETA), lowest base", "ar": "التأمينات (RETA)، أقل قاعدة" },
+          "base": "profit",
+          "share": "93",
+          "tables": [
+            { "upTo": 8040, "add": "2470.57", "bands": [[0, "0"]] },
+            { "upTo": 10800, "add": "2717.63", "bands": [[0, "0"]] },
+            { "upTo": 14000, "add": "3211.75", "bands": [[0, "0"]] },
+            { "upTo": 15600, "add": "3594.70", "bands": [[0, "0"]] },
+            { "upTo": 20400, "add": "3631.75", "bands": [[0, "0"]] },
+            { "upTo": 22200, "add": "4323.53", "bands": [[0, "0"]] },
+            { "upTo": 24360, "add": "4570.59", "bands": [[0, "0"]] },
+            { "upTo": 27960, "add": "4817.65", "bands": [[0, "0"]] },
+            { "upTo": 33120, "add": "5126.47", "bands": [[0, "0"]] },
+            { "upTo": 38280, "add": "5435.30", "bands": [[0, "0"]] },
+            { "upTo": 43440, "add": "5744.13", "bands": [[0, "0"]] },
+            { "upTo": 48600, "add": "6052.95", "bands": [[0, "0"]] },
+            { "upTo": 72000, "add": "6547.07", "bands": [[0, "0"]] },
+            { "add": "7288.22", "bands": [[0, "0"]] }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "unproven",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Costs that are hard to prove", "ar": "مصاريف صعب إثباتها" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }],
+          "tables": [{ "bands": [[0, "5"]] }],
+          "maximum": 2000,
+          "cite": [1]
+        },
+        {
+          "id": "irpf-state",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF), state part", "ar": "ضريبة الدخل (IRPF)، جزء الدولة" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }, { "bucket": "unproven", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [5550, "9.5"], [12450, "12"], [20200, "15"], [35200, "18.5"], [60000, "22.5"], [300000, "24.5"]] }],
+          "cite": [1, 2, 3]
+        },
+        {
+          "id": "irpf-region",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF), regional part", "ar": "ضريبة الدخل (IRPF)، جزء الإقليم" },
+          "base": "profit",
+          "minus": [{ "bucket": "reta", "share": "100" }, { "bucket": "unproven", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [5790, "9.5"], [13000, "12"], [21100, "15"], [35200, "18.5"], [60000, "22.5"]] }],
+          "cite": [1, 3, 7]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The other regions. Each has its own half of the income tax, and only Madrid, Catalonia and Andalusia are here. In another region the figure is not yours.",
+      "ar": "باقي الأقاليم. كل إقليم ليه نص ضريبة الدخل بتاعه، والموجود هنا مدريد وكتالونيا والأندلس بس. لو في إقليم تاني، الرقم مش ليك."
+    },
+    {
+      "en": "The income tax bands are those of 2025, from the manual of the tax agency. The manual for 2026 is not out yet.",
+      "ar": "شرائح ضريبة الدخل بتاعة 2025، من دليل مصلحة الضرائب. دليل 2026 لسه ما نزلش."
+    },
+    {
+      "en": "The figure is for one person under 65 with no children, in simplified direct assessment, who pays social security on the lowest base for their income, all twelve months. You may choose a higher base.",
+      "ar": "الرقم لشخص أقل من 65 سنة من غير أولاد، في التقدير المباشر المبسّط، وبيدفع التأمينات على أقل قاعدة لدخله طول الاتناشر شهر. تقدر تختار قاعدة أعلى."
+    },
+    { "en": "The flat 80 EUR a month for the first year of someone new.", "ar": "الـ80 يورو الثابتة في الشهر لأول سنة للي لسه بادئ." },
+    {
+      "en": "Limits with cents are rounded to whole euros here, which changes the tax by a few cents.",
+      "ar": "الحدود اللي فيها سنتات متقرّبة هنا ليورو كامل، وده بيغيّر الضريبة كام سنت."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-q1",
+      "kind": "pay",
+      "month": 4,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment, form 130, quarter 1", "ar": "قسط ضريبة الدخل، نموذج 130، الربع 1" },
+      "when": {
+        "en": "For those in direct assessment. The date is shown as it is, even on a weekend.",
+        "ar": "للي في التقدير المباشر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 8
+    },
+    {
+      "id": "instalment-q2",
+      "kind": "pay",
+      "month": 7,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment, form 130, quarter 2", "ar": "قسط ضريبة الدخل، نموذج 130، الربع 2" },
+      "when": {
+        "en": "For those in direct assessment. The date is shown as it is, even on a weekend.",
+        "ar": "للي في التقدير المباشر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 8
+    },
+    {
+      "id": "instalment-q3",
+      "kind": "pay",
+      "month": 10,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment, form 130, quarter 3", "ar": "قسط ضريبة الدخل، نموذج 130، الربع 3" },
+      "when": {
+        "en": "For those in direct assessment. The date is shown as it is, even on a weekend.",
+        "ar": "للي في التقدير المباشر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 8
+    },
+    {
+      "id": "instalment-q4",
+      "kind": "pay",
+      "month": 1,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment, form 130, quarter 4", "ar": "قسط ضريبة الدخل، نموذج 130، الربع 4" },
+      "when": {
+        "en": "For those in direct assessment. The date is shown as it is, even on a weekend.",
+        "ar": "للي في التقدير المباشر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 8
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return (Renta)", "ar": "إقرار ضريبة الدخل السنوي (Renta)" },
+      "when": {
+        "en": "The day is that of 2026, when it opened on 8 April. The days of 2027 are not published yet. The date is shown as it is, even on a weekend.",
+        "ar": "ده ميعاد 2026، وكان بيبدأ 8 أبريل. مواعيد 2027 لسه ما اتنشرتش. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 9
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "base",
+      "if": {},
+      "text": {
+        "en": "The social security base follows your real net income, less 7 percent. Tell social security when your income changes, because the difference is settled later.",
+        "ar": "قاعدة التأمينات ماشية مع صافي دخلك الفعلي، ناقص 7 في المئة. بلّغ التأمينات لما دخلك يتغيّر، لأن الفرق بيتسوّى بعدين."
+      },
+      "cite": 0
+    },
+    {
+      "id": "new",
+      "if": {},
+      "text": {
+        "en": "Someone who registers as self-employed for the first time pays a flat 80 EUR a month for twelve months, plus a small addition.",
+        "ar": "اللي بيسجّل كعمل حر لأول مرة بيدفع 80 يورو ثابتة في الشهر لمدة اتناشر شهر، ومعاها إضافة صغيرة."
+      },
+      "ask": { "en": "Are you in your first year of self-employment?", "ar": "هل أنت في أول سنة عمل حر؟" },
+      "cite": 0
+    }
+  ],
+  "sources": [
+    {
+      "title": "Guide to self-employment, contributions 2026",
+      "publisher": "Social Security, Importass",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: the lowest base for each step of monthly net income, from 653.59 EUR to 1,928.10. Net income is before the contributions and less 7 percent. The parts of the rate: 28.30, 1.30, 0.90, 0.10 and 0.90 percent."
+    },
+    {
+      "title": "Simplified direct assessment, net income",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/folleto-actividades-economicas/3-impuesto-sobre-renta-personas-fisicas/3_5-estimacion-directa-simplificada/3_5_2-calculo-rendimiento-neto.html",
+      "checkedOn": "2026-12-29",
+      "supports": "5 percent of positive net income for costs that are hard to prove, at most 2,000 EUR a year."
+    },
+    {
+      "title": "Income tax manual 2025, state scale",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-estatal.html",
+      "checkedOn": "2026-12-29",
+      "supports": "9.5 percent to 12,450 EUR, 12 to 20,200, 15 to 35,200, 18.5 to 60,000, 22.5 to 300,000, 24.5 above. The tax on the personal minimum comes off."
+    },
+    {
+      "title": "Income tax manual 2025, personal minimum",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html",
+      "checkedOn": "2026-12-29",
+      "supports": "5,550 EUR for the state and Catalonia, 5,956.65 in Madrid, 5,790 in Andalusia."
+    },
+    {
+      "title": "Income tax manual 2025, worked example",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
+      "checkedOn": "2026-12-29",
+      "supports": "A base of 23,900 EUR gives 2,667.75 by the state scale, less 527.25 for the minimum: 2,140.50."
+    },
+    {
+      "title": "Income tax manual 2025, scale of Madrid",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-madrid.html",
+      "checkedOn": "2026-12-29",
+      "supports": "8.5 percent to 13,362.22 EUR, 10.7 to 19,004.63, 12.8 to 35,425.68, 17.4 to 57,320.40, 20.5 above."
+    },
+    {
+      "title": "Income tax manual 2025, scale of Catalonia",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-cataluna.html",
+      "checkedOn": "2026-12-29",
+      "supports": "9.5 percent to 12,500 EUR, 12.5 to 22,000, 16 to 33,000, 19 to 53,000, 21.5 to 90,000, 23.5 to 120,000, 24.5 to 175,000, 25.5 above."
+    },
+    {
+      "title": "Income tax manual 2025, scale of Andalusia",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-andalucia.html",
+      "checkedOn": "2026-12-29",
+      "supports": "9.5 percent to 13,000 EUR, 12 to 21,100, 15 to 35,200, 18.5 to 60,000, 22.5 above."
+    },
+    {
+      "title": "Form 130, income tax instalments",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/procedimientos/G601.shtml",
+      "checkedOn": "2026-12-29",
+      "supports": "From 1 to 20 April, July and October, and from 1 to 30 January."
+    },
+    {
+      "title": "Dates of the income tax campaign",
+      "publisher": "Agencia Tributaria",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/fechas-campana-renta-patrimonio.html",
+      "checkedOn": "2026-12-29",
+      "supports": "Online from 8 April to 30 June 2026."
+    }
+  ],
+  "open": [
+    {
+      "en": "The social security rate. The page says 31.40 percent, and its own parts add up to 31.50. The figure uses 31.50. The order in the official gazette did not open.",
+      "ar": "نسبة التأمينات. الصفحة بتقول 31.40 في المئة، ومجموع الأجزاء اللي فيها 31.50. الرقم ماشي على 31.50. القرار في الجريدة الرسمية ما فتحش."
+    },
+    {
+      "en": "Whether the bands of 2026 are the same as those of 2025, in the state and in each region.",
+      "ar": "هل شرائح 2026 زي 2025، في الدولة وفي كل إقليم."
+    }
+  ],
+  "examples": [
+    { "scheme": "madrid", "receipts": "8000", "expenses": "0", "expect": { "reta": "2470.57", "irpf-state": "0", "irpf-region": "0" } },
+    { "scheme": "madrid", "receipts": "30000", "expenses": "0", "expect": { "reta": "4817.65", "irpf-state": "2143.98", "irpf-region": "1862.76" } },
+    {
+      "scheme": "madrid",
+      "receipts": "50000",
+      "expenses": "10000",
+      "expect": { "reta": "5435.30", "irpf-state": "3480.97", "irpf-region": "3003.65" }
+    },
+    {
+      "scheme": "madrid",
+      "receipts": "100000",
+      "expenses": "0",
+      "expect": { "reta": "7288.22", "irpf-state": "15333.65", "irpf-region": "13989.99" }
+    },
+    {
+      "scheme": "catalonia",
+      "receipts": "30000",
+      "expenses": "0",
+      "expect": { "reta": "4817.65", "irpf-state": "2143.98", "irpf-region": "2155.47" }
+    },
+    {
+      "scheme": "catalonia",
+      "receipts": "80000",
+      "expenses": "5000",
+      "expect": { "reta": "6547.07", "irpf-state": "9875.41", "irpf-region": "10300.13" }
+    },
+    {
+      "scheme": "andalusia",
+      "receipts": "30000",
+      "expenses": "0",
+      "expect": { "reta": "4817.65", "irpf-state": "2143.99", "irpf-region": "2080.43" }
+    },
+    { "scheme": "andalusia", "receipts": "16774", "expenses": "0", "expect": { "reta": "3594.70", "irpf-state": "663.94", "irpf-region": "639.38" } },
+    { "scheme": "andalusia", "receipts": "16775", "expenses": "0", "expect": { "reta": "3631.75", "irpf-state": "659.83", "irpf-region": "636.13" } }
+  ]
+}

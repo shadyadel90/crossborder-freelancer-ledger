@@ -15,13 +15,13 @@ after(() => stage.close());
 
 test("the picker has every country by name, says how far its rules are, and follows the language", async () => {
   const { page, errors } = await stage.visit({ path: "/#sign-up" });
-  await page.waitForSelector('#country option[value="FR"]', { state: "attached" });
+  await page.waitForSelector('#country option[value="BE"]', { state: "attached" });
   const all = await texts(page, "#country option");
   assert.equal(all.length, 244); assert.equal(all[0], "Country or territory"); assert.equal(all[1], "Afghanistan (no tax figure yet)");
   assert.ok(all.includes("United Kingdom (from official sources)")); assert.ok(all.includes("Egypt (general estimate)"));
-  await page.fill("#name", "Sample Person"); await page.selectOption("#country", "FR"); await page.click("#l-ar");
-  assert.equal(await page.inputValue("#country"), "FR"); assert.equal(await page.inputValue("#name"), "Sample Person");
-  assert.ok((await texts(page, "#country option")).includes("فرنسا (لا يوجد رقم ضريبي بعد)"));
+  await page.fill("#name", "Sample Person"); await page.selectOption("#country", "BE"); await page.click("#l-ar");
+  assert.equal(await page.inputValue("#country"), "BE"); assert.equal(await page.inputValue("#name"), "Sample Person");
+  assert.ok((await texts(page, "#country option")).includes("بلجيكا (لا يوجد رقم ضريبي بعد)"));
   assert.deepEqual(errors, []);
 });
 test("a country without rules shows the income and no tax of zero, and a percentage of your own gives a figure", async () => {

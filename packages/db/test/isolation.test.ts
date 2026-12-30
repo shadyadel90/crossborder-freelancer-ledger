@@ -16,7 +16,7 @@ const scopes = [eg, gb, other];
 const system: DbActor = { kind: "system" };
 const seeded = new Map<Scope, Awaited<ReturnType<typeof seed>>>();
 const human = (s: Scope): DbActor => ({ kind: "human", userId: seeded.get(s)!.user });
-const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices", "suggestions_away", "help_requests", "reminder_settings", "calendar_links"];
+const TABLES = ["workspaces", "users", "logins", "sessions", "documents", "extractions", "confirmations", "fx_snapshots", "ledger_entries", "audit_log", "ai_usage", "invitations", "entry_checks", "tax_choices", "suggestions_away", "help_requests", "reminder_settings", "calendar_links", "outbox"];
 const cols = (s: Scope) => [s.tenantId, s.regionId, s.countryCode];
 const pgCode = (code: string, text?: RegExp) => (e: unknown) => {
   const x = e as { code: string; message: string };
@@ -49,6 +49,7 @@ async function seed(s: Scope) {
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO help_requests (tenant_id, region_id, country_code, language, tax_year, question, asked_by) VALUES ($1,$2,$3,'en',2026,'Synthetic words nobody else reads',$4)", [...cols(s), user]));
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO reminder_settings (tenant_id, region_id, country_code, user_id, days_ahead) VALUES ($1,$2,$3,$4,7)", [...cols(s), user]));
   await withScope(db.app, s, asUser, (c) => c.query("INSERT INTO calendar_links (tenant_id, region_id, country_code, user_id, secret_sha256, language) VALUES ($1,$2,$3,$4,sha256(convert_to($5,'UTF8')),'en')", [...cols(s), user, `calendar ${s.tenantId}${s.countryCode}`]));
+  await db.owner.query("INSERT INTO outbox (tenant_id, region_id, country_code, user_id, way, duty_id, tax_year, due_date, days_ahead, language) VALUES ($1,$2,$3,$4,'email','sample-return',2026,'2027-01-31',7,'en')", [...cols(s), user]);
   const viewer = await withScope(db.app, s, system, async (c) => (await c.query("INSERT INTO users (tenant_id, region_id, country_code, display_name, role) VALUES ($1,$2,$3,'Sample Accountant','viewer') RETURNING user_id", cols(s))).rows[0].user_id as string);
   await withScope(db.app, s, { kind: "human", userId: viewer }, (c) => c.query("INSERT INTO entry_checks (tenant_id, region_id, country_code, entry_id, state, checked_by) VALUES ($1,$2,$3,$4,'checked',$5)", [...cols(s), entry, viewer]));
   return { user, viewer, doc, extraction, confirmation, fx, entry, home };
@@ -359,6 +360,16 @@ test("reminders and calendar links belong to one person, and a link can only end
   await assert.rejects(db.owner.query("DELETE FROM calendar_links"), /APPEND_ONLY/);
   const said = (await run(human(eg), "SELECT action, detail FROM audit_log WHERE action ~ '^(reminders|calendar)' AND human_id = $1 ORDER BY seq", [me.user])).rows;
   assert.deepEqual(said, ["reminders.changed", "calendar.made", "calendar.ended"].map((action) => ({ action, detail: {} })));
+});
+test("the outbox is read by its person alone, and moves only through the functions of the keeper", async () => {
+  const me = seeded.get(eg)!, run = (actor: DbActor, sql: string) => withScope(db.app, eg, actor, (c) => c.query(sql));
+  for (const actor of [{ kind: "human", userId: me.viewer }, system, { kind: "ai" }, { kind: "staff" } as never] as DbActor[]) assert.equal((await run(actor, "SELECT 1 FROM outbox")).rowCount, 0);
+  for (const sql of ["UPDATE outbox SET state = 'sent'", "DELETE FROM outbox", "INSERT INTO outbox SELECT * FROM outbox", "SELECT app.outbox_take(1)", "SELECT app.outbox_fill('[]')", "SELECT app.outbox_countries()", "SELECT app.outbox_counts()"]) await assert.rejects(run(human(eg), sql), pgCode("42501", /permission denied/), sql);
+  for (const pool of [db.keeper, db.admin, db.extractor]) await assert.rejects(pool.query("SELECT * FROM outbox"), pgCode("42501", /permission denied/));
+  await assert.rejects(db.admin.query("SELECT app.outbox_take(1)"), pgCode("42501", /permission denied/)); await assert.rejects(db.keeper.query("SELECT * FROM reminder_settings"), pgCode("42501", /permission denied/));
+  assert.deepEqual((await db.admin.query("SELECT * FROM app.outbox_counts()")).rows, [{ waiting: (await db.owner.query("SELECT count(*)::int AS n FROM outbox WHERE state = 'waiting'")).rows[0].n, staged: 0, sent: 0, failed: 0 }], "how many, and never whose");
+  assert.equal((await db.keeper.query("SELECT * FROM app.outbox_take(10)")).rowCount, 0, "these people did not choose email");
+  await assert.rejects(run(human(eg), "UPDATE reminder_settings SET days_ahead = NULL, email = true"), pgCode("23514"));
 });
 /** An admin on the team with one staged accountant for Egypt. */
 async function staffAdds(email: string) {

@@ -1,0 +1,382 @@
+{
+  "country": "NL",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Amsterdam",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "full-hours",
+      "name": { "en": "1,225 hours or more in your business", "ar": "1,225 ساعة أو أكتر في نشاطك" },
+      "when": {
+        "en": "You spend at least 1,225 hours a year on your business, so the self-employed deduction of 1,200 EUR is yours.",
+        "ar": "بتقضي 1,225 ساعة على الأقل في السنة في نشاطك، فخصم العمل الحر 1,200 يورو من حقك."
+      },
+      "buckets": [
+        {
+          "id": "taxable-profit",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Taxable profit", "ar": "الربح الخاضع" },
+          "base": "profit",
+          "deduct": 1200,
+          "tables": [{ "bands": [[0, "87.3"]] }],
+          "cite": [3]
+        },
+        {
+          "id": "work-credit-off",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the work credit that shrinks", "ar": "الجزء اللي بيقل من خصم العمل" },
+          "base": "profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 45592, "square": "0", "line": "651", "plus": "0" },
+            { "from": 132920, "square": "0", "line": "0", "plus": "5685" }
+          ],
+          "cite": [2]
+        },
+        {
+          "id": "work-credit",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Work credit", "ar": "خصم العمل" },
+          "base": "profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "832.4", "plus": "0" },
+            { "from": 11965, "square": "0", "line": "3100.9", "plus": "996" },
+            { "from": 25845, "square": "0", "line": "195", "plus": "5300" },
+            { "from": 45592, "square": "0", "line": "0", "plus": "5685" }
+          ],
+          "creditOf": [{ "bucket": "work-credit-off", "share": "100" }],
+          "cite": [2, 6]
+        },
+        {
+          "id": "general-credit-off",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the general credit that shrinks", "ar": "الجزء اللي بيقل من الخصم العام" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 29736, "square": "0", "line": "639.8", "plus": "0" },
+            { "from": 78426, "square": "0", "line": "0", "plus": "3115" }
+          ],
+          "cite": [1]
+        },
+        {
+          "id": "general-credit",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "General credit", "ar": "الخصم العام" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "curve": [{ "from": 0, "square": "0", "line": "0", "plus": "3115" }],
+          "creditOf": [{ "bucket": "general-credit-off", "share": "100" }],
+          "cite": [1]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax and national insurance", "ar": "ضريبة الدخل والتأمين الوطني" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "tables": [{ "bands": [[0, "35.75"], [38883, "37.56"]] }],
+          "creditOf": [{ "bucket": "work-credit", "share": "100" }, { "bucket": "general-credit", "share": "100" }],
+          "cite": [0, 1, 2, 3]
+        },
+        {
+          "id": "top-rate",
+          "kind": "income",
+          "name": { "en": "Income tax, addition for the top band", "ar": "ضريبة الدخل، زيادة الشريحة العليا" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [78426, "11.94"]] }],
+          "cite": [0, 4]
+        },
+        {
+          "id": "health",
+          "kind": "social",
+          "name": { "en": "Health care contribution (Zvw)", "ar": "اشتراك الرعاية الصحية (Zvw)" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "tables": [{ "bands": [[0, "4.85"], [79409, "0"]] }],
+          "cite": [5]
+        }
+      ]
+    },
+    {
+      "id": "fewer-hours",
+      "name": { "en": "Fewer than 1,225 hours", "ar": "أقل من 1,225 ساعة" },
+      "when": {
+        "en": "You run a business and spend less than 1,225 hours a year on it, so only the profit exemption of 12.7 percent counts.",
+        "ar": "عندك نشاط وبتقضي فيه أقل من 1,225 ساعة في السنة، فإعفاء الربح 12.7 في المئة بس هو اللي بيتحسب."
+      },
+      "buckets": [
+        {
+          "id": "taxable-profit",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Taxable profit", "ar": "الربح الخاضع" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "87.3"]] }],
+          "cite": [3]
+        },
+        {
+          "id": "work-credit-off",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the work credit that shrinks", "ar": "الجزء اللي بيقل من خصم العمل" },
+          "base": "profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 45592, "square": "0", "line": "651", "plus": "0" },
+            { "from": 132920, "square": "0", "line": "0", "plus": "5685" }
+          ],
+          "cite": [2]
+        },
+        {
+          "id": "work-credit",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Work credit", "ar": "خصم العمل" },
+          "base": "profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "832.4", "plus": "0" },
+            { "from": 11965, "square": "0", "line": "3100.9", "plus": "996" },
+            { "from": 25845, "square": "0", "line": "195", "plus": "5300" },
+            { "from": 45592, "square": "0", "line": "0", "plus": "5685" }
+          ],
+          "creditOf": [{ "bucket": "work-credit-off", "share": "100" }],
+          "cite": [2, 6]
+        },
+        {
+          "id": "general-credit-off",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the general credit that shrinks", "ar": "الجزء اللي بيقل من الخصم العام" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 29736, "square": "0", "line": "639.8", "plus": "0" },
+            { "from": 78426, "square": "0", "line": "0", "plus": "3115" }
+          ],
+          "cite": [1]
+        },
+        {
+          "id": "general-credit",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "General credit", "ar": "الخصم العام" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "curve": [{ "from": 0, "square": "0", "line": "0", "plus": "3115" }],
+          "creditOf": [{ "bucket": "general-credit-off", "share": "100" }],
+          "cite": [1]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax and national insurance", "ar": "ضريبة الدخل والتأمين الوطني" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "tables": [{ "bands": [[0, "35.75"], [38883, "37.56"]] }],
+          "creditOf": [{ "bucket": "work-credit", "share": "100" }, { "bucket": "general-credit", "share": "100" }],
+          "cite": [0, 1, 2, 3]
+        },
+        {
+          "id": "top-rate",
+          "kind": "income",
+          "name": { "en": "Income tax, addition for the top band", "ar": "ضريبة الدخل، زيادة الشريحة العليا" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [78426, "11.94"]] }],
+          "cite": [0, 4]
+        },
+        {
+          "id": "health",
+          "kind": "social",
+          "name": { "en": "Health care contribution (Zvw)", "ar": "اشتراك الرعاية الصحية (Zvw)" },
+          "base": "bucket",
+          "of": "taxable-profit",
+          "tables": [{ "bands": [[0, "4.85"], [79409, "0"]] }],
+          "cite": [5]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The health care contribution is in the figure, but no official page that opened says which profit it is on. The figure takes profit after the deductions.",
+      "ar": "اشتراك الرعاية الصحية موجود في الرقم، بس مفيش صفحة رسمية فتحت بتقول على أنهي ربح. الرقم بياخد الربح بعد الخصومات."
+    },
+    { "en": "The premium you pay to your own health insurer.", "ar": "القسط اللي بتدفعه لشركة التأمين الصحي بتاعتك." },
+    {
+      "en": "The figure is for one person under the state pension age, with a business the tax office accepts as one and no other income.",
+      "ar": "الرقم لشخص أقل من سن المعاش، عنده نشاط مصلحة الضرائب بتعتبره نشاط، ومن غير دخل تاني."
+    },
+    {
+      "en": "The extra deduction for starters, 2,123 EUR, and pension payments, home loans and other deductions.",
+      "ar": "خصم البداية الإضافي 2,123 يورو، ومدفوعات المعاش وقرض البيت وباقي الخصومات."
+    },
+    {
+      "en": "The deductions save tax at 37.56 percent at most, so in the top band the figure adds 11.94 percent on profit above 78,426 EUR.",
+      "ar": "الخصومات بتوفّر ضريبة بنسبة 37.56 في المئة بالكتير، فالرقم بيزوّد في الشريحة العليا 11.94 في المئة على الربح فوق 78,426 يورو."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 5,
+      "day": 1,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return", "ar": "إقرار ضريبة الدخل" },
+      "when": {
+        "en": "For the calendar year before. The letter from the tax office has your day, and it is often 1 May. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. جواب مصلحة الضرائب فيه ميعادك، وغالبًا بيكون 1 مايو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 7
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "hours",
+      "if": {},
+      "text": {
+        "en": "The self-employed deduction needs at least 1,225 hours a year in the business, so a record of hours matters.",
+        "ar": "خصم العمل الحر محتاج 1,225 ساعة على الأقل في السنة في النشاط، فتسجيل الساعات مهم."
+      },
+      "ask": { "en": "Do you keep a record of your hours?", "ar": "هل بتسجّل ساعات شغلك؟" },
+      "cite": 3
+    },
+    {
+      "id": "kor",
+      "if": { "receiptsUpTo": 20000 },
+      "text": {
+        "en": "Up to 20,000 EUR of turnover a year you may join the small business scheme: no VAT on your invoices, and none back on your costs.",
+        "ar": "لحد 20,000 يورو رقم أعمال في السنة ممكن تدخل نظام المشاريع الصغيرة: من غير قيمة مضافة على فواتيرك، ومن غير استرداد على مصاريفك."
+      },
+      "ask": { "en": "Did you join the small business scheme (KOR)?", "ar": "هل دخلت نظام المشاريع الصغيرة (KOR)؟" },
+      "cite": 8
+    }
+  ],
+  "sources": [
+    {
+      "title": "How the tax is calculated, 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/belastingberekening",
+      "checkedOn": "2026-12-29",
+      "supports": "2026, under pension age: 35.75 percent to 38,883 EUR, 37.56 to 78,426, 49.50 above. With income before deductions above 78,426 the benefit of deductions is lower."
+    },
+    {
+      "title": "Table of the general credit 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/algemene_heffingskorting/tabel-algemene-heffingskorting-2026",
+      "checkedOn": "2026-12-29",
+      "supports": "3,115 EUR to 29,736 of income, less 6.398 percent of what is above, and nothing from 78,427."
+    },
+    {
+      "title": "Table of the work credit 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/arbeidskorting/tabel-arbeidskorting-2026",
+      "checkedOn": "2026-12-29",
+      "supports": "8.324 percent to 11,965 EUR, 996 and 31.009 percent to 25,845, 5,300 and 1.950 percent to 45,592, then 5,685 less 6.510 percent, and nothing from 132,921."
+    },
+    {
+      "title": "Deductions for entrepreneurs 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/ondernemersaftrek_en_investeringsaftrek",
+      "checkedOn": "2026-12-29",
+      "supports": "Self-employed deduction of 1,200 EUR with 1,225 hours, starters 2,123 more, and an exemption of 12.7 percent of the profit after them."
+    },
+    {
+      "title": "Profit exemption 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/mkb-winstvrijstelling-2026",
+      "checkedOn": "2026-12-29",
+      "supports": "12.7 percent, with a benefit at 37.56 percent at most. Its example: 100,000 of profit less 10,000 gives an exemption of 11,430."
+    },
+    {
+      "title": "Income-related health care contribution 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/inkomensafhankelijke_bijdrage_zorgverzekeringswet",
+      "checkedOn": "2026-12-29",
+      "supports": "4.85 percent for profit, on at most 79,409 EUR."
+    },
+    {
+      "title": "Tax credits 2026",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen",
+      "checkedOn": "2026-12-29",
+      "supports": "For the work credit profit counts before the deductions and before the exemption."
+    },
+    {
+      "title": "When must my return be in?",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/belastingaangifte/content/wanneer-moet-ik-aangifte-doen",
+      "checkedOn": "2026-12-29",
+      "supports": "By the day in the letter, often 1 May. The page is about the return for 2025."
+    },
+    {
+      "title": "Small business scheme (KOR)",
+      "publisher": "Belastingdienst",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/kleineondernemersregeling/kleineondernemersregeling",
+      "checkedOn": "2026-12-29",
+      "supports": "Turnover of no more than 20,000 EUR in a calendar year: no VAT to charge, no return, and none back."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether the health care contribution is on profit after the deductions and the exemption. The figure takes it after them. If it is before them, it is up to 0.6 percent of profit more.",
+      "ar": "هل اشتراك الرعاية الصحية على الربح بعد الخصومات والإعفاء. الرقم حاسبه بعدهم. لو قبلهم، هيزيد لحد 0.6 في المئة من الربح."
+    }
+  ],
+  "examples": [
+    { "scheme": "full-hours", "receipts": "20000", "expenses": "0", "expect": { "income-tax": "0", "top-rate": "0", "health": "796" } },
+    { "scheme": "full-hours", "receipts": "50000", "expenses": "0", "expect": { "income-tax": "7606.68", "top-rate": "0", "health": "2066.22" } },
+    { "scheme": "full-hours", "receipts": "78426", "expenses": "0", "expect": { "income-tax": "20365.53", "top-rate": "0", "health": "3269.79" } },
+    {
+      "scheme": "full-hours",
+      "receipts": "120000",
+      "expenses": "20000",
+      "expect": { "income-tax": "29548.62", "top-rate": "2575.93", "health": "3851.34" }
+    },
+    {
+      "scheme": "full-hours",
+      "receipts": "160000",
+      "expenses": "0",
+      "expect": { "income-tax": "51366.55", "top-rate": "9739.93", "health": "3851.34" }
+    },
+    { "scheme": "fewer-hours", "receipts": "25845", "expenses": "0", "expect": { "income-tax": "0", "top-rate": "0", "health": "1094.29" } },
+    { "scheme": "fewer-hours", "receipts": "60000", "expenses": "10000", "expect": { "income-tax": "8067.16", "top-rate": "0", "health": "2117.02" } }
+  ]
+}

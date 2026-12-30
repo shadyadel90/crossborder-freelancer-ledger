@@ -1,3 +1,4 @@
+import type { Mailer } from "@ledger/notify/mail";
 import type { FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Provider, QuotaLimits } from "@ledger/ai";
@@ -20,6 +21,8 @@ export interface ServerOptions {
   /** The addresses of our own proxies, such as "loopback" or "10.0.0.0/8". Only what they added to the header is believed: the rest of it was written by the caller. */
   readonly trustProxy?: string;
   readonly log?: Log;
+  /** How email leaves this server. "staged" means that it does not. */
+  readonly mail?: Mailer["mode"];
 }
 
 export interface Session { scope: Scope; country: string; userId: string; role: "owner" | "viewer"; actor: DbActor; tokenSha256: Buffer }
