@@ -38,6 +38,7 @@ import androidx.lifecycle.viewModelScope
 import app.keepside.core.Desk
 import app.keepside.core.HttpServer
 import app.keepside.core.Lang
+import app.keepside.core.Phase
 import app.keepside.core.SealedFile
 import app.keepside.core.SealedShelf
 import app.keepside.core.Sealer
@@ -61,6 +62,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -94,9 +97,13 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         shelf = { email -> SealedShelf(File(files, "pages-${hash(email.lowercase().encodeToByteArray())}"), sealer) }, saveLang = { settings.edit().putString("lang", it.name).apply() },
     ), lang)
     /** The photo stays: a phone short of memory closes this app behind the camera, and starts it again to hand over what was taken. */
-    init { File(app.cacheDir, "handed").listFiles()?.forEach { if (it.name != PHOTO) it.delete() }; viewModelScope.launch { desk.start() } }
+    init {
+        clearHanded { it.name != PHOTO || it.lastModified() < System.currentTimeMillis() - 86_400_000 }; viewModelScope.launch { desk.start() }
+        viewModelScope.launch { desk.state.map { it.phase }.distinctUntilChanged().collect { if (it == Phase.SIGNED_OUT) clearHanded { true } } }
+    }
+    private fun clearHanded(which: (File) -> Boolean) { File(app.cacheDir, "handed").listFiles()?.filter(which)?.forEach { it.delete() } }
 
-    /** The camera and the share sheet are handed one file each. The photo is gone once it is kept, and the other the next time the app opens. */
+    /** The camera and the share sheet are handed one file each. The photo is gone once it is kept, and the other when the person signs out or the next time the app opens. */
     fun handed(name: String): File = File(File(app.cacheDir, "handed").apply { mkdirs() }, name)
     fun link(file: File): Uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     fun work(run: suspend Desk.() -> Unit) = viewModelScope.launch { desk.run() }
