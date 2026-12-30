@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { randomBytes } from "node:crypto";
-import type { FastifyInstance } from "fastify";
+import { createHmac, randomBytes } from "node:crypto";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 
 export type Level = "info" | "warn" | "error";
 export type Log = (level: Level, event: string, fields?: Readonly<Record<string, unknown>>) => void;
@@ -29,6 +29,13 @@ export function createLog(write: (line: string) => void = (l) => { process.stdou
   return (level, event, fields = {}) => write(`${JSON.stringify({ time: now().toISOString(), level, event, trace_id: trace.getStore(), ...fields }, (key, v) => (typeof v === "bigint" ? v.toString() : typeof v === "string" && key !== "trace_id" && key !== "time" ? scrub(v) : v))}\n`);
 }
 
+const MARK_KEY = randomBytes(32);
+/** Tells two addresses or emails apart without saying which they are. The key lives as long as the process, so nobody can work a mark back later. Letters only, or `scrub` could take it for a number. */
+export const mark = (value: string) => createHmac("sha256", MARK_KEY).update(value).digest("hex").slice(0, 12).replace(/./g, (c) => "abcdefghijklmnop"[parseInt(c, 16)]!);
+const notes = new WeakMap<FastifyRequest, Record<string, unknown>>();
+/** Something for the line of this request. Only codes, ids and marks. */
+export const note = (request: FastifyRequest, fields: Record<string, unknown>) => { notes.set(request, { ...notes.get(request), ...fields }); };
+
 /** The first part of a W3C traceparent header, so one id can follow a request from another service. */
 const incoming = (header: unknown) => (typeof header === "string" ? /^00-(?!0{32})([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/.exec(header)?.[1] : undefined);
 
@@ -42,7 +49,7 @@ export function logRequests(app: FastifyInstance, log: Log): void {
   app.addHook("onResponse", (request, reply, done) => {
     const route = request.routeOptions.url ?? "none";
     // The two probes are asked every few seconds. Only a failing one is worth a line.
-    if (!(PROBES.has(route) && reply.statusCode < 400)) log(reply.statusCode >= 500 ? "error" : "info", "request", { method: request.method, route, status: reply.statusCode, ms: Math.round(reply.elapsedTime) });
+    if (!(PROBES.has(route) && reply.statusCode < 400)) log(reply.statusCode >= 500 ? "error" : "info", "request", { method: request.method, route, status: reply.statusCode, ms: Math.round(reply.elapsedTime), ...notes.get(request) });
     done();
   });
 }
