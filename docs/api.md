@@ -82,15 +82,17 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 | Route | Send | Get |
 |---|---|---|
 | `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`, `level`, `figure`, `why`. `change` is 0.00 when there is no figure before or after. Stores nothing |
-| `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
-| `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
+| `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate`, and `sameAs` or `notSameAs` after a `SAME_PAYMENT` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
+| `POST /v1/entries` | Fields, `rate`, `key`, and `sameAs` or `notSameAs` after a `SAME_PAYMENT` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |
-| `POST /v1/entries/:id/correct` | Any of the fields, `rate`. Only what was wrong, at least one | The new entry. The first rate stays while the day and the currency stay. A new day or currency needs `rate`, unless the entry is in the home currency |
+| `POST /v1/entries/:id/correct` | Any of the fields, `rate`. Only what was wrong, at least one. `notSameAs` after a `SAME_PAYMENT` | The new entry. The first rate stays while the day and the currency stay. A new day or currency needs `rate`, unless the entry is in the home currency |
 | `POST /v1/entries/:id/void` | `reason`, up to 200 characters | `entryId`, `voided`. For an entry that should not be there, such as one typed twice. It stays in the list and no longer counts |
-| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. A voided entry has `replaced` true and `voided` (`reason`, `by`, `at`); others have no `voided`. `next` or null |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. A voided entry has `replaced` true and `voided` (`reason`, `by`, `at`); others have no `voided`. `notSameAs` is there only when the person said that it is another payment than those entries. `next` or null |
 | `GET /v1/entries.csv` | | The whole ledger, for an accountant |
 
-Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`, `ALREADY_VOIDED`, `REASON_NEEDED`.
+Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`, `ALREADY_VOIDED`, `REASON_NEEDED`, `SAME_PAYMENT`.
+
+**One payment twice.** When the entry looks like one that counts already ([ADR 0025](adr/0025-ask-before-the-same-payment-counts-twice.md)), nothing is saved and the answer is 409 `SAME_PAYMENT` with `entries`, at most three: `entryId`, `date`, `description`, `direction`, `amount`, `home` and `page` (null for one typed by hand, or `documentId`, `fileName`, `kind`). Send the same request again with one answer. `sameAs`, one of those ids, adds nothing and gets 201 with that `entryId` and `repeats: true`. `notSameAs`, all of those ids, writes the entry. A line closed this way has the `entryId` of the entry it repeats, and `repeats: true`, in `GET /v1/documents/:id`.
 
 ## Figures
 

@@ -4,13 +4,13 @@ The short version is in the [README](../README.md).
 
 ## What was measured
 
-On 23 December 2026. GitHub repeats all of it on every pull request, except the timings.
+The first three rows on 30 December 2026, the others on 23 December. GitHub repeats all of it on every pull request, except the timings.
 
 | What | Result | Measured on |
 |---|---|---|
-| Unit tests | 163 of 163 pass | Node 22 |
-| Server and database tests | 172, all but the one for the iPhone answers pass on the machine this was written on with a stand-in for the text reader | A real PostgreSQL 16, through the unprivileged roles |
-| Web app, end to end | 23 of 23 pass, with the same stand-in. No axe-core violation on 46 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
+| Unit tests | 188 of 188 pass | Node 22 |
+| Server and database tests | 195 of 195 pass on the machine this was written on with a stand-in for the text reader | A real PostgreSQL 16, through the unprivileged roles |
+| Web app, end to end | 28 of 28 pass, with the same stand-in. No axe-core violation on 51 screens and states, in two languages, two sizes, light and dark. One test uses the keyboard alone, two magnify the page four times | Headless Chromium |
 | iPhone app, logic only | 67 of 67 pass | Swift 6 on Linux. The screens are walked through on a simulated iPhone |
 | Safety rules in the evals | 11 of 11 hold | The gateway, with test doubles that misbehave on purpose |
 | Blind documents read fully right | 7 of 14 | **The offline mock, not a language model** |
@@ -26,6 +26,7 @@ The offline mock is a small rule-based program behind the same interface as a re
 | Money, FX, set-aside, calendar, ledger rules | Built and tested |
 | PostgreSQL schema, row security, person-only locking | Built and tested on a real PostgreSQL |
 | Web app: sign-up to locked entry, corrections, CSV, recovery | Built and tested in a browser. Runs locally only |
+| Correcting any field, removing an entry, and the question about the same payment | Built and tested in the server, the database and the web app. **The phones change only the amount and cannot answer the question**: such a lock is refused there. Not in the demo. The limits of the question are guesses, tried on invented payments only |
 | HTTP API | Built and tested. Runs locally only |
 | Accounts: sign-up, sign-in with a limit on tries, recovery code | Built and tested. **No email is sent or checked**, so nothing proves who owns an address |
 | Gateway: schema check, one repair, failover, limits, cost | Built and tested |

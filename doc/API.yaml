@@ -389,10 +389,14 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/EntryFields" }
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/EntryFields" }
+                - { $ref: "#/components/schemas/SamePaymentAnswer" }
       responses:
         "200":
-          description: Locked entry
+          description: Locked entry, or the entry that the line repeats
+        "409": { $ref: "#/components/responses/SamePayment" }
   /v1/entries:
     post:
       tags: [ledger]
@@ -405,6 +409,7 @@ paths:
             schema:
               allOf:
                 - { $ref: "#/components/schemas/EntryFields" }
+                - { $ref: "#/components/schemas/SamePaymentAnswer" }
                 - type: object
                   required: [key]
                   properties:
@@ -412,7 +417,7 @@ paths:
       responses:
         "200":
           description: Locked entry
-        "409": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/SamePayment" }
     get:
       tags: [ledger]
       summary: Ledger, newest first, 50 at a time
@@ -476,7 +481,9 @@ paths:
                     source: { type: string, maxLength: 80 }
                     asOf: { type: string, format: date }
                     reason: { type: string, maxLength: 200 }
+                notSameAs: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/Uuid" } }
       responses:
+        "409": { $ref: "#/components/responses/SamePayment" }
         "201":
           description: New entry. The first rate stays while the day and the currency stay
   /v1/entries/{id}/void:
@@ -1037,6 +1044,16 @@ components:
       required: true
       schema: { $ref: "#/components/schemas/Uuid" }
   responses:
+    SamePayment:
+      description: Already recorded, or SAME_PAYMENT with the entries it may repeat. Nothing was saved
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+              entries: { type: array, maxItems: 3, items: { type: object } }
     Error:
       description: Refusal
       content:
@@ -1180,6 +1197,12 @@ components:
         source: { type: string }
         asOf: { type: string, format: date }
         reason: { type: string, maxLength: 200 }
+    SamePaymentAnswer:
+      type: object
+      description: After a SAME_PAYMENT, one of the two. sameAs adds nothing. notSameAs holds every entry that was shown.
+      properties:
+        sameAs: { $ref: "#/components/schemas/Uuid" }
+        notSameAs: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/Uuid" } }
     EntryFields:
       type: object
       additionalProperties: false
