@@ -142,3 +142,15 @@ test("guessing a team member's password from elsewhere does not lock them out", 
   for (let i = 0; i < 5; i++) await guess("198.51.100.200", "wrong");
   assert.equal((await guess("198.51.100.200", PASSWORD)).statusCode, 429, "the one who guesses still waits");
 });
+test("a sign-in that checked the old password does not outlive a change of password", async () => {
+  await db.owner.query("SELECT app.staff_add('race@staff.test', 'Race', 'support', $1)", [await hashPassword(FIRST)]);
+  const other = await hashPassword(PASSWORD), hold = await db.owner.connect();
+  try {
+    await hold.query("BEGIN"); await hold.query("LOCK TABLE staff_sessions IN EXCLUSIVE MODE");
+    const late = signIn("race", FIRST);
+    while (!(await db.owner.query("SELECT 1 FROM pg_locks WHERE NOT granted AND relation = 'staff_sessions'::regclass")).rowCount) await new Promise((r) => setTimeout(r, 20));
+    await hold.query("UPDATE staff SET password_hash = $1 WHERE email = 'race@staff.test'", [other]); await hold.query("COMMIT");
+    const r = await late; assert.deepEqual([r.status, r.code], [401, "WRONG_SIGN_IN"]);
+  } finally { hold.release(); }
+  assert.equal((await signIn("race", PASSWORD)).status, 201);
+});

@@ -31,6 +31,8 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     } catch (error) { await db.query("ROLLBACK").catch(() => {}); throw error; } finally { db.release(); }
   }
   const noteRead = (db: PoolClient, action: string, detail: Record<string, unknown>) =>
+  /** The same lock as app.staff_change, so a sign-in and a change of password or access never run side by side. */
+  const waitForStaff = (db: PoolClient) => db.query("SELECT pg_advisory_xact_lock(4)");
     db.query("SELECT app.staff_note_read($1, $2::jsonb)", [action, JSON.stringify(detail)]);
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${seconds}${ctx.options.secureCookies ? "; Secure" : ""}`);
@@ -56,7 +58,10 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     const secret = randomBytes(32).toString("base64url");
     await asStaff(null, async (db) => {
       await db.query("DELETE FROM staff_sessions WHERE expires_at < now()");
-      await db.query("INSERT INTO staff_sessions VALUES ($1, $2, now() + $3 * interval '1 hour')", [sha256(secret), row.staff_id, HOURS]);
+      // Checking the password took a moment. If it was changed since, this sign-in is with the old one.
+      await waitForStaff(db);
+      const made = await db.query("INSERT INTO staff_sessions SELECT $1, staff_id, now() + $3 * interval '1 hour' FROM staff WHERE staff_id = $2 AND password_hash = $4 AND disabled_at IS NULL", [sha256(secret), row.staff_id, HOURS, row.password_hash]);
+      if (!made.rowCount) throw new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
     });
     setCookie(reply, secret, HOURS * 3600);
     return reply.status(201).send({ signedIn: true });
@@ -78,6 +83,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     const hash = await hashPassword(request.body.password);
     await asStaff(s.id, async (db) => {
       await db.query("SELECT app.staff_password($1)", [hash]);
+      await waitForStaff(db);
       await db.query("DELETE FROM staff_sessions WHERE staff_id = $1 AND token_sha256 <> $2", [s.id, s.token]);
     });
     return reply.status(204).send();
