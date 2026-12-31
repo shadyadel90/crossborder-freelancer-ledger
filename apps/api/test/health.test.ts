@@ -7,7 +7,9 @@ import { after, before, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
 import { connectDatabase, createTestDatabase } from "@ledger/db";
 import { type Level, createLog, scrub } from "../src/log.ts";
+import { hashPassword } from "../src/password.ts";
 import { seedAccount } from "../src/seed.ts";
+import { refuseSample } from "../src/seed-demo.ts";
 import { buildServer } from "../src/server.ts";
 
 const PASSWORD = "synthetic pass phrase", EMAIL = "log@example.test";
@@ -128,4 +130,10 @@ test("every answer carries the safety headers, also one that is not there", asyn
   }
   const secure = build({ secureCookies: true });
   assert.equal((await secure.inject("/v1/me")).headers["strict-transport-security"], "max-age=31536000"); await secure.close();
+});
+test("the sample people never join a server for real people", async () => {
+  assert.equal(await refuseSample(db.owner, {}), null, "this machine, with nobody but invented people");
+  for (const env of [{ LEDGER_HTTPS: "1" }, { LEDGER_PROXY: "10.0.0.5" }]) assert.match((await refuseSample(db.owner, env))!, /a server for real people/);
+  await db.owner.query("SELECT app.staff_add('someone@studio.example', 'Someone', 'support', $1)", [await hashPassword(PASSWORD)]);
+  assert.match((await refuseSample(db.owner, {}))!, /LEDGER_DATABASE/, "a real address is here already");
 });

@@ -41,6 +41,15 @@ export const TEAM = [["Dana Whitlock", "dana@example.test", "admin"], ["Sam Ferr
 export const ACCOUNTANTS = [["EG", "SAMPLE-0001", ["ar", "en"]], ["GB", "SAMPLE-0002", ["en"]]] as const;
 
 /** Everything goes through the routes that people use, so every rule holds and every step is in the history. */
+/** Why the sample people may not come in, or null. Their password is printed in the repository, so they must never exist where strangers can reach them. */
+export async function refuseSample(owner: Database["owner"], env: NodeJS.ProcessEnv): Promise<string | null> {
+  if (env.LEDGER_HTTPS === "1" || env.LEDGER_PROXY) return "This is a server for real people. The sample people have a password that everyone can read.";
+  // Invented people have an address that ends in .test, which can never be a real one.
+  const real = await owner.query(`SELECT 1 FROM (SELECT email FROM users WHERE anonymized_at IS NULL UNION ALL SELECT email FROM staff) x
+    WHERE email NOT LIKE '%.test' AND NOT EXISTS (SELECT 1 FROM users WHERE email = $1) LIMIT 1`, [SAMPLES.EG.owner[1]]);
+  return real.rowCount ? "This database has other people in it. Give LEDGER_DATABASE another name for the sample people." : null;
+}
+
 export async function seedDemo(db: Database, storageDir: string, tell: (line: string) => void = () => {}, now?: () => Date): Promise<{ entries: number; waiting: number }> {
   const server = buildServer({ app: db.app, extractor: db.extractor, admin: db.admin, providers: [new MockProvider()], storageDir, ...(now ? { now } : {}) });
   const call = async (method: "GET" | "POST", url: string, token = "", payload?: object | Buffer, more: Record<string, string> = {}) => {
@@ -95,9 +104,9 @@ export async function seedDemo(db: Database, storageDir: string, tell: (line: st
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  // The passwords are printed in the repository, so these people must never exist where strangers can reach them.
-  if (process.env.LEDGER_HTTPS === "1") { console.error("This is a server for real people. The sample people have a password that everyone can read."); process.exit(1); }
   const db = await openDatabase(process.env.LEDGER_DATABASE ?? "ledger_local");
+  const no = await refuseSample(db.owner, process.env);
+  if (no) { console.error(no); await db.close(); process.exit(1); }
   try {
     if ((await db.owner.query("SELECT 1 FROM users WHERE email = $1", [SAMPLES.EG.owner[1]])).rowCount) console.log("The sample people are here already. Nothing changed.");
     else {
