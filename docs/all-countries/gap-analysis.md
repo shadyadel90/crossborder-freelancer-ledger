@@ -21,5 +21,7 @@ Read from the code at `7a52998` on 27 December 2026.
 ## Known limits that stay
 
 - An official page can be read wrongly. No accountant has checked any country.
+- 198 countries have no figure yet. Of the 45 that do, 37 leave out something that matters, and each file says what.
+- Some official pages of one country do not agree, as in Uganda and Czechia. [Tax sources](../tax-sources.md) names them.
 - Weekend rules know Saturday and Sunday. Countries with another weekend keep the plain date and say so.
 - Backups, the owner login of the server and a second factor for the team are proposed in ADR 0027 to 0029 and are not part of this plan.

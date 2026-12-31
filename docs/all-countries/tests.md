@@ -4,6 +4,7 @@
 |---|---|
 | Every rule file loads | One test reads the folder. A bad file fails it with the reason |
 | Every figure is right | Worked examples in each file, made by hand from the source, run by one test |
+| The fourth batch | Norway's limit of a quarter against the law's own words, Malta's steps of social security, and Vietnam at 1 billion and 3 billion of turnover. Examples of whole currencies without cents run through the same test |
 | Published files do not change | SHA-256 of each file in a list. A changed file with the same version fails |
 | The engine | Total equals its parts for random amounts. A higher profit never lowers what is left, except at a step the law itself has, and those are named in the file |
 | Levels | The level is worked out again from the sources and compared with the file |

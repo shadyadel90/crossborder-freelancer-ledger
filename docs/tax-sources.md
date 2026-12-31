@@ -2,7 +2,7 @@
 
 > Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.
 
-The first pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27, 28, 29 and 30 December 2026, described at the end of each country and in the last sections.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
+The first pages were checked on 23 December 2026, through a tool that summarises a page and may return a stored copy up to a few weeks old. Laws were read the same way and not line by line. **The app uses the files of 27, 28, 29, 30 and 31 December 2026, described at the end of each country and in the last sections.** The parts before them describe the first packs, whose rates were round numbers made up for the demo. No app uses those any more, and no accountant has checked the files.
 
 ## Egypt
 
@@ -551,3 +551,143 @@ Eight files, on the same terms as the first two batches: a single person who wor
 | Bangladesh | The budget speech for 2026 to 2027, the one before it, the Finance Act 2026, the Finance Ordinance 2025 and the yearly circular of the National Board of Revenue all opened, in part or in a script that cannot be read. An older English guide opened, for 2015 to 2016 | The bands of 2026 to 2027. A headline of the state news agency gives a tax-free amount of 375,000 BDT, and it is not the tax authority |
 
 These official pages did not open and were not replaced by copies: the pages of Indonesia's tax office on the profit norm, on dates and on the new regulation, the pages of Tunisia's social security fund, Mexico's income tax law past article 20, and the amendments to that law of November 2026.
+
+## Fourth batch, from 31 December 2026
+
+Eleven countries, read on 31 December 2026 through the same tool, which sums a page up and may return a stored copy. No accountant has checked any of them. Where a page is not of 2026, its year stands beside it.
+
+### Norway
+
+`packages/domain/rules/NO-2026.json`. **Level: official figures.** One person with a business and no salary. The deduction for a normal return on money in the business is not counted.
+
+| What was read | Source |
+|---|---|
+| 2026: 22 percent on general income, personal allowance of 114,540 NOK. Bracket tax: 1.7 percent above 226,100, 4 above 318,300, 13.7 above 725,050, 16.8 above 980,100, 17.8 above 1,467,200. Insurance on business income: 10.8 percent, nothing to 99,650, and at most 25 percent of what is above that. Four dates of advance tax. | [Norwegian Tax Administration (Skatteetaten), Advance tax for 2026, statement of the tax administration](https://www.skatteetaten.no/en/rettskilder/type/uttalelser/uttalelser/forskuddsutskrivingen-2026/) |
+| 31 May every year. | [Norwegian Tax Administration (Skatteetaten), The tax return for sole proprietorships](https://www.skatteetaten.no/en/business-and-organisation/tax-for-businesses/tax-return/sole-proprietorships/) |
+| VAT registration above 50,000 NOK in 12 months. The person pays advance tax, by invoice, four times a year. | [Norwegian Tax Administration (Skatteetaten), Starting your new sole proprietorship](https://www.skatteetaten.no/en/business-and-organisation/start-and-run/new-as-a-business/new-enk/) |
+
+### Malta
+
+`packages/domain/rules/MT-2026.json`. **Level: official figures.** Single rates. Social security goes by last year's income in the law, and by this year's in the figure. **No page says in words that it does not come off the income.**
+
+| What was read | Source |
+|---|---|
+| 2026, a week: 36.18 EUR for a net income from 910 to 12,543.72, 15 percent of income to 29,083.35 for people born from 1962, 83.89 above. By the net income of the year before. | [Malta Tax and Customs Administration (MTCA), Class 2 social security contribution rates, 2026](https://mtca.gov.mt/personal-tax/fss/social-security-contribution-rates/class-2---social-security-contribution-rates/2026) |
+| 2026, single: nothing to 12,000 EUR, 15 percent to 16,000, 25 to 60,000, 35 above. Married and parent rates. | [Malta Tax and Customs Administration (MTCA), Tax rates for individuals, 2026](https://mtca.gov.mt/personal-tax/tax-rates/tax-ratesindividuals/2026) |
+| Return and settlement by 30 June, online by 31 July. | [Malta Tax and Customs Administration (MTCA), Tax return cycle](https://mtca.gov.mt/personal-tax/individual/tax-return-cycle) |
+| 30 April, 31 August and 21 December, always the same for people. 20, 30 and 50 percent. Class 2 is due on the same days. | [Malta Tax and Customs Administration (MTCA), Provisional tax and social security contributions, booklet](https://mtca.gov.mt/docs/default-source/documents/personal-tax/individual/tax-return-cycle/pt-booklet730742a2-5244-4a68-81a5-6af28f61d15f.pdf?sfvrsn=b6a5c20c_1) (2019) |
+| 35,000 EUR of domestic turnover in a year, under article 11, in the rules since 1 January 2025. | [Malta Tax and Customs Administration (MTCA), Guidelines on VAT for small enterprises](https://mtca.gov.mt/docs/default-source/documents/business-tax/vat/vat-guidelines/guidelines-in-relation-to-the-vat-rules-applicable-to-small-enterprises.pdf?sfvrsn=1bb830bc_1) (2025) |
+| The list of deductions, without Class 2 contributions. Part-time self-employment at 10 percent, up to 12,000 EUR of net profit. | [Malta Tax and Customs Administration (MTCA), Completing your tax return, basis year 2025](https://mtca.gov.mt/docs/default-source/documents/personal-tax/individual/tax-return-booklet-individuals/mtca-tax-booklet-2026-eng-17-03.pdf) (2025) |
+
+### Austria
+
+`packages/domain/rules/AT-2026.json`. **Level: general estimate.** New self-employed people without a trade licence. **No page says whether the profit allowance lowers the insurance base.** The figure assumes that it does, and the insurance can be up to about 30 EUR off below 43,500 EUR of profit.
+
+| What was read | Source |
+|---|---|
+| 2026: health 6.8 percent, pension 18.5, provision fund 1.53, accident insurance 12.95 EUR a month. Highest base of 97,020 a year. Compulsory above 6,613.20. The prescribed contributions are added back to the income. | [Social Insurance Institution for the Self-Employed (SVS), Insurance for the new self-employed, 2026](https://www.svs.at/cdscontent/load?contentid=10008.765255) |
+| 2026: nothing to 13,539 EUR, 20 percent to 21,992, 30 to 36,458, 40 to 70,365, 48 to 104,859, 50 to 1,000,000, 55 above. | [Federal Ministry of Finance, Tax rates and credits](https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html) |
+| 15 percent of profit up to 33,000 EUR, at most 4,950, without any investment. State of 1 January 2026. | [Business Service Portal, usp.gv.at, Profit allowance](https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/gewinnfreibetrag.html) |
+| The base is the income of the tax notice plus the pension and health contributions of the year. The page shows no year. | [Social Insurance Institution for the Self-Employed (SVS), Final contributions from the fourth year](https://www.svs.at/cdscontent/?contentid=10007.816610) (2025) |
+| 15 February, 15 May, 15 August and 15 November. Return by 30 April on paper and 30 June online. | [Business Service Portal, usp.gv.at, Prepayments and income tax return](https://www.usp.gv.at/themen/steuern-finanzen/einkommensteuer-ueberblick/est-vorauszahlungen-und-est-erklaerung.html) |
+| 55,000 EUR in a calendar year, with 10 percent of tolerance in the year it is passed. | [Business Service Portal, usp.gv.at, Small businesses, rules since 1 January 2025](https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/weitere-steuertatbestaende-und-befreiungen/kleinunternehmen.html) |
+| 2026: 15 percent of receipts, 6 for some work, up to 420,000 EUR of receipts. Compulsory social insurance comes off besides. | [Business Service Portal, usp.gv.at, Flat expenses: higher limits in 2025 and 2026](https://www.usp.gv.at/aktuelles/newsliste/basispauschalierung-hoehere-grenzen-ab-2025-und-2026.html) |
+
+### Estonia
+
+`packages/domain/rules/EE-2026.json`. **Level: general estimate.** The second pillar of the pension is not counted, because the app does not know who joined.
+
+| What was read | Source |
+|---|---|
+| 2026: 33 percent on business income divided by 1.33. An advance of 877.14 EUR a quarter from a monthly rate of 886. At most 36,867.60, from ten times the minimum wage of 886 for three months and 946 for nine. Second pillar: 2, 4 or 6 percent for people who joined. | [Estonian Tax and Customs Board, The ABCs for a self-employed person](https://www.emta.ee/en/node/125/handbook/7/pdf) |
+| 2026: 22 percent. Return by 30 April, payment by 1 October, advances by 15 September and 15 December. | [Estonian Tax and Customs Board, Income tax for self-employed persons](https://www.emta.ee/en/business-client/registration-business/businesses/self-employed-persons/income-tax) |
+| 2026: 8,400 EUR a year whatever the income, 9,312 at pension age. | [Estonian Tax and Customs Board, Calculation of basic exemption](https://www.emta.ee/en/private-client/taxes-and-payment/tax-incentives/calculation-basic-exemption) |
+| Above 40,000 EUR of supplies in Estonia from the start of the calendar year. | [Estonian Tax and Customs Board, Obligation to register for VAT](https://www.emta.ee/en/node/333/chapter/36102/pdf) (2025) |
+
+### Greece
+
+`packages/domain/rules/GR-2026.json`. **Level: general estimate.** First insurance category. **The lowest income that the law presumes is not counted**, and a person should check that insurance comes off the income.
+
+| What was read | Source |
+|---|---|
+| 2026, first category: 185.09 EUR for pension and 65.68 for health, together 250.77 a month, and 10 for unemployment. The other five: 300.93, 360.63, 433.47, 519.45 and 675.87. | [e-EFKA, Insurance contributions of 2026 for the self-employed, circular 6](https://www.e-efka.gov.gr/sites/default/files/2026-02/%CE%91%CF%83%CF%86%CE%B1%CE%BB%CE%B9%CF%83%CF%84%CE%B9%CE%BA%CE%AD%CF%82_%CE%B5%CE%B9%CF%83%CF%86%CE%BF%CF%81%CE%AD%CF%82_%CE%AD%CF%84%CE%BF%CF%85%CF%82_2026_%CE%BC%CE%B7_%CE%BC%CE%B9%CF%83%CE%B8%CF%89%CF%84%CF%8E%CE%BD_%CE%95%CE%BB%CE%B5%CF%85%CE%B8%CE%AD%CF%81%CF%89%CE%BD_%CE%95%CF%80%CE%B1%CE%B3%CE%B3%CE%B5%CE%BB%CE%BC%CE%B1%CF%84%CE%B9%CF%8E%CE%BD_%CE%91%CF%85%CF%84%CE%BF%CE%B1%CF%80%CE%B1%CF%83%CF%87%CE%BF%CE%BB%CE%BF%CF%8D%CE%BC%CE%B5%CE%BD%CF%89%CE%BD_%CE%91%CE%B3%CF%81%CE%BF%CF%84%CF%8E%CE%BD_V1.pdf) |
+| 2026, business income without children: 9 percent to 10,000 EUR, 20 to 20,000, 26 to 30,000, 34 to 40,000, 39 to 60,000, 44 above. The presumed lowest income, up to 50,000. | [Ministry of Economy and Finance, Income taxation, tax guide](https://minfin.gov.gr/en/tax-policy/tax-guide/income-taxation/) |
+| Income of 2025: 15 July 2026. | [Independent Authority for Public Revenue (AADE), Personal income tax return E1, E2, E3](https://www.aade.gr/en/personal-income-tax-return-e1-e2-e3) (2025) |
+| Question 26: an advance of 55 percent of the tax on business income, half for people who declare it for the first time. | [Independent Authority for Public Revenue (AADE), Questions and answers on tax, May 2026](https://www.aade.gr/sites/default/files/2026-05/egxeiridio_erotiseon_apantiseon_forologias_may_2026.pdf) (2025) |
+
+### Czechia
+
+`packages/domain/rules/CZ-2026.json`. **Level: general estimate.** The flat tax only, in its three bands. **The ordinary way has no figure.**
+
+| What was read | Source |
+|---|---|
+| 2026, a month: 9,984 CZK in the first band, 16,745 in the second and 27,139 in the third, with income tax, pension and health inside. To join by 12 January 2026. | [Financial Administration of the Czech Republic, Flat tax 2026: news, dates and advice](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/pausalni-dan-2026-novinky-terminy) |
+| 9,162 CZK a month in place of 9,984, back to 1 January 2026. 4,932 CZK for six months can be used or asked back. | [Financial Administration of the Czech Republic, public questions, Change of the flat payment for the first band from 1 July 2026](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/zmena-pausalnich-zaloh-pro-prvni-pasmo-od-1-7-2026-4578) |
+| Income limits of the three bands, who may join, and the day, the tenth of the tax period. | [Financial Administration of the Czech Republic, Flat tax, general information](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace) |
+| A payment by the 20th of every month. | [Financial Administration of the Czech Republic, Information on the flat tax for 2025, 2026 and 2027](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) |
+
+### Tanzania
+
+`packages/domain/rules/TZ-2026.json`. **Level: general estimate.** Tax on profit, or presumptive tax with records. **The rate of 4 percent starts on 1 July 2026**, and the page with the bands shows no year. Social security was not read.
+
+| What was read | Source |
+|---|---|
+| A month: nothing to 270,000 TZS, 8 percent to 520,000, 20 to 760,000, 25 to 1,000,000, 30 above. Four instalments, and the return within six months. The page shows no year and still has the presumptive rate of 3.5 percent. | [Tanzania Revenue Authority, Income tax for individuals](https://www.tra.go.tz/page/income-tax-for-individuals) (2025) |
+| Section 27, from 1 July 2026: turnover to 200,000,000 TZS. With records 3 percent of what is above 4,000,000 to 11,000,000, then 4 percent of turnover. Without records 100,000 and 250,000. Nothing for the first twelve months of a new taxpayer. No change to the bands of individuals. | [Tanzania Revenue Authority, The Finance Act, 2026](https://www.tra.go.tz/images/uploads/acts/THE_FINANCE_ACT,_2026.pdf) |
+
+### Uganda
+
+`packages/domain/rules/UG-2026.json`. **Level: general estimate.** The year from 1 July 2026. Tax on profit, or the small business tax with records. **The page for business income still shows the old bands.** The new ones are on the page for salaries and in the bill. Social security was not read.
+
+| What was read | Source |
+|---|---|
+| Resident individuals from 1 July 2026, a year: nothing to 4,020,000 UGX, 20 percent to 4,920,000, 25 to 5,820,000, 30 above, and 10 more above 120,000,000. | [Uganda Revenue Authority, Employment income, rates for 2026 to 2027](https://ura.go.ug/en/employment-income/) |
+| With records: 0.4 percent above 10,000,000 UGX, 80,000 and 0.5 percent above 30,000,000, 180,000 and 0.6 above 50,000,000, 360,000 and 0.7 above 80,000,000, to 150,000,000. The professions that are shut out. | [Uganda Revenue Authority, Small business (presumptive) taxpayers](https://ura.go.ug/en/taxes-on-small-businesses/) |
+| Provisional tax of individuals by the end of September, December, March and June. The return within six months. | [Uganda Revenue Authority, A guide to taxation in Uganda, 2025 to 2026](https://ura.go.ug/wp-content/uploads/2025/12/TAXATION-HANDBOOK-FY-2025-26-1.pdf) (2025) |
+| 300,000,000 UGX from 1 July 2026, up from 150,000,000. | [Uganda Revenue Authority, Revised value added tax registration threshold](https://ura.go.ug/en/revised-value-added-tax-registration-threshold/) |
+| The same yearly bands for the chargeable income of individuals, from 1 July 2026. This is the bill and not the act. | [Parliament of Uganda, Income Tax (Amendment) Bill, 2026](https://www.parliament.go.ug/sites/default/files/Income%20Tax%20%28Amendment%29%20Bill,%202026.pdf) |
+
+### Ghana
+
+`packages/domain/rules/GH-2026.json`. **Level: general estimate.** Tax on profit, or 3 percent of turnover. **The notice starts on 1 September 2026** and does not say how the months before are taxed. The figure uses the new bands for the whole year.
+
+| What was read | Source |
+|---|---|
+| Year of assessment 2026: nothing on the first 7,056 GHS, 5 percent on 960, 10 on 1,200, 17.5 on 34,800, 25 on 192,000, 30 on 363,984, 35 above 600,000. Turnover above 20,000 and up to 750,000: 3 percent. In force from 1 September 2026. | [Ghana Revenue Authority, Amendments to the Income Tax Act, 2015, notice of 2026](https://gra.gov.gh/wp-content/uploads/2026/09/Amendments-To-The-Income-Tax-2015-Act-896_Updated-1.pdf) |
+| Who may use the scheme. Qualified professionals may not pay by turnover. The page still has the limit of 500,000 GHS. | [Ghana Revenue Authority, Modified taxation](https://gra.gov.gh/modified-taxation/) (2025) |
+| The return within four months after the end of the year. | [Ghana Revenue Authority, Domestic tax, frequent questions](https://gra.gov.gh/domestic-tax/domestic-tax-faq/) (2025) |
+| Under Act 766 joining is optional for the self-employed. | [Social Security and National Insurance Trust (SSNIT), Frequent questions](https://www.ssnit.org.gh/faqs/) |
+
+### Vietnam
+
+`packages/domain/rules/VN-2026.json`. **Level: general estimate.** Services: a share of turnover, or tax on profit, both with VAT of 5 percent. **That VAT goes on all the turnover above the limit is our reading of the decree.** Social insurance is not counted.
+
+| What was read | Source |
+|---|---|
+| Services: 2 percent of turnover above the limit, digital content 5, for turnover to 3 billion VND. Or on profit: 15 percent to 3 billion of turnover, 17 to 50 billion, 20 above. | [Government of Vietnam, policy portal, Personal income tax on business income, article 7 of law 109/2025](https://xaydungchinhsach.chinhphu.vn/quy-dinh-thue-thu-nhap-ca-nhan-doi-voi-thu-nhap-tu-kinh-doanh-119260327063731539.htm) |
+| 1 billion VND in place of 500 million in the articles on VAT and on income tax, from 1 January 2026. E-invoices above it. | [Government of Vietnam, policy portal, Decree 141/2026 on tax of household businesses](https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-141-2026-nd-cp-quy-dinh-moi-ve-chinh-sach-thue-doi-voi-ho-kinh-doanh-doanh-nghiep-119260430091642895.htm) |
+| Article 12, direct method: 5 percent of turnover for services. | [National Assembly of Vietnam, government portal, Law 48/2024 on value added tax](https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/luat48.pdf) (2024) |
+| VAT is turnover times the share. Quarterly returns by the last day of the next month, the yearly settlement by 31 March, and a report of turnover by 31 January for people under the limit. | [Official gazette of Vietnam, Decree 68/2026 on tax of household businesses](https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/18/469047-1773796836_v1_1773803477_signed.pdf) |
+
+### Sri Lanka
+
+`packages/domain/rules/LK-2026.json`. **Level: general estimate.** Bands of 2025 to 2026, for the year from April 2026. **The highest rate of 15 percent for foreign clients is a suggestion and not in the figure**, so people with clients abroad can owe less.
+
+| What was read | Source |
+|---|---|
+| Year 2025 to 2026: 6 percent on 1,000,000 LKR, 18 on 500,000, 24 on 500,000, 30 on 500,000, 36 on the rest. Relief of 1,800,000. At most 15 percent on services for use abroad, paid in foreign currency through a bank. | [Inland Revenue Department of Sri Lanka, Tax chart 2025 to 2026](https://www.ird.gov.lk/en/publications/SitePages/tax_chart_2526.aspx?menuid=1404) (2025) |
+| Relief of 1,800,000 LKR for each year that starts on or after 1 April 2025. Instalments on 15 August, 15 November, 15 February and 15 May, the rest six months after the year, the return by 30 November. | [Inland Revenue Department of Sri Lanka, Income tax](https://www.ird.gov.lk/en/Type%20of%20Taxes/SitePages/Income%20Tax.aspx?menuid=1201) |
+| The same bands and relief, and export services at 15 percent. | [Inland Revenue Department of Sri Lanka, Statement of estimated tax, guide for 2025 to 2026](https://www.ird.gov.lk/ta/Downloads/IT_SET_Doc/SET_25_26_Detail_Guide_E.pdf) (2025) |
+
+### Left without a figure in the fourth batch
+
+| Country | What was tried on 31 December 2026 | What is missing |
+|---|---|---|
+| Hungary | The tax office's booklet on flat-rate taxation for 2026 answered with a page that says it does not exist. Its news page opened, with a cost share of 45 percent and 1,936,800 HUF free of tax. Its page on contributions opened without the part on the self-employed | The lowest base for contributions, and the social contribution tax |
+| Israel | The bands of 2026 opened in a circular of the tax authority, and the insurance rates of 2026 at the National Insurance Institute. Three pages of the tax authority came back empty | How many credit points a person gets, and the compulsory pension saving |
+| Bulgaria | The tax office's pages on the professions and its table of contributions did not open. The insurance institute's page opened with the lowest and highest bases | The contribution rates of self-insured people, and the share of flat expenses |
+| Cyprus | The guide to social insurance and the page of the tax department did not open | The bands and the contribution rates |
+| Rwanda | A leaflet of the tax office opened. Its table of bands came out in loose cells and shows no year | The bands, in a form that can be read with certainty |
+| Georgia, Algeria, Japan, Chile, Kazakhstan | Searched, and at most one page opened | Not read far enough to say. They can go into the next batch |
+
+Not tried: Sweden, Denmark, Finland, Belgium, South Korea, Thailand, Colombia and Argentina.
