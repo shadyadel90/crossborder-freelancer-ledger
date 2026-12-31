@@ -1,0 +1,251 @@
+{
+  "country": "BR",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "BRL",
+  "timeZone": "America/Sao_Paulo",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "self-employed",
+      "name": { "en": "Self-employed person, paid by people or from abroad", "ar": "عمل حر، والدفع من أفراد أو من برّه" },
+      "when": {
+        "en": "You work in your own name without a company, and your clients are people or are abroad, so you pay monthly by carnê-leão.",
+        "ar": "بتشتغل باسمك من غير شركة، وعملاءك أفراد أو من برّه البرازيل، فبتدفع كل شهر عن طريق carnê-leão."
+      },
+      "buckets": [
+        {
+          "id": "inss",
+          "kind": "social",
+          "name": { "en": "Social security (INSS)", "ar": "التأمينات الاجتماعية (INSS)" },
+          "base": "receipts",
+          "tables": [{ "add": "3890.40", "bands": [[0, "0"], [19452, "20"], [101707, "0"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "reduction-off",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the reduction that shrinks", "ar": "الجزء اللي بيقل من التخفيض" },
+          "base": "receipts",
+          "curve": [
+            { "from": 0, "square": "0", "line": "0", "plus": "0" },
+            { "from": 60000, "square": "0", "line": "955.75", "plus": "0" },
+            { "from": 88200, "square": "0", "line": "0", "plus": "2695" }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "reduction",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Reduction of 2026", "ar": "تخفيض 2026" },
+          "base": "receipts",
+          "tables": [{ "add": "2695", "bands": [[0, "0"]] }],
+          "creditOf": [{ "bucket": "reduction-off", "share": "100" }],
+          "cite": [0]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax (IRPF)", "ar": "ضريبة الدخل (IRPF)" },
+          "base": "profit",
+          "minus": [{ "bucket": "inss", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [29146, "7.5"], [33920, "15"], [45013, "22.5"], [55976, "27.5"]] }],
+          "creditOf": [{ "bucket": "reduction", "share": "100" }],
+          "cite": [0, 2]
+        }
+      ]
+    },
+    {
+      "id": "mei",
+      "name": { "en": "MEI, services", "ar": "MEI، خدمات" },
+      "receiptsUpTo": 81000,
+      "when": {
+        "en": "You are registered as MEI, your activity is on its official list, and turnover is 81,000 BRL a year or less.",
+        "ar": "أنت مسجّل MEI، ونشاطك في القايمة الرسمية، ورقم أعمالك 81,000 ريال في السنة أو أقل."
+      },
+      "buckets": [
+        {
+          "id": "das",
+          "kind": "social",
+          "name": { "en": "Monthly payment (DAS), twelve months", "ar": "الدفعة الشهرية (DAS)، اتناشر شهر" },
+          "base": "receipts",
+          "tables": [{ "add": "1032.60", "bands": [[0, "0"]] }],
+          "cite": [3]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The city's tax on services (ISS) for someone without a company. Each city sets it.",
+      "ar": "ضريبة المدينة على الخدمات (ISS) للي من غير شركة. كل مدينة بتحددها."
+    },
+    {
+      "most": true,
+      "en": "Income tax that a MEI may owe as a person on what they take out of the business. We have not read that rule.",
+      "ar": "ضريبة الدخل اللي ممكن تبقى على صاحب الـMEI كشخص، على اللي بياخده من النشاط. لسه ما قريناش القاعدة دي."
+    },
+    {
+      "en": "Companies in the Simples Nacional. Their tax goes by turnover, activity and payroll, and is not counted.",
+      "ar": "الشركات في Simples Nacional. ضريبتها حسب رقم الأعمال والنشاط والمرتبات، ومش محسوبة."
+    },
+    {
+      "en": "Clients in Brazil that are companies hold back tax and social security themselves. The figure does not know of it.",
+      "ar": "العملاء اللي هم شركات جوه البرازيل بيحجزوا الضريبة والتأمينات بنفسهم. الرقم ما يعرفش بيها."
+    },
+    {
+      "en": "The simplified deduction, up to 17,640 BRL a year in place of the real ones, and deductions for family, health and school.",
+      "ar": "الخصم المبسّط، لحد 17,640 ريال في السنة بدل الخصومات الفعلية، وخصومات الأسرة والعلاج والتعليم."
+    },
+    {
+      "en": "Limits with cents are rounded to whole reais, which changes the figure by cents.",
+      "ar": "الحدود اللي فيها سنتافو متقرّبة لريال كامل، وده بيغيّر الرقم سنتافوهات."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 5,
+      "day": 29,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return (DIRPF)", "ar": "إقرار ضريبة الدخل السنوي (DIRPF)" },
+      "when": {
+        "en": "The day is that of 2026. The day of 2027 is not published yet. The date is shown as it is, even on a weekend.",
+        "ar": "ده ميعاد 2026. ميعاد 2027 لسه ما اتنشرش. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "mei-return",
+      "kind": "file",
+      "month": 5,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly declaration of a MEI (DASN-SIMEI)", "ar": "الإقرار السنوي للـMEI (DASN-SIMEI)" },
+      "when": {
+        "en": "For the calendar year before, with no turnover too. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت، حتى لو مفيش رقم أعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "carne-leao",
+      "if": {},
+      "text": {
+        "en": "Money from people or from abroad is taxed month by month: the tax is due by the last working day of the next month.",
+        "ar": "الفلوس من أفراد أو من برّه بتتحاسب شهر بشهر: الضريبة مستحقة لحد آخر يوم عمل في الشهر اللي بعده."
+      },
+      "ask": { "en": "Were you paid from abroad this month?", "ar": "هل جالك فلوس من برّه الشهر ده؟" },
+      "cite": 6
+    },
+    {
+      "id": "mei",
+      "if": { "receiptsUpTo": 81000 },
+      "text": {
+        "en": "Up to 81,000 BRL a year some activities can register as MEI and pay a fixed 86.05 a month for services, by the 20th. The activity has to be on the official list.",
+        "ar": "لحد 81,000 ريال في السنة بعض الأنشطة ممكن تسجّل MEI وتدفع 86.05 ثابتة في الشهر للخدمات، لحد يوم 20. النشاط لازم يكون في القايمة الرسمية."
+      },
+      "ask": { "en": "Is your activity on the MEI list?", "ar": "هل نشاطك في قايمة الـMEI؟" },
+      "cite": 4
+    },
+    {
+      "id": "cash-book",
+      "if": {},
+      "text": {
+        "en": "Costs come off only when they are in a monthly cash book (livro-caixa) with receipts. Transport and equipment that wears out are not in it.",
+        "ar": "المصاريف بتتخصم بس لو مكتوبة في دفتر شهري (livro-caixa) ومعاها إيصالات. المواصلات وإهلاك المعدات مش فيه."
+      },
+      "cite": 2
+    }
+  ],
+  "sources": [
+    {
+      "title": "Taxation of 2026, tables",
+      "publisher": "Receita Federal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+      "checkedOn": "2026-12-29",
+      "supports": "Year 2026: nothing to 29,145.60 BRL, 7.5 percent to 33,919.80, 15 to 45,012.60, 22.5 to 55,976.16, 27.5 above. Reduction: up to 2,694.15 with income to 60,000, then 8,429.73 less 9.5575 percent of income, to 88,200."
+    },
+    {
+      "title": "Monthly contribution table",
+      "publisher": "INSS",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 20 percent from 1,621.00 to 8,475.55 BRL a month, so between 324.20 and 1,695.11. MEI: 81.05."
+    },
+    {
+      "title": "Deductions in the carnê-leão",
+      "publisher": "Receita Federal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao/deducoes",
+      "checkedOn": "2026-12-29",
+      "supports": "Official social security comes off, and so do costs in the cash book, up to the income of the month."
+    },
+    {
+      "title": "Values of the DAS of the MEI in 2026",
+      "publisher": "Simples Nacional, Receita Federal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www8.receita.fazenda.gov.br/simplesnacional/noticias/NoticiaCompleta.aspx?id=c3b2044c-ff97-432a-b33c-ecf2a3df6dc3",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 81.05 BRL for INSS and 5.00 for ISS, together 86.05 a month for services."
+    },
+    {
+      "title": "Frequent questions of the MEI",
+      "publisher": "Portal do Empreendedor",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/perguntas-frequentes",
+      "checkedOn": "2026-12-29",
+      "supports": "Turnover up to 81,000 BRL a year, activities on the official list, payment on the 20th, and the yearly declaration by 31 May."
+    },
+    {
+      "title": "Tax calendar, 29 May 2026",
+      "publisher": "Receita Federal",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/agenda-tributaria/2026/maio/dia-29-05-2026",
+      "checkedOn": "2026-12-29",
+      "supports": "The yearly return for 2025 by 29 May 2026."
+    },
+    {
+      "title": "Carnê-leão",
+      "publisher": "Receita Federal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/carne-leao",
+      "checkedOn": "2026-12-29",
+      "supports": "Residents paid by people or from abroad, due on the last working day of the next month."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether the reduction of 2026 looks at income before or after the cash book. The figure takes all receipts, which gives the smaller reduction.",
+      "ar": "هل تخفيض 2026 بيبص على الدخل قبل ولا بعد الدفتر الشهري. الرقم بياخد كل الإيراد، وده بيدي التخفيض الأقل."
+    }
+  ],
+  "examples": [
+    { "scheme": "self-employed", "receipts": "19000", "expenses": "0", "expect": { "inss": "3890.40", "income-tax": "0" } },
+    { "scheme": "self-employed", "receipts": "60000", "expenses": "0", "expect": { "inss": "12000", "income-tax": "0" } },
+    { "scheme": "self-employed", "receipts": "75000", "expenses": "0", "expect": { "inss": "15000", "income-tax": "4333.28" } },
+    { "scheme": "self-employed", "receipts": "88200", "expenses": "0", "expect": { "inss": "17640", "income-tax": "8499.28" } },
+    { "scheme": "self-employed", "receipts": "150000", "expenses": "30000", "expect": { "inss": "20341.40", "income-tax": "16501.39" } },
+    { "scheme": "mei", "receipts": "20000", "expenses": "5000", "expect": { "das": "1032.60" } },
+    { "scheme": "mei", "receipts": "81000", "expenses": "0", "expect": { "das": "1032.60" } }
+  ]
+}

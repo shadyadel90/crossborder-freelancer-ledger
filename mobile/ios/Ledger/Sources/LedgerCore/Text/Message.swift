@@ -321,6 +321,56 @@ public enum Message: String, CaseIterable, Sendable {
     case errUnknownScheme = "err.UNKNOWN_SCHEME"
     case upFind = "up.find"
     case upNofind = "up.nofind"
+    case navHelp = "nav.help"
+    case admCountry = "adm.country"
+    case ledgerNamed = "ledger.named"
+    case tipHome = "tip.home"
+    case tipTitle = "tip.title"
+    case tipGeneral = "tip.general"
+    case tipSource = "tip.source"
+    case tipAway = "tip.away"
+    case tipGone = "tip.gone"
+    case tipAsk = "tip.ask"
+    case tipAskWhy = "tip.ask.why"
+    case tipSee = "tip.see"
+    case tipSigned = "tip.signed"
+    case helpGoes = "help.goes"
+    case helpNobody = "help.nobody"
+    case helpQuestion = "help.question"
+    case helpSend = "help.send"
+    case helpNone = "help.none"
+    case helpAsked = "help.asked"
+    case helpYear = "help.year"
+    case helpState = "help.state"
+    case helpStateOpen = "help.state.open"
+    case helpStateOffered = "help.state.offered"
+    case helpStateAccepted = "help.state.accepted"
+    case helpWho = "help.who"
+    case helpSample = "help.sample"
+    case helpName = "help.name"
+    case helpLicence = "help.licence"
+    case helpIssuer = "help.issuer"
+    case helpLanguages = "help.languages"
+    case helpChecked = "help.checked"
+    case helpMeans = "help.means"
+    case helpAccept = "help.accept"
+    case helpDecline = "help.decline"
+    case helpClose = "help.close"
+    case helpCode = "help.code"
+    case helpLost = "help.lost"
+    case errOneRequest = "err.ONE_REQUEST"
+    case errTooManyRequests = "err.TOO_MANY_REQUESTS"
+    case errHelpStep = "err.HELP_STEP"
+    case remTitle = "rem.title"
+    case remDays = "rem.days"
+    case remOff = "rem.off"
+    case remDOne = "rem.d.one"
+    case remDFew = "rem.d.few"
+    case remDOther = "rem.d.other"
+    case helpShare = "help.share"
+    case remPhone = "rem.phone"
+    case remPhoneWhy = "rem.phone.why"
+    case remPhoneNo = "rem.phone.no"
 
     /// A switch and not a dictionary, so a sentence without its Arabic does not compile.
     var words: (en: String, ar: String) {
@@ -713,8 +763,8 @@ public enum Message: String, CaseIterable, Sendable {
             "السنة الضريبية {year}")
         case .calFrom: ("Counted from {date}",
             "محسوبة من {date}")
-        case .calNoremind: ("This app sends no reminders.",
-            "لا يرسل هذا التطبيق أي تذكير.")
+        case .calNoremind: ("Email reminders do not exist yet.",
+            "لا توجد تذكيرات بالبريد الإلكتروني بعد.")
         case .calEmpty: ("No dates ahead",
             "لا توجد مواعيد قادمة")
         case .deadlineEgReturn: ("File the annual income tax return",
@@ -961,6 +1011,106 @@ public enum Message: String, CaseIterable, Sendable {
             "ابحث عن دولة")
         case .upNofind: ("No country has this name",
             "لا توجد دولة بهذا الاسم")
+        case .navHelp: ("Ask an accountant",
+            "اسأل محاسبًا")
+        case .admCountry: ("Country",
+            "البلد")
+        case .ledgerNamed: ("{name}, {date}",
+            "{name}، {date}")
+        case .tipHome: ("Things to know about tax: {n}",
+            "أمور تفيدك عن الضرائب: {n}")
+        case .tipTitle: ("Worth knowing",
+            "أمور تفيدك")
+        case .tipGeneral: ("General information, not advice.",
+            "معلومات عامة وليست استشارة.")
+        case .tipSource: ("Source: {source}",
+            "المصدر: {source}")
+        case .tipAway: ("Put away for this year",
+            "أخفِه هذه السنة")
+        case .tipGone: ("Put away",
+            "تم الإخفاء")
+        case .tipAsk: ("Ask an accountant",
+            "اسأل محاسبًا")
+        case .tipAskWhy: ("The team looks for an accountant in your country and passes on your question.",
+            "يبحث الفريق عن محاسب في دولتك وينقل إليه سؤالك.")
+        case .tipSee: ("See what was asked",
+            "اعرض السؤال")
+        case .tipSigned: ("Checked by {name}, licence {licence}, on {date}, for version {version}",
+            "راجعها {name}، ترخيص {licence}، في {date}، للنسخة {version}")
+        case .helpGoes: ("Your question goes to the Keepside team, who look for an accountant in {country}. No figure goes with it. Do not write account numbers.",
+            "يذهب سؤالك إلى فريق Keepside، ويبحث الفريق عن محاسب في {country}. لا يُرسل معه أي رقم من دفترك. لا تكتب أرقام حسابات.")
+        case .helpNobody: ("Nobody is listed for {country} yet. A question waits until the team finds someone.",
+            "لا يوجد محاسب في القائمة لدولة {country} بعد. ينتظر السؤال حتى يجد الفريق شخصًا.")
+        case .helpQuestion: ("Your question",
+            "سؤالك")
+        case .helpSend: ("Send to the team",
+            "أرسل إلى الفريق")
+        case .helpNone: ("Nothing was asked.",
+            "لا يوجد سؤال.")
+        case .helpAsked: ("Asked on",
+            "تاريخ السؤال")
+        case .helpYear: ("Tax year",
+            "السنة الضريبية")
+        case .helpState: ("State",
+            "الحالة")
+        case .helpStateOpen: ("Waiting for the team",
+            "ينتظر الفريق")
+        case .helpStateOffered: ("Someone was found",
+            "وجد الفريق محاسبًا")
+        case .helpStateAccepted: ("You let them in",
+            "سمحت له بالاطلاع")
+        case .helpWho: ("The team suggests this accountant",
+            "يقترح الفريق هذا المحاسب")
+        case .helpSample: ("Sample accountant. This is not a real person.",
+            "محاسب تجريبي. هذا ليس شخصًا حقيقيًا.")
+        case .helpName: ("Name",
+            "الاسم")
+        case .helpLicence: ("Licence",
+            "الترخيص")
+        case .helpIssuer: ("Issued by",
+            "جهة الإصدار")
+        case .helpLanguages: ("Languages",
+            "اللغات")
+        case .helpChecked: ("Checked by the team",
+            "راجعه الفريق")
+        case .helpMeans: ("If you let them in, they can read your whole ledger and leave checks. They cannot change anything, and you can end it at any time in your account.",
+            "إذا سمحت له، يستطيع قراءة دفترك كله وترك ملاحظات المراجعة. لا يستطيع تغيير شيء، ويمكنك إنهاء ذلك في أي وقت من حسابك.")
+        case .helpAccept: ("Let them in",
+            "اسمح له بالاطلاع")
+        case .helpDecline: ("Not this one",
+            "ليس هذا المحاسب")
+        case .helpClose: ("Close the request",
+            "أغلق الطلب")
+        case .helpCode: ("Give this code to {name}, or to the Keepside team to pass on. It works once, until {date}. Nothing is sent from here.",
+            "أعطِ هذا الرمز إلى {name}، أو إلى فريق Keepside لينقله. يعمل مرة واحدة حتى {date}. لا يُرسل شيء من هنا.")
+        case .helpLost: ("The code was shown once. If it was lost, make another one in your account.",
+            "ظهر الرمز مرة واحدة. إذا ضاع، أنشئ رمزًا آخر من حسابك.")
+        case .errOneRequest: ("One question at a time. Close the open one first.",
+            "سؤال واحد في كل مرة. أغلق السؤال المفتوح أولًا.")
+        case .errTooManyRequests: ("You asked five times today. Try again tomorrow.",
+            "سألت خمس مرات اليوم. حاول غدًا.")
+        case .errHelpStep: ("This request has moved on. Load it again.",
+            "تغيّرت حالة هذا الطلب. حمّله من جديد.")
+        case .remTitle: ("Reminders",
+            "التذكيرات")
+        case .remDays: ("How many days ahead",
+            "قبل الموعد بكم يوم")
+        case .remOff: ("No reminder",
+            "بدون تذكير")
+        case .remDOne: ("{n} day",
+            "{n} يوم")
+        case .remDFew: ("{n} days",
+            "{n} أيام")
+        case .remDOther: ("{n} days",
+            "{n} يومًا")
+        case .helpShare: ("Share the code",
+            "شارك الرمز")
+        case .remPhone: ("Notices on this phone",
+            "تنبيهات على هذا الهاتف")
+        case .remPhoneWhy: ("Around 9 in the morning, once for each date, with the name of the duty and its date and never an amount. This phone gives them by itself, also when the app is closed.",
+            "نحو التاسعة صباحًا، مرة واحدة لكل موعد، باسم الواجب وتاريخه وبدون أي مبلغ. يعطيها هذا الهاتف وحده، حتى والتطبيق مغلق.")
+        case .remPhoneNo: ("This phone does not allow notices from Keepside. Allow them in the settings of the phone, under Notifications, then turn this on.",
+            "لا يسمح هذا الهاتف بتنبيهات من Keepside. اسمح بها من إعدادات الهاتف، في قسم الإشعارات، ثم شغّل هذا الخيار.")
         }
     }
 }

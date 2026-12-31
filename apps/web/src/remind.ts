@@ -3,7 +3,7 @@ import { type Lang, type LocalePack, plural } from "@ledger/i18n";
 import { type Views, esc } from "@ledger/ui";
 
 /** What the server answers on `/v1/reminders`. */
-export interface Reminders { daysAhead: number | null; web: boolean; calendar: { madeAt: string } | null }
+export interface Reminders { daysAhead: number | null; web: boolean; email: boolean; emailDelivery: "staged"; calendar: { madeAt: string } | null }
 type Due = Pick<DeadlineOut, "id" | "name" | "date">;
 
 /** What falls inside the days a person chose, today and the last day included. */
@@ -39,6 +39,10 @@ export function remindViews(views: Views, host: { lang: () => Lang; locale: () =
     if (typeof Notification === "undefined" || Notification.permission === "denied") return `<p class="soft" id="web-denied">${esc(t("rem.web.no"))}</p>${r.web ? button("web-off", "rem.web.off") : ""}`;
     return r.web && allowed() ? `<p class="checked">${icon("check")}<span>${esc(t("rem.web.is"))}</span></p>${button("web-off", "rem.web.off")}` : button("web-on", "rem.web.on");
   }
+  function email(r: Reminders): string {
+    if (r.daysAhead === null) return `<p class="soft">${esc(t("rem.web.first"))}</p>`;
+    return r.email ? `<p class="checked">${icon("check")}<span>${esc(t("rem.email.is"))}</span></p>${button("email-off", "rem.email.off")}` : button("email-on", "rem.email.on");
+  }
   /** `address` is there from the moment it was made until the person leaves the screen. */
   function part(r: Reminders, address: { url: string; copied: boolean } | null): string {
     const days = [1, 3, 7, 14, 30].map((n) => `<option value="${n}" ${r.daysAhead === n ? "selected" : ""}>${esc(t(`rem.d.${plural(host.locale(), n)}`, { n }))}</option>`).join("");
@@ -47,7 +51,8 @@ export function remindViews(views: Views, host: { lang: () => Lang; locale: () =
     return `<section class="left-out" id="reminders"><h2>${esc(t("rem.title"))}</h2><div class="tile chosen"><div class="ways">
       <div class="way"><div class="f"><label for="days-ahead">${esc(t("rem.days"))}</label><select id="days-ahead"><option value="">${esc(t("rem.off"))}</option>${days}</select></div>${button("days-save", "rem.save")}</div>
       <div class="way"><h3>${esc(t("rem.calendar"))}</h3><p class="soft">${esc(t("rem.calendar.why"))}</p><a id="dates-file" class="plainbtn" href="/v1/deadlines.ics?language=${host.lang()}" download>${esc(t("rem.download"))}</a>${link}</div>
-      <div class="way"><h3>${esc(t("rem.web"))}</h3><p class="soft">${esc(t("rem.web.why"))}</p>${web(r)}</div></div></div></section>`;
+      <div class="way"><h3>${esc(t("rem.web"))}</h3><p class="soft">${esc(t("rem.web.why"))}</p>${web(r)}</div>
+      <div class="way" id="by-email"><h3>${esc(t("rem.email"))}</h3><p class="soft">${esc(t("rem.email.staged"))}</p>${email(r)}</div></div></div></section>`;
   }
   return { line, part };
 }

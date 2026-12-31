@@ -1,0 +1,227 @@
+{
+  "country": "ZA",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "ZAR",
+  "timeZone": "Africa/Johannesburg",
+  "taxYearStart": { "month": 3, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax on profit", "ar": "ضريبة الدخل على الربح" },
+      "when": {
+        "en": "You did not register for turnover tax. This is the way for most professional services.",
+        "ar": "ما سجّلتش في ضريبة رقم الأعمال. دي الطريقة لمعظم الخدمات المهنية."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "18"], [245100, "26"], [383100, "31"], [530200, "36"], [695800, "39"], [887000, "41"], [1878600, "45"]] }],
+          "credit": 17820,
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "turnover",
+      "name": { "en": "Turnover tax", "ar": "ضريبة رقم الأعمال" },
+      "receiptsUpTo": 2300000,
+      "when": {
+        "en": "You registered for it, turnover is 2,300,000 ZAR or less, and no more than 20 percent of your receipts are from a professional service.",
+        "ar": "سجّلت فيها، ورقم أعمالك 2,300,000 راند أو أقل، ومش أكتر من 20 في المئة من إيرادك من خدمة مهنية."
+      },
+      "buckets": [
+        {
+          "id": "turnover-tax",
+          "kind": "income",
+          "name": { "en": "Turnover tax", "ar": "ضريبة رقم الأعمال" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "0"], [600000, "1"], [950000, "2"], [1400000, "3"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for one person under 65. The tax year runs from 1 March 2026 to the end of February 2027, and the tax office calls it 2027.",
+      "ar": "الرقم لشخص أقل من 65 سنة. السنة الضريبية من 1 مارس 2026 لآخر فبراير 2027، ومصلحة الضرائب بتسميها 2027."
+    },
+    {
+      "en": "Credits for medical aid and health costs, and the deduction for a retirement fund.",
+      "ar": "خصومات التأمين الطبي ومصاريف العلاج، وخصم صندوق التقاعد."
+    },
+    { "en": "The higher rebates from 65 and from 75.", "ar": "الإعفاءات الأعلى من سن 65 ومن سن 75." },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "provisional-1",
+      "kind": "pay",
+      "month": 8,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "First provisional payment", "ar": "الدفعة المؤقتة الأولى" },
+      "when": {
+        "en": "Within six months of the start of the tax year. When the day is no working day, pay on the last working day before it. Turnover tax has its first payment then too. The date is shown as it is, even on a weekend.",
+        "ar": "خلال ست شهور من بداية السنة الضريبية. لو اليوم مش يوم عمل، ادفع في آخر يوم عمل قبله. ضريبة رقم الأعمال أول دفعة ليها في نفس الوقت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "provisional-2",
+      "kind": "pay",
+      "month": 2,
+      "day": 28,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Second provisional payment", "ar": "الدفعة المؤقتة التانية" },
+      "when": {
+        "en": "By the last day of the tax year. When the day is no working day, pay on the last working day before it. Turnover tax has its second payment then too. The date is shown as it is, even on a weekend.",
+        "ar": "لحد آخر يوم في السنة الضريبية. لو اليوم مش يوم عمل، ادفع في آخر يوم عمل قبله. ضريبة رقم الأعمال تاني دفعة ليها في نفس الوقت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "top-up",
+      "kind": "pay",
+      "month": 9,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Third payment, if you choose it", "ar": "الدفعة التالتة، لو اخترتها" },
+      "when": {
+        "en": "Not required. It keeps interest down when the first two were too low. The date is shown as it is, even on a weekend.",
+        "ar": "مش إجبارية. بتقلل الفوايد لو أول دفعتين كانوا أقل من اللازم. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 1,
+      "day": 22,
+      "yearOffset": 2,
+      "weekend": "keep",
+      "name": { "en": "Yearly return of a provisional taxpayer", "ar": "إقرار السنة لدافع الضريبة المؤقتة" },
+      "when": {
+        "en": "The day is taken from the season before, which ended on 22 January 2027. The day for this tax year is not published yet. The date is shown as it is, even on a weekend.",
+        "ar": "اليوم مأخوذ من الموسم اللي قبله، اللي بينتهي 22 يناير 2027. ميعاد السنة دي لسه ما اتنشرش. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "turnover-tax",
+      "if": { "receiptsUpTo": 2300000 },
+      "text": {
+        "en": "Up to 2,300,000 ZAR of turnover there is a turnover tax with nothing on the first 600,000. It is closed when more than 20 percent of receipts are from a professional service.",
+        "ar": "لحد 2,300,000 راند رقم أعمال فيه ضريبة رقم أعمال من غير حاجة على أول 600,000. بتقفل لو أكتر من 20 في المئة من الإيراد من خدمة مهنية."
+      },
+      "ask": { "en": "How much of your work is a professional service?", "ar": "قد إيه من شغلك خدمة مهنية؟" },
+      "cite": 4
+    },
+    {
+      "id": "provisional",
+      "if": {},
+      "text": {
+        "en": "Someone with income from a business pays provisional tax twice in the year, by the end of August and the end of February.",
+        "ar": "اللي عنده دخل من نشاط بيدفع ضريبة مؤقتة مرتين في السنة، لحد آخر أغسطس وآخر فبراير."
+      },
+      "cite": 2
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 2300000 },
+      "text": {
+        "en": "From 1 April 2026 registration for VAT is required above 2,300,000 ZAR of turnover in a year.",
+        "ar": "من 1 أبريل 2026 التسجيل في ضريبة القيمة المضافة مطلوب فوق 2,300,000 راند رقم أعمال في السنة."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "Rates of tax for individuals, 2027 tax year",
+      "publisher": "South African Revenue Service",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/",
+      "checkedOn": "2026-12-29",
+      "supports": "1 March 2026 to 28 February 2027: 18 percent to 245,100 ZAR, 26 to 383,100, 31 to 530,200, 36 to 695,800, 39 to 887,000, 41 to 1,878,600, 45 above. Primary rebate of 17,820, so nothing up to 99,000."
+    },
+    {
+      "title": "Turnover tax rates, 2027 tax year",
+      "publisher": "South African Revenue Service",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.sars.gov.za/tax-rates/turnover-tax/",
+      "checkedOn": "2026-12-29",
+      "supports": "1 March 2026 to 28 February 2027: nothing to 600,000 ZAR, 1 percent to 950,000, 2 to 1,400,000, 3 above."
+    },
+    {
+      "title": "Guide to provisional tax",
+      "publisher": "South African Revenue Service",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.sars.gov.za/guide-to-provisional-tax/",
+      "checkedOn": "2026-12-29",
+      "supports": "Payments within six months of the start of the year, by its last day, and a third one of choice by 30 September. The last working day before, when the day is none. Its dates are for the year before."
+    },
+    {
+      "title": "Filing season",
+      "publisher": "South African Revenue Service",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.sars.gov.za/types-of-tax/personal-income-tax/filing-season/",
+      "checkedOn": "2026-12-29",
+      "supports": "Provisional taxpayers file from 13 July 2026 to 22 January 2027 for the year before."
+    },
+    {
+      "title": "Guide to administration of turnover tax",
+      "publisher": "South African Revenue Service",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.sars.gov.za/guide-to-administration-of-turnover-tax/",
+      "checkedOn": "2026-12-29",
+      "supports": "Turnover up to 2,300,000 ZAR for years that start from 1 March 2026. Closed above 20 percent of receipts from professional services. Two interim payments, at the end of August and of February."
+    },
+    {
+      "title": "The new threshold for VAT registration",
+      "publisher": "South African Revenue Service",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/",
+      "checkedOn": "2026-12-29",
+      "supports": "2,300,000 ZAR from 1 April 2026."
+    }
+  ],
+  "open": [
+    {
+      "en": "The day for the return of this tax year. The tax office has not published it yet.",
+      "ar": "ميعاد إقرار السنة الضريبية دي. مصلحة الضرائب لسه ما نشرتهوش."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "99000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "245100", "expenses": "0", "expect": { "income-tax": "26298" } },
+    { "scheme": "normal", "receipts": "245101", "expenses": "0", "expect": { "income-tax": "26298.26" } },
+    { "scheme": "normal", "receipts": "600000", "expenses": "100000", "expect": { "income-tax": "98417" } },
+    { "scheme": "normal", "receipts": "2000000", "expenses": "0", "expect": { "income-tax": "703149" } },
+    { "scheme": "turnover", "receipts": "600000", "expenses": "0", "expect": { "turnover-tax": "0" } },
+    { "scheme": "turnover", "receipts": "950000", "expenses": "300000", "expect": { "turnover-tax": "3500" } },
+    { "scheme": "turnover", "receipts": "2300000", "expenses": "0", "expect": { "turnover-tax": "39500" } }
+  ]
+}

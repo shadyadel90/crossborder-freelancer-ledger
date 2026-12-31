@@ -50,7 +50,7 @@ A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandt
 
 ## Same payment
 
-`likelySame` returns up to three entries that count, have the same direction and are not from the same page: same currency and amount within 45 days when the kind of page differs, within 3 days when it is the same kind, or home amounts within 3 percent within 45 days when both differ. The preview shows them, and a lock without an answer gets 409 `SAME_PAYMENT`.
+`likelySame` returns up to three entries that count, have the same direction and are not from the same page: same currency and amount within 45 days when the kind of page differs, within 3 days when it is the same kind, or home amounts within 3 percent within 45 days when both differ. A lock without an answer gets 409 `SAME_PAYMENT` with those entries, and the database refuses it too. The preview does not show them, so the phone apps get what they got before.
 
 ## Accountant requests
 

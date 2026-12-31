@@ -1,0 +1,342 @@
+{
+  "country": "FR",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Paris",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "micro",
+      "name": { "en": "Micro-entrepreneur, yearly income tax", "ar": "ميكرو أونتروبرونور، ضريبة دخل سنوية" },
+      "receiptsUpTo": 83600,
+      "steps": true,
+      "when": {
+        "en": "You are a micro-entrepreneur in an unregulated profession (BNC, not Cipav), and you did not choose to pay income tax with your contributions.",
+        "ar": "أنت ميكرو أونتروبرونور في مهنة حرة غير منظّمة (BNC، مش Cipav)، وما اخترتش تدفع ضريبة الدخل مع الاشتراكات."
+      },
+      "buckets": [
+        {
+          "id": "social",
+          "kind": "social",
+          "name": { "en": "Social contributions", "ar": "الاشتراكات الاجتماعية" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "25.6"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "training",
+          "kind": "social",
+          "name": { "en": "Training contribution (CFP)", "ar": "اشتراك التدريب المهني (CFP)" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "0.2"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "gross-tax",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Tax by the scale", "ar": "الضريبة حسب الشرائح" },
+          "base": "receipts",
+          "share": "66",
+          "tables": [{ "bands": [[0, "0"], [11600, "11"], [29579, "30"], [84577, "41"], [181917, "45"]] }],
+          "cite": [2, 3]
+        },
+        {
+          "id": "decote-part",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Part of the reduction that shrinks", "ar": "الجزء اللي بيقل من التخفيض" },
+          "base": "bucket",
+          "of": "gross-tax",
+          "tables": [{ "bands": [[0, "45.25"]] }],
+          "cite": [4]
+        },
+        {
+          "id": "decote",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Reduction for a small tax", "ar": "تخفيض الضريبة الصغيرة" },
+          "base": "bucket",
+          "of": "gross-tax",
+          "tables": [{ "add": "897", "bands": [[0, "0"]] }],
+          "creditOf": [{ "bucket": "decote-part", "share": "100" }],
+          "cite": [4]
+        },
+        {
+          "id": "net-tax",
+          "aside": true,
+          "kind": "income",
+          "name": { "en": "Tax after the reduction", "ar": "الضريبة بعد التخفيض" },
+          "base": "bucket",
+          "of": "gross-tax",
+          "tables": [{ "bands": [[0, "100"]] }],
+          "creditOf": [{ "bucket": "decote", "share": "100" }],
+          "cite": [4]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "bucket",
+          "of": "net-tax",
+          "tables": [{ "under": 61, "bands": [[0, "0"]] }, { "bands": [[0, "100"]] }],
+          "cite": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "micro-flat",
+      "name": { "en": "Micro-entrepreneur, income tax with the contributions", "ar": "ميكرو أونتروبرونور، ضريبة الدخل مع الاشتراكات" },
+      "receiptsUpTo": 83600,
+      "when": {
+        "en": "You are a micro-entrepreneur in an unregulated profession (BNC, not Cipav), and you chose the versement libératoire. For a single person the reference income of two years before must be under 29,579 EUR.",
+        "ar": "أنت ميكرو أونتروبرونور في مهنة حرة غير منظّمة (BNC، مش Cipav)، واخترت الـversement libératoire. للأعزب لازم الدخل المرجعي من سنتين يكون أقل من 29,579 يورو."
+      },
+      "buckets": [
+        {
+          "id": "social",
+          "kind": "social",
+          "name": { "en": "Social contributions", "ar": "الاشتراكات الاجتماعية" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "25.6"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "training",
+          "kind": "social",
+          "name": { "en": "Training contribution (CFP)", "ar": "اشتراك التدريب المهني (CFP)" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "0.2"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax, flat", "ar": "ضريبة الدخل، نسبة ثابتة" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "2.2"]] }],
+          "cite": [5]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for a single person whose only income is this work. Both ways take a share of receipts, so your expenses do not change the tax.",
+      "ar": "الرقم لشخص أعزب ودخله الوحيد هو الشغل ده. الطريقتين بياخدوا نسبة من الإيراد، فمصاريفك ما بتغيّرش الضريبة."
+    },
+    {
+      "most": true,
+      "en": "The scale is the one for income of 2025. The scale for income of 2026 comes with the finance act for 2027, and we have not read a final one.",
+      "ar": "الشرائح دي بتاعة دخل 2025. شرائح دخل 2026 بتيجي مع قانون مالية 2027، ولسه ما قريناش نسخة نهائية."
+    },
+    {
+      "en": "Commercial and craft services pay 21.2 percent and not 25.6, and a profession with Cipav pays 23.2. Their income tax and training rates differ too.",
+      "ar": "الخدمات التجارية والحرفية بتدفع 21.2 في المئة مش 25.6، والمهنة التابعة لـCipav بتدفع 23.2. وضريبة الدخل واشتراك التدريب عندهم مختلفين كمان."
+    },
+    {
+      "en": "The lower contributions of the first year (Acre), and the local business tax (CFE).",
+      "ar": "الاشتراكات الأقل في أول سنة (Acre)، وضريبة النشاط المحلية (CFE)."
+    },
+    { "en": "The normal system with real expenses, required above 83,600 EUR.", "ar": "النظام العادي بالمصاريف الفعلية، المطلوب فوق 83,600 يورو." },
+    { "en": "Value added tax.", "ar": "ضريبة القيمة المضافة." }
+  ],
+  "deadlines": [
+    {
+      "id": "turnover-q1",
+      "kind": "pay",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Turnover declaration and contributions, quarter 1", "ar": "إقرار رقم الأعمال ودفع الاشتراكات، الربع 1" },
+      "when": {
+        "en": "For those who chose quarters. Those who chose months do it by the last day of the next month. It is due with no turnover too. The date is shown as it is, even on a weekend.",
+        "ar": "للي اختار ربع سنوي. اللي اختار شهري بيعملها لحد آخر يوم في الشهر اللي بعده. مطلوبة حتى لو مفيش رقم أعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 6
+    },
+    {
+      "id": "turnover-q2",
+      "kind": "pay",
+      "month": 7,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Turnover declaration and contributions, quarter 2", "ar": "إقرار رقم الأعمال ودفع الاشتراكات، الربع 2" },
+      "when": {
+        "en": "For those who chose quarters. Those who chose months do it by the last day of the next month. It is due with no turnover too. The date is shown as it is, even on a weekend.",
+        "ar": "للي اختار ربع سنوي. اللي اختار شهري بيعملها لحد آخر يوم في الشهر اللي بعده. مطلوبة حتى لو مفيش رقم أعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 6
+    },
+    {
+      "id": "turnover-q3",
+      "kind": "pay",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Turnover declaration and contributions, quarter 3", "ar": "إقرار رقم الأعمال ودفع الاشتراكات، الربع 3" },
+      "when": {
+        "en": "For those who chose quarters. Those who chose months do it by the last day of the next month. It is due with no turnover too. The date is shown as it is, even on a weekend.",
+        "ar": "للي اختار ربع سنوي. اللي اختار شهري بيعملها لحد آخر يوم في الشهر اللي بعده. مطلوبة حتى لو مفيش رقم أعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 6
+    },
+    {
+      "id": "turnover-q4",
+      "kind": "pay",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Turnover declaration and contributions, quarter 4", "ar": "إقرار رقم الأعمال ودفع الاشتراكات، الربع 4" },
+      "when": {
+        "en": "For those who chose quarters. Those who chose months do it by the last day of the next month. It is due with no turnover too. The date is shown as it is, even on a weekend.",
+        "ar": "للي اختار ربع سنوي. اللي اختار شهري بيعملها لحد آخر يوم في الشهر اللي بعده. مطلوبة حتى لو مفيش رقم أعمال. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 6
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 5,
+      "day": 21,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return, first online day", "ar": "إقرار ضريبة الدخل، أول ميعاد أونلاين" },
+      "when": {
+        "en": "The day is that of 2026 for departments 01 to 19. The others had 28 May or 4 June, and paper 19 May. The days of 2027 are not published yet. The date is shown as it is, even on a weekend.",
+        "ar": "ده ميعاد 2026 للمقاطعات من 01 لـ19. الباقي كان 28 مايو أو 4 يونيو، والورقي 19 مايو. مواعيد 2027 لسه ما اتنشرتش. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 7
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "flat-tax",
+      "if": { "receiptsUpTo": 83600 },
+      "text": {
+        "en": "A micro-entrepreneur under the income limit may pay income tax as 2.2 percent of turnover with the contributions. The choice is made by 30 September for the next year, or within three months of starting.",
+        "ar": "الميكرو أونتروبرونور اللي تحت حد الدخل ممكن يدفع ضريبة الدخل 2.2 في المئة من رقم الأعمال مع الاشتراكات. الاختيار بيتعمل لحد 30 سبتمبر للسنة اللي بعدها، أو خلال تلات شهور من البداية."
+      },
+      "ask": { "en": "Did you choose the versement libératoire?", "ar": "هل اخترت الـversement libératoire؟" },
+      "cite": 5
+    },
+    {
+      "id": "limit",
+      "if": { "receiptsOver": 83600 },
+      "text": {
+        "en": "The micro system for services ends at 83,600 EUR of turnover.",
+        "ar": "نظام الميكرو للخدمات بينتهي عند 83,600 يورو رقم أعمال."
+      },
+      "cite": 0
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 37500 },
+      "text": {
+        "en": "Services are free of VAT up to 37,500 EUR in the year before. Above 41,250 in the year itself VAT starts.",
+        "ar": "الخدمات معفاة من القيمة المضافة لحد 37,500 يورو في السنة اللي قبلها. فوق 41,250 في السنة نفسها الضريبة بتبدأ."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "Micro-social regime",
+      "publisher": "Service Public, Entreprendre",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F37353?lang=en",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 25.6 percent for unregulated professions, 21.2 for commercial and craft services, 23.2 for Cipav. Turnover limit of 83,600 EUR for services."
+    },
+    {
+      "title": "What a micro-enterprise pays in social contributions",
+      "publisher": "Ministry of the Economy",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprises-quel-est-le-montant-de-vos-cotisations-sociales",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: the same rates, and a training contribution of 0.2 percent for services and professions."
+    },
+    {
+      "title": "What is the income tax scale?",
+      "publisher": "Service Public",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1419?lang=en",
+      "checkedOn": "2026-12-29",
+      "supports": "Income of 2025: nothing to 11,600 EUR, 11 percent to 29,579, 30 to 84,577, 41 to 181,917, 45 above. Its example: 30,000 of taxable income gives 2,103.99."
+    },
+    {
+      "title": "Income tax, calculation of the gross tax, BOI-IR-LIQ-20-10",
+      "publisher": "Public finances directorate",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://bofip.impots.gouv.fr/bofip/2491-PGP.html/identifiant=BOI-IR-LIQ-20-10-20260407",
+      "checkedOn": "2026-12-29",
+      "supports": "The same scale for income of 2025."
+    },
+    {
+      "title": "Practical brochure 2026, calculation of the tax",
+      "publisher": "Public finances directorate",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/21-calcul_impot_369a382.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Single, tax under 1,982 EUR: 897 less 45.25 percent of the tax comes off. Nothing is due under 61. So no tax up to 17,596 of taxable income."
+    },
+    {
+      "title": "Taxation of a micro-entrepreneur",
+      "publisher": "Service Public, Entreprendre",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F36244?lang=en",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 34 percent off for BNC, or 2.2 percent of turnover, for a single person with a reference income under 29,579 EUR. VAT free to 37,500, and 41,250 in the year. Its example: 50,000 of turnover gives 33,000 taxable, or 1,100 of flat tax."
+    },
+    {
+      "title": "When to declare your turnover",
+      "publisher": "Service Public, Entreprendre",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23257?lang=en",
+      "checkedOn": "2026-12-29",
+      "supports": "Quarters: 30 April, 31 July, 31 October and 31 January. Months: the last day of the next month."
+    },
+    {
+      "title": "Calendar of the income tax return 2026",
+      "publisher": "Public finances directorate",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.impots.gouv.fr/sites/default/files/formulaires/2042/2026/2042_5477.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Online by 21 May, 28 May or 4 June 2026 by department, on paper by 19 May."
+    }
+  ],
+  "open": [
+    { "en": "The scale for income of 2026, once the finance act for 2027 is final.", "ar": "شرائح دخل 2026، لما قانون مالية 2027 يبقى نهائي." }
+  ],
+  "examples": [
+    { "scheme": "micro", "receipts": "17000", "expenses": "0", "expect": { "social": "4352", "training": "34", "income-tax": "0" } },
+    { "scheme": "micro", "receipts": "26660", "expenses": "0", "expect": { "social": "6824.96", "training": "53.32", "income-tax": "0" } },
+    { "scheme": "micro", "receipts": "26661", "expenses": "0", "expect": { "social": "6825.22", "training": "53.32", "income-tax": "61.05" } },
+    { "scheme": "micro", "receipts": "30000", "expenses": "8000", "expect": { "social": "7680", "training": "60", "income-tax": "413.16" } },
+    { "scheme": "micro", "receipts": "50000", "expenses": "0", "expect": { "social": "12800", "training": "100", "income-tax": "3003.99" } },
+    { "scheme": "micro", "receipts": "83600", "expenses": "0", "expect": { "social": "21401.60", "training": "167.20", "income-tax": "9656.79" } },
+    { "scheme": "micro-flat", "receipts": "50000", "expenses": "0", "expect": { "social": "12800", "training": "100", "income-tax": "1100" } },
+    {
+      "scheme": "micro-flat",
+      "receipts": "83600",
+      "expenses": "20000",
+      "expect": { "social": "21401.60", "training": "167.20", "income-tax": "1839.20" }
+    }
+  ]
+}

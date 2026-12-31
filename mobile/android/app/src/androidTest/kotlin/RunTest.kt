@@ -90,7 +90,7 @@ class RunTest {
     private fun lock() { val key = state().line!!.key; tap("lock"); until { state().line?.key != key || state().line?.problem != null }; calm(); assertEquals(null, state().line?.problem?.code) }
 
     @Test fun sampleRun() = story("sampleRun") {
-        if (has("sample")) tap("sample"); see("sample.GB"); shot("01-start"); tap("sample.GB"); see("aside"); shot("02-home"); tap("made"); shot("03-made"); tap("back"); tap("tab.LEDGER"); shot("04-ledger"); tap("tab.DATES"); shot("05-dates"); tap("tab.HOME")
+        if (has("sample")) tap("sample"); see("sample.GB"); shot("01-start"); tap("sample.GB"); see("aside"); shot("02-home"); tap("made"); shot("03-made"); tap("help"); see("question"); shot("03-help"); tap("back"); tap("back"); tap("tab.LEDGER"); shot("04-ledger"); tap("tab.DATES"); shot("05-dates"); tap("tab.HOME")
         val locked = state().overview!!.setAside.entries; tap("add"); until { state().line != null }; calm(); assertEquals("The reader saves nothing", locked, state().overview!!.setAside.entries)
         val lines = state().statement!!.reading!!.lines.size; for (i in 1..lines) { toFigures(if (i == 1) "06" else null); lock() }
         see("done"); shot("07-saved"); assertEquals(Page.Saved(lines), state().page); assertEquals(locked + lines, state().overview!!.setAside.entries); tap("done")

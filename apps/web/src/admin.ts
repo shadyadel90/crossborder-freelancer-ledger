@@ -75,14 +75,15 @@ const SCREENS: Record<View, () => string> = {
     ${may() ? `<section class="card narrow"><h2>${esc(t("adm.accountant.add"))}</h2><p class="soft">${esc(t("adm.accountant.why"))}</p><form class="stack" data-send="accountant">${field("name", "help.name", 'dir="auto" maxlength="80" autocomplete="off"')}${pick("place", "adm.country", places(), "up.place", "required")}${field("licence", "adm.licence.number", 'dir="ltr" maxlength="60" autocomplete="off"')}${field("issuer", "help.issuer", 'dir="auto" maxlength="120" autocomplete="off"')}${field("languages", "adm.languages", 'dir="ltr" maxlength="40" autocomplete="off"', "adm.languages.hint")}${field("checked", "adm.checked.on", DAY, "adm.day.hint")}${formError()}<button id="add" class="main">${esc(t("adm.add.go"))}</button></form></section>` : ""}`;
   },
   numbers() {
-    const { countries, days } = state.data as { countries: { country: string; owners: number; viewers: number; suspended: number; closed: number }[]; days: { day: string; calls: number; microUsd: string; simulatedMicroUsd: string }[] };
+    const { countries, days, mail } = state.data as { mail: { mode: string; waiting: number; staged: number; sent: number; failed: number }; countries: { country: string; owners: number; viewers: number; suspended: number; closed: number }[]; days: { day: string; calls: number; microUsd: string; simulatedMicroUsd: string }[] };
     const calls = days.reduce((n, d) => n + d.calls, 0), most = Math.max(1, ...days.map((d) => d.calls)), simulated = days.reduce((n, d) => n + BigInt(d.simulatedMicroUsd), 0n);
     const columns = [["adm.owners", "owners"], ["adm.viewers", "viewers"], ["adm.suspended", "suspended"], ["adm.closed", "closed"]] as const;
     return `${head("adm.n.numbers", "adm.numbers.sub")}
     <section class="card"><div class="pan" tabindex="0"><table class="counts"><thead><tr><th>${esc(t("adm.country"))}</th>${columns.map(([k]) => `<th class="n">${esc(t(k))}</th>`).join("")}</tr></thead><tbody>${countries.map((c) => `<tr><th scope="row">${esc(countryName(localeFor(state.lang, "GB"), c.country))}</th>${columns.map(([, k]) => `<td class="n">${c[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
     <section class="card"><h2>${esc(t("adm.calls"))}</h2><p class="soft">${t("adm.calls.sum", { n: calls, usd: ltr(microUsdToText(simulated)) })}</p>
       <ol class="daily">${days.map((d) => `<li title="${esc(formatDate(localeFor(state.lang, "GB"), d.day))}: ${d.calls}"><i style="height:${share(BigInt(d.calls), BigInt(most))}%"></i><span class="sr">${day(d.day)}: ${d.calls}</span></li>`).join("")}</ol>
-      <p class="soft ends"><span>${day(days[0]!.day)}</span><span>${day(days.at(-1)!.day)}</span></p></section>`;
+      <p class="soft ends"><span>${day(days[0]!.day)}</span><span>${day(days.at(-1)!.day)}</span></p></section>
+    <section class="card" id="mail"><h2>${esc(t("adm.mail"))}</h2>${mail.mode === "staged" ? `<p>${esc(t("adm.mail.staged"))}</p>` : ""}<p class="soft">${esc(t("adm.mail.n", { staged: mail.staged, waiting: mail.waiting, failed: mail.failed }))}</p></section>`;
   },
   people() {
     const { people, next } = state.data as { people: { userId: string; name: string; email: string; role: "owner" | "viewer"; country: string; joinedAt: string; suspendedAt: string | null }[]; next: string | null };

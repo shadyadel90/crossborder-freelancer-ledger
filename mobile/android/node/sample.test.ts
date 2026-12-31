@@ -48,6 +48,19 @@ test("the sample has the rules and the choice of the server", async () => {
   assert.equal((await call("POST", "tax-choice", { taxYear: before.taxYear, percent: "101" })).body.error.code, "BAD_PERCENT"); assert.equal((await call("POST", "tax-choice", { taxYear: before.taxYear, scheme: "none" })).body.error.code, "UNKNOWN_SCHEME");
   assert.deepEqual((await call("POST", "tax-choice", { taxYear: before.taxYear })).body, before); assert.equal((await call("POST", "tax-choice", { taxYear: before.taxYear }, "viewer")).body.error.code, "READ_ONLY");
 });
+test("the sample has suggestions, an accountant who says that nobody is real, and reminders", async () => {
+  const call = await open("GB"), look = await open("GB", "viewer"), all = (await call("GET", "suggestions")).body, first = all.suggestions[0];
+  assert.ok(all.suggestions.length > 0 && all.suggestions.every((s: { away: boolean; source: { url: string } }) => !s.away && s.source.url.startsWith("https://")));
+  assert.equal((await call("POST", `suggestions/${first.id}/away?taxYear=${all.taxYear}`)).status, 204); assert.equal((await call("GET", "suggestions")).body.suggestions[0].away, true); assert.equal((await call("POST", "suggestions/nothing/away")).status, 404);
+  assert.deepEqual((await call("GET", "help")).body, { listed: false, request: null }); assert.equal((await call("POST", "help", { question: "x", language: "en" }, "viewer")).body.error.code, "READ_ONLY"); assert.equal((await look("GET", "help")).status, 200);
+  const asked = (await call("POST", "help", { question: " Do I register? ", language: "en" })).body.request; assert.equal(asked.state, "open"); assert.equal(asked.question, "Do I register?"); assert.equal((await call("POST", "help", { question: "x", language: "en" })).body.error.code, "ONE_REQUEST");
+  const { request } = (await call("GET", "help")).body, { accountant } = request; assert.equal(request.state, "offered"); assert.equal(accountant.sample, true);
+  assert.equal((await call("POST", `help/${request.id}/accept`, { accountantId: "other" })).body.error.code, "HELP_STEP"); assert.ok((await call("POST", `help/${request.id}/accept`, { accountantId: accountant.id })).body.code); assert.equal((await call("GET", "help")).body.request.state, "accepted");
+  assert.equal((await call("POST", `help/${request.id}/close`)).status, 204); assert.equal((await call("GET", "help")).body.request, null);
+  const again = (await call("POST", "help", { question: "Again", language: "en" })).body.request; await call("GET", "help"); assert.equal((await call("POST", `help/${again.id}/decline`, { accountantId: accountant.id })).status, 204); assert.equal((await call("GET", "help")).body.request.state, "open");
+  assert.equal((await call("GET", "reminders")).body.daysAhead, null); assert.deepEqual((await call("PUT", "reminders", { daysAhead: 7, web: false })).body, { daysAhead: 7, web: false, calendar: null }); assert.equal((await call("GET", "reminders", undefined, "viewer")).body.daysAhead, null);
+  assert.equal((await call("GET", "rules")).body.signed.sample, true);
+});
 test("the sample starts in a web view of 2023, which has no Node and not every newer part of the language", async () => {
   const answers: string[] = [], old = class extends URL {};
   Object.defineProperty(old, "canParse", { value: undefined });

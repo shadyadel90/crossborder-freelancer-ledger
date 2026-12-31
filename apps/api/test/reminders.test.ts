@@ -26,7 +26,7 @@ after(async () => { await server.close(); await db.close(); });
 
 test("every reminder starts off, and each person has their own", async () => {
   const get = async (who: string) => (await raw("GET", "/v1/reminders", who)).json(), put = (daysAhead: unknown, web: unknown) => raw("PUT", "/v1/reminders", "owner", { daysAhead, web });
-  const off = { daysAhead: null, web: false, calendar: null };
+  const off = { daysAhead: null, web: false, email: false, emailDelivery: "staged", calendar: null };
   assert.deepEqual(await get("owner"), off);
   for (const [d, w] of [[2, false], ["7", false], [7, "yes"], [0, false]]) assert.equal((await put(d, w)).statusCode, 400);
   assert.equal((await put(null, true)).json().error.code, "DAYS_NEEDED");

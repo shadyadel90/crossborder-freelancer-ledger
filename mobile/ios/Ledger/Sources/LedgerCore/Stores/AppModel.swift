@@ -6,6 +6,10 @@ import Observation
 public protocol AppSettings: AnyObject {
     var language: Language? { get set }
     var hasRunBefore: Bool { get set }
+    /// Whether this phone gives notices of the dates.
+    var givesNotices: Bool { get set }
+    /// When each notice comes or came, so that none is given twice. It holds the ids of rules and no words.
+    var noticeTimes: [String: Date] { get set }
 }
 
 @MainActor
@@ -20,6 +24,14 @@ public final class UserDefaultsSettings: AppSettings {
     public var hasRunBefore: Bool {
         get { defaults.bool(forKey: "hasRunBefore") }
         set { defaults.set(newValue, forKey: "hasRunBefore") }
+    }
+    public var givesNotices: Bool {
+        get { defaults.bool(forKey: "givesNotices") }
+        set { defaults.set(newValue, forKey: "givesNotices") }
+    }
+    public var noticeTimes: [String: Date] {
+        get { defaults.dictionary(forKey: "noticeTimes") as? [String: Date] ?? [:] }
+        set { defaults.set(newValue, forKey: "noticeTimes") }
     }
 }
 
@@ -50,15 +62,16 @@ public final class AppModel {
     @ObservationIgnored private let keeper: SessionKeeper
     @ObservationIgnored private let vault: any SessionVault
     @ObservationIgnored private let settings: any AppSettings
+    @ObservationIgnored private let bell: any NoticeBell
     @ObservationIgnored private let outbox: @Sendable (_ email: String) -> any OutboxStore
     @ObservationIgnored private let now: @Sendable () -> Date
 
     public init(
         transport: any Transport, vault: any SessionVault, settings: any AppSettings, systemLanguages: [String],
-        now: @escaping @Sendable () -> Date = { Date() }, outbox: @escaping @Sendable (_ email: String) -> any OutboxStore
+        bell: any NoticeBell = SilentBell(), now: @escaping @Sendable () -> Date = { Date() }, outbox: @escaping @Sendable (_ email: String) -> any OutboxStore
     ) {
         let accounts = AccountAPI(transport: transport)
-        (self.transport, self.accounts, self.vault, self.settings, self.outbox, self.now) = (transport, accounts, vault, settings, outbox, now)
+        (self.transport, self.accounts, self.vault, self.settings, self.bell, self.outbox, self.now) = (transport, accounts, vault, settings, bell, outbox, now)
         countries = Loader { try await accounts.countries() }
         keeper = SessionKeeper(vault: vault, now: now, renew: { try await accounts.renew($0) }, end: { await accounts.end($0) })
         language = settings.language ?? Language.preferred(from: systemLanguages)
@@ -80,7 +93,13 @@ public final class AppModel {
                 try vault.clear()
                 settings.hasRunBefore = true
             }
-            guard let kept = try await keeper.restore() else { return phase = .signedOut }
+            guard let kept = try await keeper.restore() else {
+                if settings.givesNotices {
+                    settings.givesNotices = false
+                    await bell.set([])
+                }
+                return phase = .signedOut
+            }
             if let code = kept.unsavedRecoveryCode { return phase = .recoveryCode(code) }
         } catch {
             return phase = .stuck(.authLocked)
@@ -112,10 +131,13 @@ public final class AppModel {
     }
 
     public func signOut() async {
-        workspace?.capture.stop()
+        let left = workspace
+        left?.capture.stop()
         wasEnded = false
         phase = .signedOut
+        let quiet = Task { await left?.reminders.stop() }
         do { try await keeper.signOut() } catch { phase = .stuck(.authLocked) }
+        await quiet.value
     }
 
     public func close(password: String) async -> Problem? {
@@ -124,6 +146,7 @@ public final class AppModel {
         try? await keeper.forget()
         wasEnded = false
         phase = .signedOut
+        await workspace.reminders.stop()
         return nil
     }
 
@@ -148,7 +171,9 @@ public final class AppModel {
             let me: Me
             if let known = session.me { me = known } else { me = try await api.me() }
             await keeper.remember(me, for: ticket)
-            let made = Workspace(me: me, api: api, outbox: outbox(session.email), now: now)
+            let made = Workspace(me: me, api: api, outbox: outbox(session.email), settings: settings, bell: bell, now: now) { [weak self, language = self.language] in
+                Wording(self?.language ?? language, country: me.country)
+            }
             phase = .signedIn(made)
             await made.capture.refresh()
         } catch APIFailure.signedOut {
@@ -159,9 +184,11 @@ public final class AppModel {
     }
 
     private func sessionEnded() {
-        workspace?.capture.stop()
+        let left = workspace
+        left?.capture.stop()
         wasEnded = true
         phase = .signedOut
+        if let left { Task { await left.reminders.stop() } }
     }
 }
 
@@ -172,7 +199,7 @@ extension AppModel {
         let outbox = URL.applicationSupportDirectory.appending(path: "Outbox", directoryHint: .isDirectory)
         return AppModel(
             transport: URLSessionTransport(base: server), vault: KeychainVault(), settings: UserDefaultsSettings(),
-            systemLanguages: Locale.preferredLanguages, outbox: { FileOutboxStore(root: outbox, account: $0) })
+            systemLanguages: Locale.preferredLanguages, bell: PhoneBell(), outbox: { FileOutboxStore(root: outbox, account: $0) })
     }
 }
 #endif

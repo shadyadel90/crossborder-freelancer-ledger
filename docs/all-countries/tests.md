@@ -10,7 +10,7 @@
 | Currencies | The code's list equals the table in the database, code by code |
 | Old versions | An entry of 2025 keeps its figure when a 2026 file is added |
 | Row security | New tables are in the isolation test: another workspace sees nothing |
-| Same payment | Two pages with one payment ask. Two equal payments with an answer both count |
+| Same payment | Two pages with one payment ask. Two equal payments with an answer both count. Each limit is tried just inside and just outside, in the domain package and in the database, and three locks at the same moment let one through |
 | Requests | The panel never gets an amount. An accountant comes in only after the owner agrees |
 | Reminders | A clock in the test. One message for each date, way and day. Nothing leaves without settings |
 | Exchange rates | Saved answers of both sources. No test calls out |

@@ -1,0 +1,112 @@
+{
+  "country": "NG",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "NGN",
+  "timeZone": "Africa/Lagos",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [800000, "15"], [3000000, "18"], [12000000, "21"], [25000000, "23"], [50000000, "25"]] }],
+          "cite": [0]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for one person who works for themselves and claims no relief. The rates are those of the Nigeria Tax Act 2025, in force since 1 January 2026.",
+      "ar": "الرقم لشخص شغال لحسابه وما طلبش أي خصم. النِسب من قانون الضرائب النيجيري 2025، الساري من 1 يناير 2026."
+    },
+    {
+      "en": "Rent relief of 20 percent of the rent you paid, up to 500,000 NGN, and what you paid for a pension, health insurance, the housing fund, life insurance or home loan interest.",
+      "ar": "خصم الإيجار، 20 في المئة من الإيجار اللي دفعته لحد 500,000 نايرا، واللي دفعته للمعاش والتأمين الصحي وصندوق الإسكان وتأمين الحياة وفوايد قرض البيت."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "إقرار ضريبة الدخل السنوي" },
+      "when": {
+        "en": "For the year before, with a statement of accounts. Tax is paid by the day in the notice of assessment. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة اللي فاتت، ومعاه كشف حسابات. الضريبة بتتدفع لحد اليوم المكتوب في إخطار الربط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "rent",
+      "if": {},
+      "text": {
+        "en": "Someone who pays rent may take off 20 percent of it, up to 500,000 NGN. The tax office asks for the landlord's details and the amount paid.",
+        "ar": "اللي بيدفع إيجار ممكن يخصم 20 في المئة منه، لحد 500,000 نايرا. مصلحة الضرائب بتطلب بيانات صاحب البيت والمبلغ المدفوع."
+      },
+      "ask": { "en": "Do you pay rent for your home?", "ar": "هل بتدفع إيجار لبيتك؟" },
+      "cite": 0
+    },
+    {
+      "id": "exempt-band",
+      "if": { "receiptsUpTo": 800000 },
+      "text": { "en": "The first 800,000 NGN of taxable income is at zero percent.", "ar": "أول 800,000 نايرا من الدخل الخاضع عليها صفر في المئة." },
+      "cite": 0
+    }
+  ],
+  "sources": [
+    {
+      "title": "Personal Income Tax Guidelines, 24 February 2026",
+      "publisher": "Joint Revenue Board of Nigeria",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://cms-api.jrb.gov.ng/api/publication-assets/file/2026-pit-guidelines-TJG3n9-T%20(1).pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: 0 percent on the first 800,000 NGN, 15 on the next 2,200,000, 18 on the next 9,000,000, 21 on the next 13,000,000, 23 on the next 25,000,000, 25 above 50,000,000. Rent relief, deductions, and the return by 31 March."
+    },
+    {
+      "title": "Nigeria Tax Act, 2025, official gazette",
+      "publisher": "Federal Republic of Nigeria, copy at the Nigerian Investment Promotion Commission",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://nipc.gov.ng/assets/resources/nigeria-tax-act-2025/nigeria-tax-act-2025-gazette.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "In force from 1 January 2026. Section 30 has the deductions and rent relief, section 58 sends to the schedule with the rates. The development levy is on companies only. The schedule itself was past the part that opened."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether a state asks a small business for a presumptive tax instead. The guidelines say nothing of it.",
+      "ar": "هل الولاية بتطلب من النشاط الصغير ضريبة تقديرية بدل دي. الإرشادات ما بتتكلمش عنها."
+    },
+    {
+      "en": "The turnover from which a freelancer has to register for VAT. We have not read it.",
+      "ar": "رقم الأعمال اللي الفريلانسر لازم يسجّل بعده في ضريبة القيمة المضافة. لسه ما قريناهوش."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "800000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "3000000", "expenses": "0", "expect": { "income-tax": "330000" } },
+    { "scheme": "normal", "receipts": "3000001", "expenses": "0", "expect": { "income-tax": "330000.18" } },
+    { "scheme": "normal", "receipts": "15000000", "expenses": "2000000", "expect": { "income-tax": "2160000" } },
+    { "scheme": "normal", "receipts": "60000000", "expenses": "0", "expect": { "income-tax": "12930000" } }
+  ]
+}

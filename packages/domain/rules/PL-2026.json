@@ -1,0 +1,378 @@
+{
+  "country": "PL",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "PLN",
+  "timeZone": "Europe/Warsaw",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "scale",
+      "name": { "en": "Tax scale, 12 and 32 percent", "ar": "الشرائح، 12 و32 في المئة" },
+      "when": { "en": "You did not choose another form of tax.", "ar": "ما اخترتش نوع ضريبة تاني." },
+      "buckets": [
+        {
+          "id": "zus",
+          "kind": "social",
+          "name": { "en": "Social insurance (ZUS)", "ar": "التأمينات الاجتماعية (ZUS)" },
+          "base": "profit",
+          "tables": [{ "add": "19797.84", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "labour-fund",
+          "kind": "social",
+          "name": { "en": "Labour Fund", "ar": "صندوق العمل" },
+          "base": "profit",
+          "tables": [{ "add": "1661.64", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "health",
+          "kind": "social",
+          "name": { "en": "Health insurance contribution", "ar": "اشتراك التأمين الصحي" },
+          "base": "profit",
+          "minus": [{ "bucket": "zus", "share": "100" }, { "bucket": "labour-fund", "share": "100" }],
+          "tables": [{ "add": "5190.48", "bands": [[0, "0"], [57672, "9"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax (PIT)", "ar": "ضريبة الدخل (PIT)" },
+          "base": "profit",
+          "minus": [{ "bucket": "zus", "share": "100" }, { "bucket": "labour-fund", "share": "100" }],
+          "tables": [{ "bands": [[0, "12"], [120000, "32"]] }],
+          "credit": 3600,
+          "cite": [1]
+        }
+      ]
+    },
+    {
+      "id": "linear",
+      "name": { "en": "Linear tax, 19 percent", "ar": "ضريبة ثابتة 19 في المئة" },
+      "when": { "en": "You chose the linear tax for the year.", "ar": "اخترت الضريبة الثابتة للسنة." },
+      "buckets": [
+        {
+          "id": "zus",
+          "kind": "social",
+          "name": { "en": "Social insurance (ZUS)", "ar": "التأمينات الاجتماعية (ZUS)" },
+          "base": "profit",
+          "tables": [{ "add": "19797.84", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "labour-fund",
+          "kind": "social",
+          "name": { "en": "Labour Fund", "ar": "صندوق العمل" },
+          "base": "profit",
+          "tables": [{ "add": "1661.64", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "health",
+          "kind": "social",
+          "name": { "en": "Health insurance contribution", "ar": "اشتراك التأمين الصحي" },
+          "base": "profit",
+          "minus": [{ "bucket": "zus", "share": "100" }, { "bucket": "labour-fund", "share": "100" }],
+          "tables": [{ "add": "5190.48", "bands": [[0, "0"], [105928, "4.9"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "health-off",
+          "aside": true,
+          "kind": "social",
+          "name": { "en": "Health contribution that comes off", "ar": "اشتراك الصحة اللي بيتخصم" },
+          "base": "bucket",
+          "of": "health",
+          "tables": [{ "bands": [[0, "100"]] }],
+          "maximum": 14100,
+          "cite": [2]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax (PIT), linear", "ar": "ضريبة الدخل (PIT)، ثابتة" },
+          "base": "profit",
+          "minus": [{ "bucket": "zus", "share": "100" }, { "bucket": "labour-fund", "share": "100" }, { "bucket": "health-off", "share": "100" }],
+          "tables": [{ "bands": [[0, "19"]] }],
+          "cite": [1]
+        }
+      ]
+    },
+    {
+      "id": "lump-sum",
+      "name": { "en": "Lump sum on revenue, 12 percent", "ar": "ضريبة على الإيراد، 12 في المئة" },
+      "steps": true,
+      "when": {
+        "en": "You chose the lump sum, and your work is software services at 12 percent. Other activities have other rates, such as 8.5 percent for most services and 15 for some.",
+        "ar": "اخترت الضريبة على الإيراد، وشغلك خدمات برمجيات بنسبة 12 في المئة. الأنشطة التانية ليها نِسب تانية، زي 8.5 في المئة لمعظم الخدمات و15 لبعضها."
+      },
+      "buckets": [
+        {
+          "id": "zus",
+          "kind": "social",
+          "name": { "en": "Social insurance (ZUS)", "ar": "التأمينات الاجتماعية (ZUS)" },
+          "base": "receipts",
+          "tables": [{ "add": "19797.84", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "labour-fund",
+          "kind": "social",
+          "name": { "en": "Labour Fund", "ar": "صندوق العمل" },
+          "base": "receipts",
+          "tables": [{ "add": "1661.64", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "health",
+          "kind": "social",
+          "name": { "en": "Health insurance contribution", "ar": "اشتراك التأمين الصحي" },
+          "base": "receipts",
+          "tables": [
+            { "upTo": 60000, "add": "5980.20", "bands": [[0, "0"]] },
+            { "upTo": 300000, "add": "9966.96", "bands": [[0, "0"]] },
+            { "add": "17940.48", "bands": [[0, "0"]] }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Lump sum tax", "ar": "الضريبة على الإيراد" },
+          "base": "receipts",
+          "minus": [{ "bucket": "zus", "share": "100" }, { "bucket": "health", "share": "50" }],
+          "tables": [{ "bands": [[0, "12"]] }],
+          "cite": [2, 3]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for one person who pays social insurance on the normal base of 5,652 PLN for all twelve months. A new business pays less in its first 24 months, and may start with a relief.",
+      "ar": "الرقم لشخص بيدفع التأمينات على القاعدة العادية 5,652 زلوتي طول الاتناشر شهر. النشاط الجديد بيدفع أقل في أول 24 شهر، وممكن يبدأ بإعفاء."
+    },
+    { "en": "Sickness insurance of 138.47 PLN a month. It is your choice.", "ar": "تأمين المرض 138.47 زلوتي في الشهر. ده اختياري." },
+    {
+      "en": "The health contribution is counted at the rates from February 2026 for all twelve months. Its own year runs from February to January.",
+      "ar": "اشتراك الصحة محسوب بنِسب فبراير 2026 لكل الاتناشر شهر. سنته بتبدأ في فبراير وتخلص في يناير."
+    },
+    {
+      "en": "The extra tax on very high incomes, and joint returns with a partner.",
+      "ar": "الضريبة الإضافية على الدخل العالي جدًا، والإقرار المشترك مع شريك."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return for the lump sum, PIT-28", "ar": "الإقرار السنوي للضريبة على الإيراد، PIT-28" },
+      "when": {
+        "en": "From 15 February, for the calendar year before. We have not read the day for the other two forms of tax. The date is shown as it is, even on a weekend.",
+        "ar": "من 15 فبراير، عن السنة الميلادية اللي فاتت. ميعاد النوعين التانيين لسه ما قريناهوش. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "last-advance",
+      "kind": "pay",
+      "month": 1,
+      "day": 20,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Last income tax advance of the year", "ar": "آخر دفعة مقدمة من ضريبة الدخل" },
+      "when": {
+        "en": "Advances are due by the 20th of the next month, or of the month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "الدفعات المقدمة لحد يوم 20 من الشهر اللي بعده، أو من الشهر اللي بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "form",
+      "if": {},
+      "text": {
+        "en": "You choose the form of tax by the 20th of the month after your first income of the year. Without a choice the scale of 12 and 32 percent applies.",
+        "ar": "بتختار نوع الضريبة لحد يوم 20 من الشهر اللي بعد أول دخل في السنة. من غير اختيار بتمشي شرائح 12 و32 في المئة."
+      },
+      "ask": { "en": "Which form of tax did you choose?", "ar": "اخترت أنهي نوع ضريبة؟" },
+      "cite": 5
+    },
+    {
+      "id": "health-step",
+      "if": { "receiptsOver": 50000, "receiptsUpTo": 60000 },
+      "text": {
+        "en": "With the lump sum the health contribution rises when revenue passes 60,000 PLN in the year, and again at 300,000.",
+        "ar": "في الضريبة على الإيراد اشتراك الصحة بيزيد لما الإيراد يعدي 60,000 زلوتي في السنة، وتاني عند 300,000."
+      },
+      "cite": 0
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 240000 },
+      "text": {
+        "en": "From 2026 the VAT exemption for small businesses ends at 240,000 PLN of sales in a year.",
+        "ar": "من 2026 إعفاء المشاريع الصغيرة من القيمة المضافة بينتهي عند 240,000 زلوتي مبيعات في السنة."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 6
+    }
+  ],
+  "sources": [
+    {
+      "title": "Contributions of entrepreneurs in 2026",
+      "publisher": "ZUS",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.zus.pl/documents/10182/13364587/Sk%C5%82adki+przedsi%C4%99biorc%C3%B3w+w+2026+roku_DFF.pdf/c8d4e1dc-c80b-91d6-7453-02309976f713?t=1772712579703",
+      "checkedOn": "2026-12-29",
+      "supports": "A month in 2026: 1,649.82 PLN of social insurance without sickness, and 138.47 for the Labour Fund. Health: 9 percent on the scale, 4.9 linear, at least 432.54. Lump sum: 498.35 to 60,000 of revenue, 830.58 to 300,000, 1,495.04 above."
+    },
+    {
+      "title": "Income tax of businesses, rates and limits",
+      "publisher": "Ministry of Finance, podatki.gov.pl",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://podatki.gov.pl/podatki-firmowe/pit/stawki-i-limity",
+      "checkedOn": "2026-12-29",
+      "supports": "Since 2022: 12 percent to 120,000 PLN less 3,600, and 32 above. Linear tax of 19 percent. The lump sum rates are listed as from 2027, with 12 percent for software services too."
+    },
+    {
+      "title": "Deduction of the health contribution",
+      "publisher": "Ministry of Finance, podatki.gov.pl",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://podatki.gov.pl/ulgi-i-odliczenia/odliczenie-skladek-na-ubezpieczenie-zdrowotne-pit",
+      "checkedOn": "2026-12-29",
+      "supports": "2026: up to 14,100 PLN comes off for the linear tax. Half of it comes off revenue for the lump sum. Nothing on the scale."
+    },
+    {
+      "title": "Lump sum tax act, consolidated text of 2022",
+      "publisher": "Journal of Laws",
+      "official": true,
+      "taxYear": 2022,
+      "url": "https://eli.gov.pl/api/acts/DU/2022/2540/text.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Article 12: 12 percent for services linked to software, 8.5 for other services, 15 for some."
+    },
+    {
+      "title": "Settling revenue taxed by the lump sum",
+      "publisher": "Ministry of Finance, podatki.gov.pl",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://podatki.gov.pl/podatki-firmowe/pit/informacje-podstawowe/co-jest-opodatkowane/rozliczenie-przychodow-opodatkowanych-ryczaltem",
+      "checkedOn": "2026-12-29",
+      "supports": "PIT-28 between 15 February and 30 April. Deductions for social and health insurance."
+    },
+    {
+      "title": "Starting a business",
+      "publisher": "Ministry of Finance, podatki.gov.pl",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://podatki.gov.pl/poradniki-i-informatory/rozpoczecie-dzialalnosci-gospodarczej",
+      "checkedOn": "2026-12-29",
+      "supports": "The choice of a form of tax by the 20th of the month after the first income. Advances by the 20th, the last one by 20 January."
+    },
+    {
+      "title": "Taxes 2026, guide for investors",
+      "publisher": "Ministry of Finance, podatki.gov.pl",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://podatki.gov.pl/media/rr5pgg25/podatki-2026-przewodnik-dla-inwestorow.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "From 1 January 2026 the VAT exemption is up to 240,000 PLN of sales."
+    }
+  ],
+  "open": [
+    {
+      "en": "The lump sum rates of 2026 from a text of 2026. The file uses the act as published in 2022, and the list for 2027 has the same 12 percent.",
+      "ar": "نِسب الضريبة على الإيراد في 2026 من نص 2026. الملف ماشي على القانون المنشور في 2022، وقايمة 2027 فيها نفس الـ12 في المئة."
+    },
+    {
+      "en": "That social insurance and the Labour Fund come off income on the scale and with the linear tax. The figure takes both off, and with the lump sum only the insurance.",
+      "ar": "إن التأمينات وصندوق العمل بيتخصموا من الدخل في الشرائح والضريبة الثابتة. الرقم بيخصم الاتنين، وفي الضريبة على الإيراد بيخصم التأمينات بس."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "scale",
+      "receipts": "30000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "5190.48", "income-tax": "0" }
+    },
+    {
+      "scheme": "scale",
+      "receipts": "100000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "7068.65", "income-tax": "5824.86" }
+    },
+    {
+      "scheme": "scale",
+      "receipts": "180000",
+      "expenses": "20000",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "12468.65", "income-tax": "16732.96" }
+    },
+    {
+      "scheme": "scale",
+      "receipts": "250000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "20568.65", "income-tax": "45532.96" }
+    },
+    {
+      "scheme": "linear",
+      "receipts": "100000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "5190.48", "income-tax": "13936.51" }
+    },
+    {
+      "scheme": "linear",
+      "receipts": "250000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "11198.49", "income-tax": "41294.99" }
+    },
+    {
+      "scheme": "linear",
+      "receipts": "500000",
+      "expenses": "50000",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "20998.49", "income-tax": "78743.70" }
+    },
+    {
+      "scheme": "lump-sum",
+      "receipts": "60000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "5980.20", "income-tax": "4465.45" }
+    },
+    {
+      "scheme": "lump-sum",
+      "receipts": "60001",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "9966.96", "income-tax": "4226.36" }
+    },
+    {
+      "scheme": "lump-sum",
+      "receipts": "200000",
+      "expenses": "30000",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "9966.96", "income-tax": "21026.24" }
+    },
+    {
+      "scheme": "lump-sum",
+      "receipts": "400000",
+      "expenses": "0",
+      "expect": { "zus": "19797.84", "labour-fund": "1661.64", "health": "17940.48", "income-tax": "44547.83" }
+    }
+  ]
+}

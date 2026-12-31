@@ -37,7 +37,12 @@ export async function tour({ page, context }, look, { email, lang = "en" }) {
   await page.locator("[data-act=confirm]").first().click(); await page.waitForSelector(".rate-form, [data-act=lock]"); await look("confirm");
   if (await page.locator("[data-act=rate]").count()) { await page.locator("[data-act=rate]").first().click(); await look("confirm-refused"); }
   await go(page, "ledger", ".entry"); await page.locator(".entry summary").first().click(); await page.locator("[data-act=fix]").first().click(); await look("ledger");
+  await page.click("#ok-fix"); await page.waitForSelector("#rate-fix"); await look("correct-rate"); await page.click("#fix-close");
+  await page.locator("[data-act=remove]:visible").click(); await look("remove-entry"); await page.locator("[data-act=remove-go]").click(); await page.waitForSelector(".fix .bad"); await look("remove-refused"); await page.locator("[data-act=remove-stop]").click();
   await page.click("#hand-open"); await page.waitForSelector("#date-hand"); await look("by-hand");
+  // The same money as a line of the first page, typed again a day later.
+  await page.fill("#date-hand", "2026-09-05"); await page.fill("#amount-hand", "2400.00"); await page.selectOption("#currency-hand", "USD"); await page.selectOption("#direction-hand", "in"); await page.fill("#description-hand", "Invoice 114"); await page.click("#ok-hand");
+  await page.fill("#rate-hand", "50.2"); await page.fill("#source-hand", "Sample bank"); await page.click("#rt-hand"); await page.click("#k-hand"); await page.waitForSelector("#sq-hand"); await look("same-payment"); await page.click("#hand-close");
   await go(page, "setaside", ".slip"); await look("set-aside"); await page.click("[data-fold=work] > summary"); await page.click("[data-fold=choose] > summary"); await page.click("[data-fold=sources] > summary"); await look("set-aside-open");
   await go(page, "help", "#question"); await look("help"); await page.fill("#question", lang === "ar" ? "هل النظام المبسط مناسب لي؟" : "Does the simplified system fit my work?"); await page.click("#go"); await page.waitForSelector("#help-close"); await look("help-waiting");
   await go(page, "calendar", ".dates"); await look("dates"); await page.locator(".dates details > summary").first().click(); await look("dates-open");

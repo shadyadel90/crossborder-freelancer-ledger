@@ -1,4 +1,5 @@
 import { type Money } from "@ledger/domain";
+import type { LineModel } from "./models.ts";
 import { type LocalePack, type MessageKey, formatAmount, formatDate, packNote, hasMessage, translate, type Lang } from "@ledger/i18n";
 
 /** What a page gives the views: the language it is in, its icons, and which folds a person has opened. */
@@ -7,6 +8,8 @@ export interface Host {
   readonly locale: () => LocalePack;
   readonly icons: Readonly<Record<string, string>>;
   readonly open: ReadonlySet<string>;
+  /** A question about a line that comes before everything else on it, as markup. Only the web app has one. */
+  readonly question?: (l: LineModel) => string | null;
   /** The currencies this person uses, home first. The picker starts with them. */
   readonly currencies?: () => readonly string[];
 }

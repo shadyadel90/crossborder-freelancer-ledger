@@ -46,8 +46,14 @@ struct OverviewView: View {
                 NavigationLink(value: Route.account) { Image(systemName: "person").foregroundStyle(Palette.soft) }.accessibilityLabel(t(.accountTitle)).accessibilityIdentifier("account")
             }
         }
-        .refreshable { await workspace.overview.load() }
-        .task { await workspace.overview.load() }
+        .refreshable { await load() }
+        .task { await load() }
+    }
+
+    /// Without the suggestions the figure still shows, and their line is left out.
+    private func load() async {
+        await workspace.overview.load()
+        await workspace.suggestions.load()
     }
 }
 
@@ -84,6 +90,10 @@ private struct WaitingPart: View {
             }
             if overview.pages.unreadable > 0 { Go(t(.overUnreadable, ["n": String(overview.pages.unreadable)]), value: Route.documents); Rule() }
             if overview.pages.unread > 0 { Go(t(.overUnread, ["n": String(overview.pages.unread)]), value: Route.documents); Rule() }
+            if let count = workspace.suggestions.value?.standing.count, count > 0 {
+                Go(t(.tipHome, ["n": String(count)]), value: Route.setAside).accessibilityIdentifier("tips")
+                Rule()
+            }
             if !overview.setAside.figure, overview.setAside.canChoose, workspace.canChange {
                 Go(t(t.why(overview.setAside).way), value: Route.setAside).accessibilityIdentifier("choose")
             } else {

@@ -11,14 +11,16 @@ export interface Words { readonly en: string; readonly ar: string }
 export type BasisPoints = bigint;
 
 export interface RateBand { readonly from: bigint; readonly rate: BasisPoints }
-/** Bands for a taxable amount up to and including `upTo`, or strictly below `under`. Neither means no limit. */
-export interface RateTable { readonly upTo: bigint | null; readonly under: bigint | null; readonly bands: readonly RateBand[] }
+/** Bands for a taxable amount up to and including `upTo`, or strictly below `under`. Neither means no limit. `add` is a fixed yearly amount on top, in hundredths of a unit, due as soon as there are receipts. */
+export interface RateTable { readonly upTo: bigint | null; readonly under: bigint | null; readonly bands: readonly RateBand[]; readonly add: bigint }
 /** Whole units above `from`, in ten-thousandths, are y. `square`, `line` and `plus` are held times CURVE_SCALE. */
 export interface CurveZone { readonly from: bigint; readonly square: bigint; readonly line: bigint; readonly plus: bigint }
 export const CURVE_SCALE = 10n ** 8n;
 
 export interface Bucket {
   readonly id: string;
+  /** Worked out only for the buckets after it, such as a credit that shrinks. Never paid, never shown. */
+  readonly aside: boolean;
   readonly kind: "income" | "social" | "other";
   readonly name: Words;
   /** `bucket` starts from what the earlier bucket named in `of` came to: a tax on a tax. */
@@ -31,10 +33,18 @@ export interface Bucket {
   readonly curve: readonly CurveZone[] | null;
   /** The tables never take more than this share of the taxable amount. */
   readonly atMostShare: BasisPoints | null;
+  /** The amount is never more than what the taxable amount is above this. A relief that lets a tax start softly. */
+  readonly atMostAbove: bigint | null;
   readonly credit: bigint;
+  /** Shares of earlier buckets taken off the tax itself, and not off what is taxed. */
+  readonly creditOf: readonly { readonly bucket: string; readonly share: BasisPoints }[];
   readonly minimum: bigint;
   readonly maximum: bigint | null;
+  /** Earlier buckets that share one minimum with this one. What is missing is added here. */
+  readonly minimumWith: { readonly buckets: readonly string[]; readonly amount: bigint } | null;
   readonly receiptsOver: bigint | null;
+  /** The bucket starts only at this profit. */
+  readonly profitFrom: bigint | null;
   readonly cite: readonly number[];
 }
 export interface Scheme {
@@ -116,7 +126,7 @@ const HUNDRED = 10_000n;
 const flat = (table: RateTable, amount: bigint) => table.bands.reduce((t, b, i) => {
   const next = table.bands[i + 1]?.from ?? amount, top = amount < next ? amount : next;
   return top > b.from ? t + (top - b.from) * b.rate : t;
-}, 0n);
+}, table.add * 100n);
 
 /** One zone for a whole amount, cut down to whole units. */
 export const onCurve = (z: CurveZone, amount: bigint): bigint => {
@@ -153,6 +163,10 @@ export function readRules(json: unknown): Rules {
     if (!m) return fail(place, "a percentage is text with at most two decimals");
     const bp = BigInt(m[1]! + (m[2] ?? "").padEnd(2, "0"));
     return bp <= HUNDRED ? bp : fail(place, "a rate must be from 0 to 100 percent");
+  };
+  const cents = (v: unknown, place: string): bigint => {
+    const m = typeof v === "string" ? /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(v) : null;
+    return m ? BigInt(m[1]! + (m[2] ?? "").padEnd(2, "0")) : fail(place, "a fixed amount is text with at most two decimals");
   };
   const factor = (v: unknown, place: string): bigint => {
     const m = typeof v === "string" ? /^(\d{1,12})(?:\.(\d{1,8}))?$/.exec(v) : null;
@@ -208,7 +222,7 @@ export function readRules(json: unknown): Rules {
   };
 
   const table = (v: unknown, at: string): RateTable => {
-    const t = bag(v, at, ["bands"], ["upTo", "under"]);
+    const t = bag(v, at, ["bands"], ["upTo", "under", "add"]);
     const upTo = unitsOr(t.upTo, `${at}.upTo`, null), under = unitsOr(t.under, `${at}.under`, null);
     if (upTo !== null && under !== null) fail(at, "has two limits");
     const bands = list(t.bands, `${at}.bands`).map((b, i): RateBand => {
@@ -220,7 +234,7 @@ export function readRules(json: unknown): Rules {
     bands.forEach((b, i) => { if (i > 0 && b.from <= bands[i - 1]!.from) fail(`${at}.bands[${i}]`, "bands must rise"); });
     const limit = upTo ?? under;
     if (limit !== null && bands.at(-1)!.from >= limit) fail(`${at}.bands`, "a band starts above the limit of its table");
-    return { upTo, under, bands };
+    return { upTo, under, bands, add: t.add === undefined ? 0n : cents(t.add, `${at}.add`) };
   };
   const tablesOf = (v: unknown, at: string, steps: boolean): { tables: RateTable[]; stepped: boolean } => {
     const tables = list(v, at).map((t, i) => table(t, `${at}[${i}]`));
@@ -273,43 +287,51 @@ export function readRules(json: unknown): Rules {
     const chain = new Map<string, number>(), slopes = new Map<string, bigint>();
     const buckets = list(s.buckets, `${at}.buckets`).map((bv, bi): Bucket => {
       const p = `${at}.buckets[${bi}]`;
-      const b = bag(bv, p, ["id", "kind", "name", "base"], ["of", "share", "deduct", "minus", "tables", "curve", "atMostShare", "credit", "minimum", "maximum", "receiptsOver", "cite"]);
+      const b = bag(bv, p, ["id", "kind", "name", "base"], ["aside", "of", "share", "deduct", "minus", "tables", "curve", "atMostShare", "atMostAbove", "credit", "creditOf", "minimum", "minimumWith", "maximum", "receiptsOver", "profitFrom", "cite"]);
       const id = text(b.id, `${p}.id`), share = b.share === undefined ? HUNDRED : percent(b.share, `${p}.share`);
       const base = oneOf(b.base, `${p}.base`, ["profit", "receipts", "bucket"]), of = b.of === undefined ? null : text(b.of, `${p}.of`);
       if ((base === "bucket") !== (of !== null)) fail(p, "of goes with the base bucket, and only with it");
       if (of !== null && !chain.has(of)) fail(`${p}.of`, `${of} is not an earlier bucket`);
-      const minus = b.minus === undefined ? [] : list(b.minus, `${p}.minus`).map((m, i) => {
-        const q = `${p}.minus[${i}]`, o = bag(m, q, ["bucket", "share"]), bucket = text(o.bucket, `${q}.bucket`);
+      const sharesOf = (v: unknown, field: string) => v === undefined ? [] : list(v, `${p}.${field}`).map((m, i) => {
+        const q = `${p}.${field}[${i}]`, o = bag(m, q, ["bucket", "share"]), bucket = text(o.bucket, `${q}.bucket`);
         if (!chain.has(bucket)) fail(q, `${bucket} is not an earlier bucket`);
         return { bucket, share: percent(o.share, `${q}.share`) };
       });
+      const minus = sharesOf(b.minus, "minus"), creditOf = sharesOf(b.creditOf, "creditOf");
       if ((b.tables === undefined) === (b.curve === undefined)) fail(p, "needs either tables or a curve");
       const banded = b.tables === undefined ? null : tablesOf(b.tables, `${p}.tables`, steps);
       if (banded?.stepped) stepped = true;
       const curve = b.curve === undefined ? null : curveOf(b.curve, `${p}.curve`);
       const atMostShare = b.atMostShare === undefined ? null : percent(b.atMostShare, `${p}.atMostShare`);
       if (atMostShare !== null && curve) fail(p, "atMostShare is for tables only");
+      const atMostAbove = unitsOr(b.atMostAbove, `${p}.atMostAbove`, null);
+      if (atMostAbove !== null && (curve || atMostShare !== null)) fail(p, "atMostAbove is for tables only, and not beside atMostShare");
       const depth = Math.max((of === null ? 0 : chain.get(of)!) + (share === HUNDRED ? 0 : 1), ...minus.map((m) => chain.get(m.bucket)! + (m.share === HUNDRED ? 0 : 1)));
-      const links = curve ? depth : depth + 1;
+      // Nothing and the whole are not percentages: they add no decimals.
+      const plain = banded?.tables.every((t) => t.bands.every((x) => x.rate === 0n || x.rate === HUNDRED)) ?? true;
+      const links = Math.max(plain ? depth : depth + 1, ...creditOf.map((m) => chain.get(m.bucket)! + (m.share === HUNDRED ? 0 : 1)));
       if (links > 4) fail(p, "more than four percentages in a row cannot be held exactly");
-      // A curve ends in whole units, so the count starts again.
-      chain.set(id, curve ? 0 : links);
+      const together = b.minimumWith === undefined ? null : bag(b.minimumWith, `${p}.minimumWith`, ["buckets", "amount"]);
+      const minimumWith = together && { buckets: list(together.buckets, `${p}.minimumWith.buckets`).map((v, i) => { const x = text(v, `${p}.minimumWith.buckets[${i}]`); return chain.has(x) ? x : fail(`${p}.minimumWith`, `${x} is not an earlier bucket`); }), amount: units(together.amount, `${p}.minimumWith.amount`) };
+      if (minimumWith && (minimumWith.buckets.length === 0 || new Set(minimumWith.buckets).size !== minimumWith.buckets.length)) fail(`${p}.minimumWith`, "names each earlier bucket once");
+      // A curve ends in whole units, so the count starts again. A shared minimum is as fine as the buckets it is shared with.
+      chain.set(id, Math.max(curve && creditOf.length === 0 ? 0 : links, ...(minimumWith?.buckets ?? []).map((x) => chain.get(x)!)));
       const cite = b.cite === undefined ? [] : list(b.cite, `${p}.cite`).map((c, i) => cited(c, `${p}.cite[${i}]`));
       if (cite.length === 0) fail(p, "has no source");
       const minimum = unitsOr(b.minimum, `${p}.minimum`, 0n), maximum = unitsOr(b.maximum, `${p}.maximum`, null);
       if (maximum !== null && maximum < minimum) fail(p, "the maximum is below the minimum");
       const bucket: Bucket = {
-        id, kind: oneOf(b.kind, `${p}.kind`, ["income", "social", "other"]), name: words(b.name, `${p}.name`),
+        id, aside: b.aside === undefined ? false : yes(b.aside, `${p}.aside`), kind: oneOf(b.kind, `${p}.kind`, ["income", "social", "other"]), name: words(b.name, `${p}.name`),
         base, of, share, deduct: unitsOr(b.deduct, `${p}.deduct`, 0n), minus,
-        tables: banded?.tables ?? null, curve, atMostShare, credit: unitsOr(b.credit, `${p}.credit`, 0n), minimum, maximum,
-        receiptsOver: unitsOr(b.receiptsOver, `${p}.receiptsOver`, null), cite,
+        tables: banded?.tables ?? null, curve, atMostShare, atMostAbove, credit: unitsOr(b.credit, `${p}.credit`, 0n), creditOf, minimum, minimumWith, maximum,
+        receiptsOver: unitsOr(b.receiptsOver, `${p}.receiptsOver`, null), profitFrom: unitsOr(b.profitFrom, `${p}.profitFrom`, null), cite,
       };
       // A tax on a tax rises by its own rate times the rate of the tax below it.
       const slope = (share * steepest(bucket) * (of === null ? HUNDRED : slopes.get(of)!) + HUNDRED * HUNDRED - 1n) / (HUNDRED * HUNDRED);
-      slopes.set(id, slope); highest += slope;
+      slopes.set(id, slope); if (!bucket.aside) highest += slope;
       return bucket;
     });
-    if (buckets.length === 0) fail(at, "needs a bucket");
+    if (buckets.every((b) => b.aside)) fail(at, "needs a bucket");
     unique(buckets.map((b) => b.id), `${at}.buckets`);
     if (highest > HUNDRED) fail(at, "all buckets together could take more than the whole");
     if (steps && !stepped) fail(at, "says steps and has none");
@@ -370,7 +392,7 @@ export function readRules(json: unknown): Rules {
   const examples = list(f.examples, "examples").map((v, i): Example => {
     const at = `examples[${i}]`, e = bag(v, at, ["scheme", "receipts", "expenses", "expect"]);
     const scheme = schemes.find((s) => s.id === e.scheme) ?? fail(at, `there is no scheme ${String(e.scheme)}`);
-    const want = bag(e.expect, `${at}.expect`, scheme.buckets.map((b) => b.id));
+    const want = bag(e.expect, `${at}.expect`, scheme.buckets.filter((b) => !b.aside).map((b) => b.id));
     return {
       scheme: scheme.id, receipts: amount(e.receipts, `${at}.receipts`), expenses: amount(e.expenses, `${at}.expenses`),
       expect: Object.fromEntries(Object.entries(want).map(([k, x]) => [k, amount(x, `${at}.expect.${k}`)])),
