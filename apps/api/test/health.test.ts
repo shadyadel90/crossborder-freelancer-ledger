@@ -43,6 +43,27 @@ test("every request leaves one line with its route and a trace id that the calle
   await server.inject("/healthz");
   assert.equal(lines.length, 0, "a probe that passes is not worth a line");
 });
+test("tries to sign in can be told apart in the log, and nobody is named", async () => {
+  const from = async (remoteAddress: string, email: string, password: string) => {
+    lines.length = 0;
+    await server.inject({ method: "POST", url: "/v1/sessions", remoteAddress, payload: { email, password } });
+    const line = parsed().find((l) => l.event === "request")!, text = lines.join("");
+    for (const secret of [remoteAddress, email, email.split("@")[0]!, password]) assert.ok(!text.includes(secret), secret);
+    return line;
+  };
+  const wrong = await from("203.0.113.7", EMAIL, "not the right one"), stranger = await from("203.0.113.7", "nobody@example.test", "not the right one"), right = await from("203.0.113.8", EMAIL.toUpperCase(), PASSWORD);
+  assert.deepEqual([wrong.code, stranger.code, right.code], ["WRONG_SIGN_IN", "WRONG_SIGN_IN", undefined]);
+  for (const l of [wrong, stranger, right]) for (const mark of [l.from, l.account]) assert.match(String(mark), /^[a-p]{12}$/);
+  assert.equal(wrong.from, stranger.from);
+  assert.notEqual(wrong.from, right.from);
+  assert.equal(wrong.account, right.account);
+  assert.notEqual(wrong.account, stranger.account);
+  assert.match(String(right.user), /^[0-9a-f-]{36}$/);
+  assert.deepEqual([wrong.user, stranger.user], [right.user, undefined]);
+  lines.length = 0;
+  await server.inject({ url: "/v1/me", remoteAddress: "203.0.113.7" });
+  assert.deepEqual([parsed()[0]!.code, parsed()[0]!.from], ["SIGN_IN", wrong.from]);
+});
 test("a whole visit, from sign-in to a locked line, writes nothing private to the log", async () => {
   lines.length = 0;
   const token = (await server.inject({ method: "POST", url: "/v1/sessions", payload: { email: EMAIL, password: PASSWORD } })).json().token as string;

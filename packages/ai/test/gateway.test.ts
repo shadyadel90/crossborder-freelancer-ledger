@@ -114,6 +114,14 @@ test("cost is integer micro-USD, rounded up", () => {
   assert.equal(costMicroUsd({ input: 1n, output: 1n }, { inputTokens: 1, outputTokens: 0 }), 1n);
   assert.equal(microUsdToText(1234n), "$0.001234");
 });
+test("only the newest 500 readings are kept", async () => {
+  const gateway = new ExtractionGateway({ providers: [new MockProvider()], limits: { callsPerDay: 1_000, microUsdPerDay: 10n ** 12n } });
+  const read = async (i: number) => (await gateway.extract(scope, `2026-12-01 Shop ${"x".repeat(i)} USD 42.60`)).cached;
+  for (let i = 0; i <= 500; i++) assert.equal(await read(i), false);
+  assert.equal(await read(1), true);
+  assert.equal(await read(500), true);
+  assert.equal(await read(0), false);
+});
 test("cache key: spacing and digit style do not matter; tenant, region, country and model do", async () => {
   const p = [new MockProvider()];
   const base = await cacheKey(scope, "TOTAL  12.50\n", p);

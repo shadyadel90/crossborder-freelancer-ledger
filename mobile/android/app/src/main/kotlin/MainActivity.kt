@@ -15,6 +15,7 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -24,6 +25,7 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.activity.viewModels
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -38,14 +40,17 @@ import androidx.lifecycle.viewModelScope
 import app.keepside.core.Desk
 import app.keepside.core.HttpServer
 import app.keepside.core.Lang
+import app.keepside.core.Phase
 import app.keepside.core.SealedFile
 import app.keepside.core.SealedShelf
 import app.keepside.core.Sealer
 import app.keepside.core.Services
 import app.keepside.core.Session
+import app.keepside.core.UPLOAD_LIMIT
 import app.keepside.core.hash
 import app.keepside.core.json
 import app.keepside.core.nameFor
+import app.keepside.core.upTo
 import app.keepside.ui.App
 import app.keepside.ui.Look
 import app.keepside.ui.Phone
@@ -59,6 +64,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -92,9 +99,13 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         shelf = { email -> SealedShelf(File(files, "pages-${hash(email.lowercase().encodeToByteArray())}"), sealer) }, saveLang = { settings.edit().putString("lang", it.name).apply() },
     ), lang)
     /** The photo stays: a phone short of memory closes this app behind the camera, and starts it again to hand over what was taken. */
-    init { File(app.cacheDir, "handed").listFiles()?.forEach { if (it.name != PHOTO) it.delete() }; viewModelScope.launch { desk.start() } }
+    init {
+        clearHanded { it.name != PHOTO || it.lastModified() < System.currentTimeMillis() - 86_400_000 }; viewModelScope.launch { desk.start() }
+        viewModelScope.launch { desk.state.map { it.phase }.distinctUntilChanged().collect { if (it == Phase.SIGNED_OUT) clearHanded { true } } }
+    }
+    private fun clearHanded(which: (File) -> Boolean) { File(app.cacheDir, "handed").listFiles()?.filter(which)?.forEach { it.delete() } }
 
-    /** The camera and the share sheet are handed one file each. The photo is gone once it is kept, and the other the next time the app opens. */
+    /** The camera and the share sheet are handed one file each. The photo is gone once it is kept, and the other when the person signs out or the next time the app opens. */
     fun handed(name: String): File = File(File(app.cacheDir, "handed").apply { mkdirs() }, name)
     fun link(file: File): Uri = FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     fun work(run: suspend Desk.() -> Unit) = viewModelScope.launch { desk.run() }
@@ -105,12 +116,12 @@ class Home(private val app: Application) : AndroidViewModel(app) {
         handed(PHOTO).delete(); if (bytes == null) couldNotOpen("docs.notopened") else add(bytes)
     }
     fun addFile(uri: Uri) = work {
-        val found = withContext(Dispatchers.IO) { runCatching { app.contentResolver.openInputStream(uri)!!.use { it.readBytes() } to app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() }
+        val found = withContext(Dispatchers.IO) { runCatching { app.contentResolver.openInputStream(uri)!!.use { it.upTo(UPLOAD_LIMIT + 1) } to app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() }
         if (found == null) { couldNotOpen("docs.notopened"); return@work }
         val (bytes, name) = found; add(bytes, name?.takeIf { it.substringAfterLast('.').lowercase() in setOf("pdf", "png", "jpg", "jpeg", "csv") } ?: nameFor(bytes))
     }
     private fun shrunk(uri: Uri): ByteArray {
-        if (Build.VERSION.SDK_INT < 28) return app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        if (Build.VERSION.SDK_INT < 28) return app.contentResolver.openInputStream(uri)!!.use { it.upTo(UPLOAD_LIMIT + 1) }
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.contentResolver, uri)) { d, info, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE; val long = maxOf(info.size.width, info.size.height); if (long > LONG_SIDE) d.setTargetSize(maxOf(1, info.size.width * LONG_SIDE / long), maxOf(1, info.size.height * LONG_SIDE / long)) }
         return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
     }
@@ -128,9 +139,12 @@ class MainActivity : ComponentActivity(), Phone {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false) // money stays out of the picture of open apps, and people can still take their own
         val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         setContent {
             val st by home.desk.state.collectAsStateWithLifecycle()
+            // The code takes over the account, so no picture of it is made at all.
+            DisposableEffect(st.phase == Phase.CODE) { if (st.phase == Phase.CODE) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) } }
             BackHandler { if (!home.desk.back()) finish() }
             Look(st.lang, plex, still) { App(home.desk, st, this, home.viewModelScope) }
         }

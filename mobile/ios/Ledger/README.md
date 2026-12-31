@@ -43,12 +43,12 @@ The core alone needs no Xcode: `swift build && swift test` in this folder.
 | Pages that wait to be sent | Files in `Application Support/Outbox` | iOS complete file protection: encrypted with a key that needs the passcode, and unreadable while the phone is locked. **On a phone with no passcode this protects nothing.** Not in backups, so a lost phone loses unsent pages |
 | Language | UserDefaults | Not encrypted. It is not private |
 | Ledger, figures and pages from the server | Memory only | Nothing is written to disk, so they are not there without a connection |
-| The picture iOS takes for the app switcher | Kept by iOS | **Not hidden.** It can show the last screen |
+| The picture iOS takes for the app switcher | Kept by iOS | Shows an empty cover, because the app covers its screens whenever it is not in front |
 | A shared CSV file | Wherever it was sent | **Not encrypted.** The screen says so |
 
 There is no extra encryption by the app itself. `EncryptedOutboxStore` keeps the outbox in a database encrypted with SQLCipher. It is skipped until GRDB is added in a build that includes SQLCipher.
 
-The connection is as safe as the address: `http` works only for a server on the local network, for development. Anything else must be `https`, which iOS enforces.
+The connection is as safe as the address: `http` works only in a debug build, for a server on the local network. A release starts only with an `https` address.
 
 ## Things that are on purpose
 
@@ -56,7 +56,7 @@ The connection is as safe as the address: `http` works only for a server on the 
 - **No figure is not zero.** The server knows every country and has rules for some. Where it has none it says `figure: false`, and the app shows what was received and why there is no tax figure.
 - **Countries are codes.** The list comes from `GET /v1/countries` and the names from iOS. `Model/Currencies.swift` has the codes of the server's table, and a test compares the two.
 - **A page arrives once.** Its key is the SHA-256 of its bytes. It leaves the phone after the server says that it has it, and `DUPLICATE` says exactly that. Sending happens while the app is open. There is no upload in the background, because the files cannot be read while the phone is locked.
-- **A photo from the library goes as it is** when it is a JPEG or PNG, with whatever the camera wrote into it, which can include a place. The system's photo picker has a switch for that under Options. HEIC becomes a JPEG without it.
+- **A photo from the library goes as it is** when it is a JPEG or PNG, so the same photo has the same key. The server takes out what the camera wrote into it, which can include a place, before it keeps the photo. HEIC becomes a JPEG without it.
 - **Blue means copied and not checked.** It turns to ink when a person changes or confirms it. The words beside it say the same.
 - **IBM Plex Sans Arabic**, as on the web page. It is inside the package, has the Latin letters too, and follows the reader's text size.
 - **Western digits in Arabic**, as on the web page.

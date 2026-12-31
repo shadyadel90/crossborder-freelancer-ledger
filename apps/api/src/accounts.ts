@@ -4,9 +4,11 @@ import type pg from "pg";
 import { type PoolClient, type Scope, createWorkspace, findLogin, withScope } from "@ledger/db";
 import { countryOf } from "@ledger/domain/countries";
 import { COOKIE, type Context, type Session, fromBrowser } from "./context.ts";
-import { COUNTRIES, Refused, body, sha256, text } from "./http.ts";
+import { COUNTRIES, Refused, body, senderOf, sha256, text } from "./http.ts";
+import { mark, note } from "./log.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
+export { senderOf };
 const DAYS = { browser: 0.5, phone: 30 } as const;
 type Device = keyof typeof DAYS;
 /** Tries allowed before a wait: one person at one address, one address, one account from anywhere. `calendar` is for private addresses that do not exist. */
@@ -14,15 +16,6 @@ export const FREE_TRIES = { pair: 5, address: 30, account: 50, signUp: 10, calen
 
 const tidy = (email: string) => email.trim().normalize("NFC").toLowerCase();
 export const emailKey = (email: string) => sha256(`email:${tidy(email)}`);
-
-/** One home or office line has a whole /64 of IPv6 addresses, so its first half counts as the address. An IPv4 address written as IPv6 is the same address. */
-export function senderOf(ip: string): string {
-  const plain = ip.split("%")[0]!.toLowerCase(), v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(plain)?.[1];
-  if (v4 || !plain.includes(":")) return v4 ?? plain;
-  const [head, tail] = plain.split("::"), left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
-  const zeros = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
-  return [...left, ...Array<string>(zeros).fill("0"), ...right].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
-}
 
 const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 /** Twenty letters and digits, 100 random bits. The letters that look like digits are left out. */
@@ -64,6 +57,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   async function limitSignIn(email: string, request: FastifyRequest, door: "" | "staff:" = "") {
     const from = senderOf(request.ip);
     const s = { pair: `${door}pair:${tidy(email)}:${from}`, address: `${door}address:${from}`, account: `${door}account:${tidy(email)}` };
+    note(request, { from: mark(from), account: mark(tidy(email)) });
     await limit(s.address, FREE_TRIES.address);
     await limit(s.pair, FREE_TRIES.pair);
     await limit(s.account, FREE_TRIES.account);
@@ -75,6 +69,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
    * so it ends every session begun before it, also one that begins at the same moment.
    */
   async function startSession(request: FastifyRequest, reply: FastifyReply, scope: Scope, userId: string, device: Device = "browser", first: (db: PoolClient, passwordHash: string | null) => Promise<void> = async () => {}) {
+    note(request, { user: userId });
     const secret = randomBytes(32).toString("base64url");
     const { expires_at: expiresAt } = await withScope(options.app, scope, { kind: "system" }, async (db) => {
       const person = (await db.query("SELECT password_hash FROM users WHERE user_id = $1 FOR NO KEY UPDATE", [userId])).rows[0];
@@ -89,6 +84,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
   /** Asks for the password again before something that a borrowed, open browser must not do. */
   async function samePerson(s: Session, request: FastifyRequest, password: string): Promise<void> {
     const { rows: [u] } = await inScope(s, (db) => db.query("SELECT email, password_hash FROM users WHERE user_id = $1", [s.userId]));
+    note(request, { user: s.userId });
     const done = await limitSignIn(u.email, request);
     if (!(await checkPassword(u.password_hash, password))) throw new Refused(401, "WRONG_SIGN_IN", "The password is wrong");
     await done();
@@ -110,6 +106,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     const { email, password, device } = request.body;
     const done = await limitSignIn(email, request);
     const login = await findLogin(options.app, emailKey(email));
+    if (login) note(request, { user: login.userId });
     const stored = login && await withScope(options.app, login.scope, { kind: "system" }, async (db) =>
       (await db.query("SELECT password_hash FROM users WHERE user_id = $1", [login.userId])).rows[0]?.password_hash as string | null);
     const wrong = () => new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
@@ -140,6 +137,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     const { email, code, password, device } = request.body;
     const done = await limitSignIn(email, request);
     const login = await findLogin(options.app, emailKey(email));
+    if (login) note(request, { user: login.userId });
     const recoveryCode = newCode(), hash = await hashPassword(password);
     const wrong = () => new Refused(401, "WRONG_CODE", "Email or recovery code is wrong");
     if (!login) throw wrong();

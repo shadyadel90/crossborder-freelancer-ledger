@@ -4,7 +4,7 @@ import { LedgerRefusal, MoneyError } from "@ledger/domain";
 import { COUNTRY_CODES } from "@ledger/domain/countries";
 import { Unreadable } from "@ledger/files";
 import { Busy } from "@ledger/files/bulkhead";
-import type { Log } from "./log.ts";
+import { type Log, mark, note } from "./log.ts";
 
 /** A refusal with a code the clients translate. The message is for whoever reads the response by hand. */
 export class Refused extends Error {
@@ -15,6 +15,15 @@ export class Refused extends Error {
 }
 export const missing = (what: string) => new Refused(404, "NOT_FOUND", `No such ${what}`);
 export const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest();
+
+/** One home or office line has a whole /64 of IPv6 addresses, so its first half counts as the address. An IPv4 address written as IPv6 is the same address. */
+export function senderOf(ip: string): string {
+  const plain = ip.split("%")[0]!.toLowerCase(), v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(plain)?.[1];
+  if (v4 || !plain.includes(":")) return v4 ?? plain;
+  const [head, tail] = plain.split("::"), left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  return [...left, ...Array<string>(zeros).fill("0"), ...right].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
 
 export const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
 export const COUNTRIES = COUNTRY_CODES;
@@ -43,8 +52,11 @@ const DATABASE_REFUSALS: Record<string, [status: number, message: string]> = {
 
 export function answerInJson(app: FastifyInstance, log: Log): void {
   app.setReplySerializer((payload) => JSON.stringify(payload, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
-  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; hint?: string; statusCode?: number }, _request, reply) => {
-    const send = (status: number, code: string, message: string) => reply.status(status).send({ error: { code, message } });
+  app.setErrorHandler((error: Error & { validation?: unknown; code?: string; hint?: string; statusCode?: number }, request, reply) => {
+    const send = (status: number, code: string, message: string) => {
+      note(request, { code, ...([401, 403, 429].includes(status) ? { from: mark(senderOf(request.ip)) } : {}) });
+      return reply.status(status).send({ error: { code, message } });
+    };
     if (error instanceof Refused) { reply.headers(error.headers); return send(error.status, error.code, error.message); }
     if (error instanceof LedgerRefusal) return send(error.code === "HUMAN_REQUIRED" ? 403 : 422, error.code, error.message);
     if (error instanceof MoneyError) return send(422, "BAD_AMOUNT", error.message);
