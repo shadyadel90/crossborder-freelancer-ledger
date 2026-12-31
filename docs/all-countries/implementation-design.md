@@ -52,6 +52,12 @@ A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandt
 
 `likelySame` returns up to three entries that count, have the same direction and are not from the same page: same currency and amount within 45 days when the kind of page differs, within 3 days when it is the same kind, or home amounts within 3 percent within 45 days when both differ. A lock without an answer gets 409 `SAME_PAYMENT` with those entries, and the database refuses it too. The preview does not show them, so the phone apps get what they got before.
 
+### On Android
+
+`Line` in `core` carries all three. A correction is a line that starts from an entry (`fixes`), so it has the same fields, questions, preview and last button as any other line. It sends only what is different. The rate goes along when it, the day or the currency is another one, and a new day or currency empties the rate, so the server asks for one.
+
+A 409 `SAME_PAYMENT` puts its entries on the line (`alike`). Both payments are shown, and the one press that goes on is an answer: `sameAs`, or `notSameAs` with every entry the person was shown. In a correction, "same payment" removes the entry with `POST /v1/entries/:id/void`. The Android app keeps no figure to send later. Without a connection the line, its figures and its question stay on the screen, and the same answer can be sent again. When an answer was lost, the next try is told `ALREADY_DONE`. A correction has no key, so the app looks in the ledger for the entry that replaced the old one.
+
 ## Accountant requests
 
 `help_requests`: workspace, country, language, tax year, question, state (`open`, `offered`, `accepted`, `closed`). `accountants`: name, country, licence, issuer, checked by, checked on, sample mark. `rule_signatures`: accountant, country, tax year, version, SHA-256 of the file, day. The panel's role reads requests through functions that also write the staff log. `suggestions_away`: tax year and suggestion, append only. A request also keeps whom the person turned down, so nobody is offered twice. The words of a question go when its owner closes the account, and the team no longer sees them once a request is closed.

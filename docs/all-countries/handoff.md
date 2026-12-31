@@ -7,7 +7,8 @@ For whoever carries on.
 3. A new country: copy the newest file in `packages/domain/rules`, read the authority's pages, fill it in, make at least two worked examples by hand, run `npm test`. If a source cannot be read, use a lower level. Never fill a gap from memory.
 4. A changed law: a new version in a new file. The old one goes to `rules/kept`.
 5. Leave these alone: `ios/look-1` until pull request 52 is merged, and branches of the security review.
-6. No em dashes, no invented numbers, and everything staged says so.
+6. The iPhone still needs what Android has: every field of a correction, removing an entry, and the question about the same payment. The design is under [Same payment](implementation-design.md#same-payment), and `Line.kt` and `Desk.kt` show the order of the steps.
+7. No em dashes, no invented numbers, and everything staged says so.
 
 ## Needs the owner
 

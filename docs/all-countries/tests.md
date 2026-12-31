@@ -11,6 +11,7 @@
 | Old versions | An entry of 2025 keeps its figure when a 2026 file is added |
 | Row security | New tables are in the isolation test: another workspace sees nothing |
 | Same payment | Two pages with one payment ask. Two equal payments with an answer both count. Each limit is tried just inside and just outside, in the domain package and in the database, and three locks at the same moment let one through |
+| Correct, remove and same payment on Android | `CoreTest.kt`: what a correction sends, both answers in all three places, no connection, a lost answer, and a second press. The story against the real server corrects a description, answers one question and removes one entry |
 | Requests | The panel never gets an amount. An accountant comes in only after the owner agrees |
 | Reminders | A clock in the test. One message for each date, way and day. Nothing leaves without settings |
 | Exchange rates | Saved answers of both sources. No test calls out |
