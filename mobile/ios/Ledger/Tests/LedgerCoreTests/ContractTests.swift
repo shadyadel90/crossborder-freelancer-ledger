@@ -80,11 +80,20 @@ import Testing
             let entries: Entries, afterTheAccountantLeft: Entries
             let preview: EntryPreview
             let locked: LockedEntry
+            let alike: Asked
+            let repeats: LockedEntry
+            let removed: Entry
             let invitation: Invitation
             let refusals: [String: Refused]
             let countries: [Place]
             let rules: RuleNotes
+            let suggestions: SuggestionList
+            let help: HelpAnswer
+            let asked: HelpAnswer?, accepted: HelpAnswer?
+            let letIn: Invitation?
+            let reminders: ReminderChoice, reminded: ReminderChoice
         }
+        struct Asked: Decodable { let entries: [Alike] }
         struct Refused: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
         let all = try fixture("sample-\(country.code)", as: Answers.self)
         #expect(all.me.country == country && all.me.role == .owner && all.accountant.role == .viewer)
@@ -94,7 +103,11 @@ import Testing
         #expect(all.entries.entries.contains { $0.check?.by != nil })
         #expect(all.afterTheAccountantLeft.entries.contains { $0.check != nil && $0.check?.by == nil })
         #expect(all.entries.entries.contains { $0.fx.reason != nil })
-        #expect(all.locked.entryId != nil)
+        #expect(all.locked.entryId != nil && all.locked.home != nil)
+        #expect(all.alike.entries.contains { $0.entryId == all.locked.entryId && $0.amount == all.locked.amount && $0.page == nil })
+        #expect(all.repeats == LockedEntry(entryId: all.locked.entryId, amount: nil, home: nil, rate: nil))
+        #expect(all.removed.replaced && all.removed.voided?.reason == "Sample reason" && all.removed.voided?.by == all.me.name)
+        #expect(all.entries.entries.allSatisfy { $0.voided == nil })
         for (what, refused) in all.refusals {
             #expect(Problem.refused(code: refused.error.code, retryAfter: nil).text(Wording(.arabic)) != Wording(.arabic)(.errFailed), "\(what)")
         }
@@ -104,6 +117,15 @@ import Testing
         #expect(all.setAside.buckets.allSatisfy { $0.name != nil } && all.deadlines.deadlines.allSatisfy { $0.name != nil && $0.when != nil })
         #expect(Set(all.deadlines.deadlines.map(\.id)).count == all.deadlines.deadlines.count)
         #expect(!all.rules.sources.isEmpty && !Wording(.arabic, country: country).levelLines(all.setAside).isEmpty)
+        #expect(!all.suggestions.standing.isEmpty && all.suggestions.standing.allSatisfy { URL(string: $0.source.url)?.scheme == "https" })
+        #expect(all.suggestions.standing.contains { $0.ask != nil })
+        #expect(all.reminders == ReminderChoice(daysAhead: nil, web: false) && all.reminded == ReminderChoice(daysAhead: 7, web: false))
+        #expect(all.rules.version != nil && all.rules.signed == nil)
+        // One person has nobody yet, one was offered somebody, and one has asked nothing.
+        let states: [Country: HelpRequest.State] = [.EG: .open, .GB: .offered]
+        #expect(all.help.request?.state == states[country] && !all.help.listed)
+        if let offered = all.help.request?.accountant { #expect(offered.sample && all.accepted?.request?.state == .accepted && all.letIn?.code.isEmpty == false) }
+        if all.help.request == nil { #expect(all.asked?.request?.state == .open) }
         #expect(all.countries.contains { $0.code == country && $0.currency == all.me.homeCurrency })
     }
 

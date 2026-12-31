@@ -1,0 +1,226 @@
+{
+  "country": "TN",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "TND",
+  "timeZone": "Africa/Tunis",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "real",
+      "name": { "en": "Real profit, with books", "ar": "الربح الفعلي، بدفاتر" },
+      "when": {
+        "en": "You keep books and take off your expenses. Once taxed this way, a person cannot go back.",
+        "ar": "بتمسك دفاتر وبتخصم مصاريفك. ولما تتحاسب بالطريقة دي مرة، ما ينفعش ترجع عنها."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [
+            {
+              "bands": [[0, "0"], [5000, "15"], [10000, "25"], [20000, "30"], [30000, "33"], [40000, "36"], [50000, "38"], [70000, "40"]]
+            }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "minimum-tax",
+          "kind": "income",
+          "name": { "en": "Income tax up to the minimum", "ar": "تكملة ضريبة الدخل للحد الأدنى" },
+          "base": "receipts",
+          "minimumWith": { "buckets": ["income-tax"], "amount": 300 },
+          "tables": [{ "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "solidarity",
+          "kind": "social",
+          "name": { "en": "Social solidarity contribution", "ar": "المساهمة الاجتماعية التضامنية" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0.5"]] }],
+          "cite": [1]
+        }
+      ]
+    },
+    {
+      "id": "flat",
+      "name": { "en": "Flat profit of 80 percent of receipts", "ar": "ربح جزافي 80 في المئة من الإيراد" },
+      "when": {
+        "en": "You have a non-commercial profession and choose in your return to be taxed on 80 percent of what you received, taxes included.",
+        "ar": "عندك مهنة غير تجارية وبتختار في إقرارك إن الضريبة تبقى على 80 في المئة من اللي قبضته، بالضرايب اللي فيه."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "receipts",
+          "share": "80",
+          "tables": [
+            {
+              "bands": [[0, "0"], [5000, "15"], [10000, "25"], [20000, "30"], [30000, "33"], [40000, "36"], [50000, "38"], [70000, "40"]]
+            }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "minimum-tax",
+          "kind": "income",
+          "name": { "en": "Income tax up to the minimum", "ar": "تكملة ضريبة الدخل للحد الأدنى" },
+          "base": "receipts",
+          "minimumWith": { "buckets": ["income-tax"], "amount": 300 },
+          "tables": [{ "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "solidarity",
+          "kind": "social",
+          "name": { "en": "Social solidarity contribution", "ar": "المساهمة الاجتماعية التضامنية" },
+          "base": "receipts",
+          "share": "80",
+          "tables": [{ "bands": [[0, "0.5"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social security of the CNSS for people who work for themselves. Its pages did not open.",
+      "ar": "تأمينات الصندوق CNSS للي شغال لحسابه. صفحاته ما فتحتش."
+    },
+    {
+      "en": "The minimum tax is 0.2 percent of receipts and at least 300 TND. The figure counts the 300 only.",
+      "ar": "أقل ضريبة 0.2 في المئة من الإيراد وعلى الأقل 300 دينار. الرقم هنا بيحسب الـ300 بس."
+    },
+    { "en": "Deductions for a family, and tax that a client already held back.", "ar": "خصومات الأسرة، وأي ضريبة حجزها العميل." },
+    {
+      "en": "The flat-rate system for small businesses, and the auto-entrepreneur. We could not read their present limits.",
+      "ar": "النظام التقديري للأنشطة الصغيرة، والمبادر الذاتي. ما قدرناش نقرا حدودهم الحالية."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax.", "ar": "ضريبة القيمة المضافة." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 5,
+      "day": 25,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "إقرار ضريبة الدخل السنوي" },
+      "when": {
+        "en": "For services and non-commercial professions, for the calendar year before. The calendar we read is that of 2026. The date is shown as it is, even on a weekend.",
+        "ar": "للخدمات والمهن غير التجارية، عن السنة الميلادية اللي فاتت. التقويم اللي قريناه بتاع 2026. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "flat-profit",
+      "if": {},
+      "text": {
+        "en": "A person with a non-commercial profession may choose in the return to be taxed on 80 percent of gross receipts. This is closed for good after a year on real profit.",
+        "ar": "اللي مهنته غير تجارية يقدر يختار في الإقرار إن الضريبة تبقى على 80 في المئة من إجمالي الإيراد. الاختيار ده بيتقفل نهائي بعد سنة على الربح الفعلي."
+      },
+      "ask": { "en": "Were you ever taxed on real profit?", "ar": "هل اتحاسبت قبل كده على الربح الفعلي؟" },
+      "cite": 0
+    },
+    {
+      "id": "weekend",
+      "if": {},
+      "text": {
+        "en": "When the last day to file is a holiday or a Sunday, the return may be filed the next day without a penalty.",
+        "ar": "لو آخر يوم للإقرار إجازة أو يوم أحد، تقدر تقدّمه تاني يوم من غير غرامة."
+      },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Code of income tax and corporate tax, 2026",
+      "publisher": "Ministry of Finance, Jibaya portal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://jibaya.tn/wp-content/uploads/2026/03/Code_IRPP_IS_2026_fr.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Article 44: nothing to 5,000 TND, 15 percent to 10,000, 25 to 20,000, 30 to 30,000, 33 to 40,000, 36 to 50,000, 38 to 70,000, 40 above. Average rate of 26.30 percent at 50,000. Minimum of 0.2 percent of receipts and at least 300. Article 22: a flat profit of 80 percent of gross receipts."
+    },
+    {
+      "title": "Income tax return of individuals, 2025 form",
+      "publisher": "Ministry of Finance, Jibaya portal",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://jibaya.tn/wp-content/uploads/2025/09/%D8%A7%D9%84%D8%AA%D8%B5%D8%B1%D9%8A%D8%AD-%D8%A8%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AF%D8%AE%D9%84-2025.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Social solidarity contribution of 0.5 percent of net yearly income. The lower rate is for returns filed in 2023 to 2025. The flat profit counts receipts with taxes."
+    },
+    {
+      "title": "Tax calendar, May 2026",
+      "publisher": "Ministry of Finance, Jibaya portal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://jibaya.tn/events/mois/2026-05/",
+      "checkedOn": "2026-12-30",
+      "supports": "25 May 2026: yearly return of industry, services and non-commercial professions."
+    },
+    {
+      "title": "Agenda",
+      "publisher": "Ministry of Finance, Jibaya portal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://jibaya.tn/agenda/",
+      "checkedOn": "2026-12-30",
+      "supports": "A last day on a holiday or a Sunday moves to the next day."
+    }
+  ],
+  "open": [
+    {
+      "en": "The rate of the solidarity contribution for income of 2026. The form of 2025 has 0.5 percent and says that this is a lower rate for a few years. The note of 2026 is in Arabic and its file did not open.",
+      "ar": "نسبة المساهمة التضامنية على دخل 2026. نموذج 2025 فيه 0.5 في المئة وبيقول إنها نسبة أقل لكام سنة. مذكرة 2026 بالعربي وملفها ما فتحش."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "real",
+      "receipts": "5000",
+      "expenses": "0",
+      "expect": { "income-tax": "0", "minimum-tax": "300", "solidarity": "25" }
+    },
+    {
+      "scheme": "real",
+      "receipts": "20000",
+      "expenses": "0",
+      "expect": { "income-tax": "3250", "minimum-tax": "0", "solidarity": "100" }
+    },
+    {
+      "scheme": "real",
+      "receipts": "65000",
+      "expenses": "15000",
+      "expect": { "income-tax": "13150", "minimum-tax": "0", "solidarity": "250" }
+    },
+    {
+      "scheme": "flat",
+      "receipts": "87500",
+      "expenses": "60000",
+      "expect": { "income-tax": "20750", "minimum-tax": "0", "solidarity": "350" }
+    },
+    {
+      "scheme": "flat",
+      "receipts": "100000",
+      "expenses": "0",
+      "expect": { "income-tax": "24750", "minimum-tax": "0", "solidarity": "400" }
+    }
+  ]
+}

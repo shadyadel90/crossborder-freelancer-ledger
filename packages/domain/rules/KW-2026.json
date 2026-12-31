@@ -1,0 +1,90 @@
+{
+  "country": "KW",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "KWD",
+  "timeZone": "Asia/Kuwait",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "No income tax on people", "ar": "مفيش ضريبة دخل على الأفراد" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social security. We have not read whether someone who works for themselves has to pay it, or how much.",
+      "ar": "التأمينات الاجتماعية. لسه ما قريناش هل اللي بيشتغل لحسابه لازم يدفعها ولا لأ، ولا بكام."
+    },
+    {
+      "en": "There is no income tax on people in Kuwait, so zero here means no tax. Income tax is for companies and other corporate bodies.",
+      "ar": "مفيش ضريبة دخل على الأفراد في الكويت، فالصفر هنا معناه مفيش ضريبة. ضريبة الدخل على الشركات والكيانات الاعتبارية."
+    },
+    {
+      "en": "The tax of a company. If you work through a company and not in your own name, this figure is not for it.",
+      "ar": "ضريبة الشركة. لو بتشتغل من خلال شركة ومش باسمك، الرقم ده مش بتاعها."
+    },
+    { "en": "Licence and residence fees, and tax in another country.", "ar": "رسوم الترخيص والإقامة، وأي ضريبة في دولة تانية." }
+  ],
+  "deadlines": [],
+  "suggestions": [
+    {
+      "id": "own-name",
+      "if": {},
+      "text": {
+        "en": "The law puts income tax on corporate bodies that do business in Kuwait, at 15 percent. A person is not one. Working through a company can change the answer.",
+        "ar": "القانون بيحط ضريبة الدخل على الكيانات الاعتبارية اللي بتشتغل في الكويت، بنسبة 15 في المئة. الشخص الطبيعي مش منهم. الشغل من خلال شركة ممكن يغيّر الإجابة."
+      },
+      "ask": { "en": "Do you work in your own name or through a company?", "ar": "بتشتغل باسمك ولا من خلال شركة؟" },
+      "cite": 1
+    }
+  ],
+  "sources": [
+    {
+      "title": "Invest in Kuwait, November 2025",
+      "publisher": "Kuwait Direct Investment Promotion Authority",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://kdipa.gov.kw/wp-content/uploads/2025/11/Invest-in-Kuwait-Brochure-November-2025-1.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "0 percent personal income tax, and no personal income tax in the country. 15 percent on the profit of foreign companies. Issued in November 2025."
+    },
+    {
+      "title": "Law 2 of 2008 amending the income tax decree 3 of 1955",
+      "publisher": "Kuwait Direct Investment Promotion Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://kdipa.gov.kw/wp-content/uploads/2021/03/E022008.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Article 1: the tax is for every body corporate that carries on trade or business in Kuwait. The rate is 15 percent."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether a citizen who works for themselves has to join social security, and at what rate.",
+      "ar": "هل المواطن اللي بيشتغل لحسابه لازم يشترك في التأمينات الاجتماعية، وبأي نسبة."
+    },
+    {
+      "en": "Whether anything changed for people after November 2025. The finance ministry's own page did not open.",
+      "ar": "هل حاجة اتغيّرت بالنسبة للأفراد بعد نوفمبر 2025. صفحة وزارة المالية نفسها ما فتحتش."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "30000", "expenses": "5000", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "0.001", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "5000", "expenses": "6000", "expect": { "income-tax": "0" } }
+  ]
+}

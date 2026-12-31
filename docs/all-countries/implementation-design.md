@@ -50,7 +50,17 @@ A `curve` zone is `(square * y + line) * y + plus`, where `y` is a ten-thousandt
 
 ## Same payment
 
-`likelySame` returns up to three entries that count, have the same direction and are not from the same page: same currency and amount within 45 days when the kind of page differs, within 3 days when it is the same kind, or home amounts within 3 percent within 45 days when both differ. The preview shows them, and a lock without an answer gets 409 `SAME_PAYMENT`.
+`likelySame` returns up to three entries that count, have the same direction and are not from the same page: same currency and amount within 45 days when the kind of page differs, within 3 days when it is the same kind, or home amounts within 3 percent within 45 days when both differ. A lock without an answer gets 409 `SAME_PAYMENT` with those entries, and the database refuses it too. The preview does not show them, so the phone apps get what they got before.
+
+### On Android
+
+`Line` in `core` carries all three. A correction is a line that starts from an entry (`fixes`), so it has the same fields, questions, preview and last button as any other line. It sends only what is different. The rate goes along when it, the day or the currency is another one, and a new day or currency empties the rate, so the server asks for one.
+
+A 409 `SAME_PAYMENT` puts its entries on the line (`alike`). Both payments are shown, and the one press that goes on is an answer: `sameAs`, or `notSameAs` with every entry the person was shown. In a correction, "same payment" removes the entry with `POST /v1/entries/:id/void`. The Android app keeps no figure to send later. Without a connection the line, its figures and its question stay on the screen, and the same answer can be sent again. When an answer was lost, the next try is told `ALREADY_DONE`. A correction has no key, so the app looks in the ledger for the entry that replaced the old one.
+
+### On the iPhone
+
+`LineEditor` in `LedgerCore` does the same with a third target, an entry. A 409 `SAME_PAYMENT` puts its entries in `alike`, and `lock()` then does nothing until the person answers. The outbox holds pages and no entries, so a payment that meets the question stays on its screen and is never sent again by itself. After a lost correction the app looks through the whole list for the entry with `correctsEntryId`, also before "same payment" removes the old entry, because the server would remove an entry that is replaced already.
 
 ## Accountant requests
 

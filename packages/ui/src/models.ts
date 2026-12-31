@@ -19,14 +19,22 @@ export interface LineModel {
   locked: boolean;
   /** The person asked for the fields, though nothing is missing. */
   editing?: boolean;
+  /** Entries that count and look like this payment. While they are here, that is the one question on the screen. */
+  same?: readonly SameModel[] | null;
+  /** It corrects an entry that is in the ledger, and is not a new one. */
+  fixes?: boolean;
+  /** Closed as a payment that was in the ledger already. */
+  repeats?: boolean;
   /** Where the amount is printed: the line of the text, from zero. */
   source?: number | null;
 }
+export interface SameModel extends Checked { entryId: string; home: Money; /** The name of its page, or null when it was typed. */ page: string | null }
 export interface RateDraft { base: Currency; quote: Currency; rate: string; source: string; asOf: string; reason: string | null; error: string | null }
 
 export interface EntryModel extends Checked {
   entryId: string; home: Money; fx: FxSnapshot; fxReason?: string | null;
   correctsEntryId: string | null; replaced: boolean;
+  /** Taken out by the owner. It is also `replaced`. */ voided?: { reason: string } | null; /** It looked like another entry, and the person said it is not. */ another?: boolean;
   readBy: string | null; confirmedAt: string; /** Who confirmed it. The demo has one nameless person. */ person?: string | null;
   /** What the accountant said about it, newest first and only one. */ check?: { state: "checked" | "question"; note: string; by: string | null; at: string } | null;
 }

@@ -8,9 +8,11 @@ public struct Refusal: Error, Equatable, Sendable {
     public let retryAfter: Int?
     /// The first copy, when a file is a duplicate.
     public let documentId: String?
+    /// The entries that a `SAME_PAYMENT` looks like.
+    public let entries: [Alike]
 
-    public init(status: Int, code: String, retryAfter: Int? = nil, documentId: String? = nil) {
-        (self.status, self.code, self.retryAfter, self.documentId) = (status, code, retryAfter, documentId)
+    public init(status: Int, code: String, retryAfter: Int? = nil, documentId: String? = nil, entries: [Alike] = []) {
+        (self.status, self.code, self.retryAfter, self.documentId, self.entries) = (status, code, retryAfter, documentId, entries)
     }
 
     init(_ response: HTTPResponse) {
@@ -19,9 +21,11 @@ public struct Refusal: Error, Equatable, Sendable {
             let error: Detail
             let documentId: String?
         }
+        struct Found: Decodable { let entries: [Alike] }
         let body = try? JSONDecoder().decode(Body.self, from: response.body)
         self.init(status: response.status, code: body?.error.code ?? "UNKNOWN",
-                  retryAfter: response.headers["retry-after"].flatMap { Int($0) }, documentId: body?.documentId)
+                  retryAfter: response.headers["retry-after"].flatMap { Int($0) }, documentId: body?.documentId,
+                  entries: (try? JSONDecoder().decode(Found.self, from: response.body))?.entries ?? [])
     }
 }
 
@@ -33,6 +37,10 @@ public enum APIFailure: Error, Equatable, Sendable {
     case refused(Refusal)
     /// A success whose content this app does not understand.
     case unreadable
+
+    var refusal: Refusal? {
+        if case .refused(let refusal) = self { refusal } else { nil }
+    }
 
     /// Whether the thing that was asked for may have happened anyway.
     var mayHaveHappened: Bool {

@@ -100,7 +100,8 @@ private func placeholders(_ text: String) -> Set<String> { Set(text.matches(of: 
     @Test func everyCodeOfTheContractHasASentence() {
         let codes = ["EMAIL_TAKEN", "WRONG_SIGN_IN", "WRONG_CODE", "WAIT", "BUSY", "EMPTY", "TOO_LARGE", "UNKNOWN_TYPE", "TYPE_MISMATCH", "PAGE_SETTLED",
                      "FILE_DELETED", "BAD_DATE", "FUTURE_DATE", "BAD_DIRECTION", "BAD_AMOUNT", "BAD_CURRENCY", "RATE_NEEDED", "BAD_RATE", "RATE_SOURCE",
-                     "BAD_RATE_DATE", "RATE_REASON", "OLD_READING", "ALREADY_DONE", "ALREADY_CORRECTED", "READ_ONLY"]
+                     "BAD_RATE_DATE", "RATE_REASON", "OLD_READING", "ALREADY_DONE", "ALREADY_CORRECTED", "READ_ONLY",
+                     "SAME_PAYMENT", "NOTHING_CHANGED", "ALREADY_VOIDED", "REASON_NEEDED"]
         for code in codes { #expect(Problem.refused(code: code, retryAfter: nil).text(english) != english(.errFailed), "\(code)") }
     }
 }

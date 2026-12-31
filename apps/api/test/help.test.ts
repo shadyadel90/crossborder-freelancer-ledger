@@ -45,7 +45,7 @@ test("the suggestions follow the income of the year, each with its question and 
   await income("owner", "499999.99", "EGP"); assert.ok(!ids(await call("GET", "/suggestions", "owner")).includes("vat"));
   await income("owner", "0.01", "EGP"); assert.deepEqual(ids(await call("GET", "/suggestions", "owner")), ["simplified", "vat", "register", "books"]);
   await income("owner", "19500000", "EGP"); assert.ok(ids(await call("GET", "/suggestions", "owner")).includes("simplified"), "up to the limit is inside it");
-  await income("owner", "0.01", "EGP"); assert.deepEqual(ids(await call("GET", "/suggestions", "owner")), ["vat", "register", "books"]);
+  await income("owner", "0.02", "EGP"); assert.deepEqual(ids(await call("GET", "/suggestions", "owner")), ["vat", "register", "books"]);
   await income("uk", "1000", "GBP"); assert.deepEqual(ids(await call("GET", "/suggestions", "uk")), ["trading-allowance"]);
   await income("uk", "0.01", "GBP"); assert.deepEqual(ids(await call("GET", "/suggestions", "uk")), ["register"]);
   assert.deepEqual(ids(await call("GET", "/suggestions", "japan")), [], "nothing for a country nobody has read");

@@ -188,6 +188,7 @@ td.n { white-space: nowrap; }
 .f small { color: var(--soft); } .f.need small { color: var(--warn); }
 .f.need :is(input, select)[aria-invalid] { background-color: var(--warn-fill); }
 /* A field on a card sits in the ground colour, so it can be seen. */
+.tile .f select { background-color: var(--ground); }
 .tile :is(.f, .fix) input, .drawn :is(input, textarea) { background: var(--ground); }
 
 /* How it was read */
@@ -227,6 +228,9 @@ div.ledger h2 { font-size: 14px; font-weight: 400; color: var(--soft); }
 .trail > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 10px; } .trail > div + div { border-top: 1px solid var(--rule); }
 .trail dt { color: var(--soft); flex: none; max-width: 50%; } .trail dd { text-align: end; overflow-wrap: anywhere; }
 .fix { display: grid; gap: 8px; }
+/* A question inside an entry stays on the card of that entry. */
+.entry .facts { background: none; padding-inline: 0; }
+.same h3 { text-align: start; margin-top: 16px; } .same .facts { margin-block: 0; }
 .checked { display: flex; gap: 10px; align-items: start; } .checked .i { width: 20px; height: 20px; margin-top: 3px; }
 
 /* Dates */

@@ -15,6 +15,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Sample people | `npm run seed:demo`, once. Prints who can sign in and how. In containers: `docker compose run --rm prepare node apps/api/src/seed-demo.ts` |
 | Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
 | Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean`, with the same `LEDGER_STORAGE` as the server. Pages whose folder is not there are left and counted as `missing` |
+| Prepare reminders by email | Start the server with `LEDGER_REMINDERS=1`. Off without it. Once an hour, and nothing is sent, see below |
 | Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
 | Everything in containers | `docker compose up --build`, then http://127.0.0.1:8787. `docker compose down` stops it and keeps the data, `down --volumes` deletes it |
 | Is it alive, can it work | `GET /healthz` and `GET /readyz`. The second names the part that fails |
@@ -70,6 +71,7 @@ The server writes one JSON object to a line. Each reply carries `x-trace-id`, an
 | `event` | When | Worth knowing |
 |---|---|---|
 | `started`, `stopping`, `cleaned` | Around a run | The readers in use, what the daily run deleted |
+| `reminders` | Once an hour, with `LEDGER_REMINDERS=1` | Counts only: added, staged, again, failed, dropped |
 | `request` | Each request, except a health check that passed | The pattern of the route, never the address, with status and milliseconds |
 | `request` with `from` or `account` | A try to sign in, or a 401, 403 or 429 | `code` is why it was refused. `from` stands for the address and `account` for the email: the same letters mean the same one. They change when the server starts again, so they cannot be followed longer or worked back. `user` is the id of the person or staff member, when there is one |
 | `page.read` | A page was read | Which reader, attempts, cost in micro-USD |
@@ -97,6 +99,21 @@ One email leads to one workspace, so an accountant needs another email for each 
 
 A licence that starts with `SAMPLE-` marks an invented person on every screen.
 
+## Reminders by email
+
+`LEDGER_REMINDERS=1` prepares them and **sends nothing**. `LEDGER_MAIL` takes only `staged`, which is also what it is without a value. Any other word in either stops the start and says why. The panel shows how many are prepared, waiting and failed, under Numbers.
+
+A row in `outbox` has no address and no text. Each message has three tries at most, 50 minutes and then about four hours apart. A server that stops right after a message left can send that one again, so twice is possible and without end is not.
+
+To send for real, the owner has to give:
+
+1. An account at a mail service, and its key as a setting of the server, never in the repository.
+2. A domain to send from, with the SPF, DKIM and DMARC records that the service asks for.
+3. The address that messages come from, and one that someone reads.
+4. The public address of the site, for a link that switches email off without signing in.
+
+Then someone writes one adapter for `Mailer` in `packages/notify/src/mail.ts`. Nothing proves yet who owns an email, and that has to come first, or a stranger could be written to. What was staged before is not sent later.
+
 ## A wrong tax rule
 
 1. Do not edit the pack in use. Copy it with a new version, correct it and add its source.
@@ -118,4 +135,4 @@ Keys are read from the environment and tests check that they never reach a trace
 
 ## Before any real use
 
-Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, someone who is told when `/readyz` fails, a checked rule pack, and a real reminder channel.
+Not one of these exists: separate databases for each region, backups and a tested restore, a way to prove who owns an email, someone who is told when `/readyz` fails, a checked rule pack, and a way to send email.

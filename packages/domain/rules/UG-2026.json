@@ -1,0 +1,234 @@
+{
+  "country": "UG",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "UGX",
+  "timeZone": "Africa/Kampala",
+  "taxYearStart": { "month": 7, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "By profit", "ar": "على الربح" },
+      "when": {
+        "en": "You do professional work such as engineering, accounting or law, or your turnover is above 150 million UGX.",
+        "ar": "شغلك مهني زي الهندسة أو المحاسبة أو المحاماة، أو رقم أعمالك فوق 150 مليون شلن."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [4020000, "20"], [4920000, "25"], [5820000, "30"], [120000000, "40"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "presumptive",
+      "name": { "en": "Small business tax on turnover, with records", "ar": "ضريبة المشاريع الصغيرة على رقم الأعمال، بدفاتر" },
+      "when": {
+        "en": "Your business is not a professional service, it is registered, and turnover is up to 150 million UGX.",
+        "ar": "نشاطك مش خدمة مهنية، ومسجّل، ورقم أعمالك لحد 150 مليون شلن."
+      },
+      "receiptsUpTo": 150000000,
+      "buckets": [
+        {
+          "id": "turnover-tax",
+          "kind": "income",
+          "name": { "en": "Small business tax", "ar": "ضريبة المشاريع الصغيرة" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "0"], [10000000, "0.4"], [30000000, "0.5"], [50000000, "0.6"], [80000000, "0.7"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social security (NSSF). We did not read whether a person who works for themselves must join.",
+      "ar": "التأمينات الاجتماعية (NSSF). ما قريناش إذا كان اللي شغال لحسابه لازم يشترك."
+    },
+    {
+      "en": "The small business tax without records: 80,000, 200,000, 400,000 or 900,000 UGX a year by turnover.",
+      "ar": "ضريبة المشاريع الصغيرة من غير دفاتر: 80,000 أو 200,000 أو 400,000 أو 900,000 شلن في السنة حسب رقم الأعمال."
+    },
+    {
+      "en": "Local service tax, trading licences and value added tax.",
+      "ar": "ضريبة الخدمة المحلية، ورخص النشاط، وضريبة القيمة المضافة."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 9,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 1 of 4", "ar": "الضريبة المقدمة 1 من 4" },
+      "when": {
+        "en": "For individuals, for the year from July to June. The handbook we read is of the year before. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد، عن السنة من يوليو ليونيو. الدليل اللي قريناه بتاع السنة اللي قبلها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 12,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 2 of 4", "ar": "الضريبة المقدمة 2 من 4" },
+      "when": {
+        "en": "For individuals, for the year from July to June. The handbook we read is of the year before. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد، عن السنة من يوليو ليونيو. الدليل اللي قريناه بتاع السنة اللي قبلها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 3 of 4", "ar": "الضريبة المقدمة 3 من 4" },
+      "when": {
+        "en": "For individuals, for the year from July to June. The handbook we read is of the year before. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد، عن السنة من يوليو ليونيو. الدليل اللي قريناه بتاع السنة اللي قبلها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 4 of 4", "ar": "الضريبة المقدمة 4 من 4" },
+      "when": {
+        "en": "For individuals, for the year from July to June. The handbook we read is of the year before. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد، عن السنة من يوليو ليونيو. الدليل اللي قريناه بتاع السنة اللي قبلها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 12,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "الإقرار السنوي لضريبة الدخل" },
+      "when": {
+        "en": "Within six months after the year that ends on 30 June. The date is shown as it is, even on a weekend.",
+        "ar": "في خلال ست شهور بعد السنة اللي بتخلص 30 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "professional",
+      "if": { "receiptsUpTo": 150000000 },
+      "text": {
+        "en": "Professional services such as engineering, accounting, law and architecture cannot use the small business tax.",
+        "ar": "الخدمات المهنية زي الهندسة والمحاسبة والمحاماة والعمارة ما ينفعش تستخدم ضريبة المشاريع الصغيرة."
+      },
+      "ask": { "en": "Is your work one of these?", "ar": "هل شغلك واحد من دول؟" },
+      "cite": 1
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 300000000 },
+      "text": {
+        "en": "Since 1 July 2026 VAT registration is required above 300 million UGX of turnover a year. It was 150 million.",
+        "ar": "من 1 يوليو 2026 التسجيل في القيمة المضافة مطلوب فوق 300 مليون شلن رقم أعمال في السنة. كان 150 مليون."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Employment income, rates for 2026 to 2027",
+      "publisher": "Uganda Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://ura.go.ug/en/employment-income/",
+      "checkedOn": "2026-12-31",
+      "supports": "Resident individuals from 1 July 2026, a year: nothing to 4,020,000 UGX, 20 percent to 4,920,000, 25 to 5,820,000, 30 above, and 10 more above 120,000,000."
+    },
+    {
+      "title": "Small business (presumptive) taxpayers",
+      "publisher": "Uganda Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://ura.go.ug/en/taxes-on-small-businesses/",
+      "checkedOn": "2026-12-31",
+      "supports": "With records: 0.4 percent above 10,000,000 UGX, 80,000 and 0.5 percent above 30,000,000, 180,000 and 0.6 above 50,000,000, 360,000 and 0.7 above 80,000,000, to 150,000,000. The professions that are shut out."
+    },
+    {
+      "title": "A guide to taxation in Uganda, 2025 to 2026",
+      "publisher": "Uganda Revenue Authority",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://ura.go.ug/wp-content/uploads/2025/12/TAXATION-HANDBOOK-FY-2025-26-1.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "Provisional tax of individuals by the end of September, December, March and June. The return within six months."
+    },
+    {
+      "title": "Revised value added tax registration threshold",
+      "publisher": "Uganda Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://ura.go.ug/en/revised-value-added-tax-registration-threshold/",
+      "checkedOn": "2026-12-31",
+      "supports": "300,000,000 UGX from 1 July 2026, up from 150,000,000."
+    },
+    {
+      "title": "Income Tax (Amendment) Bill, 2026",
+      "publisher": "Parliament of Uganda",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.parliament.go.ug/sites/default/files/Income%20Tax%20(Amendment)%20Bill,%202026.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "The same yearly bands for the chargeable income of individuals, from 1 July 2026. This is the bill and not the act."
+    }
+  ],
+  "open": [
+    {
+      "en": "The bands of 2026 to 2027 are on the page for salaries. The page for business income still shows the old ones, from 2,820,000 UGX. The bill changes one table for all individuals, so the file uses the new bands.",
+      "ar": "شرايح 2026 إلى 2027 في صفحة المرتبات. صفحة دخل النشاط لسه فيها القديمة، من 2,820,000 شلن. مشروع القانون بيغير جدول واحد لكل الأفراد، فالملف ماشي على الجديد."
+    },
+    {
+      "en": "Whether software and design count as professional services.",
+      "ar": "هل البرمجة والتصميم بيتحسبوا خدمات مهنية."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "4020000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "5820000", "expenses": "0", "expect": { "income-tax": "405000" } },
+    { "scheme": "normal", "receipts": "40000000", "expenses": "10000000", "expect": { "income-tax": "7659000" } },
+    { "scheme": "normal", "receipts": "150000000", "expenses": "0", "expect": { "income-tax": "46659000" } },
+    { "scheme": "presumptive", "receipts": "10000000", "expenses": "0", "expect": { "turnover-tax": "0" } },
+    { "scheme": "presumptive", "receipts": "30000000", "expenses": "0", "expect": { "turnover-tax": "80000" } },
+    {
+      "scheme": "presumptive",
+      "receipts": "80000000",
+      "expenses": "20000000",
+      "expect": { "turnover-tax": "360000" }
+    },
+    { "scheme": "presumptive", "receipts": "150000000", "expenses": "0", "expect": { "turnover-tax": "850000" } }
+  ]
+}

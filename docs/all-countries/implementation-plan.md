@@ -8,7 +8,8 @@ Table changes are new migrations. This work uses 014 to 029. Nothing old is edit
 | 2 | Currencies and countries table, tax year on the history, choices of a person (scheme, own percentage). `GET /v1/countries`, `GET /v1/rules` | `014_countries.sql`, `apps/api` | Point the server back at the old packs. The tables can stay |
 | 3 | Web and demo read the pack from the server or the page. Level, sources, scheme, own percentage | `packages/ui`, `apps/web`, `apps/demo`, `packages/i18n` | Revert |
 | 4 | Countries, one batch in each pull request | `packages/domain/rules` | Remove the file. The country falls back a level |
-| 5 | Correct and remove. Same payment | `015_same_payment.sql`, screens | Remove the refusal first, then the question |
+| 5 | Correct and remove. Same payment | `020_same_payment.sql`, web screens | Remove the refusal first, then the question |
+| 5b | The same three on the phones: Android, then iPhone | `mobile/android`, `mobile/ios` | Revert. The server does not change |
 | 6 | Suggestions | rule files, `packages/domain`, screens | Remove the lines from the files |
 | 7 | Accountant requests, signatures, Countries page | `016_accountants.sql`, `apps/api/src/admin.ts`, panel | Hide the page. Rows stay |
 | 8 | Reminders | `017_reminders.sql`, `packages/notify`, `apps/api` | Turn the job off with a setting |

@@ -1,0 +1,237 @@
+{
+  "country": "MT",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "EUR",
+  "timeZone": "Europe/Malta",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Self-employed, single rates", "ar": "شغل لحسابك، نِسب الأعزب" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "social",
+          "kind": "social",
+          "name": { "en": "Social security, Class 2", "ar": "التأمينات الاجتماعية، الفئة 2" },
+          "base": "profit",
+          "tables": [
+            { "under": 910, "bands": [[0, "0"]] },
+            { "upTo": 12543, "add": "1881.36", "bands": [[0, "0"]] },
+            { "upTo": 29081, "bands": [[0, "15"]] },
+            { "add": "4362.28", "bands": [[0, "0"]] }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [12000, "15"], [16000, "25"], [60000, "35"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure uses the single rates. Married couples and parents have their own, with 15,000 and 13,000 EUR free of tax.",
+      "ar": "الرقم بنِسب الأعزب. المتجوزين والأهل ليهم نِسب تانية، أول 15,000 أو 13,000 يورو فيها من غير ضريبة."
+    },
+    {
+      "en": "Social security is for a person born in 1962 or later, for 52 weeks. It goes by the net income of the year before, and the figure uses this year's.",
+      "ar": "التأمينات محسوبة لشخص مواليد 1962 أو بعدها، لـ52 أسبوع. القانون بيحسبها على صافي دخل السنة اللي فاتت، والرقم هنا ماشي على دخل السنة دي."
+    },
+    {
+      "en": "The choice to pay less social security on a low income, and the lower rates for farmers and some part-time work.",
+      "ar": "اختيار دفع تأمينات أقل لأصحاب الدخل القليل، والنِسب الأقل للفلاحين وبعض الشغل الجزئي."
+    },
+    {
+      "en": "The tax of 10 percent on part-time self-employment, for up to 12,000 EUR of net profit.",
+      "ar": "ضريبة الـ10 في المئة على الشغل الجزئي لحسابك، لحد 12,000 يورو صافي ربح."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    {
+      "en": "Value added tax, and tax that a client already held back.",
+      "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax and social security 1 of 3", "ar": "الضريبة المقدمة والتأمينات 1 من 3" },
+      "when": {
+        "en": "At least 20 percent of the provisional tax. The booklet is of 2019 and says the dates are always the same. The date is shown as it is, even on a weekend.",
+        "ar": "على الأقل 20 في المئة من الضريبة المقدمة. الكتيب من 2019 وبيقول إن المواعيد ثابتة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 8,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax and social security 2 of 3", "ar": "الضريبة المقدمة والتأمينات 2 من 3" },
+      "when": {
+        "en": "At least a further 30 percent of the provisional tax. The date is shown as it is, even on a weekend.",
+        "ar": "على الأقل 30 في المئة كمان من الضريبة المقدمة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 12,
+      "day": 21,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax and social security 3 of 3", "ar": "الضريبة المقدمة والتأمينات 3 من 3" },
+      "when": {
+        "en": "At least a further 50 percent of the provisional tax. The date is shown as it is, even on a weekend.",
+        "ar": "على الأقل 50 في المئة كمان من الضريبة المقدمة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return, and pay the rest", "ar": "الإقرار السنوي ودفع الباقي" },
+      "when": {
+        "en": "For the calendar year before. Online the return may come until 31 July, and tax still unpaid after 30 June costs interest. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. أونلاين الإقرار ممكن لحد 31 يوليو، والضريبة اللي ما اندفعتش بعد 30 يونيو عليها فايدة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 35000 },
+      "text": {
+        "en": "Small businesses can stay out of VAT up to 35,000 EUR of sales in Malta in a year.",
+        "ar": "المشاريع الصغيرة ممكن تفضل برة ضريبة القيمة المضافة لحد 35,000 يورو مبيعات في مالطا في السنة."
+      },
+      "ask": { "en": "Are you registered under article 10 or article 11?", "ar": "هل أنت مسجّل بالمادة 10 ولا 11؟" },
+      "cite": 4
+    },
+    {
+      "id": "part-time",
+      "if": {},
+      "text": {
+        "en": "Part-time self-employment can be taxed at 10 percent, for up to 12,000 EUR of net profit.",
+        "ar": "الشغل الجزئي لحسابك ممكن ضريبته تبقى 10 في المئة، لحد 12,000 يورو صافي ربح."
+      },
+      "ask": {
+        "en": "Do you also have a full-time job, or are you a student or a pensioner?",
+        "ar": "هل معاك وظيفة وقت كامل، أو أنت طالب أو على المعاش؟"
+      },
+      "cite": 5
+    }
+  ],
+  "sources": [
+    {
+      "title": "Class 2 social security contribution rates, 2026",
+      "publisher": "Malta Tax and Customs Administration (MTCA)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://mtca.gov.mt/personal-tax/fss/social-security-contribution-rates/class-2---social-security-contribution-rates/2026",
+      "checkedOn": "2026-12-31",
+      "supports": "2026, a week: 36.18 EUR for a net income from 910 to 12,543.72, 15 percent of income to 29,083.35 for people born from 1962, 83.89 above. By the net income of the year before."
+    },
+    {
+      "title": "Tax rates for individuals, 2026",
+      "publisher": "Malta Tax and Customs Administration (MTCA)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://mtca.gov.mt/personal-tax/tax-rates/tax-ratesindividuals/2026",
+      "checkedOn": "2026-12-31",
+      "supports": "2026, single: nothing to 12,000 EUR, 15 percent to 16,000, 25 to 60,000, 35 above. Married and parent rates."
+    },
+    {
+      "title": "Tax return cycle",
+      "publisher": "Malta Tax and Customs Administration (MTCA)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://mtca.gov.mt/personal-tax/individual/tax-return-cycle",
+      "checkedOn": "2026-12-31",
+      "supports": "Return and settlement by 30 June, online by 31 July."
+    },
+    {
+      "title": "Provisional tax and social security contributions, booklet",
+      "publisher": "Malta Tax and Customs Administration (MTCA)",
+      "official": true,
+      "taxYear": 2019,
+      "url": "https://mtca.gov.mt/docs/default-source/documents/personal-tax/individual/tax-return-cycle/pt-booklet730742a2-5244-4a68-81a5-6af28f61d15f.pdf?sfvrsn=b6a5c20c_1",
+      "checkedOn": "2026-12-31",
+      "supports": "30 April, 31 August and 21 December, always the same for people. 20, 30 and 50 percent. Class 2 is due on the same days."
+    },
+    {
+      "title": "Guidelines on VAT for small enterprises",
+      "publisher": "Malta Tax and Customs Administration (MTCA)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://mtca.gov.mt/docs/default-source/documents/business-tax/vat/vat-guidelines/guidelines-in-relation-to-the-vat-rules-applicable-to-small-enterprises.pdf?sfvrsn=1bb830bc_1",
+      "checkedOn": "2026-12-31",
+      "supports": "35,000 EUR of domestic turnover in a year, under article 11, in the rules since 1 January 2025."
+    },
+    {
+      "title": "Completing your tax return, basis year 2025",
+      "publisher": "Malta Tax and Customs Administration (MTCA)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://mtca.gov.mt/docs/default-source/documents/personal-tax/individual/tax-return-booklet-individuals/mtca-tax-booklet-2026-eng-17-03.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "The list of deductions, without Class 2 contributions. Part-time self-employment at 10 percent, up to 12,000 EUR of net profit."
+    }
+  ],
+  "open": [
+    {
+      "en": "No page says in words that Class 2 contributions do not come off the income. The return booklet lists the deductions and does not name them, so the figure does not take them off.",
+      "ar": "مفيش صفحة بتقول بالنص إن تأمينات الفئة 2 ما بتتخصمش من الدخل. كتيب الإقرار فيه قايمة الخصومات ومش مذكورة فيها، فالرقم ما بيخصمهاش."
+    },
+    {
+      "en": "The highest contribution, 83.89 EUR a week, starts in the file at 29,082 EUR and on the page at 29,083.36, so nobody pays more for earning less.",
+      "ar": "أعلى اشتراك 83.89 يورو في الأسبوع بيبدأ في الملف من 29,082 يورو وفي الصفحة من 29,083.36، عشان محدش يدفع أكتر لما يكسب أقل."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "909", "expenses": "0", "expect": { "social": "0", "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "12000", "expenses": "0", "expect": { "social": "1881.36", "income-tax": "0" } },
+    {
+      "scheme": "normal",
+      "receipts": "25000",
+      "expenses": "5000",
+      "expect": { "social": "3000", "income-tax": "1600" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "60000",
+      "expenses": "0",
+      "expect": { "social": "4362.28", "income-tax": "11600" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "80000",
+      "expenses": "0",
+      "expect": { "social": "4362.28", "income-tax": "18600" }
+    }
+  ]
+}

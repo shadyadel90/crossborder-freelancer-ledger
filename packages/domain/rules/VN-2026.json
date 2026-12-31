@@ -1,0 +1,318 @@
+{
+  "country": "VN",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "VND",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "turnover",
+      "name": { "en": "Services, tax on turnover", "ar": "خدمات، ضريبة على رقم الأعمال" },
+      "when": {
+        "en": "Your turnover is up to 3 billion VND, your work is services, and you chose the share of turnover. Digital content and advertising pay 5 percent in place of 2.",
+        "ar": "رقم أعمالك لحد 3 مليار دونج، وشغلك خدمات، واخترت نسبة من رقم الأعمال. المحتوى الرقمي والإعلانات بيدفعوا 5 في المئة بدل 2."
+      },
+      "receiptsUpTo": 3000000000,
+      "buckets": [
+        {
+          "id": "vat",
+          "kind": "other",
+          "name": {
+            "en": "Value added tax for services, 5 percent of turnover",
+            "ar": "ضريبة القيمة المضافة على الخدمات، 5 في المئة من رقم الأعمال"
+          },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "5"]] }],
+          "receiptsOver": 1000000000,
+          "cite": [1, 2]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Personal income tax, 2 percent", "ar": "ضريبة الدخل الشخصي، 2 في المئة" },
+          "base": "receipts",
+          "deduct": 1000000000,
+          "tables": [{ "bands": [[0, "2"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "profit",
+      "name": { "en": "Tax on profit, 15 percent", "ar": "ضريبة على الربح، 15 في المئة" },
+      "when": {
+        "en": "Your turnover is up to 3 billion VND and you chose tax on profit, with papers for your expenses.",
+        "ar": "رقم أعمالك لحد 3 مليار دونج واخترت الضريبة على الربح، ومعاك ورق المصاريف."
+      },
+      "receiptsUpTo": 3000000000,
+      "buckets": [
+        {
+          "id": "vat",
+          "kind": "other",
+          "name": {
+            "en": "Value added tax for services, 5 percent of turnover",
+            "ar": "ضريبة القيمة المضافة على الخدمات، 5 في المئة من رقم الأعمال"
+          },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "5"]] }],
+          "receiptsOver": 1000000000,
+          "cite": [1, 2]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Personal income tax, 15 percent", "ar": "ضريبة الدخل الشخصي، 15 في المئة" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "15"]] }],
+          "receiptsOver": 1000000000,
+          "cite": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "profit-large",
+      "name": { "en": "Tax on profit, 17 percent", "ar": "ضريبة على الربح، 17 في المئة" },
+      "when": {
+        "en": "Your turnover is above 3 billion VND and up to 50 billion.",
+        "ar": "رقم أعمالك فوق 3 مليار دونج ولحد 50 مليار."
+      },
+      "receiptsUpTo": 50000000000,
+      "buckets": [
+        {
+          "id": "vat",
+          "kind": "other",
+          "name": {
+            "en": "Value added tax for services, 5 percent of turnover",
+            "ar": "ضريبة القيمة المضافة على الخدمات، 5 في المئة من رقم الأعمال"
+          },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "5"]] }],
+          "receiptsOver": 1000000000,
+          "cite": [1, 2]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Personal income tax, 17 percent", "ar": "ضريبة الدخل الشخصي، 17 في المئة" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "17"]] }],
+          "receiptsOver": 1000000000,
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social and health insurance. We did not read whether and how much a person in business must pay in 2026.",
+      "ar": "التأمينات الاجتماعية والصحية. ما قريناش صاحب النشاط لازم يدفع في 2026 ولا لأ، وكام."
+    },
+    {
+      "en": "The figure is for a person who lives in Vietnam and sells services. Goods, transport and rent have other shares.",
+      "ar": "الرقم لشخص مقيم في فيتنام وبيبيع خدمات. البضاعة والنقل والإيجار ليهم نِسب تانية."
+    },
+    {
+      "en": "Services sold abroad may have another VAT treatment. The figure counts 5 percent on all receipts.",
+      "ar": "الخدمات اللي بتتباع برة ممكن يبقى ليها معاملة تانية في القيمة المضافة. الرقم بيحسب 5 في المئة على كل الإيراد."
+    },
+    {
+      "en": "Turnover above 50 billion VND, taxed at 20 percent of profit.",
+      "ar": "رقم أعمال فوق 50 مليار دونج، وضريبته 20 في المئة من الربح."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Quarterly return, and pay 1 of 4", "ar": "الإقرار الربع سنوي والدفع 1 من 4" },
+      "when": {
+        "en": "By the last day of the first month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "لحد آخر يوم في أول شهر بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 7,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Quarterly return, and pay 2 of 4", "ar": "الإقرار الربع سنوي والدفع 2 من 4" },
+      "when": {
+        "en": "By the last day of the first month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "لحد آخر يوم في أول شهر بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Quarterly return, and pay 3 of 4", "ar": "الإقرار الربع سنوي والدفع 3 من 4" },
+      "when": {
+        "en": "By the last day of the first month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "لحد آخر يوم في أول شهر بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Quarterly return, and pay 4 of 4", "ar": "الإقرار الربع سنوي والدفع 4 من 4" },
+      "when": {
+        "en": "By the last day of the first month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "لحد آخر يوم في أول شهر بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly settlement of income tax", "ar": "التسوية السنوية لضريبة الدخل" },
+      "when": {
+        "en": "For the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "small-notice",
+      "kind": "report",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Tell the tax office your turnover", "ar": "إبلاغ الضرائب برقم الأعمال" },
+      "when": {
+        "en": "For people whose turnover stays free of tax, for the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "للي رقم أعمالهم تحت حد الضريبة، عن السنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "limit",
+      "if": { "receiptsOver": 800000000, "receiptsUpTo": 1000000000 },
+      "text": {
+        "en": "Up to 1 billion VND of turnover a year there is no VAT and no income tax. A decree of April 2026 raised this from 500 million, for all of 2026.",
+        "ar": "لحد مليار دونج رقم أعمال في السنة مفيش قيمة مضافة ولا ضريبة دخل. قرار أبريل 2026 رفعها من 500 مليون، لسنة 2026 كلها."
+      },
+      "cite": 1
+    },
+    {
+      "id": "invoices",
+      "if": { "receiptsOver": 1000000000 },
+      "text": {
+        "en": "Above 1 billion VND of turnover you need e-invoices with a code from the tax office. Register within 30 days after the period in which you passed it.",
+        "ar": "فوق مليار دونج رقم أعمال لازم فواتير إلكترونية بكود من الضرائب. سجّل في خلال 30 يوم بعد الفترة اللي عديت فيها الحد."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 1
+    },
+    {
+      "id": "two-ways",
+      "if": { "receiptsOver": 1000000000, "receiptsUpTo": 3000000000 },
+      "text": {
+        "en": "Up to 3 billion VND you can choose: a share of turnover above the limit, or 15 percent of profit.",
+        "ar": "لحد 3 مليار دونج تقدر تختار: نسبة من رقم الأعمال اللي فوق الحد، أو 15 في المئة من الربح."
+      },
+      "ask": { "en": "Do you have papers for your expenses?", "ar": "هل معاك ورق لمصاريفك؟" },
+      "cite": 0
+    }
+  ],
+  "sources": [
+    {
+      "title": "Personal income tax on business income, article 7 of law 109/2025",
+      "publisher": "Government of Vietnam, policy portal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://xaydungchinhsach.chinhphu.vn/quy-dinh-thue-thu-nhap-ca-nhan-doi-voi-thu-nhap-tu-kinh-doanh-119260327063731539.htm",
+      "checkedOn": "2026-12-31",
+      "supports": "Services: 2 percent of turnover above the limit, digital content 5, for turnover to 3 billion VND. Or on profit: 15 percent to 3 billion of turnover, 17 to 50 billion, 20 above."
+    },
+    {
+      "title": "Decree 141/2026 on tax of household businesses",
+      "publisher": "Government of Vietnam, policy portal",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-141-2026-nd-cp-quy-dinh-moi-ve-chinh-sach-thue-doi-voi-ho-kinh-doanh-doanh-nghiep-119260430091642895.htm",
+      "checkedOn": "2026-12-31",
+      "supports": "1 billion VND in place of 500 million in the articles on VAT and on income tax, from 1 January 2026. E-invoices above it."
+    },
+    {
+      "title": "Law 48/2024 on value added tax",
+      "publisher": "National Assembly of Vietnam, government portal",
+      "official": true,
+      "taxYear": 2024,
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/luat48.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "Article 12, direct method: 5 percent of turnover for services."
+    },
+    {
+      "title": "Decree 68/2026 on tax of household businesses",
+      "publisher": "Official gazette of Vietnam",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/18/469047-1773796836_v1_1773803477_signed.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "VAT is turnover times the share. Quarterly returns by the last day of the next month, the yearly settlement by 31 March, and a report of turnover by 31 January for people under the limit."
+    }
+  ],
+  "open": [
+    {
+      "en": "That VAT goes on all the turnover once it passes 1 billion VND, and income tax only on the part above. The decree gives turnover times the share for VAT, and we found no example for 2026.",
+      "ar": "إن القيمة المضافة على رقم الأعمال كله لما يعدي مليار دونج، وضريبة الدخل على اللي فوقه بس. القرار بيقول رقم الأعمال في النسبة للقيمة المضافة، وما لقيناش مثال لـ2026."
+    },
+    {
+      "en": "Whether the direct VAT method stays open to a person above 3 billion VND.",
+      "ar": "هل طريقة القيمة المضافة المباشرة متاحة للي فوق 3 مليار دونج."
+    }
+  ],
+  "examples": [
+    { "scheme": "turnover", "receipts": "1000000000", "expenses": "0", "expect": { "vat": "0", "income-tax": "0" } },
+    {
+      "scheme": "turnover",
+      "receipts": "2000000000",
+      "expenses": "500000000",
+      "expect": { "vat": "100000000", "income-tax": "20000000" }
+    },
+    { "scheme": "profit", "receipts": "1000000000", "expenses": "0", "expect": { "vat": "0", "income-tax": "0" } },
+    {
+      "scheme": "profit",
+      "receipts": "2000000000",
+      "expenses": "1500000000",
+      "expect": { "vat": "100000000", "income-tax": "75000000" }
+    },
+    {
+      "scheme": "profit-large",
+      "receipts": "4000000000",
+      "expenses": "1000000000",
+      "expect": { "vat": "200000000", "income-tax": "510000000" }
+    }
+  ]
+}

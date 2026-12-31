@@ -55,15 +55,27 @@ final class LedgerUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         settle()
         shot("\(n)-06-check-a-line")
-        let rate = app.textFields.element(boundBy: 0)
-        if rate.exists, app.textFields.count == 2 { type(app, rate, p.isRightToLeft ? "50" : "0.8"); type(app, app.textFields.element(boundBy: 1), "Bank\n") }
-        confirm.tap()
         let lock = el(app, "lock")
-        if !lock.waitForExistence(timeout: 20) { shot("failed-\(n)-confirm"); XCTFail("The line was not confirmed") }
+        // On a slow Mac letters and presses are lost, and then the app asks again without a word to the server. So what was typed is read back, and the button is pressed again when nothing came, twice at most.
+        for turn in 1...3 {
+            if app.textFields.count == 2 {
+                for (field, words) in [(app.textFields.element(boundBy: 0), p.isRightToLeft ? "50" : "0.8"), (app.textFields.element(boundBy: 1), "Bank")] where field.value as? String != words {
+                    if turn == 1 { type(app, field, words) } else { rewrite(field, words) }
+                }
+                let last = app.textFields.element(boundBy: 1)
+                if hasFocus(last) { last.typeText("\n") } // puts the keyboard away
+            }
+            if confirm.exists { confirm.tap() }
+            if lock.waitForExistence(timeout: turn == 1 ? 60 : 30) { break }
+            print("Noted: nothing came after press \(turn) on confirm. The fields hold \(app.textFields.allElementsBoundByIndex.map { $0.value as? String ?? "nothing" })")
+        }
+        if !lock.exists { shot("failed-\(n)-confirm"); XCTFail("The line was not confirmed") }
         settle()
         shot("\(n)-07-what-it-adds")
         lock.tap()
         let done = el(app, "done")
+        // A line that looks like an entry of an earlier test is asked about first. Here it is another payment.
+        if !done.waitForExistence(timeout: 20), el(app, "another").exists { tap(app, "another") }
         XCTAssertTrue(done.waitForExistence(timeout: 20), "The line was not locked")
         settle()
         shot("\(n)-08-locked")
@@ -79,6 +91,7 @@ final class LedgerUITests: XCTestCase {
         el(app, "entry").tap()
         settle()
         shot("\(n)-10-entry")
+        if !p.isRightToLeft { remove(app) }
         app.navigationBars.buttons.element(boundBy: 0).tap()
         place(app, p.dates)
         settle()
@@ -90,6 +103,24 @@ final class LedgerUITests: XCTestCase {
         XCTAssertTrue(el(app, "signOut").waitForExistence(timeout: 10))
         settle()
         shot("\(n)-12-account")
+    }
+
+    /// The entry that is open is removed with a reason, and stays on the screen with it. Once is enough, so only the English walk does it.
+    private func remove(_ app: XCUIApplication) {
+        guard el(app, "remove").waitForExistence(timeout: 10) else { return print("Noted: the first entry no longer counts, so it cannot be removed") }
+        let field = el(app, "reason"), removed = el(app, "removed")
+        // On a slow Mac a press is lost now and then, so each one is repeated when nothing came of it.
+        for _ in 0..<3 where !field.exists { tap(app, "remove"); _ = field.waitForExistence(timeout: 10) }
+        reveal(app, field)
+        type(app, field, "Typed in a test")
+        if hasFocus(field) { field.typeText("\n") } // puts the keyboard away
+        for _ in 0..<3 where !removed.exists {
+            if el(app, "go").exists { tap(app, "go") }
+            _ = removed.waitForExistence(timeout: 30)
+        }
+        XCTAssertTrue(removed.exists, "The entry was not removed")
+        settle()
+        shot("en-13-removed")
     }
 
     /// The largest text must leave every figure and button within reach.
@@ -224,7 +255,7 @@ final class LedgerUITests: XCTestCase {
         // A slow Mac loses taps. A form that is still there is sent again, twice at most.
         for turn in 1...3 {
             // The server can also have said no, because a letter was lost on the way. A test sees the password as plain text, so both fields are read again and a wrong one is written anew.
-            if turn > 1 { rewrite(app, "email", p.email); rewrite(app, "password", Self.password) }
+            if turn > 1 { rewrite(el(app, "email"), p.email); rewrite(el(app, "password"), Self.password) }
             // First the words, which are read back because a slow Mac loses letters, and then the return key that puts the keyboard away, if it is still there.
             if el(app, "password").value as? String != Self.password { type(app, el(app, "password"), Self.password) }
             if hasFocus(el(app, "password")) { el(app, "password").typeText("\n") }
@@ -237,8 +268,7 @@ final class LedgerUITests: XCTestCase {
         }
         shot("failed-\(p.language)-sign-in")
     }
-    private func rewrite(_ app: XCUIApplication, _ id: String, _ text: String) {
-        let field = el(app, id)
+    private func rewrite(_ field: XCUIElement, _ text: String) {
         for _ in 0..<3 where field.value as? String != text {
             // Beyond the last letter, so that the cursor stands at the end and the deletes take all of it.
             field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()

@@ -51,14 +51,14 @@ class HttpServer(base: String, private val client: OkHttpClient = OkHttpClient.B
 private fun encoded(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
 /** `code` is the server's own word for what went wrong. OFFLINE: the request never left. NO_REPLY: it may have been carried out. SIGN_IN: the session is over. */
-class ApiError(val code: String, val status: Int = 0, val retryAfter: Int? = null, val documentId: String? = null) : Exception(code) {
+class ApiError(val code: String, val status: Int = 0, val retryAfter: Int? = null, val documentId: String? = null, /** What a SAME_PAYMENT looks like. */ val alike: List<Alike> = emptyList()) : Exception(code) {
     val isOffline get() = code == "OFFLINE" || code == "NO_REPLY"
     val endsSession get() = code == "SIGN_IN"
     /** 502 and 504 come from something in front of the server, which can give up while the server goes on. */
     val mayHaveHappened get() = code == "NO_REPLY" || code == "UNCLEAR" || status == 502 || status == 504
 }
-@Serializable private class Refusal(val error: Code? = null, val documentId: String? = null) { @Serializable class Code(val code: String) }
-private fun refused(a: Answer) = runCatching { json.decodeFromString(Refusal.serializer(), a.text) }.getOrNull().let { ApiError(it?.error?.code ?: "FAILED", a.status, a.retryAfter, it?.documentId) }
+@Serializable private class Refusal(val error: Code? = null, val documentId: String? = null, val entries: List<Alike> = emptyList()) { @Serializable class Code(val code: String) }
+private fun refused(a: Answer) = runCatching { json.decodeFromString(Refusal.serializer(), a.text) }.getOrNull().let { ApiError(it?.error?.code ?: "FAILED", a.status, a.retryAfter, it?.documentId, it?.entries.orEmpty()) }
 private suspend fun Server.ask(a: Ask): Answer = try { send(a) } catch (e: IOException) { throw ApiError(if (e is ConnectException || e is UnknownHostException || e is NoRouteToHostException) "OFFLINE" else "NO_REPLY") }
 private fun <T> read(kind: DeserializationStrategy<T>, a: Answer): T = runCatching { json.decodeFromString(kind, a.text) }.getOrElse { throw ApiError("UNCLEAR", a.status) }
 private fun text(vararg xs: Pair<String, String>): JsonObject = buildJsonObject { xs.forEach { (k, v) -> put(k, v) } }
@@ -135,10 +135,13 @@ class Api(private val server: Server, session: Session, private val now: () -> I
 
     /** Stores nothing. */
     suspend fun preview(input: Input) = read(Preview.serializer(), post("preview", input.body()))
-    suspend fun lock(input: Input, extraction: String, line: Int) = read(Locked.serializer(), post("extractions/$extraction/lines/$line/lock", input.body()))
+    suspend fun lock(input: Input, extraction: String, line: Int, said: Said? = null) = read(Locked.serializer(), post("extractions/$extraction/lines/$line/lock", input.body(said = said)))
     /** `key` is made up once per entry. The server refuses it the second time, so an entry cannot be added twice. */
-    suspend fun add(input: Input, key: String) = read(Locked.serializer(), post("entries", input.body(key)))
-    suspend fun correct(entry: String, amount: String) = read(Locked.serializer(), post("entries/$entry/correct", text("amount" to amount)))
+    suspend fun add(input: Input, key: String, said: Said? = null) = read(Locked.serializer(), post("entries", input.body(key, said)))
+    /** Sends only what is different. */
+    suspend fun correct(entry: Entry, input: Input, said: Said? = null) = read(Locked.serializer(), post("entries/${entry.entryId}/correct", input.fixes(entry, said)))
+    /** The entry stays in the list with the reason, and stops counting. */
+    suspend fun remove(entry: String, reason: String) { post("entries/$entry/void", text("reason" to reason)) }
     suspend fun check(entry: String, question: String?) { post("entries/$entry/checks", buildJsonObject { put("state", if (question == null) "checked" else "question"); put("note", question) }) }
     suspend fun entries(before: String? = null) = get(Entries.serializer(), "entries${from(before)}")
     suspend fun entry(id: String) = get(Entry.serializer(), "entries/$id")
@@ -147,6 +150,20 @@ class Api(private val server: Server, session: Session, private val now: () -> I
     suspend fun overview() = get(Overview.serializer(), "overview")
     suspend fun deadlines() = get(Deadlines.serializer(), "deadlines")
     suspend fun rules() = get(RuleNotes.serializer(), "rules")
+
+    suspend fun suggestions() = get(Suggestions.serializer(), "suggestions")
+    suspend fun putAway(suggestion: String, taxYear: Int) { post("suggestions/$suggestion/away?taxYear=$taxYear") }
+    suspend fun help() = get(Help.serializer(), "help")
+    /** Sent once and kept nowhere on the phone, also when it does not arrive. */
+    suspend fun ask(question: String, lang: Lang) = read(Help.serializer(), post("help", text("question" to question, "language" to lang.name)))
+    /** The accountant who was on the screen. If the team has offered another one since, nobody is let in. */
+    suspend fun letIn(request: String, accountant: String) = read(Invitation.serializer(), post("help/$request/accept", text("accountantId" to accountant)))
+    suspend fun decline(request: String, accountant: String) { post("help/$request/decline", text("accountantId" to accountant)) }
+    suspend fun closeHelp(request: String) { post("help/$request/close") }
+
+    suspend fun reminders() = get(Reminders.serializer(), "reminders")
+    suspend fun remind(daysAhead: Int, web: Boolean) = read(Reminders.serializer(), raw { Ask("PUT", "/v1/reminders", it, buildJsonObject { put("daysAhead", daysAhead); put("web", web) }) })
+
     /** One of the ways the country has, a percentage of the person's own, or neither to go back to the first way. It answers with the new figure. */
     suspend fun choose(taxYear: Int, scheme: String?, percent: String?) = read(SetAside.serializer(), post("tax-choice", buildJsonObject { put("taxYear", taxYear); scheme?.let { put("scheme", it) }; percent?.let { put("percent", it) } }))
 }

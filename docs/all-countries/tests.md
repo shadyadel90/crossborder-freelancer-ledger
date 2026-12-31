@@ -4,13 +4,16 @@
 |---|---|
 | Every rule file loads | One test reads the folder. A bad file fails it with the reason |
 | Every figure is right | Worked examples in each file, made by hand from the source, run by one test |
+| The fourth batch | Norway's limit of a quarter against the law's own words, Malta's steps of social security, and Vietnam at 1 billion and 3 billion of turnover. Examples of whole currencies without cents run through the same test |
 | Published files do not change | SHA-256 of each file in a list. A changed file with the same version fails |
 | The engine | Total equals its parts for random amounts. A higher profit never lowers what is left, except at a step the law itself has, and those are named in the file |
 | Levels | The level is worked out again from the sources and compared with the file |
 | Currencies | The code's list equals the table in the database, code by code |
 | Old versions | An entry of 2025 keeps its figure when a 2026 file is added |
 | Row security | New tables are in the isolation test: another workspace sees nothing |
-| Same payment | Two pages with one payment ask. Two equal payments with an answer both count |
+| Same payment | Two pages with one payment ask. Two equal payments with an answer both count. Each limit is tried just inside and just outside, in the domain package and in the database, and three locks at the same moment let one through |
+| Correct, remove and same payment on Android | `CoreTest.kt`: what a correction sends, both answers in all three places, no connection, a lost answer, and a second press. The story against the real server corrects a description, answers one question and removes one entry |
+| Correct, remove and same payment on the iPhone | `RightTests.swift` and `StoreTests.swift`: what a correction sends, both answers in all three places, no connection, a lost answer, a second press, and that sending the outbox answers nothing. `ContractTests.swift` reads the question, the answer and a removed entry as the server sends them. The English walk removes one entry |
 | Requests | The panel never gets an amount. An accountant comes in only after the owner agrees |
 | Reminders | A clock in the test. One message for each date, way and day. Nothing leaves without settings |
 | Exchange rates | Saved answers of both sources. No test calls out |

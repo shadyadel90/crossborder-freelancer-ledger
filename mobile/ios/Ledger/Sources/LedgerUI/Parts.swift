@@ -71,10 +71,13 @@ struct BigAmount: View {
     let amount: String
     let currency: String
     var isOut = false
+    var isStruck = false
     @Environment(\.wording) private var t
 
-    init(_ amount: String, _ currency: String, out isOut: Bool = false) { (self.amount, self.currency, self.isOut) = (amount, currency, isOut) }
-    init(_ money: Money, out isOut: Bool = false) { self.init(money.amount, money.currency, out: isOut) }
+    init(_ amount: String, _ currency: String, out isOut: Bool = false, struck isStruck: Bool = false) {
+        (self.amount, self.currency, self.isOut, self.isStruck) = (amount, currency, isOut, isStruck)
+    }
+    init(_ money: Money, out isOut: Bool = false, struck isStruck: Bool = false) { self.init(money.amount, money.currency, out: isOut, struck: isStruck) }
 
     var body: some View {
         let parts = Wording.grouped(amount).split(separator: ".", maxSplits: 1).map(String.init)
@@ -83,6 +86,7 @@ struct BigAmount: View {
                 + Text(verbatim: parts.count > 1 ? ".\(parts[1])" : "").font(.custom(Letters.regular, size: 26, relativeTo: .largeTitle)).foregroundStyle(Palette.soft)
             Text(verbatim: currency).font(.note).foregroundStyle(Palette.soft).fixedSize()
         }
+        .strikethrough(isStruck)
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.4)

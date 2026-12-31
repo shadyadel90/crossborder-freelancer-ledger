@@ -92,10 +92,11 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     const { reading, done } = await inScope(s, async (db) => {
       const reading = (await db.query("SELECT * FROM extractions WHERE document_id = $1 ORDER BY seq DESC LIMIT 1", [d.document_id])).rows[0];
       const done = reading ? (await db.query(
-        `SELECT c.line_index, e.entry_id FROM confirmations c JOIN ledger_entries e USING (tenant_id, region_id, country_code, confirmation_id) WHERE c.extraction_id = $1`, [reading.extraction_id])).rows : [];
+        `SELECT c.line_index, e.entry_id, false AS repeats FROM confirmations c JOIN ledger_entries e USING (tenant_id, region_id, country_code, confirmation_id) WHERE c.extraction_id = $1
+         UNION ALL SELECT line_index, entry_id, true FROM payment_repeats WHERE extraction_id = $1`, [reading.extraction_id])).rows : [];
       return { reading, done };
     });
-    const entries = new Map(done.map((x) => [x.line_index as number, x.entry_id as string]));
+    const entries = new Map(done.map((x) => [x.line_index as number, { entryId: x.entry_id as string, ...(x.repeats && { repeats: true }) }]));
     const readOr = async <T>(path: string, parse: (t: string) => T, otherwise: T) => { try { return parse(await readFile(path, "utf8")); } catch { return otherwise; } };
     return {
       documentId: d.document_id, fileName: d.file_name, mediaType: d.media_type, uploadedAt: d.uploaded_at, deleteAfter: d.delete_after, deleted,
@@ -103,7 +104,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
       reading: reading ? {
         extractionId: reading.extraction_id, provider: reading.provider, mode: reading.mode, status: reading.status, flags: reading.injection_flags, attempts: reading.attempts,
         costMicroUsd: reading.cost_micro_usd, costSimulated: reading.cost_simulated,
-        lines: (reading.proposal as Extraction).lines.map((l, i) => ({ ...l, entryId: entries.get(i) ?? null })), questions: (reading.proposal as Extraction).questions,
+        lines: (reading.proposal as Extraction).lines.map((l, i) => ({ ...l, ...(entries.get(i) ?? { entryId: null }) })), questions: (reading.proposal as Extraction).questions,
         text: await readOr(textOf(kept), (t) => t, ""), trace: await readOr(traceOf(kept, reading.extraction_id), (t) => JSON.parse(t) as TraceStep[], []),
       } : null,
     };
@@ -129,7 +130,7 @@ export function documentRoutes(app: FastifyInstance, ctx: Context, quota: PgQuot
     if (d.state === "deleted") throw gone();
     const settled = () => new Refused(409, "PAGE_SETTLED", "A line of this page is already in the ledger, so the page is not read again");
     // Asked first to save a call. The database refuses it again below, for the case where a line is locked meanwhile.
-    if ((await inScope(s, (db) => db.query("SELECT 1 FROM confirmations JOIN extractions USING (tenant_id, region_id, country_code, extraction_id) WHERE document_id = $1 LIMIT 1", [d.document_id]))).rowCount) throw settled();
+    if ((await inScope(s, (db) => db.query("SELECT 1 FROM documents WHERE document_id = $1 AND lines_done > 0", [d.document_id]))).rowCount) throw settled();
     const kept = placeOf(s, d.storage_key);
     const text = await toText(d.media_type, new Uint8Array(await readFile(kept)));
     const people = (await inScope(s, (db) => db.query("SELECT display_name FROM users WHERE anonymized_at IS NULL AND display_name IS NOT NULL"))).rows.map((u) => u.display_name as string);

@@ -2,7 +2,7 @@ import {
   type CountryCode, type Currency, DISCLAIMER, type FxSnapshot, LedgerRefusal, type LockedEntry, type Money, type ProposedFields,
   confirmFields, identitySnapshot, isIsoDate, lockEntry, parseRate, rateToString, subtract, taxYearOf, toDecimal, zero,
 } from "@ledger/domain";
-import { NO_CHOICE, deadlinesOut, figureOf, percentIn } from "@ledger/domain/rules/browser";
+import { NO_CHOICE, deadlinesOut, figureOf, percentIn, suggestionsOut } from "@ledger/domain/rules/browser";
 import { type Line, PERSON, Workspace } from "../../../apps/demo/src/store.ts";
 import { DEMO_NOW, DEMO_TODAY } from "../../../apps/demo/src/data.ts";
 import type { SamplePage } from "./build.ts";
@@ -19,13 +19,21 @@ interface Check { state: "checked" | "question"; note: string | null; by: string
 const moneyOut = (m: Money) => ({ amount: toDecimal(m), currency: m.currency });
 const PEOPLE = { owner: { en: "Sample freelancer", ar: "مستقل تجريبي" }, viewer: { en: "Sample accountant", ar: "محاسب تجريبي" } } as const;
 type Role = keyof typeof PEOPLE;
+/** The team of the sample. Its accountant is invented, and says so on every screen. */
+const HELPER = { en: { name: "Sample accountant", issuer: "Sample register", checkedBy: "Sample team" }, ar: { name: "محاسب تجريبي", issuer: "سجل تجريبي", checkedBy: "فريق تجريبي" } } as const;
+interface Asked { id: string; language: "en" | "ar"; taxYear: number; question: string; state: "open" | "offered" | "accepted"; askedAt: string; accountant: { id: string; [more: string]: unknown } | null }
 const QUESTION = { en: "Which client is this from?", ar: "من أي عميل هذا؟" };
 
 export class SampleServer {
   readonly #country: CountryCode; readonly #ws: Workspace; readonly #lang: "en" | "ar"; readonly #left: SamplePage[]; readonly #pages: Page[] = [];
-  readonly #checks = new Map<string, Check>(); readonly #keys = new Set<string>(); readonly #settled = new Map<string, string>();
+  readonly #voided = new Map<string, { reason: string; by: string; at: string }>(); readonly #checks = new Map<string, Check>(); readonly #keys = new Set<string>(); readonly #settled = new Map<string, string>();
+  readonly #away = new Set<string>(); readonly #reminders: Record<Role, { daysAhead: number | null; web: boolean }> = { owner: { daysAhead: null, web: false }, viewer: { daysAhead: null, web: false } };
+  #asked: Asked | null = null; #declined = false;
   constructor(country: CountryCode, pages: readonly SamplePage[]) {
     this.#country = country; this.#ws = new Workspace(country); this.#lang = country === "EG" ? "ar" : "en"; this.#left = pages.filter((p) => p.country === country);
+    // The ledger of the demo keeps no removed entry. Here one stays in the history and is left out of what counts.
+    const ledger = this.#ws.ledger, counted = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ledger), "effective")!.get!;
+    Object.defineProperty(ledger, "effective", { get: () => (counted.call(ledger) as LockedEntry[]).filter((e) => !this.#voided.has(e.entryId)) });
     const past = this.#ws.ledger.history, by = PEOPLE.viewer[this.#lang];
     this.#checks.set(past[0]!.entryId, { state: "checked", note: null, by, at: DEMO_NOW }); this.#checks.set(past[4]!.entryId, { state: "question", note: QUESTION[this.#lang], by, at: DEMO_NOW });
   }
@@ -46,10 +54,16 @@ export class SampleServer {
     const c = confirmFields(PERSON, proposed, { date, description, direction, amount, currency }, { id: this.#ws.id("c"), at: DEMO_NOW });
     return lockEntry(PERSON, c, this.#rate(c.amount.currency, c.date, rate), { id, at: DEMO_NOW });
   }
+  /** Nobody real is listed. The team answers the next time somebody looks, once. */
+  #help() {
+    const country = this.#country, languages = country === "EG" ? ["ar", "en"] : ["en"];
+    if (this.#asked?.state === "open" && this.#asked.accountant === null && !this.#declined) this.#asked = { ...this.#asked, state: "offered", accountant: { id: "sample-accountant", country, licence: `SAMPLE-${country}`, languages, checkedOn: "2026-12-20", sample: true, ...HELPER[this.#lang] } };
+    return { listed: false, request: this.#asked };
+  }
   #deadlines() { return deadlinesOut(this.#ws.rules, DEMO_TODAY); }
   #entryOut = (e: LockedEntry) => ({
     entryId: e.entryId, date: e.date, description: e.description, direction: e.direction, correctsEntryId: e.correctsEntryId, replaced: !this.#ws.ledger.effective.includes(e), lockedAt: e.lockedAt, confirmedAt: DEMO_NOW, edited: e.edited,
-    readBy: this.#ws.readBy.get(e.entryId) ?? null, amount: moneyOut(e.amount), home: moneyOut(e.home), fx: { rate: rateToString(e.fx), source: e.fx.source, isSample: e.fx.isSample, asOf: e.fx.asOf, capturedAt: e.fx.capturedAt, reason: null }, check: this.#checks.get(e.entryId) ?? null,
+    readBy: this.#ws.readBy.get(e.entryId) ?? null, amount: moneyOut(e.amount), home: moneyOut(e.home), fx: { rate: rateToString(e.fx), source: e.fx.source, isSample: e.fx.isSample, asOf: e.fx.asOf, capturedAt: e.fx.capturedAt, reason: null }, check: this.#checks.get(e.entryId) ?? null, ...(this.#voided.has(e.entryId) && { voided: this.#voided.get(e.entryId) }),
   });
   #locked = (e: LockedEntry) => ({ entryId: e.entryId, amount: moneyOut(e.amount), home: moneyOut(e.home), rate: rateToString(e.fx), edited: e.edited });
   #lines = (id: string): readonly Line[] => this.#ws.readings.get(id)?.lines ?? [];
@@ -71,7 +85,11 @@ export class SampleServer {
     if (call === "DELETE sessions") return ok(null, 204);
     if (call === "GET set-aside") return ok(this.#ws.answer());
     if (call === "GET deadlines") return ok({ disclaimer: DISCLAIMER, today: DEMO_TODAY, level: this.#ws.rules.level, taxYearStart: this.#ws.rules.taxYearStart, deadlines: this.#deadlines() });
-    if (call === "GET rules") { const { sources, open } = this.#ws.rules; return ok({ disclaimer: DISCLAIMER, sources, open }); }
+    if (call === "GET rules") { const { sources, open, version } = this.#ws.rules; return ok({ disclaimer: DISCLAIMER, sources, open, version, signed: { name: HELPER[this.#lang].name, licence: `SAMPLE-${this.#country}`, on: "2026-12-20", sample: true } }); }
+    if (call === "GET suggestions") { const { taxYear } = this.#ws.answer(); return ok({ disclaimer: DISCLAIMER, taxYear, borrowed: null, suggestions: suggestionsOut(this.#ws.rules, this.#ws.ledger.totals(this.#ws.rules, taxYear).receipts, this.#away) }); }
+    if (call === "GET help") return ok(this.#help());
+    if (call === "GET reminders") return ok({ ...this.#reminders[role], calendar: null });
+    if (call === "PUT reminders") { const { daysAhead, web } = body as { daysAhead: number | null; web: boolean }; this.#reminders[role] = { daysAhead, web }; return ok({ daysAhead, web, calendar: null }); }
     if (call === "GET entries") return ok({ entries: [...this.#ws.ledger.history].map((e, i) => [e, i] as const).sort(([a, i], [b, j]) => b.date.localeCompare(a.date) || j - i).map(([e]) => this.#entryOut(e)), next: null });
     if (call === "GET documents") return ok({ documents: this.#pages.map((p) => ({ documentId: p.id, fileName: p.file, mediaType: p.type, uploadedAt: DEMO_NOW, deleted: false, lines: this.#ws.readings.has(p.id) ? this.#lines(p.id).length : null, done: this.#ws.readings.has(p.id) ? this.#lines(p.id).filter((l) => l.entry).length : null })), next: null });
     if (call === "GET overview") {
@@ -94,6 +112,19 @@ export class SampleServer {
         const check = { state, note: note?.trim() || null, by: name, at: DEMO_NOW }; this.#checks.set(id!, check); return ok(check, 201);
       }
       if (role !== "owner") return no(403, "READ_ONLY");
+      if (call === `POST suggestions/${id}/away`) { if (!this.#ws.rules.suggestions.some((s) => s.id === id)) return no(404, "NOT_FOUND"); this.#away.add(id!); return ok(null, 204); }
+      if (call === "POST help") {
+        const { question, language } = body as { question: string; language: "en" | "ar" }; if (this.#asked) return no(409, "ONE_REQUEST"); if (!question.trim()) return no(422, "NOTE_NEEDED");
+        this.#declined = false; this.#asked = { id: this.#ws.id("ask"), language, taxYear: this.#ws.answer().taxYear, question: question.trim(), state: "open", askedAt: DEMO_NOW, accountant: null };
+        return ok({ listed: false, request: this.#asked }, 201);
+      }
+      if (kind === "help" && method === "POST") {
+        const asked = this.#asked; if (!asked || asked.id !== id) return no(404, "NOT_FOUND");
+        if (what === "close") { this.#asked = null; return ok(null, 204); }
+        if (asked.state !== "offered" || asked.accountant?.id !== (body as { accountantId?: string } | null)?.accountantId) return no(409, "HELP_STEP");
+        if (what === "decline") { this.#declined = true; this.#asked = { ...asked, state: "open", accountant: null }; return ok(null, 204); }
+        if (what === "accept") { this.#asked = { ...asked, state: "accepted" }; return ok({ code: "SAMPLE-CODE", expiresAt: "2026-12-30T10:00:00.000Z" }, 201); }
+      }
       if (call === "POST tax-choice") {
         const { scheme, percent } = body as { scheme?: string; percent?: string }, own = percent === undefined ? null : percentIn(percent);
         if (percent !== undefined && own === null) return no(422, "BAD_PERCENT");
@@ -121,7 +152,16 @@ export class SampleServer {
       }
       if (call === `POST entries/${id}/correct`) {
         const old = this.#ws.ledger.history.find((e) => e.entryId === id); if (!old) return no(404, "NOT_FOUND"); if (this.#ws.ledger.history.some((e) => e.correctsEntryId === id)) return no(409, "ALREADY_CORRECTED");
-        this.#ws.correct(old, (body as { amount: string }).amount); return ok(this.#locked(this.#ws.ledger.history.at(-1)!), 201);
+        if (this.#voided.has(old.entryId)) return no(409, "ALREADY_VOIDED");
+        const { rate, ...sent } = body as Partial<Sent>, fields: ProposedFields = { date: old.date, description: old.description, direction: old.direction, amount: toDecimal(old.amount), currency: old.amount.currency, ...sent };
+        if (!rate && !Object.keys(sent).length) return no(400, "BAD_REQUEST");
+        const c = confirmFields(PERSON, fields, fields, { id: this.#ws.id("c"), at: DEMO_NOW }), keeps = !rate && c.date === old.date && c.amount.currency === old.amount.currency; // the rate belongs to the day and the currency
+        const e = lockEntry(PERSON, c, keeps ? old.fx : this.#rate(c.amount.currency, c.date, rate), { id: this.#ws.id("e"), at: DEMO_NOW }, old.entryId); this.#ws.ledger.append(e); return ok(this.#locked(e), 201);
+      }
+      if (call === `POST entries/${id}/void`) {
+        const reason = (body as { reason: string }).reason.trim(); if (!reason) return no(422, "REASON_NEEDED"); if (!this.#ws.ledger.history.some((e) => e.entryId === id)) return no(404, "NOT_FOUND");
+        if (this.#voided.has(id!)) return no(409, "ALREADY_VOIDED"); if (this.#ws.ledger.history.some((e) => e.correctsEntryId === id)) return no(409, "ALREADY_CORRECTED");
+        const voided = { reason, by: name, at: DEMO_NOW }; this.#voided.set(id!, voided); return ok({ entryId: id, voided }, 201);
       }
     } catch (error) { if (error instanceof LedgerRefusal) return no(422, error.code); throw error; }
     return no(404, "NOT_FOUND");

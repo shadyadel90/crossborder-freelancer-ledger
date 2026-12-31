@@ -46,6 +46,23 @@ public struct Day: Hashable, Sendable, Comparable {
         return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? start
     }
 
+    /// The same day, some days later or earlier.
+    public func adding(_ days: Int) -> Day {
+        Day(Self.utc.date(byAdding: .day, value: days, to: start) ?? start, in: .gmt)
+    }
+
+    /// An hour of this day with no zone, for a clock that travels with the person.
+    /// It names its calendar, because a phone can count its years another way.
+    public func clock(hour: Int) -> DateComponents {
+        DateComponents(calendar: Calendar(identifier: .gregorian), year: year, month: month, day: day, hour: hour, minute: 0)
+    }
+
+    public func moment(hour: Int, in zone: TimeZone) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour)) ?? start
+    }
+
     public func days(until other: Day) -> Int {
         Self.utc.dateComponents([.day], from: start, to: other.start).day ?? 0
     }

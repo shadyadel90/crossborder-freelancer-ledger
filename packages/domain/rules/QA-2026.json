@@ -1,0 +1,166 @@
+{
+  "country": "QA",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "QAR",
+  "timeZone": "Asia/Qatar",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "income-tax",
+      "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+      "when": {
+        "en": "For a person who lives in Qatar, earns from their own trade or profession there, and is not a citizen of Qatar or of another Gulf state.",
+        "ar": "لشخص مقيم في قطر وبيكسب من مهنته أو تجارته فيها، ومش مواطن قطري ولا مواطن خليجي."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "10"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "citizen",
+      "name": { "en": "Exempt citizen", "ar": "مواطن معفي" },
+      "when": {
+        "en": "For a citizen of Qatar who lives there, or a citizen of another Gulf state who lives in Qatar and is treated the same.",
+        "ar": "لمواطن قطري مقيم في قطر، أو مواطن خليجي مقيم فيها ويُعامل نفس المعاملة."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"]] }],
+          "cite": [0, 1, 2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social insurance. We have not read whether someone who works for themselves has to pay it, or how much.",
+      "ar": "التأمينات الاجتماعية. لسه ما قريناش هل اللي بيشتغل لحسابه لازم يدفعها ولا لأ، ولا بكام."
+    },
+    {
+      "en": "Wages. The income tax law does not cover them, so do not enter them here.",
+      "ar": "المرتبات. قانون ضريبة الدخل ما بيشملهاش، فما تكتبهاش هنا."
+    },
+    {
+      "en": "The exemption for a small craft: up to 200,000 QAR of receipts, fewer than three workers and one place.",
+      "ar": "إعفاء الحرفة الصغيرة: إيراد لحد 200,000 ريال، وأقل من تلات عمال، ومكان واحد."
+    },
+    {
+      "en": "Losses from earlier years, gifts, and expenses that the law does not let you take off.",
+      "ar": "خسائر السنين اللي فاتت، والتبرعات، والمصاريف اللي القانون ما بيسمحش بخصمها."
+    },
+    { "en": "Income from outside Qatar, which the law treats separately.", "ar": "الدخل من برّه قطر، والقانون بيعامله لوحده." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return, and pay what is owed", "ar": "إقرار ضريبة الدخل ودفع المستحق" },
+      "when": {
+        "en": "Within four months of the end of the tax year. For a calendar year that is 30 April. Tax is paid on the day of the return. The date is shown as it is, even on a weekend.",
+        "ar": "خلال أربع شهور من نهاية السنة الضريبية. للسنة الميلادية ده 30 أبريل. الضريبة بتتدفع يوم تقديم الإقرار. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "scheme",
+      "if": {},
+      "text": {
+        "en": "Two answers apply here: 10 percent of profit, or an exemption for citizens of Qatar and other Gulf states who live in the country. Read each condition and pick the one that fits you.",
+        "ar": "هنا فيه إجابتين: 10 في المئة من الربح، أو إعفاء لمواطني قطر ودول الخليج المقيمين فيها. اقرا كل شرط واختار اللي ينطبق عليك."
+      },
+      "cite": 1
+    },
+    {
+      "id": "return-anyway",
+      "if": {},
+      "text": { "en": "The law asks for a return even from someone who has an exemption.", "ar": "القانون بيطلب إقرار حتى من اللي عنده إعفاء." },
+      "cite": 0
+    },
+    {
+      "id": "register",
+      "if": {},
+      "text": {
+        "en": "Registration with the tax authority is asked for within 60 days, counted from the earliest of events such as the approval of your activity or your first income.",
+        "ar": "التسجيل في الهيئة العامة للضرائب مطلوب خلال 60 يوم من أول حدث، زي الموافقة على نشاطك أو أول دخل."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 2
+    }
+  ],
+  "sources": [
+    {
+      "title": "Law 24 of 2018 on income tax",
+      "publisher": "General Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://gta.gov.qa/assets/pdf/Law%20No.%20(24)%20of%202018%20Promulgating%20the%20Income%20Tax%20Law%20(3).pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Natural persons pay. Activity means any profession, service or trade. Wages are outside the law. Article 4 exempts Qatari natural persons who live in the State. Article 9: 10 percent. Articles 10, 11 and 20: registration, return, payment."
+    },
+    {
+      "title": "Simplified tax calculation guide",
+      "publisher": "General Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://gta.gov.qa/assets/pdf/GTA_SimplifiedTaxCalculationGuide_EN.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "10 percent of net income from a trade or profession, for natural persons too. Citizens of Gulf states who live in Qatar are treated as Qatari. Its own example: taxable income of 60,000 gives 6,000. The small craft exemption."
+    },
+    {
+      "title": "Executive regulations of the income tax law, cabinet decision 39 of 2019",
+      "publisher": "General Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://gta.gov.qa/assets/pdf/Cabinet%20Decision%20No.%2039%20of%202019%20-%20Executive%20Regulations%20of%20the%20Income%20Tax%20Law%20(2).pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Article 2: citizens of Gulf states get the same exemptions. Article 25: 60 days to register. Article 29: four months to file."
+    },
+    {
+      "title": "Taxes information",
+      "publisher": "General Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://gta.gov.qa/en/taxes-info",
+      "checkedOn": "2026-12-29",
+      "supports": "10 percent on taxable income, and a return within four months of the end of the tax year."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether citizens who work for themselves have to join social insurance, and at what rate.",
+      "ar": "هل المواطن اللي بيشتغل لحسابه لازم يشترك في التأمينات الاجتماعية، وبأي نسبة."
+    },
+    {
+      "en": "Whether work done in Qatar for a client abroad always counts as income from Qatar.",
+      "ar": "هل الشغل اللي بيتعمل في قطر لعميل برّه دايما يُعتبر دخل من قطر."
+    }
+  ],
+  "examples": [
+    { "scheme": "income-tax", "receipts": "200000", "expenses": "140000", "expect": { "income-tax": "6000" } },
+    { "scheme": "income-tax", "receipts": "200000", "expenses": "130000", "expect": { "income-tax": "7000" } },
+    { "scheme": "income-tax", "receipts": "50000", "expenses": "60000", "expect": { "income-tax": "0" } },
+    { "scheme": "income-tax", "receipts": "0.05", "expenses": "0", "expect": { "income-tax": "0.01" } },
+    { "scheme": "citizen", "receipts": "180000", "expenses": "0", "expect": { "income-tax": "0" } }
+  ]
+}

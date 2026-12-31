@@ -86,7 +86,9 @@
     "en": "Dates that the IRS moves for one year, for example after a disaster, and holidays of your own state.",
     "ar": "المواعيد التي تغيّرها مصلحة الضرائب الأمريكية لسنة واحدة، مثلا بعد كارثة، وإجازات ولايتك."
    }
-  ]
+  ],
+  "version": "2026.1",
+  "signed": null
  },
  "me": {
   "userId": "084e93c4-64b6-4552-9021-df32325584c2",
@@ -1048,6 +1050,123 @@
   ],
   "next": null
  },
+ "suggestions": {
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "taxYear": 2026,
+  "borrowed": null,
+  "suggestions": [
+   {
+    "id": "estimated-payments",
+    "text": {
+     "en": "Nobody holds tax back for you, so the IRS asks for it in four parts during the year. It applies when you expect to owe 1,000 USD or more.",
+     "ar": "لا أحد يخصم الضريبة عنك، فمصلحة الضرائب الأمريكية تطلبها على أربع دفعات في السنة. ينطبق ذلك لو تتوقع أن يكون عليك 1,000 دولار أو أكثر."
+    },
+    "ask": {
+     "en": "Did you pay all of last year's tax, or will you pay 90 percent of this year's in time? Then the penalty rules are easier.",
+     "ar": "هل ستدفع في الموعد ما يساوي ضريبة السنة الماضية كلها أو 90 في المئة من ضريبة هذه السنة؟ في هذه الحالة قواعد الغرامة أسهل."
+    },
+    "source": {
+     "title": "2026 Form 1040-ES, Estimated Tax for Individuals",
+     "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+     "checkedOn": "2026-12-27",
+     "supports": "The 2026 rate schedule for single people, the standard deduction of 16,100, the worksheet for self-employment tax (92.35 percent, 12.4 percent up to 184,500, 2.9 percent, and half of it deducted), the 1,000 USD test, the four dates, and the 400 USD minimum for qualified business income."
+    },
+    "away": false
+   },
+   {
+    "id": "small-income",
+    "text": {
+     "en": "Self-employment tax starts when net earnings reach 400 USD, even if you owe no income tax. You file a return for it.",
+     "ar": "ضريبة العمل الحر تبدأ لما صافي دخلك يوصل 400 دولار، حتى لو ما عليك ضريبة دخل. وتقدّم إقرارا بها."
+    },
+    "ask": null,
+    "source": {
+     "title": "Self-employment tax (Social Security and Medicare taxes)",
+     "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes",
+     "checkedOn": "2026-12-27",
+     "supports": "15.3 percent, the 2026 limit of 184,500, the start at 400 USD of net earnings, and the extra 0.9 percent above 200,000 for a single person."
+    },
+    "away": false
+   },
+   {
+    "id": "business-income-deduction",
+    "text": {
+     "en": "Ask about the deduction for qualified business income. From 2026 an active business with at least 1,000 USD of such income may claim a minimum of 400 USD.",
+     "ar": "اسأل عن خصم دخل الأعمال المؤهل. من 2026 النشاط الفعلي الذي له 1,000 دولار على الأقل من هذا الدخل قد يحصل على 400 دولار كحد أدنى."
+    },
+    "ask": null,
+    "source": {
+     "title": "2026 Form 1040-ES, Estimated Tax for Individuals",
+     "publisher": "IRS",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+     "checkedOn": "2026-12-27",
+     "supports": "The 2026 rate schedule for single people, the standard deduction of 16,100, the worksheet for self-employment tax (92.35 percent, 12.4 percent up to 184,500, 2.9 percent, and half of it deducted), the 1,000 USD test, the four dates, and the 400 USD minimum for qualified business income."
+    },
+    "away": false
+   },
+   {
+    "id": "state",
+    "text": {
+     "en": "Put something aside for your state too. Forty-one states tax wage income and eight have no income tax on individuals.",
+     "ar": "احجز مبلغا لولايتك أيضا. 41 ولاية تفرض ضريبة على دخل الأجور، و8 ولايات بلا ضريبة دخل على الأفراد."
+    },
+    "ask": {
+     "en": "Which state do you live in, and do you work in another one?",
+     "ar": "في أي ولاية تعيش، وهل تعمل في ولاية أخرى؟"
+    },
+    "source": {
+     "title": "State Individual Income Tax Rates and Brackets, 2026",
+     "publisher": "Tax Foundation",
+     "official": false,
+     "taxYear": 2026,
+     "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/",
+     "checkedOn": "2026-12-23",
+     "supports": "How many states tax wages. A research group, not an authority."
+    },
+    "away": false
+   }
+  ]
+ },
+ "help": {
+  "listed": false,
+  "request": null
+ },
+ "reminders": {
+  "daysAhead": null,
+  "web": false,
+  "email": false,
+  "emailDelivery": "staged",
+  "calendar": null
+ },
+ "asked": {
+  "listed": false,
+  "request": {
+   "id": "313ecab0-d03e-4f71-af90-2058d224f8b0",
+   "language": "en",
+   "taxYear": 2026,
+   "question": "Sample question",
+   "state": "open",
+   "askedAt": "2026-12-29T17:45:42.847Z",
+   "offeredAt": null,
+   "acceptedAt": null,
+   "accountant": null
+  }
+ },
+ "reminded": {
+  "daysAhead": 7,
+  "web": false,
+  "email": false,
+  "emailDelivery": "staged",
+  "calendar": null
+ },
  "pages": [
   {
    "documentId": "c328fd64-adc7-4fff-99e5-df311742949c",
@@ -1713,7 +1832,10 @@
      "capturedAt": "2026-12-27T17:31:57.135Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "d322312e-83ad-4266-8367-bcbab2d00681"
+    ]
    },
    {
     "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
@@ -2153,7 +2275,10 @@
      "capturedAt": "2026-12-27T17:31:57.135Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "d322312e-83ad-4266-8367-bcbab2d00681"
+    ]
    },
    {
     "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
@@ -2562,5 +2687,82 @@
    }
   ],
   "next": null
+ },
+ "alike": {
+  "error": {
+   "code": "SAME_PAYMENT",
+   "message": "This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one"
+  },
+  "entries": [
+   {
+    "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "USD"
+    },
+    "page": null
+   },
+   {
+    "entryId": "bc631c11-78fd-4809-98d9-7f0d386ed7fa",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "USD"
+    },
+    "page": null
+   }
+  ]
+ },
+ "repeats": {
+  "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
+  "repeats": true
+ },
+ "removed": {
+  "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
+  "date": "2026-12-10",
+  "description": "Sample entry",
+  "direction": "in",
+  "correctsEntryId": null,
+  "replaced": true,
+  "lockedAt": "2026-12-31T17:43:50.434Z",
+  "confirmedAt": "2026-12-31T17:43:50.434Z",
+  "confirmedBy": "Casey Lind",
+  "edited": [],
+  "readBy": null,
+  "amount": {
+   "amount": "100.00",
+   "currency": "GBP"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "USD"
+  },
+  "fx": {
+   "rate": "1.5",
+   "source": "SAMPLE",
+   "isSample": true,
+   "asOf": "2026-12-10T00:00:00.000Z",
+   "capturedAt": "2026-12-31T17:43:50.434Z",
+   "reason": null
+  },
+  "check": null,
+  "voided": {
+   "reason": "Sample reason",
+   "by": "Casey Lind",
+   "at": "2026-12-31T17:43:50.511Z"
+  }
  }
 }

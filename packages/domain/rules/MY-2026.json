@@ -1,0 +1,154 @@
+{
+  "country": "MY",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "MYR",
+  "timeZone": "Asia/Kuala_Lumpur",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "deduct": 9000,
+          "credit": 400,
+          "tables": [
+            { "upTo": 35000, "bands": [[0, "0"], [5000, "1"], [20000, "3"]] },
+            {
+              "add": "400",
+              "bands": [
+                [0, "0"],
+                [5000, "1"],
+                [20000, "3"],
+                [35000, "6"],
+                [50000, "11"],
+                [70000, "19"],
+                [100000, "25"],
+                [400000, "26"],
+                [600000, "28"],
+                [2000000, "30"]
+              ]
+            }
+          ],
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The social security scheme for the self-employed. A leaflet of 2022 makes it compulsory for transport and delivery work and gives plans from 157.20 to 592.80 MYR a year. We could not settle who else must join in 2026.",
+      "ar": "نظام التأمينات للي شغالين لحسابهم. منشور من 2022 بيقول إنه إجباري لشغل النقل والتوصيل، واشتراكاته من 157.20 لحد 592.80 رينجيت في السنة. ما قدرناش نحسم مين غيرهم لازم يدخل في 2026."
+    },
+    {
+      "en": "The figure is for one resident person. It takes off the personal relief of 9,000 MYR and the rebate of 400 up to a taxable income of 35,000. Other reliefs are left out.",
+      "ar": "الرقم لشخص واحد مقيم. بيخصم الإعفاء الشخصي 9,000 رينجيت، وخصم 400 من الضريبة لحد دخل خاضع 35,000. باقي الإعفاءات مش محسوبة."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    {
+      "en": "Zakat, voluntary pension savings, and sales and service tax.",
+      "ar": "الزكاة، وادخار المعاش الاختياري، وضريبة المبيعات والخدمات."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return, Form B", "ar": "الإقرار السنوي، نموذج B" },
+      "when": {
+        "en": "For people with a business, for the calendar year before. The leaflet we read is about income of 2025. The date is shown as it is, even on a weekend.",
+        "ar": "للي عنده نشاط، عن السنة الميلادية اللي فاتت. المنشور اللي قريناه عن دخل 2025. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "cp500",
+      "if": {},
+      "text": {
+        "en": "People with business income may get a CP500 notice. It asks for payments in March, May, July, September, November and January, each within 30 days.",
+        "ar": "اللي عنده دخل من نشاط ممكن توصله ورقة CP500. فيها دفعات في مارس ومايو ويوليو وسبتمبر ونوفمبر ويناير، كل واحدة في خلال 30 يوم."
+      },
+      "ask": { "en": "Did you get a CP500 notice?", "ar": "هل وصلتك ورقة CP500؟" },
+      "cite": 1
+    },
+    {
+      "id": "social-security",
+      "if": {},
+      "text": {
+        "en": "The self-employment social security scheme has four plans, from 157.20 to 592.80 MYR a year in a leaflet of 2022. Transport and delivery work must join.",
+        "ar": "نظام التأمينات للي شغالين لحسابهم فيه أربع خطط، من 157.20 لحد 592.80 رينجيت في السنة حسب منشور 2022. شغل النقل والتوصيل لازم يدخله."
+      },
+      "ask": { "en": "Is your work in transport or delivery?", "ar": "هل شغلك في النقل أو التوصيل؟" },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Amendment to the specification for monthly tax deductions, computerized calculation, 2026",
+      "publisher": "Inland Revenue Board of Malaysia (HASiL)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.hasil.gov.my/wp-content/uploads/spesifikasi-kaedah-pengiraan-berkomputer-pcb-2026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: relief of 9,000 MYR for the person. 1 percent above 5,000, 3 above 20,000, 6 above 35,000, 11 above 50,000, 19 above 70,000, 25 above 100,000, 26 above 400,000, 28 above 600,000, 30 above 2,000,000. The rebate of 400 is inside the amounts up to 35,000."
+    },
+    {
+      "title": "Navigasi HASiL 2026, leaflet",
+      "publisher": "Inland Revenue Board of Malaysia (HASiL)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.hasil.gov.my/wp-content/uploads/navigasi-hasil-2026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Year of assessment 2025: the same bands and relief, a rebate of 400 MYR when taxable income is no more than 35,000, Form B by 30 June 2026, and the months of CP500."
+    },
+    {
+      "title": "Tax rate, years of assessment 2023 to 2025",
+      "publisher": "Inland Revenue Board of Malaysia (HASiL)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.hasil.gov.my/en/individu/kadar-cukai/",
+      "checkedOn": "2026-12-30",
+      "supports": "The same bands, with the tax at each edge: 600 MYR at 35,000, 1,500 at 50,000, 9,400 at 100,000, 528,400 at 2,000,000."
+    },
+    {
+      "title": "Self-Employment Social Security Scheme, leaflet",
+      "publisher": "Social Security Organisation (PERKESO)",
+      "official": true,
+      "taxYear": 2022,
+      "url": "https://www.perkeso.gov.my/images/sps/risalah/FLYERS_SKSPS_2022_EN_compressed.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Compulsory from 1 October 2021 for passenger and goods transport. Plans of 157.20, 232.80, 442.80 and 592.80 MYR a year."
+    }
+  ],
+  "open": [
+    {
+      "en": "Income of the calendar year 2026 is the year of assessment 2026. The bands of 2026 come from the rules for employers, because the page of rates stops at 2025. Both give the same bands.",
+      "ar": "دخل السنة الميلادية 2026 هو سنة الربط 2026. شرايح 2026 جاية من قواعد أصحاب الشغل، لأن صفحة النِسب واقفة عند 2025. الاتنين فيهم نفس الشرايح."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "14000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "50000", "expenses": "6000", "expect": { "income-tax": "200" } },
+    { "scheme": "normal", "receipts": "44001", "expenses": "0", "expect": { "income-tax": "600.06" } },
+    { "scheme": "normal", "receipts": "59000", "expenses": "0", "expect": { "income-tax": "1500" } },
+    { "scheme": "normal", "receipts": "109000", "expenses": "0", "expect": { "income-tax": "9400" } }
+  ]
+}

@@ -104,7 +104,9 @@
     "en": "Whether HMRC rounds the shrinking allowance to whole pounds. It could change the figure by less than 1 GBP between 100,000 and 125,140.",
     "ar": "هل تقرّب HMRC الإعفاء المتناقص لأقرب جنيه صحيح. الفرق أقل من جنيه إسترليني واحد بين 100,000 و125,140."
    }
-  ]
+  ],
+  "version": "2026.1",
+  "signed": null
  },
  "me": {
   "userId": "e0bfd85c-6c6b-4e9f-86ee-cd8bb89ee0be",
@@ -1132,6 +1134,122 @@
   ],
   "next": null
  },
+ "suggestions": {
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "taxYear": 2026,
+  "borrowed": null,
+  "suggestions": [
+   {
+    "id": "register",
+    "text": {
+     "en": "Above 1,000 GBP of trading income you have to register for Self Assessment. Tell HMRC by 5 October after the tax year ends.",
+     "ar": "فوق 1,000 جنيه إسترليني من النشاط لازم تسجّل في التقييم الذاتي. بلّغ HMRC قبل نهاية يوم 5 أكتوبر بعد انتهاء السنة الضريبية."
+    },
+    "ask": {
+     "en": "Are you registered already?",
+     "ar": "هل أنت مسجّل بالفعل؟"
+    },
+    "source": {
+     "title": "Self Assessment tax returns: Deadlines",
+     "publisher": "GOV.UK",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "checkedOn": "2026-12-27",
+     "supports": "Register by 5 October, paper return by 31 October, file online and pay by 31 January, second payment 31 July."
+    },
+    "away": false
+   },
+   {
+    "id": "making-tax-digital",
+    "text": {
+     "en": "Making Tax Digital asks for digital records and an update every quarter. It covers income over 50,000 GBP from April 2026, over 30,000 from April 2027 and over 20,000 from April 2028, before expenses. HMRC looks at an earlier return, not at this year.",
+     "ar": "نظام Making Tax Digital يطلب سجلات رقمية وتحديثا كل ربع سنة. يشمل الدخل فوق 50,000 جنيه إسترليني من أبريل 2026، وفوق 30,000 من أبريل 2027، وفوق 20,000 من أبريل 2028، قبل المصروفات. HMRC تنظر لإقرار سابق وليس لهذه السنة."
+    },
+    "ask": null,
+    "source": {
+     "title": "Use Making Tax Digital for Income Tax: Before you use this guide",
+     "publisher": "GOV.UK",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/before-you-use-this-guide",
+     "checkedOn": "2026-12-27",
+     "supports": "The three income limits and their start dates, which return is looked at, and that income means turnover before expenses."
+    },
+    "away": false
+   }
+  ]
+ },
+ "help": {
+  "listed": false,
+  "request": {
+   "id": "e4ee836a-7cda-4a1c-a2e8-52869d9d644f",
+   "language": "en",
+   "taxYear": 2026,
+   "question": "Do sales to clients outside the UK count towards the VAT limit?",
+   "state": "offered",
+   "askedAt": "2026-12-29T17:45:40.581Z",
+   "offeredAt": "2026-12-29T17:45:41.755Z",
+   "acceptedAt": null,
+   "accountant": {
+    "id": "b8f221f0-1a64-465f-b4da-cf65a1327ea6",
+    "name": "Sample accountant",
+    "country": "GB",
+    "licence": "SAMPLE-0002",
+    "issuer": "Sample register",
+    "languages": [
+     "en"
+    ],
+    "checkedBy": "Dana Whitlock",
+    "checkedOn": "2026-12-20",
+    "sample": true
+   }
+  }
+ },
+ "reminders": {
+  "daysAhead": null,
+  "web": false,
+  "email": false,
+  "emailDelivery": "staged",
+  "calendar": null
+ },
+ "letIn": {
+  "code": "ZQ4C7-1GFV7-51YNA-0A6GR",
+  "expiresAt": "2027-01-05T17:45:42.374Z"
+ },
+ "accepted": {
+  "listed": false,
+  "request": {
+   "id": "e4ee836a-7cda-4a1c-a2e8-52869d9d644f",
+   "language": "en",
+   "taxYear": 2026,
+   "question": "Do sales to clients outside the UK count towards the VAT limit?",
+   "state": "accepted",
+   "askedAt": "2026-12-29T17:45:40.581Z",
+   "offeredAt": "2026-12-29T17:45:41.755Z",
+   "acceptedAt": "2026-12-29T17:45:42.374Z",
+   "accountant": {
+    "id": "b8f221f0-1a64-465f-b4da-cf65a1327ea6",
+    "name": "Sample accountant",
+    "country": "GB",
+    "licence": "SAMPLE-0002",
+    "issuer": "Sample register",
+    "languages": [
+     "en"
+    ],
+    "checkedBy": "Dana Whitlock",
+    "checkedOn": "2026-12-20",
+    "sample": true
+   }
+  }
+ },
+ "reminded": {
+  "daysAhead": 7,
+  "web": false,
+  "email": false,
+  "emailDelivery": "staged",
+  "calendar": null
+ },
  "pages": [
   {
    "documentId": "e8eff315-f079-49d8-9dc9-16d59f701a65",
@@ -1916,7 +2034,10 @@
      "capturedAt": "2026-12-27T17:31:57.042Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "8a38aa11-6ea3-43cc-805e-4a646e492f01"
+    ]
    },
    {
     "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
@@ -2476,7 +2597,10 @@
      "capturedAt": "2026-12-27T17:31:57.042Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "8a38aa11-6ea3-43cc-805e-4a646e492f01"
+    ]
    },
    {
     "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
@@ -3005,5 +3129,82 @@
    }
   ],
   "next": null
+ },
+ "alike": {
+  "error": {
+   "code": "SAME_PAYMENT",
+   "message": "This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one"
+  },
+  "entries": [
+   {
+    "entryId": "0eaf5d74-b3aa-439c-9ff4-b5883769c1b9",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "GBP"
+    },
+    "page": null
+   },
+   {
+    "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "GBP"
+    },
+    "page": null
+   }
+  ]
+ },
+ "repeats": {
+  "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
+  "repeats": true
+ },
+ "removed": {
+  "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
+  "date": "2026-12-10",
+  "description": "Sample entry",
+  "direction": "in",
+  "correctsEntryId": null,
+  "replaced": true,
+  "lockedAt": "2026-12-31T17:43:50.000Z",
+  "confirmedAt": "2026-12-31T17:43:50.000Z",
+  "confirmedBy": "Robin Hale",
+  "edited": [],
+  "readBy": null,
+  "amount": {
+   "amount": "100.00",
+   "currency": "USD"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "GBP"
+  },
+  "fx": {
+   "rate": "1.5",
+   "source": "SAMPLE",
+   "isSample": true,
+   "asOf": "2026-12-10T00:00:00.000Z",
+   "capturedAt": "2026-12-31T17:43:50.000Z",
+   "reason": null
+  },
+  "check": null,
+  "voided": {
+   "reason": "Sample reason",
+   "by": "Robin Hale",
+   "at": "2026-12-31T17:43:50.086Z"
+  }
  }
 }

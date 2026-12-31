@@ -1,0 +1,296 @@
+{
+  "country": "PK",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "PKR",
+  "timeZone": "Asia/Karachi",
+  "taxYearStart": { "month": 7, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "business",
+      "name": { "en": "Income tax on profit", "ar": "ضريبة الدخل على الربح" },
+      "when": {
+        "en": "Your income is from clients in Pakistan, or is not taxed as an export of services.",
+        "ar": "دخلك من عملاء في باكستان، أو مش بيتحاسب كتصدير خدمات."
+      },
+      "steps": true,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [600000, "15"], [1200000, "20"], [1600000, "30"], [3200000, "40"], [5600000, "45"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "surcharge",
+          "kind": "income",
+          "name": { "en": "Surcharge", "ar": "ضريبة إضافية" },
+          "base": "profit",
+          "tables": [
+            { "upTo": 10000000, "bands": [[0, "0"]] },
+            { "bands": [[0, "0"], [600000, "1.5"], [1200000, "2"], [1600000, "3"], [3200000, "4"], [5600000, "4.5"]] }
+          ],
+          "cite": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "it-export",
+      "name": { "en": "Export of IT services, registered with PSEB", "ar": "تصدير خدمات تكنولوجيا، مسجّل في PSEB" },
+      "when": {
+        "en": "You export software or IT services, you are registered with the Pakistan Software Export Board, and the money comes from abroad.",
+        "ar": "بتصدّر برمجيات أو خدمات تكنولوجيا، ومسجّل في مجلس تصدير البرمجيات PSEB، والفلوس جاية من برّه."
+      },
+      "buckets": [
+        {
+          "id": "export-tax",
+          "kind": "income",
+          "name": { "en": "Final tax on export money", "ar": "ضريبة نهائية على فلوس التصدير" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "0.25"]] }],
+          "cite": [2, 3]
+        }
+      ]
+    },
+    {
+      "id": "other-export",
+      "name": { "en": "Export of other services", "ar": "تصدير خدمات تانية" },
+      "when": {
+        "en": "You export services and are not registered with the Pakistan Software Export Board, and the money comes from abroad.",
+        "ar": "بتصدّر خدمات ومش مسجّل في مجلس تصدير البرمجيات PSEB، والفلوس جاية من برّه."
+      },
+      "buckets": [
+        {
+          "id": "export-tax",
+          "kind": "income",
+          "name": { "en": "Final tax on export money", "ar": "ضريبة نهائية على فلوس التصدير" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "1"]] }],
+          "cite": [2, 3]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "A person with both local and export income. Each part has its own tax, and the app counts one way for all of it.",
+      "ar": "اللي عنده دخل محلي ودخل تصدير مع بعض. كل جزء ليه ضريبته، والتطبيق بيحسب الكل بطريقة واحدة."
+    },
+    {
+      "en": "Sales tax on services, which the provinces take. We have not read their rules.",
+      "ar": "ضريبة المبيعات على الخدمات، ودي بتاخدها الأقاليم. لسه ما قريناش قواعدها."
+    },
+    {
+      "en": "Tax that a client or a bank already held back, the new withholding on platform income of content creators, and higher rates for people who do not file.",
+      "ar": "أي ضريبة حجزها العميل أو البنك، والحجز الجديد على دخل صنّاع المحتوى من المنصات، والنِسب الأعلى للي ما بيقدّمش إقرار."
+    },
+    { "en": "Minimum tax on turnover, and zakat.", "ar": "أقل ضريبة على رقم الأعمال، والزكاة." },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "advance-1",
+      "kind": "pay",
+      "month": 9,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 1 of 4", "ar": "الدفعة المقدمة 1 من 4" },
+      "when": {
+        "en": "For individuals who must pay advance tax. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد اللي عليهم ضريبة مقدمة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "advance-2",
+      "kind": "pay",
+      "month": 12,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 2 of 4", "ar": "الدفعة المقدمة 2 من 4" },
+      "when": {
+        "en": "For individuals who must pay advance tax. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد اللي عليهم ضريبة مقدمة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "advance-3",
+      "kind": "pay",
+      "month": 3,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 3 of 4", "ar": "الدفعة المقدمة 3 من 4" },
+      "when": {
+        "en": "For individuals who must pay advance tax. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد اللي عليهم ضريبة مقدمة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "advance-4",
+      "kind": "pay",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 4 of 4", "ar": "الدفعة المقدمة 4 من 4" },
+      "when": {
+        "en": "For individuals who must pay advance tax. The date is shown as it is, even on a weekend.",
+        "ar": "للأفراد اللي عليهم ضريبة مقدمة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 9,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "إقرار ضريبة الدخل السنوي" },
+      "when": {
+        "en": "For the year that ended on 30 June. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة اللي خلصت 30 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "pseb",
+      "if": {},
+      "text": {
+        "en": "Money from the export of software and IT services is taxed at 0.25 percent for people registered with the Pakistan Software Export Board, up to tax year 2029. Without that registration the rate is 1 percent.",
+        "ar": "فلوس تصدير البرمجيات وخدمات التكنولوجيا ضريبتها 0.25 في المئة للي مسجّل في مجلس تصدير البرمجيات PSEB، لحد السنة الضريبية 2029. من غير التسجيل النسبة 1 في المئة."
+      },
+      "ask": {
+        "en": "Are your clients abroad, and are you registered with the board?",
+        "ar": "هل عملاءك برّه، وهل أنت مسجّل في المجلس؟"
+      },
+      "cite": 2
+    },
+    {
+      "id": "surcharge",
+      "if": { "receiptsOver": 10000000 },
+      "text": {
+        "en": "When taxable income is above 10,000,000 PKR, a surcharge of 10 percent of the income tax is added. The new relief from it is for salaries only.",
+        "ar": "لما الدخل الخاضع يعدّي 10,000,000 روبية، بتتضاف 10 في المئة من ضريبة الدخل. الإعفاء الجديد منها للمرتبات بس."
+      },
+      "cite": 1
+    },
+    {
+      "id": "file-by",
+      "if": {},
+      "text": { "en": "An individual files the yearly return by 30 September.", "ar": "الفرد بيقدّم الإقرار السنوي لحد 30 سبتمبر." },
+      "cite": 4
+    }
+  ],
+  "sources": [
+    {
+      "title": "Finance Bill 2024",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2024,
+      "url": "https://fbr.gov.pk/Budget2024-25/FinanceBill/Finance-Bill-2024.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "First Schedule, clause 1, individuals without a salary: nothing to 600,000 PKR, 15 percent to 1,200,000, 20 to 1,600,000, 30 to 3,200,000, 40 to 5,600,000, 45 above. This is the bill and not the act."
+    },
+    {
+      "title": "Finance Act, 2024, official gazette",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2024,
+      "url": "https://download1.fbr.gov.pk/Docs/2024630146346801FinanceAct-2024.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Section 4AB: a surcharge of 10 percent of the income tax when taxable income is above 10,000,000 PKR. The part with the table of rates did not open."
+    },
+    {
+      "title": "Withholding tax rate card, up to 30 June 2026 with the Finance Act 2026",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://download1.fbr.gov.pk/Docs/202681113864992WithholdingTaxRatesCard2027.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Section 154A, tax years 2024 to 2029: 0.25 percent on export of software and IT services by people registered with the Pakistan Software Export Board, 1 percent on other exports of services."
+    },
+    {
+      "title": "Circular 15 of 2022-23, explanation of the Finance Act 2022",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2022,
+      "url": "https://download1.fbr.gov.pk/Docs/2022721177241469circular15of2002-23.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "The 0.25 percent and the 1 percent on export money are a final tax."
+    },
+    {
+      "title": "Income tax due dates",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.fbr.gov.pk/categ/income-tax-due-dates/51147/40846/81148",
+      "checkedOn": "2026-12-30",
+      "supports": "Individuals file on or before 30 September."
+    },
+    {
+      "title": "Income tax calendar and schedule for payment of advance tax",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.fbr.gov.pk/DisplayDocs/158",
+      "checkedOn": "2026-12-30",
+      "supports": "Individuals: 15 September, 15 December, 15 March and 15 June."
+    },
+    {
+      "title": "Finance Bill 2026",
+      "publisher": "Finance Division, Government of Pakistan",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.finance.gov.pk/tpo_updates/Finance_Bill_2026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "From 1 July 2026: new bands for salaries in clause 2 and an end to their surcharge. The part that opened changes nothing in clause 1."
+    },
+    {
+      "title": "Salient features, budget 2025-26",
+      "publisher": "Federal Board of Revenue",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://fbr.gov.pk/Budget2025-26/SalientFeatures/Salient-Feature.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "The surcharge of 9 percent in place of 10 was for salaries only."
+    }
+  ],
+  "open": [
+    {
+      "en": "The table for business income was read in the Finance Bill of 2024. The act of 2024 opened only up to its surcharge, and the act of 2026 did not open. The bill of 2026 changes the table for salaries and not this one. A person should compare the table with the income tax ordinance.",
+      "ar": "جدول دخل النشاط اتقرا في مشروع قانون المالية 2024. قانون 2024 نفسه فتح لحد الضريبة الإضافية بس، وقانون 2026 ما فتحش. مشروع 2026 بيغيّر جدول المرتبات ومش الجدول ده. لازم حد يقارن الجدول بقانون ضريبة الدخل."
+    },
+    {
+      "en": "This year runs from 1 July 2026 to 30 June 2027. The tax board calls it tax year 2027.",
+      "ar": "السنة دي من 1 يوليو 2026 لحد 30 يونيو 2027. مصلحة الضرايب بتسميها السنة الضريبية 2027."
+    }
+  ],
+  "examples": [
+    { "scheme": "business", "receipts": "1200000", "expenses": "0", "expect": { "income-tax": "90000", "surcharge": "0" } },
+    { "scheme": "business", "receipts": "6000000", "expenses": "400000", "expect": { "income-tax": "1610000", "surcharge": "0" } },
+    { "scheme": "business", "receipts": "10000000", "expenses": "0", "expect": { "income-tax": "3590000", "surcharge": "0" } },
+    {
+      "scheme": "business",
+      "receipts": "12000000",
+      "expenses": "0",
+      "expect": { "income-tax": "4490000", "surcharge": "449000" }
+    },
+    { "scheme": "it-export", "receipts": "4000000", "expenses": "1000000", "expect": { "export-tax": "10000" } },
+    { "scheme": "other-export", "receipts": "4000000", "expenses": "1000000", "expect": { "export-tax": "40000" } }
+  ]
+}

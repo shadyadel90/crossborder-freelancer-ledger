@@ -1,4 +1,5 @@
 #if canImport(SwiftUI) && canImport(UIKit)
+import Accessibility
 import LedgerCore
 import SwiftUI
 
@@ -50,7 +51,7 @@ private struct EntryRow: View {
             Beside { name; amount }
             Text(details).font(.note).monospacedDigit().foregroundStyle(Palette.soft)
             if entry.replaced {
-                Text(t(.ledgerReplaced)).font(.note).foregroundStyle(Palette.soft)
+                Text(t(entry.voided == nil ? .ledgerReplaced : .ledgerRemoved)).font(.note).foregroundStyle(Palette.soft)
             } else if entry.correctsEntryId != nil {
                 Text(t(.ledgerCorrection)).font(.note).foregroundStyle(Palette.soft)
             }
@@ -85,16 +86,20 @@ struct EntryView: View {
     @Environment(\.wording) private var t
     @Environment(Workspace.self) private var workspace
 
-    /// The entry as the list has it now. It can have been replaced or checked since it was opened.
-    private var entry: Entry { workspace.entries.items?.first { $0.id == opened.id } ?? opened }
+    private var entry: Entry { workspace.latest(opened) }
 
     var body: some View {
         Paper {
             VStack(spacing: 4) {
                 Text(verbatim: Isolate.natural(entry.description)).font(.part)
-                BigAmount(entry.home, out: entry.direction == .out)
+                BigAmount(entry.home, out: entry.direction == .out, struck: entry.replaced).foregroundStyle(entry.replaced ? Palette.soft : Palette.ink)
                 Text(verbatim: "\(t.date(entry.date))\(t.comma)\(t(entry.direction.name))").font(.note).foregroundStyle(Palette.soft)
-                if entry.replaced { Text(t(.ledgerReplaced)).font(.note).foregroundStyle(Palette.soft) }
+                if let voided = entry.voided {
+                    Text(verbatim: "\(t(.ledgerRemoved)): \(Isolate.natural(voided.reason))").font(.note).foregroundStyle(Palette.soft).accessibilityIdentifier("removed")
+                    Text(voided.by.map { t(.checkBy, ["name": Isolate.natural($0), "time": t.time(voided.at)]) } ?? t.time(voided.at)).font(.note).foregroundStyle(Palette.soft)
+                } else if entry.replaced {
+                    Text(t(.ledgerReplaced)).font(.note).foregroundStyle(Palette.soft)
+                }
                 if entry.correctsEntryId != nil { Text(t(.ledgerCorrection)).font(.note).foregroundStyle(Palette.soft) }
             }
             .multilineTextAlignment(.center)
@@ -102,7 +107,10 @@ struct EntryView: View {
             .padding(.vertical, 32)
             TrailPart(entry: entry)
             CheckPart(entry: entry)
-            if workspace.canChange, !entry.replaced { CorrectPart(entry: entry) }
+            if workspace.canChange, !entry.replaced {
+                NavigationLink(t(.ledgerCorrect), value: Route.correct(entry)).buttonStyle(QuietButton()).accessibilityIdentifier("correct")
+                RemovePart(entry: entry)
+            }
         }
         .plainBar(t(.ledgerEntry))
     }
@@ -166,27 +174,30 @@ private struct CheckPart: View {
     }
 }
 
-private struct CorrectPart: View {
+/// For an entry that should not be there. The reason stays with it.
+private struct RemovePart: View {
     let entry: Entry
     @State private var isOpen = false
-    @State private var amount = ""
+    @State private var reason = ""
     @Environment(\.wording) private var t
     @Environment(Workspace.self) private var workspace
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         if isOpen {
-            Text(t(.ledgerCorrectNote)).font(.note).foregroundStyle(Palette.soft)
-            NumberField(label: t(.ledgerNewamount, ["currency": Isolate.leftToRight(entry.amount.currency)]), text: $amount)
-            FormButton(title: .ledgerSave, isReady: !Typed.number(amount).isEmpty) {
-                let problem = await workspace.correct(entry, amount: amount)
-                // Back to the list, where the correction stands beside the old entry.
-                if problem == nil { dismiss() }
+            PartTitle(t(.removeOpen))
+            Text(t(.removeWhat)).font(.note).foregroundStyle(Palette.soft)
+            RuledField(label: t(.removeWhy)) {
+                TextField(t(.removeWhy), text: $reason, prompt: Text(verbatim: "")).accessibilityLabel(t(.removeWhy)).accessibilityIdentifier("reason")
+            }
+            .onChange(of: reason) { _, new in if new.count > 200 { reason = String(new.prefix(200)) } } // as many as the server takes
+            FormButton(title: .removeGo, isReady: !Typed.text(reason).isEmpty) {
+                let problem = await workspace.remove(entry, reason: reason)
+                if problem == nil { AccessibilityNotification.Announcement(t(.ledgerRemoved)).post() }
                 return problem
             }
             Button(t(.ledgerCancel)) { isOpen = false }.buttonStyle(QuietButton())
         } else {
-            Button(t(.ledgerCorrect)) { isOpen = true }.buttonStyle(QuietButton())
+            Button(t(.removeOpen)) { isOpen = true }.buttonStyle(QuietButton()).accessibilityIdentifier("remove")
         }
     }
 }

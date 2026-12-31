@@ -1,0 +1,276 @@
+{
+  "country": "IN",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "INR",
+  "timeZone": "Asia/Kolkata",
+  "taxYearStart": { "month": 4, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "New regime, on real profit", "ar": "النظام الجديد، على الربح الفعلي" },
+      "when": {
+        "en": "The regime the law applies unless you opt out, on your receipts less your expenses. For a person resident in India.",
+        "ar": "النظام اللي القانون بيطبقه لو ما اخترتش غيره، على إيرادك بعد خصم مصاريفك. لشخص مقيم في الهند."
+      },
+      "steps": true,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax, with surcharge", "ar": "ضريبة الدخل، مع الضريبة الإضافية" },
+          "base": "profit",
+          "tables": [
+            {
+              "upTo": 5000000,
+              "bands": [[0, "0"], [400000, "5"], [800000, "10"], [1200000, "15"], [1600000, "20"], [2000000, "25"], [2400000, "30"]]
+            },
+            {
+              "upTo": 10000000,
+              "bands": [[0, "0"], [400000, "5.5"], [800000, "11"], [1200000, "16.5"], [1600000, "22"], [2000000, "27.5"], [2400000, "33"]]
+            },
+            {
+              "upTo": 20000000,
+              "bands": [[0, "0"], [400000, "5.75"], [800000, "11.5"], [1200000, "17.25"], [1600000, "23"], [2000000, "28.75"], [2400000, "34.5"]]
+            },
+            { "bands": [[0, "0"], [400000, "6.25"], [800000, "12.5"], [1200000, "18.75"], [1600000, "25"], [2000000, "31.25"], [2400000, "37.5"]] }
+          ],
+          "atMostAbove": 1200000,
+          "cite": [0, 1]
+        },
+        {
+          "id": "cess",
+          "kind": "income",
+          "name": { "en": "Health and education cess", "ar": "رسم الصحة والتعليم" },
+          "base": "bucket",
+          "of": "income-tax",
+          "tables": [{ "bands": [[0, "4"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "presumptive",
+      "name": { "en": "Presumptive scheme for professionals", "ar": "النظام التقديري للمهنيين" },
+      "receiptsUpTo": 7500000,
+      "when": {
+        "en": "You live in India, your profession is on the list, such as information technology, engineering, law or accountancy, and receipts are 50 lakh INR or less. The limit is 75 lakh when cash is at most 5 percent of receipts. Half of receipts counts as profit, whatever you spent.",
+        "ar": "أنت مقيم في الهند، ومهنتك في القائمة، زي تكنولوجيا المعلومات والهندسة والمحاماة والمحاسبة، وإيرادك 50 لاك روبية (5,000,000) أو أقل. الحد 75 لاك (7,500,000) لو الكاش 5 في المئة أو أقل من الإيراد. نص الإيراد بيتحسب ربح، مهما صرفت."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "receipts",
+          "share": "50",
+          "tables": [{ "bands": [[0, "0"], [400000, "5"], [800000, "10"], [1200000, "15"], [1600000, "20"], [2000000, "25"], [2400000, "30"]] }],
+          "atMostAbove": 1200000,
+          "cite": [0, 1, 2]
+        },
+        {
+          "id": "cess",
+          "kind": "income",
+          "name": { "en": "Health and education cess", "ar": "رسم الصحة والتعليم" },
+          "base": "bucket",
+          "of": "income-tax",
+          "tables": [{ "bands": [[0, "4"]] }],
+          "cite": [0]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Taxes that a state or city puts on professions, and social insurance. We have not read those rules, so we do not know whether you have to pay them.",
+      "ar": "الضرايب اللي ولاية أو مدينة بتحطها على المهن، والتأمين الاجتماعي. لسه ما قريناش القواعد دي، فمش عارفين هي لازمة عليك ولا لأ."
+    },
+    {
+      "en": "The old regime, with its own bands and deductions, which you can choose instead.",
+      "ar": "النظام القديم، وله شرايح وخصومات خاصة بيه، وتقدر تختاره بداله."
+    },
+    {
+      "en": "The relief just above 50 lakh, 1 crore and 2 crore INR of income, which softens the step of the surcharge. The figure is too high there, by up to about 1.1 lakh just above 50 lakh, and by more at the other two.",
+      "ar": "التخفيف فوق 50 لاك و1 كرور و2 كرور روبية دخل بشوية، اللي بيهدّي قفزة الضريبة الإضافية. الرقم هناك أعلى من اللازم، لحد حوالي 1.1 لاك فوق الـ 50 لاك على طول، وأكتر عند الحدّين التانيين."
+    },
+    {
+      "en": "Tax that a client already held back, and rounding to the nearest ten rupees.",
+      "ar": "أي ضريبة حجزها العميل، والتقريب لأقرب عشر روبيات."
+    },
+    { "en": "Goods and services tax.", "ar": "ضريبة السلع والخدمات." }
+  ],
+  "deadlines": [
+    {
+      "id": "advance-1",
+      "kind": "pay",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax: 15 percent", "ar": "ضريبة مقدمة: 15 في المئة" },
+      "when": {
+        "en": "When your tax for the year is 10,000 INR or more. Not in the presumptive scheme. The date is shown as it is, even on a weekend.",
+        "ar": "لو ضريبتك للسنة 10,000 روبية أو أكتر. مش في النظام التقديري. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "advance-2",
+      "kind": "pay",
+      "month": 9,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax: 45 percent in total", "ar": "ضريبة مقدمة: 45 في المئة إجمالي" },
+      "when": {
+        "en": "When your tax for the year is 10,000 INR or more. Not in the presumptive scheme. The date is shown as it is, even on a weekend.",
+        "ar": "لو ضريبتك للسنة 10,000 روبية أو أكتر. مش في النظام التقديري. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "advance-3",
+      "kind": "pay",
+      "month": 12,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax: 75 percent in total", "ar": "ضريبة مقدمة: 75 في المئة إجمالي" },
+      "when": {
+        "en": "When your tax for the year is 10,000 INR or more. Not in the presumptive scheme. The date is shown as it is, even on a weekend.",
+        "ar": "لو ضريبتك للسنة 10,000 روبية أو أكتر. مش في النظام التقديري. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "advance-4",
+      "kind": "pay",
+      "month": 3,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Advance tax: all of it", "ar": "ضريبة مقدمة: المبلغ كله" },
+      "when": {
+        "en": "When your tax for the year is 10,000 INR or more. In the presumptive scheme this is the only date. The date is shown as it is, even on a weekend.",
+        "ar": "لو ضريبتك للسنة 10,000 روبية أو أكتر. في النظام التقديري ده الميعاد الوحيد. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 8,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return", "ar": "إقرار ضريبة الدخل" },
+      "when": {
+        "en": "For business or professional income whose accounts need no audit. With an audit the date is 31 October. The date is shown as it is, even on a weekend.",
+        "ar": "لدخل النشاط أو المهنة اللي حساباته مش محتاجة مراجعة قانونية. لو محتاجة، الميعاد 31 أكتوبر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "tax-year",
+      "if": {},
+      "text": {
+        "en": "The tax year here runs from 1 April 2026 to 31 March 2027. Enter only what falls inside it.",
+        "ar": "السنة الضريبية هنا من 1 أبريل 2026 لحد 31 مارس 2027. اكتب بس اللي جواها."
+      },
+      "cite": 0
+    },
+    {
+      "id": "presumptive",
+      "if": { "receiptsUpTo": 7500000 },
+      "text": {
+        "en": "Some professions may count half of their receipts as profit, up to 50 lakh INR, or 75 lakh when cash is at most 5 percent. No other expense comes off then.",
+        "ar": "بعض المهن تقدر تحسب نص إيرادها ربح، لحد 50 لاك روبية (5,000,000)، أو 75 لاك (7,500,000) لو الكاش 5 في المئة أو أقل. ساعتها مفيش أي مصروف تاني بيتخصم."
+      },
+      "ask": {
+        "en": "Is your profession on the list, and were your costs less than half of your receipts?",
+        "ar": "هل مهنتك في القائمة، ومصاريفك أقل من نص إيرادك؟"
+      },
+      "cite": 2
+    },
+    {
+      "id": "gst",
+      "if": { "receiptsOver": 2000000 },
+      "text": {
+        "en": "Registration for goods and services tax is generally asked for above 20 lakh INR of turnover, and 10 lakh in some states. Services to a client abroad follow rules of their own.",
+        "ar": "التسجيل في ضريبة السلع والخدمات مطلوب بشكل عام فوق 20 لاك روبية (2,000,000) رقم أعمال، و10 لاك في بعض الولايات. الخدمات لعميل برّه لها قواعدها."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 4
+    }
+  ],
+  "sources": [
+    {
+      "title": "Memorandum on the Finance Bill 2026, direct taxes",
+      "publisher": "Ministry of Finance",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.indiabudget.gov.in/doc/memo.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The bands of section 202 for tax year 2026-27, the default for individuals. Surcharge of 10, 15 and 25 percent above 50 lakh, 1 crore and 2 crore. Cess of 4 percent. The return by 31 August without an audit."
+    },
+    {
+      "title": "Income-tax Act 2025, section 156",
+      "publisher": "Income Tax Department",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.incometaxindia.gov.in/w/section-156-84",
+      "checkedOn": "2026-12-29",
+      "supports": "A resident with total income up to 12 lakh under section 202 pays no income tax. Just above it, the tax is no more than what income is above 12 lakh."
+    },
+    {
+      "title": "Questions on the presumptive taxation scheme",
+      "publisher": "Income Tax Department",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-tax-on-presumptive-taxation-scheme",
+      "checkedOn": "2026-12-29",
+      "supports": "Section 58 of the Income-tax Act 2025: 50 percent of gross receipts for listed professions, limits of 50 and 75 lakh, and all advance tax by 15 March."
+    },
+    {
+      "title": "Individual",
+      "publisher": "Income Tax Department",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.incometaxindia.gov.in/individual",
+      "checkedOn": "2026-12-29",
+      "supports": "Advance tax of 15, 45, 75 and 100 percent by 15 June, 15 September, 15 December and 15 March, from 10,000 INR of tax. The page names no year for these dates."
+    },
+    {
+      "title": "Sectoral questions on goods and services tax",
+      "publisher": "Central Board of Indirect Taxes and Customs",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://cbic-gst.gov.in/sectoral-faq.html",
+      "checkedOn": "2026-12-29",
+      "supports": "Registration above 20 lakh of turnover, 10 lakh in special category states, and exports of services. The page shows no date."
+    }
+  ],
+  "open": [
+    { "en": "Which states or cities tax a profession, and how much.", "ar": "أنهي ولايات أو مدن بتاخد ضريبة على المهنة، وبكام." },
+    {
+      "en": "Whether Parliament changed anything between the Finance Bill and the final act. The bands were read in the ministry's memorandum on the bill.",
+      "ar": "هل البرلمان غيّر حاجة بين مشروع قانون المالية والقانون النهائي. الشرايح اتقرت في مذكرة الوزارة عن المشروع."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "1500000", "expenses": "300000", "expect": { "income-tax": "0", "cess": "0" } },
+    { "scheme": "normal", "receipts": "1210000", "expenses": "0", "expect": { "income-tax": "10000", "cess": "400" } },
+    { "scheme": "normal", "receipts": "1600000", "expenses": "0", "expect": { "income-tax": "120000", "cess": "4800" } },
+    { "scheme": "normal", "receipts": "3000000", "expenses": "600000", "expect": { "income-tax": "300000", "cess": "12000" } },
+    { "scheme": "normal", "receipts": "5000000", "expenses": "0", "expect": { "income-tax": "1080000", "cess": "43200" } },
+    { "scheme": "normal", "receipts": "6000000", "expenses": "0", "expect": { "income-tax": "1518000", "cess": "60720" } },
+    { "scheme": "presumptive", "receipts": "2400000", "expenses": "100000", "expect": { "income-tax": "0", "cess": "0" } },
+    { "scheme": "presumptive", "receipts": "3000000", "expenses": "0", "expect": { "income-tax": "105000", "cess": "4200" } },
+    { "scheme": "presumptive", "receipts": "7500000", "expenses": "0", "expect": { "income-tax": "705000", "cess": "28200" } }
+  ]
+}
