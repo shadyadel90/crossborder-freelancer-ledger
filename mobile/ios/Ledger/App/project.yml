@@ -16,6 +16,8 @@ targets:
       - path: LedgerApp.swift
       - path: en.lproj
       - path: ar.lproj
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: LedgerPackage
         product: LedgerCore
