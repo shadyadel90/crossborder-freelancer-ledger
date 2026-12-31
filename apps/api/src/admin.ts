@@ -8,7 +8,7 @@ import { COUNTRIES, Refused, body, id, missing, params, sha256, text } from "./h
 import { note } from "./log.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
-const COOKIE = "ledger_staff", HOURS = 8, PAGE_SIZE = 50;
+const HOURS = 8, PAGE_SIZE = 50;
 interface Staff { id: string; email: string; name: string; role: "admin" | "support"; mustChange: boolean; token: Buffer }
 
 /**
@@ -19,6 +19,7 @@ interface Staff { id: string; email: string; name: string; role: "admin" | "supp
 export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGate): void {
   const pool = ctx.options.admin;
   if (!pool) return;
+  const COOKIE = `${ctx.options.secureCookies ? "__Secure-" : ""}ledger_staff`;
 
   async function asStaff<T>(staffId: string | null, work: (db: PoolClient) => Promise<T>): Promise<T> {
     const db = await pool!.connect();
@@ -30,6 +31,8 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
       return result;
     } catch (error) { await db.query("ROLLBACK").catch(() => {}); throw error; } finally { db.release(); }
   }
+  /** The same lock as app.staff_change, so a sign-in and a change of password or access never run side by side. */
+  const waitForStaff = (db: PoolClient) => db.query("SELECT pg_advisory_xact_lock(4)");
   const noteRead = (db: PoolClient, action: string, detail: Record<string, unknown>) =>
     db.query("SELECT app.staff_note_read($1, $2::jsonb)", [action, JSON.stringify(detail)]);
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
@@ -56,7 +59,10 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     const secret = randomBytes(32).toString("base64url");
     await asStaff(null, async (db) => {
       await db.query("DELETE FROM staff_sessions WHERE expires_at < now()");
-      await db.query("INSERT INTO staff_sessions VALUES ($1, $2, now() + $3 * interval '1 hour')", [sha256(secret), row.staff_id, HOURS]);
+      // Checking the password took a moment. If it was changed since, this sign-in is with the old one.
+      await waitForStaff(db);
+      const made = await db.query("INSERT INTO staff_sessions SELECT $1, staff_id, now() + $3 * interval '1 hour' FROM staff WHERE staff_id = $2 AND password_hash = $4 AND disabled_at IS NULL", [sha256(secret), row.staff_id, HOURS, row.password_hash]);
+      if (!made.rowCount) throw new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
     });
     setCookie(reply, secret, HOURS * 3600);
     return reply.status(201).send({ signedIn: true });
@@ -77,6 +83,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     await done();
     const hash = await hashPassword(request.body.password);
     await asStaff(s.id, async (db) => {
+      await waitForStaff(db);
       await db.query("SELECT app.staff_password($1)", [hash]);
       await db.query("DELETE FROM staff_sessions WHERE staff_id = $1 AND token_sha256 <> $2", [s.id, s.token]);
     });

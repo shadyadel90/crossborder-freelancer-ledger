@@ -22,6 +22,9 @@ services:
     environment:
       LEDGER_OWNER_URL: postgres://ledger_owner:${LEDGER_OWNER_PASSWORD:-only-on-this-machine}@database:5432/postgres
       LEDGER_DB_SECRET: ${LEDGER_DB_SECRET:-only-on-this-machine}
+      # Set these when others can reach the server. It then refuses the two passwords above. See .env.example.
+      LEDGER_HTTPS:
+      LEDGER_PROXY:
     healthcheck: { disable: true }
     volumes: [pages:/data]
     read_only: true
@@ -36,6 +39,9 @@ services:
     environment:
       LEDGER_DATABASE_URL: postgres://database:5432
       LEDGER_DB_SECRET: ${LEDGER_DB_SECRET:-only-on-this-machine}
+      # Set these when others can reach the server. It then refuses the two passwords above. See .env.example.
+      LEDGER_HTTPS:
+      LEDGER_PROXY:
       # Empty means the offline reader. See .env.example.
       ANTHROPIC_API_KEY:
       ANTHROPIC_MODEL:

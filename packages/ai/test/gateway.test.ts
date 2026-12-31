@@ -141,3 +141,12 @@ test("circuit breaker opens, lets one trial through, and closes on success", () 
   now = 200; b.allow(); b.success();
   assert.equal(b.state, "closed");
 });
+test("second adapter: https only, no redirect, and an end to how long a reply may be", async () => {
+  const make = (baseUrl: string, reply = "{}", seen: RequestInit[] = []) => new ChatCompletionsProvider({ baseUrl, apiKey: "k", model: "m", price, fetch: async (_, init) => { seen.push(init!); return new Response(reply); } });
+  for (const bad of ["http://example.test/v1", "http://localhost.example.test", "ftp://localhost", "llm.example.test"]) assert.throws(() => make(bad), /FALLBACK_BASE_URL/, bad);
+  for (const here of ["http://localhost:11434/v1", "http://127.0.0.1:8000", "http://[::1]:8000"]) assert.ok(make(here), here);
+  const seen: RequestInit[] = [];
+  await assert.rejects(make("https://llm.example.test", "{}", seen).complete(request, signal()));
+  assert.equal(seen[0]!.redirect, "error");
+  await assert.rejects(make("https://llm.example.test", `"${"x".repeat(1_100_000)}"`).complete(request, signal()), /too long/);
+});
