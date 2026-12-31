@@ -65,6 +65,16 @@ To take it down, delete the project at the host.
 
 The server and the database need more: a host for containers, PostgreSQL 16 with a role that can pass row security, HTTPS, backups, and an answer to every line of the list at the end of this page.
 
+Set these before anyone else can reach it, in the shell or in `.env` next to `docker-compose.yml`:
+
+| Setting | Why |
+|---|---|
+| `LEDGER_HTTPS=1` | Cookies travel over HTTPS only, and browsers are told to stay on it |
+| `LEDGER_PROXY` | The address of your proxy, so that limits count the caller and not the proxy |
+| `LEDGER_OWNER_PASSWORD`, `LEDGER_DB_SECRET` | Your own. With either line above set, nothing starts on the printed ones |
+
+A database that already exists keeps its old owner password. Change it there first, with `ALTER ROLE ledger_owner PASSWORD`. Everyone signs in once more after `LEDGER_HTTPS` is switched on.
+
 ## Reading the log
 
 The server writes one JSON object to a line. Each reply carries `x-trace-id`, and every line of that request has the same `trace_id`. A `traceparent` header from another service is carried on.

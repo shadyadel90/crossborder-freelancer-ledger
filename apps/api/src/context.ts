@@ -27,7 +27,8 @@ export interface ServerOptions {
 
 export interface Session { scope: Scope; country: string; userId: string; role: "owner" | "viewer"; actor: DbActor; tokenSha256: Buffer }
 
-export const COOKIE = "ledger_session";
+/** Over HTTPS the prefix makes a browser refuse this cookie from any other host or without encryption. */
+export const cookieName = (secure = false) => `${secure ? "__Host-" : ""}ledger_session`;
 /** Sent by our own web page. Another site cannot add it to a request without permission this server never gives. */
 export const CLIENT_HEADER = "x-ledger-client";
 export const fromBrowser = (request: FastifyRequest) => request.headers[CLIENT_HEADER] === "web";
@@ -40,13 +41,13 @@ export function checkPerson(request: FastifyRequest, id: string): void {
 }
 
 export function createContext(options: ServerOptions) {
-  const denied = () => new Refused(401, "SIGN_IN", "Sign in first");
+  const cookieIs = `${cookieName(options.secureCookies)}=`, denied = () => new Refused(401, "SIGN_IN", "Sign in first");
 
   /** The phone sends its token in a header. The browser has it in a cookie that its scripts cannot read. */
   function tokenOf(request: FastifyRequest): string | undefined {
     const header = request.headers.authorization;
     if (header) return /^Bearer (\S+)$/.exec(header)?.[1];
-    const cookie = request.headers.cookie?.split("; ").find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+    const cookie = request.headers.cookie?.split("; ").find((c) => c.startsWith(cookieIs))?.slice(cookieIs.length);
     if (cookie && !["GET", "HEAD"].includes(request.method) && !fromBrowser(request)) throw new Refused(403, "CROSS_SITE", "This request did not come from the app");
     return cookie;
   }

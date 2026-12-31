@@ -55,6 +55,22 @@ export class AnthropicProvider implements Provider {
   }
 }
 
+const MOST = 1_000_000;
+/** The key and the page go to this address, so it has to be https, except on this machine. */
+function safeBase(address: string): string {
+  const url = URL.canParse(address) ? new URL(address) : null;
+  if (url?.protocol !== "https:" && !(url?.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) throw new Error("FALLBACK_BASE_URL must start with https://, except on this machine");
+  return address.replace(/\/$/, "");
+}
+async function readShort(response: Response): Promise<string> {
+  const parts: Uint8Array[] = []; let size = 0;
+  if (response.body) for await (const part of response.body as unknown as AsyncIterable<Uint8Array>) {
+    if ((size += part.length) > MOST) throw new ProviderError("transient", "the reply is too long", "unknown");
+    parts.push(part);
+  }
+  return Buffer.concat(parts).toString("utf8");
+}
+
 /** Any service that speaks the widely copied chat completions format. */
 export class ChatCompletionsProvider implements Provider {
   readonly name: string;
@@ -69,14 +85,14 @@ export class ChatCompletionsProvider implements Provider {
     this.name = options.name ?? "chat-completions";
     this.model = options.model;
     this.price = options.price;
-    this.#url = `${options.baseUrl.replace(/\/$/, "")}/chat/completions`;
+    this.#url = `${safeBase(options.baseUrl)}/chat/completions`;
     this.#apiKey = options.apiKey;
     this.#fetch = options.fetch ?? fetch;
   }
 
   async complete(request: ProviderRequest, signal: AbortSignal): Promise<ProviderReply> {
     const response = await this.#fetch(this.#url, {
-      method: "POST", signal,
+      method: "POST", signal, redirect: "error",
       headers: { "content-type": "application/json", authorization: `Bearer ${this.#apiKey}` },
       body: JSON.stringify({
         model: this.model,
@@ -88,7 +104,7 @@ export class ChatCompletionsProvider implements Provider {
       const kind = response.status === 401 || response.status === 403 ? "auth" : response.status === 429 || response.status >= 500 ? "transient" : "invalid-request";
       throw new ProviderError(kind, `status ${response.status}`);
     }
-    const body = await response.json() as {
+    const body = JSON.parse(await readShort(response)) as {
       choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
