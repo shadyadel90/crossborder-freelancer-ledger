@@ -7,7 +7,7 @@ For whoever carries on.
 3. A new country: copy the newest file in `packages/domain/rules`, read the authority's pages, fill it in, make at least two worked examples by hand, run `npm test`. If a source cannot be read, use a lower level. Never fill a gap from memory.
 4. A changed law: a new version in a new file. The old one goes to `rules/kept`.
 5. Leave these alone: `ios/look-1` until pull request 52 is merged, and branches of the security review.
-6. A correction has no key. After a lost answer both apps look in the ledger for the entry that replaced the old one. The iPhone looks also before it removes an entry as the same payment. Android does not yet, and it looks only in the first part of the list.
+6. A correction has no key. After a lost answer both apps look in the ledger for the entry that replaced the old one. They look through the whole list, and also before they remove an entry as the same payment.
 7. No em dashes, no invented numbers, and everything staged says so.
 
 ## Needs the owner

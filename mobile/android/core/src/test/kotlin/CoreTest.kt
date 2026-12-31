@@ -115,6 +115,12 @@ class RightTest {
         f.reply("entries", { f.list(pounds.copy(replaced = true).json(), pounds.copy(entryId = "new", correctsEntryId = pounds.entryId, amount = Money("8.00", "GBP")).json()) }); f.next = linkedMapOf("entries/${pounds.entryId}" to ArrayDeque(listOf({ alike("new") })), "entries" to f.next.getValue("entries"))
         d.lock(); assertEquals(Page.One("new"), d.state.value.page); assertNull(d.state.value.line); assertEquals(2, f.saves().size)
     }
+    @Test fun `a correction that was saved without an answer is found down the list, and same does not remove its old entry`() = runBlocking {
+        val f = Fake(); val other = all.first { it.entryId != pounds.entryId && !it.replaced }.entryId; val d = fixing(f, pounds); d.line { copy(amount = "100.00") }; d.confirm()
+        f.reply("entries/${pounds.entryId}/correct", { alike(other) }, { throw IOException("cut") }); d.lock(); d.another(); assertNotNull(d.state.value.line!!.unanswered)
+        f.next = linkedMapOf("entries" to ArrayDeque(listOf({ Answer(200, """{"entries":[${pounds.copy(replaced = true).json()}],"next":"p2"}""") }, { f.list(pounds.copy(entryId = "new", correctsEntryId = pounds.entryId).json()) })))
+        d.same(other); assertEquals("FIRST_SAVED", d.state.value.line!!.problem?.code); assertTrue(f.saves().none { it.path.endsWith("/void") })
+    }
     @Test fun `an entry is removed with a reason, once, and stays in the list`() = runBlocking {
         val f = Fake(); val d = desk(f); d.open(Page.One(pounds.entryId)); d.open(Page.Remove(pounds.entryId)); d.remove(pounds.entryId, "  "); assertTrue(f.saves().isEmpty())
         f.reply("entries/${pounds.entryId}/void", { throw ConnectException() }, { no(409, "ALREADY_VOIDED") }); d.remove(pounds.entryId, "Typed twice"); assertEquals(Page.Remove(pounds.entryId), d.state.value.page); assertNotNull(d.state.value.error)

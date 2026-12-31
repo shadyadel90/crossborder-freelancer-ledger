@@ -304,12 +304,15 @@ class Desk(private val s: Services, lang: Lang) {
             val c = l.confirmed!!; val now = Line.Sent(c.input, said); val asked = if (said is Said.Another) l.copy(others = said.entries) else l
             try {
                 if (fixes == null) id = (if (l.byHand) api!!.add(c.input, l.key, said) else api!!.lock(c.input, l.extraction!!, l.index, said)).entryId
+                // A correction whose answer was lost may be in the ledger. Removing the old entry would then say "removed" while the new one counts.
+                else if (said is Said.Same && l.unanswered.let { it != null && it.said !is Said.Same } && made(fixes.entryId) != null) { refresh(); throw ApiError("FIRST_SAVED") }
                 else if (said is Said.Same) { api!!.remove(fixes.entryId, w("same.reason")); id = said.entry }
                 else id = api!!.correct(fixes, c.input, said).entryId
                 done = true; l.copy(settled = true)
             } catch (e: ApiError) {
                 // The first try arrived. Its figures are in the ledger, so nothing else may be shown as saved.
-                if (l.unanswered != null && e.status == 409 && arrived(l, e)) { if (l.unanswered != now) throw if (e.code == "ALREADY_VOIDED") e else ApiError("FIRST_SAVED"); id = if (said is Said.Same) said.entry else fixes?.let { made(it.entryId) }; done = true; l.copy(settled = true) }
+                val first = if (l.unanswered != null && e.status == 409) arrived(l, e) else null
+                if (first != null) { if (l.unanswered != now) { refresh(); throw if (e.code == "ALREADY_VOIDED") e else ApiError("FIRST_SAVED") }; id = if (said is Said.Same) said.entry else first.entry; done = true; l.copy(settled = true) }
                 else if (e.code == "SAME_PAYMENT" && e.alike.isNotEmpty()) asked.copy(alike = e.alike, unanswered = null, problem = null)
                 else if (e.mayHaveHappened) asked.copy(unanswered = l.unanswered ?: now, problem = e) else throw e
             }
@@ -325,9 +328,15 @@ class Desk(private val s: Services, lang: Lang) {
         if (st.phase != Phase.READY) return; if (!found) set { it.copy(line = null) }
         if (st.line == null) set { it.copy(pages = it.pages.dropLast(1) + Page.Saved(saved), saved = 0) }
     }
-    private fun made(from: String) = st.entries.find { it.correctsEntryId == from }?.entryId
-    /** Whether a try that got no answer was carried out. A correction has no key, so the ledger is asked for it. */
-    private suspend fun arrived(l: Line, e: ApiError): Boolean { if (l.fixes == null) return e.code == "ALREADY_DONE"; if (e.code == "ALREADY_VOIDED") return l.unanswered?.said is Said.Same; refresh(); return made(l.fixes.entryId) != null }
+    /** The entry that replaced this one, looked for in the whole ledger, since the replacement of an old entry can be far down the list. */
+    private suspend fun made(from: String): String? { var before: String? = null; do { val p = api!!.entries(before); p.entries.find { it.correctsEntryId == from }?.let { return it.entryId }; before = p.next } while (before != null); return null }
+    private class Arrived(val entry: String?)
+    /** What a try that got no answer left behind, or null when it left nothing. A correction has no key, so the ledger is asked for it. */
+    private suspend fun arrived(l: Line, e: ApiError): Arrived? = when {
+        l.fixes == null -> if (e.code == "ALREADY_DONE") Arrived(null) else null
+        e.code == "ALREADY_VOIDED" -> if (l.unanswered?.said is Said.Same) Arrived(null) else null
+        else -> made(l.fixes.entryId)?.let(::Arrived)
+    }
     /** Opens the entry that holds the payment now, in place of the pages that led there. */
     private suspend fun shown(pages: Int, id: String?, note: String?) { set { it.copy(line = null, saved = 0, pages = it.pages.dropLast(pages) + listOfNotNull(id?.let(Page::One)), note = note) }; loadEntry() }
     private suspend fun line(work: suspend (Line) -> Line) {
