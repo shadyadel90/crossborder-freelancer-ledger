@@ -1,12 +1,14 @@
 import icons from "virtual:icons";
-import { type ProposedFields, addDays, isIsoDate, parseDecimal } from "@ledger/domain";
+import { type ProposedFields, addDays, isIsoDate, parseDecimal, rateToString, toDecimal } from "@ledger/domain";
 import type { Level } from "@ledger/domain/rules/browser";
 import { type Lang, type MessageKey, countryName, formatDate, hasMessage, localeFor } from "@ledger/i18n";
-import { type EntryModel, type LineModel, type RateDraft, createViews, esc, figureIn, toLatinDigits } from "@ledger/ui";
+import { type EntryModel, type LineModel, type RateDraft, type Views, createViews, esc, figureIn, toLatinDigits } from "@ledger/ui";
+import { type Offer, offerLine } from "./offer.ts";
+import { sameQuestion } from "./same.ts";
 import { ApiError, api, speakFor } from "./api.ts";
 import { helpViews } from "./help.ts";
 import { type Reminders, dueIn, remindViews, tellOnce } from "./remind.ts";
-import { changeIn, entryIn, fxIn, overviewIn } from "./models.ts";
+import { changeIn, entryIn, fxIn, overviewIn, sameIn } from "./models.ts";
 
 const VIEWS = ["overview", "ledger", "calendar"] as const;
 /** Kept out of the bar, so it stays three: two open from Home, one from the corner, one from the account and one from the set-aside. */
@@ -18,7 +20,7 @@ const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "house", le
 
 interface Me { userId: string; email: string; name: string; role: "owner" | "viewer"; country: string; region: string; homeCurrency: string; /** The ones in the ledger, home first. */ currencies: string[] }
 /** A line on its way into the ledger. It lives here until it is locked, so moving between screens loses nothing. */
-interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; rateUsed?: RateDraft | null; /** What the server was asked about and the person was shown. Only this can be locked. */ shown?: { draft: ProposedFields; rate: RateDraft | null } }
+interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; /** The entry that this corrects, and the rate it has. */ entryId?: string; rateWas?: RateDraft | null; /** Entries the person said are other payments. */ said?: string[]; rateUsed?: RateDraft | null; /** The published rate for this currency and day. */ offer?: Offer | null; /** What the server was asked about and the person was shown. Only this can be locked. */ shown?: { draft: ProposedFields; rate: RateDraft | null } }
 interface Page { documentId: string; fileName: string; mediaType: string; pages: number; deleted: boolean; reading: any | null }
 
 const saved = localStorage.getItem("lang");
@@ -31,12 +33,12 @@ const state = {
   countries: null as { code: string; currency: string; level: Level }[] | null, choiceError: null as string | null,
   form: {} as Record<string, string>, formError: null as ApiError | null, busy: null as MessageKey | null,
   recoveryCode: null as string | null, copied: false, note: null as MessageKey | null, uploadError: null as string | null,
-  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, correcting: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null, /** The private calendar address, until the person leaves the screen. */ address: null as { url: string; copied: boolean } | null,
+  open: new Set<string>(["trace-raw"]), listOpen: false, /** The line on the screen, for each page. */ at: new Map<string, number>(), sheet: 1, /** The entry that is being corrected, and the one that is about to be removed. */ fix: null as Work | null, removing: null as string | null, correctError: null as string | null, asking: null as string | null, invitation: null as { code: string; expiresAt: string } | null, /** The private calendar address, until the person leaves the screen. */ address: null as { url: string; copied: boolean } | null,
   work: new Map<string, Work>(), hand: null as Work | null, lastSource: "",
 };
 const country = () => state.me?.country ?? "GB";
 const locale = () => localeFor(state.lang, country());
-const views = createViews({ lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
+const views: Views = createViews({ offer: (line) => { const w = lineAt(String(line)); return w.rate && w.offer ? offerLine(views, line, w.rate, w.offer) : ""; }, question: (l) => sameQuestion(views, state.lang === "ar" ? "،" : ",", l), lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
 const help = helpViews(views, { lang: () => state.lang, locale });
 const remind = remindViews(views, { lang: () => state.lang, locale });
 const home = () => state.me!.homeCurrency;
@@ -142,6 +144,7 @@ function workOn(p: Page, l: any, index: number): Work {
   if (known && (known.locked || !l.entryId)) return known; // locked in another window since: the ledger's version counts
   const { date, description, direction, amount, currency } = l, fields: ProposedFields = { date, description, direction, amount, currency };
   const work: Work = { key: `${p.reading.extractionId.slice(0, 8)}-${index}`, index, url: `/v1/extractions/${p.reading.extractionId}/lines/${index}/lock`, proposed: fields, draft: { ...fields }, error: null, checked: null, landing: null, rate: null, locked: false };
+  if (l.repeats) work.repeats = true;
   if (l.entryId) {
     // Locked earlier. What was locked is in the ledger, and may differ from what was read here.
     const e = (state.data.locked as Map<string, EntryModel>).get(l.entryId);
@@ -156,12 +159,28 @@ const blankWork = (): Work => {
   const f: ProposedFields = { date: null, description: "", direction: null, amount: null, currency: home() };
   return { key: "hand", index: -1, url: "/v1/entries", entryKey: crypto.randomUUID(), proposed: f, draft: { ...f }, error: null, checked: null, landing: null, rate: null, locked: false };
 };
+const entryAt = (id: string): EntryModel => (state.data.entries as EntryModel[]).find((e) => e.entryId === id)!;
+/** An entry opened for correction: every field as it is in the ledger, and its rate. */
+function fixWork(e: EntryModel): Work {
+  const f: ProposedFields = { date: e.date, description: e.description, direction: e.direction, amount: toDecimal(e.amount), currency: e.amount.currency };
+  const rateWas = e.fx.source === "IDENTITY" ? null : { base: e.fx.base, quote: e.fx.quote, rate: rateToString(e.fx), source: e.fx.source, asOf: e.fx.asOf.slice(0, 10), reason: e.fxReason ?? null, error: null };
+  return { key: "fix", index: -2, url: `/v1/entries/${e.entryId}/correct`, entryId: e.entryId, fixes: true, rateWas, proposed: f, draft: { ...f }, error: null, checked: null, landing: null, rate: null, locked: false, editing: true };
+}
+/** What the owner can do with an entry that counts: put any field right, or take it out. */
+function ownerPart(e: EntryModel): string {
+  const id = e.entryId, bad = state.correctError;
+  if (e.replaced) return "";
+  if (state.fix?.entryId === id) return `<div class="fix"><ol class="lines">${views.lineView(state.fix)}</ol><button id="fix-close" class="quiet" data-act="fix-close" data-v="${id}">${esc(t("ledger.cancel"))}</button></div>`;
+  if (state.removing === id) return `<div class="fix"><p>${esc(t("remove.what"))}</p><label for="why-${id}">${esc(t("remove.why"))}</label><input id="why-${id}" dir="auto" maxlength="200" autocomplete="off" ${bad ? `aria-invalid="true" aria-describedby="wb-${id}"` : ""}>${bad ? `<small id="wb-${id}" class="bad">${esc(problem(bad))}</small>` : ""}
+      <div class="acts"><button id="rg-${id}" class="main" data-act="remove-go" data-v="${id}">${esc(t("remove.go"))}</button><button id="rc-${id}" class="quiet" data-act="remove-stop" data-v="${id}">${esc(t("ledger.cancel"))}</button></div></div>`;
+  return `<div class="acts"><button id="fx-${id}" class="plainbtn" data-act="fix" data-v="${id}">${esc(t("ledger.correct"))}</button><button id="rm-${id}" class="plainbtn" data-act="remove" data-v="${id}">${esc(t("remove.open"))}</button></div>`;
+}
 function ledgerView(): string {
   const { entries, next } = state.data as { entries: EntryModel[]; next: string | null }, h = state.hand;
   const hand = h ? `<section class="hand"><h2>${esc(t("hand.open"))}</h2><p class="soft">${esc(t("hand.why"))}</p>${h.checked ? `<ol class="lines">${views.lineView(h)}</ol>` : views.fieldsForm(h, "confirm-hand")}<button id="hand-close" class="quiet" data-act="hand-close">${esc(t("hand.close"))}</button></section>` : "";
   return `<div class="head"><h1>${esc(t("ledger.title"))}</h1><p>${esc(t("ledger.sub"))}</p></div>
   <div class="tools">${canWrite() && !h ? `<button id="hand-open" class="plainbtn" data-act="hand-open">${esc(t("hand.open"))}</button>` : ""}${entries.length ? `<a class="plainbtn" id="csv-link" href="/v1/entries.csv" download>${esc(t("ledger.csv"))}</a>` : ""}</div>
-  ${hand}${entries.length ? views.ledgerList(home(), entries, (e) => (canWrite() ? views.correction(e, state.correcting === e.entryId, state.correctError) : checkForm(e))) : `<div class="state"><p>${esc(t("ledger.empty"))}</p>${canWrite() ? `<a class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""}</div>`}
+  ${hand}${entries.length ? views.ledgerList(home(), entries, (e) => `${e.voided ? `<p>${esc(t("ledger.removed"))}: ${data(e.voided.reason)}</p>` : ""}${e.another ? `<p class="soft">${esc(t("same.kept"))}</p>` : ""}${canWrite() ? ownerPart(e) : checkForm(e)}`) : `<div class="state"><p>${esc(t("ledger.empty"))}</p>${canWrite() ? `<a class="main" href="#documents">${esc(t("docs.add"))}</a>` : ""}</div>`}
   ${next ? `<button id="older" class="plainbtn" data-act="older-entries">${esc(t("ledger.older"))}</button>` : ""}`;
 }
 
@@ -312,7 +331,7 @@ async function changePerson(why: ApiError): Promise<void> {
   forgetPerson(); history.replaceState(null, "", "#overview"); state.view = "overview"; state.loading = false; state.problem = why;
   try { state.me = await api<Me>("GET", "/v1/me"); speakFor(state.me.userId); render(); } catch (e) { state.problem = null; if (!(await signedOut(e))) { state.formError = e as ApiError; location.hash = "sign-in"; route(); } }
 }
-function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.correcting = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; state.address = null; }
+function forgetPerson(): void { speakFor(null); dropPictures(); state.lastSource = ""; state.fix = null; state.removing = null; state.asking = null; state.problem = null; state.me = null; state.data = null; state.work.clear(); state.at.clear(); state.hand = null; state.form = {}; state.docId = null; state.recoveryCode = null; state.formError = null; state.note = null; state.invitation = null; state.address = null; }
 /** A code is shown first, before anything else is asked of the server, because it cannot be shown twice. */
 function keepCode(code: string): void { state.form = {}; state.formError = null; state.recoveryCode = code; state.copied = false; render(); }
 async function enter(): Promise<void> {
@@ -325,13 +344,15 @@ async function check(w: Work): Promise<void> {
   const r = w.rate;
   if (r && (r.error = !r.rate.trim() ? "BAD_RATE" : !r.source.trim() ? "RATE_SOURCE" : !isIsoDate(r.asOf.trim()) ? "BAD_RATE_DATE" : r.reason !== null && !r.reason.trim() ? "RATE_REASON" : null)) return;
   const asked = JSON.stringify([w.draft, r]), shown = { draft: { ...w.draft }, rate: r ? { ...r } : null }, changed = () => JSON.stringify([w.draft, w.rate]) !== asked;
+  if (w.fixes && !Object.keys(correctionOf(w, w.draft, r)).length && (r || !w.rateWas)) { w.error = "NOTHING_CHANGED"; return; }
   try {
     const p = await api("POST", "/v1/preview", { ...shown.draft, ...(shown.rate ? { rate: rateOut(shown.rate) } : {}) });
     if (changed()) return; // typed on while waiting: the answer is about something else, so the fields stay open
     w.shown = shown;
     w.checked = { date: w.draft.date!, description: w.draft.description, direction: w.draft.direction!, amount: parseDecimal(p.amount.amount, p.amount.currency) };
-    w.landing = { fx: p.amount.currency === home() ? { ...fxIn(home(), home(), { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home(), { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home()), effect: p.figure ? changeIn(p.change) : null };
-    if (w.rate) state.lastSource = w.rate.source;
+    w.landing = { fx: p.amount.currency === home() ? { ...fxIn(home(), home(), { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home(), { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home()), effect: p.figure && !w.fixes ? changeIn(p.change) : null };
+    // The next rate typed by hand does not come from the source of an offer.
+    if (w.rate && w.rate.source !== w.offer?.name) state.lastSource = w.rate.source;
     w.rateUsed = w.rate; w.rate = null; w.error = null;
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
@@ -339,7 +360,10 @@ async function check(w: Work): Promise<void> {
     if (e.code === "RATE_NEEDED") {
       const f = w.draft as { [K in keyof ProposedFields]: NonNullable<ProposedFields[K]> };
       w.checked = { date: f.date, description: f.description, direction: f.direction, amount: parseDecimal(f.amount, f.currency as never) }; w.landing = null; w.error = null;
-      w.rate = w.rateUsed ?? { base: f.currency as never, quote: home(), rate: "", source: state.lastSource, asOf: f.date, reason: null, error: null };
+      const was = w.rateWas, stays = was && was.base === f.currency && w.proposed.date === f.date;
+      w.rate = (w.rateUsed?.base === f.currency ? w.rateUsed : null) ?? (stays ? { ...was } : { base: f.currency as never, quote: home(), rate: "", source: state.lastSource || (was?.source ?? ""), asOf: f.date, reason: null, error: null });
+      // Without an answer the person types the rate, as always.
+      w.offer = await api<{ offer: Offer | null }>("GET", `/v1/rates?from=${f.currency}&to=${home()}&day=${f.date}`).then((r) => r.offer, () => null);
       return;
     }
     if (w.rate) { w.rate.error = e.code; if (e.code === "RATE_REASON") w.rate.reason ??= ""; }
@@ -348,21 +372,53 @@ async function check(w: Work): Promise<void> {
   }
 }
 const rateOut = (r: RateDraft) => ({ rate: r.rate.trim(), source: r.source.trim(), asOf: r.asOf.trim(), ...(r.reason ? { reason: r.reason.trim() } : {}) });
-async function lock(w: Work): Promise<boolean> {
-  const { draft, rate } = w.shown!, sent = { ...draft, ...(rate ? { rate: rateOut(rate) } : {}), ...(w.entryKey ? { key: w.entryKey } : {}) }, now = JSON.stringify(sent);
+/** Only what is different goes to the server. The rate goes along when it, the day or the currency is another one. */
+function correctionOf(w: Work, draft: ProposedFields, rate: RateDraft | null | undefined): object {
+  const changed = Object.fromEntries(Object.entries(draft).filter(([k, v]) => v !== w.proposed[k as keyof ProposedFields]));
+  const kept = rate && w.rateWas && !("date" in changed) && !("currency" in changed) && JSON.stringify(rateOut(rate)) === JSON.stringify(rateOut(w.rateWas));
+  return { ...changed, ...(rate && !kept ? { rate: rateOut(rate) } : {}) };
+}
+/** What the person said when the server asked whether two payments are one. */
+interface Answer { sameAs?: string; notSameAs?: string[] }
+/** The id of the entry that holds the payment now, or null when it is not in the ledger. */
+async function lock(w: Work, answer: Answer): Promise<{ entryId: string | null } | null> {
+  const { draft, rate } = w.shown!, sent = { ...(w.fixes ? correctionOf(w, draft, rate) : { ...draft, ...(rate ? { rate: rateOut(rate) } : {}) }), ...(w.entryKey ? { key: w.entryKey } : {}), ...answer }, now = JSON.stringify(sent);
+  let entryId: string | null = null;
+  if (answer.notSameAs) w.said = answer.notSameAs;
   try {
-    await api("POST", w.url, sent);
+    ({ entryId } = await api("POST", w.url, sent));
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
+    if (e.code === "SAME_PAYMENT" && e.body?.entries?.length) { w.same = e.body.entries.map(sameIn); w.error = null; return null; }
+    w.same = null;
     if (e.code === "OFFLINE") w.unanswered ??= now;
     // The first try got through and its answer was lost. What it said is in the ledger, and nothing else may be shown as saved.
     const arrived = e.code === "ALREADY_DONE" && w.unanswered !== undefined;
-    if (!arrived || w.unanswered !== now) { w.error = arrived ? "FIRST_SAVED" : e.code; await signedOut(e); return false; }
+    if (!arrived || w.unanswered !== now) { w.error = arrived ? "FIRST_SAVED" : e.code; await signedOut(e); return null; }
   }
   if (draft.currency && !state.me!.currencies.includes(draft.currency)) state.me!.currencies.push(draft.currency);
-  w.locked = true; w.error = null; if (w.landing) w.landing = { ...w.landing, effect: null };
-  say(t("act.locked"));
-  return true;
+  w.same = null; w.repeats = Boolean(answer.sameAs); w.locked = true; w.error = null; if (w.landing) w.landing = { ...w.landing, effect: null };
+  say(t(answer.sameAs ? "line.repeat" : w.fixes ? "ledger.correction" : "act.locked"));
+  return { entryId };
+}
+/** Loads the ledger again with this entry open, and puts the keyboard on it. */
+async function showEntry(id: string | null): Promise<false> {
+  state.fix = null; state.removing = null;
+  if (id) { for (const e of state.data.entries as EntryModel[]) state.open.delete(e.entryId); state.open.add(id); } // one entry is open at a time
+  await load(true); document.getElementById(id ? `e-${id}` : "hand-open")?.focus();
+  return false;
+}
+async function settle(v: string, answer: Answer = {}): Promise<void | false> {
+  const w = lineAt(v), done = await lock(w, answer);
+  if (w === state.fix) return done ? showEntry(done.entryId) : undefined;
+  if (w === state.hand) { if (!done) return; state.hand = null; return showEntry(answer.sameAs ?? null); }
+  state.at.set(state.docId!, Number(v));
+  const reading = state.data?.page?.reading;
+  if (done && reading?.lines.every((_: unknown, i: number) => state.work.get(`${reading.extractionId}-${i}`)?.locked)) {
+    // The last line of the page: show what the whole page changed. Without an answer the page still says it is saved.
+    state.at.delete(state.docId!);
+    await api("GET", "/v1/set-aside").then((s) => { state.data.total = figureIn(s).total; }).catch(() => { state.data.total = null; });
+  }
 }
 async function upload(file: File): Promise<void> {
   state.uploadError = null; state.busy = "docs.uploading"; state.listOpen = false; render();
@@ -389,7 +445,7 @@ async function choose(how: { scheme?: string; percent?: string }): Promise<void>
   try { state.data.figure = figureIn(await api("POST", "/v1/tax-choice", { taxYear: state.data.figure.answer.taxYear, ...how })); delete state.form.percent; window.scrollTo(0, 0); }
   catch (e) { if (!(e instanceof ApiError) || e.code !== "BAD_PERCENT" && e.code !== "UNKNOWN_SCHEME" && e.code !== "BAD_REQUEST") throw e; state.choiceError = e.code === "BAD_REQUEST" ? "BAD_PERCENT" : e.code; }
 }
-const lineAt = (v: string): Work => (v === "-1" ? state.hand! : state.work.get(`${state.data.page.reading.extractionId}-${v}`)!);
+const lineAt = (v: string): Work => (v === "-1" ? state.hand! : v === "-2" ? state.fix! : state.work.get(`${state.data.page.reading.extractionId}-${v}`)!);
 const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void | boolean>> = {
   lang(v) { state.lang = v as Lang; localStorage.setItem("lang", v); },
   retry: () => { void (state.me ? load() : start()); return false; },
@@ -416,26 +472,29 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   async confirm(v) { const w = lineAt(v); state.at.set(state.docId!, Number(v)); await check(w); if (w.checked) w.editing = false; },
   "confirm-hand": () => check(state.hand!),
   rate: (v) => check(lineAt(v)),
-  unconfirm(v) { const w = lineAt(v); w.checked = null; w.landing = null; w.rate = null; w.error = null; w.editing = true; },
-  async lock(v) {
-    const w = lineAt(v), done = await lock(w);
-    if (w !== state.hand) state.at.set(state.docId!, Number(v));
-    const reading = state.data?.page?.reading;
-    if (done && w !== state.hand && reading?.lines.every((_: unknown, i: number) => state.work.get(`${reading.extractionId}-${i}`)?.locked)) {
-      // The last line of the page: show what the whole page changed. Without an answer the page still says it is saved.
-      state.at.delete(state.docId!);
-      await api("GET", "/v1/set-aside").then((s) => { state.data.total = figureIn(s).total; }).catch(() => { state.data.total = null; });
-    }
-    if (done && w === state.hand) { state.hand = null; await load(true); return false; }
+  /** Fills the fields. The person still looks at them and presses the button below. */
+  offer(v) { const w = lineAt(v), o = w.offer!; w.rate = { ...w.rate!, rate: o.rate, source: o.name, asOf: o.day, error: null }; w.error = null; },
+  unconfirm(v) { const w = lineAt(v); w.checked = null; w.landing = null; w.rate = null; w.error = null; w.same = null; w.editing = true; },
+  lock: (v) => settle(v),
+  /** The person says that it is another payment. What they were shown goes with the answer. */
+  another(v) { return settle(v, { notSameAs: [...(lineAt(v).said ?? []), ...lineAt(v).same!.map((e) => e.entryId)] }); },
+  async same(v) {
+    const [line, n] = v.split(":") as [string, string], w = lineAt(line), { entryId } = w.same![Number(n)]!;
+    if (!w.fixes) return settle(line, { sameAs: entryId });
+    try { await api("POST", `/v1/entries/${w.entryId}/void`, { reason: t("same.reason") }); } catch (e) { if (await signedOut(e)) return false; if (!(e instanceof ApiError)) throw e; w.same = null; w.error = e.code; return; }
+    say(t("ledger.removed")); return showEntry(entryId);
   },
   "hand-open"() { state.hand ??= blankWork(); if (state.view !== "ledger") { location.hash = "ledger"; return false; } },
   "hand-close"() { state.hand = null; },
-  fix(v) { state.correcting = v; state.correctError = null; },
-  "cancel-fix"() { state.correcting = null; },
-  async "save-fix"(v) {
-    const amount = toLatinDigits((document.getElementById(`fix-${v}`) as HTMLInputElement).value);
-    try { await api("POST", `/v1/entries/${v}/correct`, { amount }); state.correcting = null; say(t("ledger.correction")); await load(true); return false; }
-    catch (e) { if (await signedOut(e)) return false; state.correctError = e instanceof ApiError && e.code !== "BAD_REQUEST" ? e.code : "BAD_AMOUNT"; }
+  fix(v) { state.fix = fixWork(entryAt(v)); state.removing = null; },
+  "fix-close"() { state.fix = null; },
+  remove(v) { state.removing = v; state.fix = null; state.correctError = null; },
+  "remove-stop"() { state.removing = null; },
+  async "remove-go"(v) {
+    const reason = (document.getElementById(`why-${v}`) as HTMLInputElement).value.trim();
+    if (!reason) { state.correctError = "REASON_NEEDED"; return; }
+    try { await api("POST", `/v1/entries/${v}/void`, { reason }); } catch (e) { if (await signedOut(e)) return false; if (!(e instanceof ApiError)) throw e; state.correctError = e.code; return; }
+    say(t("ledger.removed")); return showEntry(v);
   },
   async check(v) { await api("POST", `/v1/entries/${v}/checks`, { state: "checked" }); say(t("ledger.checked")); await load(true); return false; },
   ask(v) { state.asking = v; state.correctError = null; },
@@ -461,6 +520,8 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
     await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: true }); await load(true); document.getElementById("web-off")?.focus(); return false;
   },
   async "web-off"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: false }); await load(true); document.getElementById("web-on")?.focus(); return false; },
+  async "email-on"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: state.data.reminders.web, email: true, language: state.lang }); await load(true); document.getElementById("email-off")?.focus(); return false; },
+  async "email-off"() { await api("PUT", "/v1/reminders", { daysAhead: state.data.reminders.daysAhead, web: state.data.reminders.web, email: false }); await load(true); document.getElementById("email-on")?.focus(); return false; },
   async "link-make"() { const { path } = await api("POST", "/v1/calendar-link", { language: state.lang }); state.address = { url: new URL(path, location.origin).href, copied: false }; await load(true); document.getElementById("calendar-address")?.focus(); return false; },
   async "link-copy"() { await navigator.clipboard?.writeText(state.address!.url).then(() => { state.address!.copied = true; say(t("code.copied")); }).catch(() => getSelection()?.selectAllChildren(document.getElementById("calendar-address")!)); },
   async "link-end"() { await api("DELETE", "/v1/calendar-link"); state.address = null; say(t("rem.ended")); await load(true); document.getElementById("link-make")?.focus(); return false; },
@@ -472,8 +533,8 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
 };
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
-  confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; },
-  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: () => ["ln-on", "done"], fix: (v) => [`fix-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"], away: () => ["tips"],
+  confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; }, offer: (v) => [`rt-${lineAt(v).key}`],
+  unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: (v) => [`sq-${lineAt(v).key}`, "ln-on", "done"], another: (v) => [`sq-${lineAt(v).key}`, "ln-on", "done"], same: (v) => [`sq-${lineAt(v.split(":")[0]!).key}`, "ln-on", "done"], fix: () => ["amount-fix"], "fix-close": (v) => [`fx-${v}`], remove: (v) => [`why-${v}`], "remove-go": (v) => [`why-${v}`], "remove-stop": (v) => [`rm-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"], away: () => ["tips"],
 };
 
 app.addEventListener("click", async (event) => {
@@ -552,7 +613,7 @@ function route(): void {
   if (state.recoveryCode) return render();
   state.view = [...VIEWS, ...MORE].includes(name as View) ? name as View : "overview";
   state.docId = state.view === "documents" && /^[0-9a-f-]{36}$/.test(id ?? "") ? id! : null;
-  state.correcting = null; state.asking = null; state.invitation = null; state.address = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {}; state.choiceError = null;
+  state.fix = null; state.removing = null; state.asking = null; state.invitation = null; state.address = null; state.note = null; state.formError = null; state.uploadError = null; state.form = {}; state.choiceError = null;
   void load(); window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

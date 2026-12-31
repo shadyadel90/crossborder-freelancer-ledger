@@ -389,10 +389,14 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/EntryFields" }
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/EntryFields" }
+                - { $ref: "#/components/schemas/SamePaymentAnswer" }
       responses:
         "200":
-          description: Locked entry
+          description: Locked entry, or the entry that the line repeats
+        "409": { $ref: "#/components/responses/SamePayment" }
   /v1/entries:
     post:
       tags: [ledger]
@@ -405,6 +409,7 @@ paths:
             schema:
               allOf:
                 - { $ref: "#/components/schemas/EntryFields" }
+                - { $ref: "#/components/schemas/SamePaymentAnswer" }
                 - type: object
                   required: [key]
                   properties:
@@ -412,7 +417,7 @@ paths:
       responses:
         "200":
           description: Locked entry
-        "409": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/SamePayment" }
     get:
       tags: [ledger]
       summary: Ledger, newest first, 50 at a time
@@ -476,7 +481,9 @@ paths:
                     source: { type: string, maxLength: 80 }
                     asOf: { type: string, format: date }
                     reason: { type: string, maxLength: 200 }
+                notSameAs: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/Uuid" } }
       responses:
+        "409": { $ref: "#/components/responses/SamePayment" }
         "201":
           description: New entry. The first rate stays while the day and the currency stay
   /v1/entries/{id}/void:
@@ -698,6 +705,20 @@ paths:
       responses:
         "200":
           description: text/calendar, to download
+  /v1/rates:
+    get:
+      tags: [ledger]
+      summary: A published exchange rate to offer for a day. Nothing is used until the person says so
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+        - { name: to, in: query, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+        - { name: day, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: "offer (rate, source, name, day, quarterly, through) or null, and reason (NO_RATE, SAME_CURRENCY, OUT_OF_RANGE) or null"
+        "422":
+          description: BAD_CURRENCY, BAD_DATE or FUTURE_DATE
   /v1/reminders:
     get:
       tags: [figures]
@@ -705,10 +726,10 @@ paths:
       security: [{ bearer: [] }, { cookie: [] }]
       responses:
         "200":
-          description: daysAhead, web and calendar
+          description: "daysAhead, web, email, emailDelivery (staged: this server sends no email, messages are only prepared) and calendar"
     put:
       tags: [figures]
-      summary: Choose the days ahead and browser notices
+      summary: Choose the days ahead, browser notices and email
       security: [{ bearer: [] }, { cookie: [] }]
       requestBody:
         required: true
@@ -721,9 +742,11 @@ paths:
               properties:
                 daysAhead: { type: integer, nullable: true, enum: [1, 3, 7, 14, 30, null] }
                 web: { type: boolean }
+                email: { type: boolean, description: "Left out: stays as it is" }
+                language: { type: string, enum: [en, ar], description: "Of the messages. Left out: stays as it is" }
       responses:
         "200":
-          description: daysAhead, web and calendar
+          description: "daysAhead, web, email, emailDelivery (staged: this server sends no email, messages are only prepared) and calendar"
         "422":
           description: DAYS_NEEDED
   /v1/calendar-link:
@@ -838,7 +861,7 @@ paths:
   /admin/v1/numbers:
     get:
       tags: [admin]
-      summary: Counts of people and daily reader cost. Writes numbers.read
+      summary: Counts of people, daily reader cost and reminders by email. Writes numbers.read
       responses:
         "200":
           description: Counts only
@@ -1036,6 +1059,16 @@ components:
       required: true
       schema: { $ref: "#/components/schemas/Uuid" }
   responses:
+    SamePayment:
+      description: Already recorded, or SAME_PAYMENT with the entries it may repeat. Nothing was saved
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+              entries: { type: array, maxItems: 3, items: { type: object } }
     Error:
       description: Refusal
       content:
@@ -1179,6 +1212,12 @@ components:
         source: { type: string }
         asOf: { type: string, format: date }
         reason: { type: string, maxLength: 200 }
+    SamePaymentAnswer:
+      type: object
+      description: After a SAME_PAYMENT, one of the two. sameAs adds nothing. notSameAs holds every entry that was shown.
+      properties:
+        sameAs: { $ref: "#/components/schemas/Uuid" }
+        notSameAs: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/Uuid" } }
     EntryFields:
       type: object
       additionalProperties: false

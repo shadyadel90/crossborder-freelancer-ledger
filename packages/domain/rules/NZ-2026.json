@@ -1,0 +1,225 @@
+{
+  "country": "NZ",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "NZD",
+  "timeZone": "Pacific/Auckland",
+  "taxYearStart": { "month": 4, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax and the earners' levy", "ar": "ضريبة الدخل ورسم الإيرادات" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "10.5"], [15600, "17.5"], [53500, "30"], [78100, "33"], [180000, "39"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "earners-levy",
+          "kind": "social",
+          "name": { "en": "ACC earners' levy", "ar": "رسم الإيرادات لهيئة الحوادث (ACC)" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "1.75"], [156641, "0"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The ACC work levy and the Working Safer levy. The work levy depends on the kind of work, and the app does not know which class yours is in.",
+      "ar": "رسم الشغل ورسم السلامة لهيئة الحوادث (ACC). رسم الشغل بيختلف حسب نوع الشغل، والتطبيق ما يعرفش شغلك في أنهي فئة."
+    },
+    {
+      "en": "A full-time self-employed person with less than 50,501 NZD pays ACC levies as if they earned 50,501. The figure uses the profit as it is.",
+      "ar": "اللي شغال لحسابه وقت كامل ودخله أقل من 50,501 دولار بيدفع رسوم ACC كأن دخله 50,501. الرقم هنا ماشي على الربح زي ما هو."
+    },
+    {
+      "en": "The independent earner tax credit, up to 520 NZD a year for a net income from 24,000 to 70,000. It is less above 66,000.",
+      "ar": "خصم صاحب الدخل المستقل، لحد 520 دولار في السنة لصافي دخل من 24,000 لحد 70,000. بيقل فوق 66,000."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "GST, student loan repayments and KiwiSaver.", "ar": "ضريبة السلع والخدمات، وأقساط قرض الدراسة، وKiwiSaver." }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 8,
+      "day": 28,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 1 of 3", "ar": "القسط 1 من 3 لضريبة الدخل المقدمة" },
+      "when": {
+        "en": "For people who pay provisional tax by the standard option, with a year that ends on 31 March. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع الضريبة المقدمة بالطريقة العادية، وسنته بتخلص 31 مارس. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 1,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 2 of 3", "ar": "القسط 2 من 3 لضريبة الدخل المقدمة" },
+      "when": {
+        "en": "For people who pay provisional tax by the standard option, with a year that ends on 31 March. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع الضريبة المقدمة بالطريقة العادية، وسنته بتخلص 31 مارس. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 5,
+      "day": 7,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Provisional tax 3 of 3", "ar": "القسط 3 من 3 لضريبة الدخل المقدمة" },
+      "when": {
+        "en": "For people who pay provisional tax by the standard option, with a year that ends on 31 March. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع الضريبة المقدمة بالطريقة العادية، وسنته بتخلص 31 مارس. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 7,
+      "day": 7,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return, IR3", "ar": "الإقرار السنوي IR3" },
+      "when": {
+        "en": "For the year that ended on 31 March. The guide we read is for the year before. More time is possible with an extension. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة اللي خلصت 31 مارس. الدليل اللي قريناه بتاع السنة اللي قبلها. ممكن وقت أطول لو معاك تمديد. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "gst",
+      "if": { "receiptsFrom": 60000 },
+      "text": {
+        "en": "From 60,000 NZD of taxable sales a year, registration for GST is required. It is also required if you add GST to your prices.",
+        "ar": "من 60,000 دولار مبيعات خاضعة في السنة، التسجيل في ضريبة السلع والخدمات مطلوب. ومطلوب كمان لو بتضيفها على أسعارك."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    },
+    {
+      "id": "acc-invoice",
+      "if": {},
+      "text": {
+        "en": "ACC sends self-employed people its own invoice for levies. It is not part of the income tax return.",
+        "ar": "هيئة ACC بتبعت للي شغال لحسابه فاتورة رسوم لوحدها. مش جزء من إقرار ضريبة الدخل."
+      },
+      "cite": 4
+    },
+    {
+      "id": "independent-earner",
+      "if": { "receiptsFrom": 24000 },
+      "text": {
+        "en": "A net income from 24,000 to 70,000 NZD may give the independent earner tax credit, up to 520 a year.",
+        "ar": "صافي دخل من 24,000 لحد 70,000 دولار ممكن يديك خصم صاحب الدخل المستقل، لحد 520 في السنة."
+      },
+      "cite": 4
+    }
+  ],
+  "sources": [
+    {
+      "title": "Tax rates for individuals",
+      "publisher": "Inland Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
+      "checkedOn": "2026-12-30",
+      "supports": "From 1 April 2025, with no later table: 10.5 percent to 15,600 NZD, 17.5 to 53,500, 30 to 78,100, 33 to 180,000, 39 above."
+    },
+    {
+      "title": "ACC earners' levy rates",
+      "publisher": "Inland Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/acc-clients-and-carers/acc-earners-levy-rates",
+      "checkedOn": "2026-12-30",
+      "supports": "1 April 2026 to 31 March 2027: 1.75 percent with GST, on at most 156,641 NZD, so at most 2,741.22."
+    },
+    {
+      "title": "Calculating your levies",
+      "publisher": "Accident Compensation Corporation",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.acc.co.nz/for-business/received-an-invoice/calculate-your-levies",
+      "checkedOn": "2026-12-30",
+      "supports": "Year from 1 April 2026: the lowest income for a full-time self-employed person is 50,501 NZD and the highest is 156,641. The rate of the work levy goes by class of work."
+    },
+    {
+      "title": "Payment dates for provisional tax",
+      "publisher": "Inland Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ird.govt.nz/income-tax/provisional-tax/paying-your-provisional-tax/payment-dates-for-provisional-tax",
+      "checkedOn": "2026-12-30",
+      "supports": "Standard option, year to 31 March: 28 August, 15 January and 7 May."
+    },
+    {
+      "title": "Individual income tax return guide 2026, IR3G",
+      "publisher": "Inland Revenue",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.ird.govt.nz/-/media/project/ir/home/documents/forms-and-guides/ir1---ir99/ir3g/ir3g-2026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "The return for the year to 31 March 2026 is due by 7 July 2026. ACC invoices self-employed people. Independent earner tax credit: 520 NZD, net income 24,000 to 70,000, less 13 cents a dollar above 66,000."
+    },
+    {
+      "title": "Registering for GST",
+      "publisher": "Inland Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ird.govt.nz/gst/registering-for-gst",
+      "checkedOn": "2026-12-30",
+      "supports": "Registration from 60,000 NZD of taxable sales a year."
+    }
+  ],
+  "open": [
+    {
+      "en": "The page with the bands starts on 1 April 2025 and shows no end. A bill sets the yearly rates for 2026 to 2027, and we did not read it.",
+      "ar": "صفحة الشرايح بتبدأ من 1 أبريل 2025 ومن غير نهاية. فيه مشروع قانون بيحدد نِسب 2026 إلى 2027، وما قريناهوش."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "15600", "expenses": "0", "expect": { "income-tax": "1638", "earners-levy": "273" } },
+    {
+      "scheme": "normal",
+      "receipts": "90000",
+      "expenses": "11900",
+      "expect": { "income-tax": "15650.50", "earners-levy": "1366.75" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "180000",
+      "expenses": "0",
+      "expect": { "income-tax": "49277.50", "earners-levy": "2741.22" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "200000",
+      "expenses": "0",
+      "expect": { "income-tax": "57077.50", "earners-levy": "2741.22" }
+    }
+  ]
+}

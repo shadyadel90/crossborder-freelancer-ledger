@@ -1,0 +1,291 @@
+{
+  "country": "PT",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Lisbon",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "simplified",
+      "name": { "en": "Simplified system: social security and IRS", "ar": "النظام المبسّط: تأمينات وضريبة IRS" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "social-security",
+          "kind": "social",
+          "name": { "en": "Social security", "ar": "التأمينات الاجتماعية" },
+          "base": "receipts",
+          "share": "70",
+          "tables": [{ "bands": [[0, "21.4"], [77347, "0"]] }],
+          "minimum": 240,
+          "cite": [2]
+        },
+        {
+          "id": "tenth",
+          "aside": true,
+          "kind": "social",
+          "name": { "en": "A tenth of receipts", "ar": "عُشر الإيراد" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "10"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "over-tenth",
+          "aside": true,
+          "kind": "social",
+          "name": { "en": "Contributions above a tenth of receipts", "ar": "الاشتراكات فوق عُشر الإيراد" },
+          "base": "bucket",
+          "of": "social-security",
+          "minus": [{ "bucket": "tenth", "share": "100" }],
+          "tables": [{ "bands": [[0, "100"]] }],
+          "cite": [1]
+        },
+        {
+          "id": "irs",
+          "kind": "income",
+          "name": { "en": "Income tax (IRS)", "ar": "ضريبة الدخل (IRS)" },
+          "base": "receipts",
+          "share": "75",
+          "minus": [{ "bucket": "over-tenth", "share": "100" }],
+          "tables": [
+            {
+              "bands": [
+                [0, "12.2"],
+                [8342, "15.2"],
+                [12587, "20.7"],
+                [17838, "23.6"],
+                [23089, "30.6"],
+                [29397, "34.6"],
+                [43090, "43.1"],
+                [46566, "44.6"],
+                [86634, "48"]
+              ]
+            }
+          ],
+          "cite": [0, 1]
+        },
+        {
+          "id": "solidarity",
+          "kind": "income",
+          "name": { "en": "Solidarity addition", "ar": "إضافة التضامن" },
+          "base": "receipts",
+          "share": "75",
+          "minus": [{ "bucket": "over-tenth", "share": "100" }],
+          "tables": [{ "bands": [[0, "0"], [80000, "2.5"], [250000, "5"]] }],
+          "cite": [3]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for one person on the mainland, in a profession of the official list (article 151), with no job beside it. Tax is on 75 percent of receipts, so your expenses do not change it directly.",
+      "ar": "الرقم لشخص في البر الرئيسي، في مهنة من القايمة الرسمية (مادة 151)، ومن غير وظيفة جنبها. الضريبة على 75 في المئة من الإيراد، فمصاريفك ما بتغيّرهاش مباشرةً."
+    },
+    {
+      "en": "Part of the 25 percent has to be backed: when social security and invoiced costs are under 15 percent of receipts, the difference is added to taxable income. The figure assumes you reach it.",
+      "ar": "جزء من الـ25 في المئة لازم يكون ليه إثبات: لو التأمينات والمصاريف بفواتير أقل من 15 في المئة من الإيراد، الفرق بيتزوّد على الدخل الخاضع. الرقم مفترض إنك وصلت لها."
+    },
+    {
+      "en": "The lower tax base in the first two years, and the first twelve months without social security.",
+      "ar": "الوعاء الأقل في أول سنتين، وأول اتناشر شهر من غير تأمينات."
+    },
+    {
+      "en": "Credits for health, education, rent and other personal costs, and the protected minimum income.",
+      "ar": "خصومات العلاج والتعليم والإيجار والمصاريف الشخصية، والحد الأدنى المحمي من الدخل."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax return, Modelo 3", "ar": "إقرار ضريبة الدخل، Modelo 3" },
+      "when": {
+        "en": "For the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 5
+    },
+    {
+      "id": "social-1",
+      "kind": "report",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social security declaration, January", "ar": "إقرار التأمينات، يناير" },
+      "when": {
+        "en": "Income of the three months before. The contribution itself is paid each month, from the 10th to the 20th of the next one. The date is shown as it is, even on a weekend.",
+        "ar": "دخل التلات شهور اللي فاتوا. الاشتراك نفسه بيتدفع كل شهر، من يوم 10 لـ20 في الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "social-2",
+      "kind": "report",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social security declaration, April", "ar": "إقرار التأمينات، أبريل" },
+      "when": {
+        "en": "Income of the three months before. The contribution itself is paid each month, from the 10th to the 20th of the next one. The date is shown as it is, even on a weekend.",
+        "ar": "دخل التلات شهور اللي فاتوا. الاشتراك نفسه بيتدفع كل شهر، من يوم 10 لـ20 في الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "social-3",
+      "kind": "report",
+      "month": 7,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social security declaration, July", "ar": "إقرار التأمينات، يوليو" },
+      "when": {
+        "en": "Income of the three months before. The contribution itself is paid each month, from the 10th to the 20th of the next one. The date is shown as it is, even on a weekend.",
+        "ar": "دخل التلات شهور اللي فاتوا. الاشتراك نفسه بيتدفع كل شهر، من يوم 10 لـ20 في الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "social-4",
+      "kind": "report",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social security declaration, October", "ar": "إقرار التأمينات، أكتوبر" },
+      "when": {
+        "en": "Income of the three months before. The contribution itself is paid each month, from the 10th to the 20th of the next one. The date is shown as it is, even on a weekend.",
+        "ar": "دخل التلات شهور اللي فاتوا. الاشتراك نفسه بيتدفع كل شهر، من يوم 10 لـ20 في الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "social-first-year",
+      "if": {},
+      "text": {
+        "en": "In the first twelve months of self-employment no social security is due. You may give this up, and otherwise those months do not count for the pension.",
+        "ar": "في أول اتناشر شهر من العمل الحر مفيش تأمينات. تقدر تتنازل عن ده، وإلا الشهور دي مش هتتحسب في المعاش."
+      },
+      "ask": { "en": "Is this your first year of self-employment?", "ar": "هل دي أول سنة ليك في العمل الحر؟" },
+      "cite": 4
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 15000 },
+      "text": {
+        "en": "Above 15,000 EUR of turnover in the year before, the VAT exemption for small businesses ends.",
+        "ar": "فوق 15,000 يورو رقم أعمال في السنة اللي قبلها، إعفاء المشاريع الصغيرة من القيمة المضافة بينتهي."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 6
+    },
+    {
+      "id": "proof",
+      "if": {},
+      "text": {
+        "en": "Ask for invoices with your tax number: up to 15 percent of receipts has to be backed by costs and contributions, or it is taxed.",
+        "ar": "اطلب فواتير برقمك الضريبي: لحد 15 في المئة من الإيراد لازم يكون ليها مصاريف واشتراكات، وإلا بتخضع للضريبة."
+      },
+      "cite": 1
+    }
+  ],
+  "sources": [
+    {
+      "title": "Decree-Law 212/2026 of 4 November, new IRS rates",
+      "publisher": "Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/decreto-lei-212-2026.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "For all income of 2026, from 1 January: 12.2 percent to 8,342 EUR, 15.2 to 12,587, 20.7 to 17,838, 23.6 to 23,089, 30.6 to 29,397, 34.6 to 43,090, 43.1 to 46,566, 44.6 to 86,634, 48 above. Average rate at 86,634: 34.658."
+    },
+    {
+      "title": "Income tax code, article 31, simplified system",
+      "publisher": "Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs31.aspx",
+      "checkedOn": "2026-12-29",
+      "supports": "75 percent for the professions of article 151 and 35 for other services. Contributions above 10 percent of receipts come off. The rule of 15 percent, and half and three quarters in the first two years."
+    },
+    {
+      "title": "Decree-Law 2/2018, social security of independent workers",
+      "publisher": "Diário da República",
+      "official": true,
+      "taxYear": 2018,
+      "url": "https://files.diariodarepublica.pt/1s/2018/01/00600/0023800242.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "21.4 percent of 70 percent of services, on at most 12 times the IAS a month, and at least 20 EUR a month. Declarations in January, April, July and October, payment from the 10th to the 20th."
+    },
+    {
+      "title": "Portuguese tax system, rates for 2026",
+      "publisher": "Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/SFP-Taxas-2026.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The same IRS rates, and the solidarity addition: 2.5 percent from 80,000 to 250,000 EUR and 5 above."
+    },
+    {
+      "title": "Guide for independent workers, taxes and contributions",
+      "publisher": "gov.pt",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/obrigacoes-fiscais-e-pagamentos-impostos-e-contribuicoes",
+      "checkedOn": "2026-12-29",
+      "supports": "The IAS of 2026 is 537.13 EUR. No contributions in the first year, and at least 20 a month. The page gives a rate of 29.6 percent, against 21.4 in the law."
+    },
+    {
+      "title": "Declarations in 2026, yearly summary",
+      "publisher": "Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/calendario_fiscal/Pages/Quadro_res_Decl_2026.aspx",
+      "checkedOn": "2026-12-29",
+      "supports": "Modelo 3 by 30 June 2026."
+    },
+    {
+      "title": "VAT code, article 53",
+      "publisher": "Tax and Customs Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx",
+      "checkedOn": "2026-12-29",
+      "supports": "Exemption with no more than 15,000 EUR of turnover in the year before."
+    }
+  ],
+  "open": [
+    {
+      "en": "The social security rate. The law of 2018 says 21.4 percent, and the guide on gov.pt says 29.6. The figure uses the law. The page of social security itself did not open.",
+      "ar": "نسبة التأمينات. قانون 2018 بيقول 21.4 في المئة، والدليل على gov.pt بيقول 29.6. الرقم ماشي على القانون. صفحة التأمينات نفسها ما فتحتش."
+    },
+    {
+      "en": "The turnover up to which the simplified system is open. We have not read it.",
+      "ar": "رقم الأعمال اللي النظام المبسّط مفتوح لحده. لسه ما قريناهوش."
+    }
+  ],
+  "examples": [
+    { "scheme": "simplified", "receipts": "1000", "expenses": "0", "expect": { "social-security": "240", "irs": "74.42", "solidarity": "0" } },
+    { "scheme": "simplified", "receipts": "11122", "expenses": "0", "expect": { "social-security": "1666.08", "irs": "950.09", "solidarity": "0" } },
+    { "scheme": "simplified", "receipts": "30000", "expenses": "5000", "expect": { "social-security": "4494", "irs": "3497.57", "solidarity": "0" } },
+    { "scheme": "simplified", "receipts": "60000", "expenses": "0", "expect": { "social-security": "8988", "irs": "10284.20", "solidarity": "0" } },
+    {
+      "scheme": "simplified",
+      "receipts": "120000",
+      "expenses": "0",
+      "expect": { "social-security": "16552.26", "irs": "29496.60", "solidarity": "136.19" }
+    }
+  ]
+}

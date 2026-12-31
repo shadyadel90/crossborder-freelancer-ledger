@@ -68,7 +68,8 @@ test("staff see who has an account, and nothing about their money", async () => 
   const { body } = await admin("GET", "/people?search=PERSON", "sam");
   assert.deepEqual(Object.keys(body.people[0]).sort(), ["country", "email", "joinedAt", "name", "region", "role", "suspendedAt", "userId"]);
   assert.equal((await admin("GET", "/people?search=%25", "sam")).body.people.length, 0, "a percent sign is looked for, not used as a wildcard");
-  const { countries, days } = (await admin("GET", "/numbers", "sam")).body;
+  const { countries, days, mail } = (await admin("GET", "/numbers", "sam")).body;
+  assert.deepEqual(mail, { mode: "staged", waiting: 0, staged: 0, sent: 0, failed: 0 });
   assert.deepEqual([countries.find((c: any) => c.country === "GB").owners, days.length], [1, 14]);
 });
 test("support looks, and only an admin changes", async () => {

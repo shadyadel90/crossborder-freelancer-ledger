@@ -1,0 +1,219 @@
+{
+  "country": "MA",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "MAD",
+  "timeZone": "Africa/Casablanca",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax on real profit", "ar": "ضريبة الدخل على الربح الفعلي" },
+      "when": { "en": "Your profit is worked out from your books, with your expenses taken off.", "ar": "ربحك بيتحسب من دفاترك، بعد خصم مصاريفك." },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [40000, "10"], [60000, "20"], [80000, "30"], [100000, "34"], [180000, "37"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "auto-entrepreneur",
+      "name": { "en": "Auto-entrepreneur, services", "ar": "المقاول الذاتي، خدمات" },
+      "receiptsUpTo": 200000,
+      "when": {
+        "en": "You are on the national register of auto-entrepreneurs, sell services, and took in 200,000 MAD or less this year. Tax is on what you received, before expenses.",
+        "ar": "أنت مسجّل في السجل الوطني للمقاول الذاتي، وبتبيع خدمات، وقبضت 200,000 درهم أو أقل السنة دي. الضريبة على اللي قبضته، قبل المصروفات."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "1"]] }],
+          "cite": [2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Health insurance and pension contributions for people who work for themselves. We could not read the current amounts.",
+      "ar": "اشتراكات التأمين الصحي والتقاعد للي بيشتغل لحسابه. ما قدرناش نقرا المبالغ الحالية."
+    },
+    {
+      "en": "More than 80,000 MAD in a year from the same client, for an auto-entrepreneur who sells services. The part above it is taxed at 30 percent, held back by the client, and not at 1.",
+      "ar": "أكتر من 80,000 درهم في السنة من نفس العميل، للمقاول الذاتي اللي بيبيع خدمات. الجزء الزيادة عليه 30 في المئة بيحجزها العميل، مش 1 في المئة."
+    },
+    {
+      "en": "The minimum contribution on turnover, due even in a year with little profit: 4 percent for liberal professions in the table of 2023.",
+      "ar": "الحد الأدنى للضريبة على رقم الأعمال، وبيستحق حتى في سنة ربحها قليل: 4 في المئة للمهن الحرة في جدول 2023."
+    },
+    {
+      "en": "The reduction for family members you support, 500 MAD each, up to six.",
+      "ar": "التخفيض عن أفراد الأسرة اللي بتعولهم، 500 درهم للفرد، لحد ستة."
+    },
+    {
+      "en": "The single professional contribution, another simplified system with rates of its own.",
+      "ar": "المساهمة المهنية الموحدة، وهي نظام مبسّط تاني له نسبه."
+    },
+    {
+      "en": "The business tax, value added tax, and tax that a client already held back.",
+      "ar": "الضريبة المهنية، والضريبة على القيمة المضافة، وأي ضريبة حجزها العميل."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "ae-q1",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Auto-entrepreneur: first quarter", "ar": "المقاول الذاتي: الربع الأول" },
+      "when": {
+        "en": "Only for an auto-entrepreneur. Declare and pay by the end of the month after the quarter. The guide we read is from 2020. The date is shown as it is, even on a weekend.",
+        "ar": "للمقاول الذاتي بس. التصريح والدفع لحد آخر الشهر اللي بعد الربع. الدليل اللي قريناه من 2020. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "ae-q2",
+      "kind": "file",
+      "month": 7,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Auto-entrepreneur: second quarter", "ar": "المقاول الذاتي: الربع التاني" },
+      "when": {
+        "en": "Only for an auto-entrepreneur. Declare and pay by the end of the month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "للمقاول الذاتي بس. التصريح والدفع لحد آخر الشهر اللي بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "ae-q3",
+      "kind": "file",
+      "month": 10,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Auto-entrepreneur: third quarter", "ar": "المقاول الذاتي: الربع التالت" },
+      "when": {
+        "en": "Only for an auto-entrepreneur. Declare and pay by the end of the month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "للمقاول الذاتي بس. التصريح والدفع لحد آخر الشهر اللي بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "ae-q4",
+      "kind": "file",
+      "month": 1,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Auto-entrepreneur: fourth quarter", "ar": "المقاول الذاتي: الربع الرابع" },
+      "when": {
+        "en": "Only for an auto-entrepreneur. Declare and pay by the end of the month after the quarter. The date is shown as it is, even on a weekend.",
+        "ar": "للمقاول الذاتي بس. التصريح والدفع لحد آخر الشهر اللي بعد الربع. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "scheme",
+      "if": { "receiptsUpTo": 200000 },
+      "text": {
+        "en": "Up to 200,000 MAD a year from services, an auto-entrepreneur pays on receipts and not on profit. You have to be on the register to use it.",
+        "ar": "لحد 200,000 درهم في السنة من الخدمات، المقاول الذاتي بيدفع على اللي قبضه مش على الربح. لازم تكون مسجّل عشان تستخدمه."
+      },
+      "ask": { "en": "Are you registered as an auto-entrepreneur?", "ar": "هل أنت مسجّل كمقاول ذاتي؟" },
+      "cite": 2
+    },
+    {
+      "id": "one-client",
+      "if": { "receiptsOver": 80000 },
+      "text": {
+        "en": "Since 2023 an auto-entrepreneur who sells services pays 30 percent on what one client pays above 80,000 MAD in a year.",
+        "ar": "من 2023 المقاول الذاتي اللي بيبيع خدمات بيدفع 30 في المئة على اللي عميل واحد بيدفعه فوق 80,000 درهم في السنة."
+      },
+      "ask": { "en": "Did one client pay you more than 80,000 MAD this year?", "ar": "هل عميل واحد دفع لك أكتر من 80,000 درهم السنة دي؟" },
+      "cite": 3
+    },
+    {
+      "id": "over-the-limit",
+      "if": { "receiptsOver": 200000 },
+      "text": {
+        "en": "An auto-entrepreneur whose services pass 200,000 MAD in two years in a row leaves the system, and is taxed on real profit from the next 1 January.",
+        "ar": "المقاول الذاتي اللي خدماته تعدّي 200,000 درهم سنتين ورا بعض بيخرج من النظام، ويتحاسب على الربح الفعلي من أول يناير اللي بعدها."
+      },
+      "cite": 2
+    }
+  ],
+  "sources": [
+    {
+      "title": "Summary of the tax measures of the finance law for 2025",
+      "publisher": "Ministry of Economy and Finance",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.finances.gov.ma/Publication/dgi/2024/synthetique-mesures-fiscaleslF2025.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The scale for income from 1 January 2025: 0 to 40,000, then 10, 20, 30, 34 and 37 percent, and 500 MAD for each family member."
+    },
+    {
+      "title": "Circular 737 on the finance law for 2026",
+      "publisher": "Ministry of Economy and Finance",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.finances.gov.ma/Publication/dgi/2026/NC737LF2026.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Gives the free band as 40,000 MAD in 2026, and names no change to the scale in the parts that were read."
+    },
+    {
+      "title": "Tax guide for the auto-entrepreneur, 2020",
+      "publisher": "Ministry of Economy and Finance, at Maroc PME",
+      "official": true,
+      "taxYear": 2020,
+      "url": "https://marocpme.gov.ma/wp-content/uploads/2021/12/MEFRA_Guide-fiscal-Auto-entrepreneur_2020.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "1 percent on services up to 200,000 MAD of receipts, tax by the quarter, declared by the end of the next month, and how the system ends. The guide for 2026 did not open."
+    },
+    {
+      "title": "Table of the tax measures of the finance law for 2023",
+      "publisher": "Ministry of Economy and Finance",
+      "official": true,
+      "taxYear": 2023,
+      "url": "https://www.finances.gov.ma/Publication/dgi/2023/tableau-mesures-lf2023.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "30 percent on what a service provider receives above 80,000 MAD from one client, and the minimum contribution of 4 percent for liberal professions."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether the auto-entrepreneur rates of 2020 still hold in 2026. The tax authority has a guide for 2026, and it did not open.",
+      "ar": "هل نِسب المقاول الذاتي بتاعة 2020 لسه سارية في 2026. مديرية الضرائب عندها دليل لـ 2026، وما فتحش."
+    },
+    {
+      "en": "The date of the yearly return for someone taxed on real profit. The page that gives it did not open.",
+      "ar": "ميعاد الإقرار السنوي للي بيتحاسب على الربح الفعلي. الصفحة اللي فيها الميعاد ما فتحتش."
+    },
+    { "en": "Which professions cannot be auto-entrepreneurs.", "ar": "أنهي مهن ما ينفعش تكون مقاول ذاتي." }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "50000", "expenses": "10000", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "100000", "expenses": "0", "expect": { "income-tax": "12000" } },
+    { "scheme": "normal", "receipts": "200000", "expenses": "20000", "expect": { "income-tax": "39200" } },
+    { "scheme": "normal", "receipts": "250000", "expenses": "0", "expect": { "income-tax": "65100" } },
+    { "scheme": "auto-entrepreneur", "receipts": "200000", "expenses": "50000", "expect": { "income-tax": "2000" } },
+    { "scheme": "auto-entrepreneur", "receipts": "75000", "expenses": "80000", "expect": { "income-tax": "750" } }
+  ]
+}

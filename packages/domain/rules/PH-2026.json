@@ -1,0 +1,300 @@
+{
+  "country": "PH",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "PHP",
+  "timeZone": "Asia/Manila",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "graduated",
+      "name": { "en": "Graduated rates and percentage tax", "ar": "النِسب المتدرجة وضريبة النسبة" },
+      "receiptsUpTo": 3000000,
+      "when": {
+        "en": "You are not registered for VAT, receipts are 3,000,000 PHP or less, and you did not choose the 8 percent rate.",
+        "ar": "أنت مش مسجّل في ضريبة القيمة المضافة، وإيرادك 3,000,000 بيزو أو أقل، وما اخترتش نسبة 8 في المئة."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax, graduated rates", "ar": "ضريبة الدخل، نِسب متدرجة" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [250000, "15"], [400000, "20"], [800000, "25"], [2000000, "30"], [8000000, "35"]] }],
+          "cite": [0, 1]
+        },
+        {
+          "id": "percentage-tax",
+          "kind": "other",
+          "name": { "en": "Percentage tax", "ar": "ضريبة النسبة على الإيراد" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "3"]] }],
+          "cite": [2]
+        }
+      ]
+    },
+    {
+      "id": "eight-percent",
+      "name": { "en": "8 percent of receipts", "ar": "8 في المئة من الإيراد" },
+      "receiptsUpTo": 3000000,
+      "when": {
+        "en": "You only work for yourself, with no job beside it. You are not registered for VAT, receipts are 3,000,000 PHP or less, and you chose this rate for the year. It replaces both the graduated rates and the percentage tax.",
+        "ar": "شغلك لحسابك بس، من غير وظيفة جنبه. ومش مسجّل في ضريبة القيمة المضافة، وإيرادك 3,000,000 بيزو أو أقل، واخترت النسبة دي للسنة. بتحل محل النِسب المتدرجة وضريبة النسبة."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "receipts",
+          "deduct": 250000,
+          "tables": [{ "bands": [[0, "8"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "vat-registered",
+      "name": { "en": "Graduated rates, registered for VAT", "ar": "النِسب المتدرجة، مسجّل في القيمة المضافة" },
+      "when": {
+        "en": "You are registered for VAT, or receipts are above 3,000,000 PHP. There is no percentage tax then, and VAT is not in the figure.",
+        "ar": "أنت مسجّل في ضريبة القيمة المضافة، أو إيرادك فوق 3,000,000 بيزو. ساعتها مفيش ضريبة نسبة، والقيمة المضافة مش في الرقم."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax, graduated rates", "ar": "ضريبة الدخل، نِسب متدرجة" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [250000, "15"], [400000, "20"], [800000, "25"], [2000000, "30"], [8000000, "35"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social security, health insurance and housing fund contributions. We have not read those rules yet.",
+      "ar": "اشتراكات الضمان الاجتماعي والتأمين الصحي وصندوق الإسكان. لسه ما قريناش القواعد دي."
+    },
+    {
+      "en": "The standard deduction of 40 percent of receipts, which can take the place of your expenses at graduated rates.",
+      "ar": "الخصم الثابت 40 في المئة من الإيراد، اللي ممكن ياخد مكان مصاريفك في النِسب المتدرجة."
+    },
+    {
+      "en": "Pay from a job in the same year. The 250,000 PHP does not come off the 8 percent rate then.",
+      "ar": "مرتب من وظيفة في نفس السنة. ساعتها الـ 250,000 بيزو ما بتتخصمش في نسبة 8 في المئة."
+    },
+    {
+      "en": "Value added tax, local business taxes, and tax that a client already held back.",
+      "ar": "ضريبة القيمة المضافة، وضرايب النشاط المحلية، وأي ضريبة حجزها العميل."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "q1",
+      "kind": "pay",
+      "month": 5,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax: first quarter", "ar": "ضريبة الدخل: الربع الأول" },
+      "when": {
+        "en": "Quarterly return and payment, form 1701Q. The date is shown as it is, even on a weekend.",
+        "ar": "إقرار ربع سنوي ودفع، نموذج 1701Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "q2",
+      "kind": "pay",
+      "month": 8,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax: second quarter", "ar": "ضريبة الدخل: الربع التاني" },
+      "when": {
+        "en": "Quarterly return and payment, form 1701Q. The date is shown as it is, even on a weekend.",
+        "ar": "إقرار ربع سنوي ودفع، نموذج 1701Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "q3",
+      "kind": "pay",
+      "month": 11,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax: third quarter", "ar": "ضريبة الدخل: الربع التالت" },
+      "when": {
+        "en": "Quarterly return and payment, form 1701Q. The date is shown as it is, even on a weekend.",
+        "ar": "إقرار ربع سنوي ودفع، نموذج 1701Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return, and pay", "ar": "إقرار ضريبة الدخل السنوي والدفع" },
+      "when": {
+        "en": "For the calendar year before. Above 2,000 PHP of tax you may pay the second half by 15 October. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. لو الضريبة فوق 2,000 بيزو تقدر تدفع النص التاني لحد 15 أكتوبر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "percentage-q1",
+      "kind": "pay",
+      "month": 4,
+      "day": 25,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Percentage tax: first quarter", "ar": "ضريبة النسبة: الربع الأول" },
+      "when": {
+        "en": "Only at graduated rates without VAT, form 2551Q. The date is shown as it is, even on a weekend.",
+        "ar": "بس للنِسب المتدرجة من غير القيمة المضافة، نموذج 2551Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "percentage-q2",
+      "kind": "pay",
+      "month": 7,
+      "day": 25,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Percentage tax: second quarter", "ar": "ضريبة النسبة: الربع التاني" },
+      "when": {
+        "en": "Only at graduated rates without VAT, form 2551Q. The date is shown as it is, even on a weekend.",
+        "ar": "بس للنِسب المتدرجة من غير القيمة المضافة، نموذج 2551Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "percentage-q3",
+      "kind": "pay",
+      "month": 10,
+      "day": 25,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Percentage tax: third quarter", "ar": "ضريبة النسبة: الربع التالت" },
+      "when": {
+        "en": "Only at graduated rates without VAT, form 2551Q. The date is shown as it is, even on a weekend.",
+        "ar": "بس للنِسب المتدرجة من غير القيمة المضافة، نموذج 2551Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "percentage-q4",
+      "kind": "pay",
+      "month": 1,
+      "day": 25,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Percentage tax: fourth quarter", "ar": "ضريبة النسبة: الربع الرابع" },
+      "when": {
+        "en": "Only at graduated rates without VAT, form 2551Q. The date is shown as it is, even on a weekend.",
+        "ar": "بس للنِسب المتدرجة من غير القيمة المضافة، نموذج 2551Q. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "eight-percent",
+      "if": { "receiptsUpTo": 3000000 },
+      "text": {
+        "en": "Up to 3,000,000 PHP of receipts you may choose 8 percent of what is above 250,000 PHP, in place of the graduated rates and the percentage tax. Without a choice the graduated rates apply, and a choice stands for the whole year.",
+        "ar": "لحد 3,000,000 بيزو إيراد تقدر تختار 8 في المئة من اللي فوق 250,000 بيزو، بدل النِسب المتدرجة وضريبة النسبة. من غير اختيار النِسب المتدرجة هي اللي بتمشي، والاختيار بيثبت للسنة كلها."
+      },
+      "ask": {
+        "en": "Did you choose the 8 percent rate at registration or with your first quarterly return?",
+        "ar": "هل اخترت نسبة 8 في المئة وقت التسجيل أو مع أول إقرار ربع سنوي؟"
+      },
+      "cite": 0
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 3000000 },
+      "text": {
+        "en": "Above 3,000,000 PHP of receipts the 8 percent rate closes and the graduated rates apply to the year. What you paid at 8 percent is taken off.",
+        "ar": "فوق 3,000,000 بيزو إيراد نسبة 8 في المئة بتقفل، والنِسب المتدرجة بتمشي على السنة. اللي دفعته بنسبة 8 في المئة بيتخصم."
+      },
+      "cite": 0
+    },
+    {
+      "id": "books",
+      "if": {},
+      "text": {
+        "en": "Register your books before your first income tax return is due, and keep records for five years.",
+        "ar": "سجّل دفاترك قبل ميعاد أول إقرار ضريبة دخل، واحتفظ بالمستندات خمس سنين."
+      },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Revenue Regulations 8-2018",
+      "publisher": "Bureau of Internal Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%208-2018.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The graduated rates from 1 January 2023 onward and the 8 percent rate. Its own examples: receipts of 1,100,000 give 68,000 at 8 percent, and 2,200,000 give 156,000."
+    },
+    {
+      "title": "Yearly return for sole proprietors and professionals, form 1701-MS",
+      "publisher": "Bureau of Internal Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://bir-cdn.bir.gov.ph/BIR/pdf/RMC%20No.%2034-2025%20Annex%20A.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "The same rates from 1 January 2023, the 250,000 at 8 percent, and the return by 15 April."
+    },
+    {
+      "title": "Revenue Memorandum Circular 69-2023",
+      "publisher": "Bureau of Internal Revenue",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No.%2069-2023%20v2.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Percentage tax is 3 percent of gross receipts again from 1 July 2023. Not for those who chose the 8 percent rate."
+    },
+    {
+      "title": "Tax guide for sole proprietors and professionals",
+      "publisher": "Bureau of Internal Revenue",
+      "official": true,
+      "taxYear": 2020,
+      "url": "https://bir-cdn.bir.gov.ph/BIR/pdf/TAX%20GUIDE%20FOR%20SOLE%20PROPRIETORS%20AND%20PROFESSIONALS%20AS%20OF%201120.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "Dates of the quarterly income tax and percentage tax returns, how to choose the 8 percent rate, and books. The guide is of November 2020."
+    }
+  ],
+  "open": [
+    {
+      "en": "What a freelancer pays for social security, health insurance and the housing fund in 2026.",
+      "ar": "الفريلانسر بيدفع كام للضمان الاجتماعي والتأمين الصحي وصندوق الإسكان في 2026."
+    },
+    {
+      "en": "Whether the percentage tax itself comes off profit before income tax. The figure does not take it off.",
+      "ar": "هل ضريبة النسبة نفسها بتتخصم من الربح قبل ضريبة الدخل. الرقم هنا ما بيخصمهاش."
+    }
+  ],
+  "examples": [
+    { "scheme": "graduated", "receipts": "250000", "expenses": "0", "expect": { "income-tax": "0", "percentage-tax": "7500" } },
+    { "scheme": "graduated", "receipts": "1000000", "expenses": "200000", "expect": { "income-tax": "102500", "percentage-tax": "30000" } },
+    { "scheme": "graduated", "receipts": "3000000", "expenses": "500000", "expect": { "income-tax": "552500", "percentage-tax": "90000" } },
+    { "scheme": "eight-percent", "receipts": "250000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "eight-percent", "receipts": "1100000", "expenses": "0", "expect": { "income-tax": "68000" } },
+    { "scheme": "eight-percent", "receipts": "2200000", "expenses": "900000", "expect": { "income-tax": "156000" } },
+    { "scheme": "vat-registered", "receipts": "10000000", "expenses": "1000000", "expect": { "income-tax": "2552500" } }
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "country": "UA",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "UAH",
+  "timeZone": "Europe/Kyiv",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "group-3",
+      "name": { "en": "Single tax, group 3, without VAT", "ar": "الضريبة الموحدة، المجموعة 3، من غير قيمة مضافة" },
+      "when": {
+        "en": "You registered for group 3, are not registered for VAT, and your income is up to 10,091,049 UAH.",
+        "ar": "مسجّل في المجموعة 3، ومش مسجّل في القيمة المضافة، ودخلك لحد 10,091,049 هريفنيا."
+      },
+      "receiptsUpTo": 10091049,
+      "buckets": [
+        {
+          "id": "single-tax",
+          "kind": "income",
+          "name": { "en": "Single tax", "ar": "الضريبة الموحدة" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "5"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "military-levy",
+          "kind": "other",
+          "name": { "en": "Military levy", "ar": "الرسم العسكري" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "1"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "social",
+          "kind": "social",
+          "name": { "en": "Single social contribution (ESV)", "ar": "الاشتراك الاجتماعي الموحد (ESV)" },
+          "base": "receipts",
+          "tables": [{ "add": "22828.08", "bands": [[0, "0"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "group-2",
+      "name": { "en": "Single tax, group 2", "ar": "الضريبة الموحدة، المجموعة 2" },
+      "when": {
+        "en": "You registered for group 2, you serve only private people or other payers of the single tax, and your income is up to 7,211,598 UAH.",
+        "ar": "مسجّل في المجموعة 2، وعملاءك أفراد أو ناس بيدفعوا الضريبة الموحدة بس، ودخلك لحد 7,211,598 هريفنيا."
+      },
+      "receiptsUpTo": 7211598,
+      "buckets": [
+        {
+          "id": "single-tax",
+          "kind": "income",
+          "name": { "en": "Single tax", "ar": "الضريبة الموحدة" },
+          "base": "receipts",
+          "tables": [{ "add": "20752.80", "bands": [[0, "0"]] }],
+          "cite": [0, 1]
+        },
+        {
+          "id": "military-levy",
+          "kind": "other",
+          "name": { "en": "Military levy", "ar": "الرسم العسكري" },
+          "base": "receipts",
+          "tables": [{ "add": "10376.40", "bands": [[0, "0"]] }],
+          "cite": [0, 1]
+        },
+        {
+          "id": "social",
+          "kind": "social",
+          "name": { "en": "Single social contribution (ESV)", "ar": "الاشتراك الاجتماعي الموحد (ESV)" },
+          "base": "receipts",
+          "tables": [{ "add": "22828.08", "bands": [[0, "0"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "name": { "en": "General system, tax on profit", "ar": "النظام العام، ضريبة على الربح" },
+      "when": {
+        "en": "You did not register for the single tax, or your work or your income is outside its limits.",
+        "ar": "ما سجّلتش في الضريبة الموحدة، أو شغلك أو دخلك برّه حدودها."
+      },
+      "buckets": [
+        {
+          "id": "social",
+          "kind": "social",
+          "name": { "en": "Single social contribution (ESV)", "ar": "الاشتراك الاجتماعي الموحد (ESV)" },
+          "base": "profit",
+          "tables": [{ "upTo": 103764, "add": "22828.08", "bands": [[0, "0"]] }, { "bands": [[0, "22"], [2075280, "0"]] }],
+          "cite": [0, 5, 6]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "minus": [{ "bucket": "social", "share": "100" }],
+          "tables": [{ "bands": [[0, "18"]] }],
+          "cite": [4, 7]
+        },
+        {
+          "id": "military-levy",
+          "kind": "other",
+          "name": { "en": "Military levy", "ar": "الرسم العسكري" },
+          "base": "profit",
+          "minus": [{ "bucket": "social", "share": "100" }],
+          "tables": [{ "bands": [[0, "5"]] }],
+          "cite": [4, 7, 8]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "Group 1, for market traders and household services, and the 3 percent rate of group 3 for people registered for VAT.",
+      "ar": "المجموعة 1، لبياعين الأسواق وخدمات البيوت، ونسبة 3 في المئة للمجموعة 3 للي مسجّل في القيمة المضافة."
+    },
+    {
+      "en": "Local councils set the tax of group 2. The figure takes the highest one, 1,729.40 UAH a month.",
+      "ar": "المجالس المحلية بتحدد ضريبة المجموعة 2. الرقم هنا ماشي على الأعلى، 1,729.40 هريفنيا في الشهر."
+    },
+    { "en": "The higher rate on income above the limit of a group.", "ar": "النسبة الأعلى على الدخل فوق حد المجموعة." },
+    {
+      "en": "The figure counts twelve months, with the social contribution spread evenly. Pensioners, people with a disability, and people whose employer already pays it do not pay it for themselves.",
+      "ar": "الرقم محسوب على 12 شهر، والاشتراك الاجتماعي متوزع بالتساوي. أصحاب المعاشات وذوي الإعاقة واللي صاحب الشغل بيدفعه عنهم ما بيدفعوهوش عن نفسهم."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and value added tax.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وضريبة القيمة المضافة."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "social-1",
+      "kind": "pay",
+      "month": 4,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social contribution, quarter 1", "ar": "الاشتراك الاجتماعي، ربع 1" },
+      "when": {
+        "en": "For the quarter before, by the 20th of the month after it. The date is shown as it is, even on a weekend.",
+        "ar": "عن الربع اللي فات، لحد يوم 20 من الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "social-2",
+      "kind": "pay",
+      "month": 7,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social contribution, quarter 2", "ar": "الاشتراك الاجتماعي، ربع 2" },
+      "when": {
+        "en": "For the quarter before, by the 20th of the month after it. The date is shown as it is, even on a weekend.",
+        "ar": "عن الربع اللي فات، لحد يوم 20 من الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "social-3",
+      "kind": "pay",
+      "month": 10,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social contribution, quarter 3", "ar": "الاشتراك الاجتماعي، ربع 3" },
+      "when": {
+        "en": "For the quarter before, by the 20th of the month after it. The date is shown as it is, even on a weekend.",
+        "ar": "عن الربع اللي فات، لحد يوم 20 من الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "social-4",
+      "kind": "pay",
+      "month": 1,
+      "day": 20,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Social contribution, quarter 4", "ar": "الاشتراك الاجتماعي، ربع 4" },
+      "when": {
+        "en": "For the quarter before, by the 20th of the month after it. The date is shown as it is, even on a weekend.",
+        "ar": "عن الربع اللي فات، لحد يوم 20 من الشهر اللي بعده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "group-3-1",
+      "kind": "pay",
+      "month": 5,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Single tax of group 3, quarter 1", "ar": "الضريبة الموحدة للمجموعة 3، ربع 1" },
+      "when": {
+        "en": "For group 3. The return is due 40 days after the quarter, and payment 10 days after that. The date is shown as it is, even on a weekend.",
+        "ar": "للمجموعة 3. الإقرار بعد نهاية الربع بـ40 يوم، والدفع بعده بـ10 أيام. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "group-3-2",
+      "kind": "pay",
+      "month": 8,
+      "day": 19,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Single tax of group 3, quarter 2", "ar": "الضريبة الموحدة للمجموعة 3، ربع 2" },
+      "when": {
+        "en": "For group 3. The return is due 40 days after the quarter, and payment 10 days after that. The date is shown as it is, even on a weekend.",
+        "ar": "للمجموعة 3. الإقرار بعد نهاية الربع بـ40 يوم، والدفع بعده بـ10 أيام. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "group-3-3",
+      "kind": "pay",
+      "month": 11,
+      "day": 19,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Single tax of group 3, quarter 3", "ar": "الضريبة الموحدة للمجموعة 3، ربع 3" },
+      "when": {
+        "en": "For group 3. The return is due 40 days after the quarter, and payment 10 days after that. The date is shown as it is, even on a weekend.",
+        "ar": "للمجموعة 3. الإقرار بعد نهاية الربع بـ40 يوم، والدفع بعده بـ10 أيام. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "group-3-4",
+      "kind": "pay",
+      "month": 2,
+      "day": 19,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Single tax of group 3, quarter 4", "ar": "الضريبة الموحدة للمجموعة 3، ربع 4" },
+      "when": {
+        "en": "For group 3. The return is due 40 days after the quarter, and payment 10 days after that. The date is shown as it is, even on a weekend.",
+        "ar": "للمجموعة 3. الإقرار بعد نهاية الربع بـ40 يوم، والدفع بعده بـ10 أيام. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    },
+    {
+      "id": "general-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return, general system", "ar": "الإقرار السنوي، النظام العام" },
+      "when": {
+        "en": "For the general system, before 1 May. Payment is due within 10 days after that. The date is shown as it is, even on a weekend.",
+        "ar": "للنظام العام، قبل 1 مايو. الدفع في خلال 10 أيام بعدها. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "group-3",
+      "if": { "receiptsUpTo": 10091049 },
+      "text": {
+        "en": "Group 3 of the single tax is open up to 10,091,049 UAH of income in 2026. It takes 5 percent of income, 1 percent military levy and the social contribution. Some activities are shut out.",
+        "ar": "المجموعة 3 من الضريبة الموحدة مفتوحة لحد 10,091,049 هريفنيا دخل في 2026. بتاخد 5 في المئة من الدخل، و1 في المئة رسم عسكري، والاشتراك الاجتماعي. فيه أنشطة مش مسموح لها."
+      },
+      "ask": { "en": "Is your activity allowed in group 3?", "ar": "هل نشاطك مسموح في المجموعة 3؟" },
+      "cite": 2
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 1000000 },
+      "text": {
+        "en": "On the general system, VAT registration is required when taxable sales of the last 12 months are above 1,000,000 UAH.",
+        "ar": "في النظام العام، التسجيل في القيمة المضافة مطلوب لما المبيعات الخاضعة في آخر 12 شهر تعدّي 1,000,000 هريفنيا."
+      },
+      "ask": { "en": "Are you on the general system?", "ar": "هل أنت على النظام العام؟" },
+      "cite": 9
+    },
+    {
+      "id": "group-limit",
+      "if": { "receiptsOver": 7211598 },
+      "text": {
+        "en": "Income above 7,211,598 UAH a year is too high for group 2, and above 10,091,049 for group 3. Above the limit a person loses the right to that system.",
+        "ar": "دخل فوق 7,211,598 هريفنيا في السنة أعلى من حد المجموعة 2، وفوق 10,091,049 أعلى من حد المجموعة 3. فوق الحد بتخسر الحق في النظام ده."
+      },
+      "cite": 10
+    }
+  ],
+  "sources": [
+    {
+      "title": "Rates of the single tax, the single contribution and the military levy for 2026",
+      "publisher": "State Tax Service of Ukraine, Cherkasy region",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://ck.tax.gov.ua/media-ark/news-ark/978697.html",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: group 2 pays at most 1,729.40 UAH and 864.70 a month, 53,957.28 a year with the contribution. Group 3 pays 5 percent and 1 percent. The lowest contribution is 1,902.34 a month. A year of group 3 is 22,828.08 plus 6 percent of income. Limits of 7,211,598 and 10,091,049."
+    },
+    {
+      "title": "2026 for sole proprietors: new amounts of the single tax and the military levy",
+      "publisher": "State Tax Service of Ukraine",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tax.gov.ua/media-tsentr/novini/968282.html",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: 1,729.40 UAH a month for group 2 and a military levy of 864.70, by the 20th of each month."
+    },
+    {
+      "title": "Single tax for sole proprietors: groups, conditions and limits",
+      "publisher": "State Tax Service of Ukraine, Ternopil region",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://tr.tax.gov.ua/media-ark/news-ark/944858.html",
+      "checkedOn": "2026-12-30",
+      "supports": "Group 2 serves people and other payers of the single tax. Group 3 is the widest. The list of activities that are shut out. The page is of October 2025."
+    },
+    {
+      "title": "Dates of returns and payments for payers of the single tax",
+      "publisher": "State Tax Service of Ukraine, Kherson region",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://kherson.tax.gov.ua/listivki-ta-broshuri/903078.html",
+      "checkedOn": "2026-12-30",
+      "supports": "Group 2 pays by the 20th of the month. Group 3 files within 40 days after the quarter and pays within 10 days after that. The social contribution is due by the 20th of the month after the quarter."
+    },
+    {
+      "title": "Taxation of sole proprietors on the general system",
+      "publisher": "State Tax Service of Ukraine, Lviv region",
+      "official": true,
+      "taxYear": 2023,
+      "url": "https://lv.tax.gov.ua/media-ark/news-ark/print-726425.html",
+      "checkedOn": "2026-12-30",
+      "supports": "18 percent on income less documented expenses. Return before 1 May, payment within 10 days after that. The page is older than 2025 and still has the old military levy of 1.5 percent."
+    },
+    {
+      "title": "Single contribution: the base of a sole proprietor on the general system",
+      "publisher": "State Tax Service of Ukraine, Rivne region",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://rv.tax.gov.ua/media-ark/news-ark/973908.html",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: the base is the income that is subject to income tax, and the contribution is at least 1,902.34 UAH a month, which is 22 percent of 8,647."
+    },
+    {
+      "title": "Single contribution: what payers need to know in 2026",
+      "publisher": "State Tax Service of Ukraine, Ivano-Frankivsk region",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://if.tax.gov.ua/media-ark/news-ark/978737.html",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: the highest base is 172,940 UAH a month. Who does not pay for themselves."
+    },
+    {
+      "title": "When a sole proprietor counts the paid single contribution as an expense",
+      "publisher": "State Tax Service of Ukraine, Zaporizhzhia region",
+      "official": true,
+      "taxYear": 2023,
+      "url": "https://zp.tax.gov.ua/media-ark/news-ark/665384.html",
+      "checkedOn": "2026-12-30",
+      "supports": "The paid contribution is an expense under article 177.4, on the day it is paid. The page is of March 2023."
+    },
+    {
+      "title": "Military levy: rates for all payers",
+      "publisher": "State Tax Service of Ukraine, Lviv region",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://lv.tax.gov.ua/media-ark/news-ark/956375.html",
+      "checkedOn": "2026-12-30",
+      "supports": "5 percent of net yearly income on the general system, 1 percent for group 3. The page is of November 2025."
+    },
+    {
+      "title": "Sole proprietors 2026: income limits",
+      "publisher": "State Tax Service of Ukraine, Donetsk region",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://dn.tax.gov.ua/media-ark/news-ark/984053.html",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: the limits of the three groups. On the general system VAT registration is required above 1,000,000 UAH of taxable sales in 12 months."
+    },
+    {
+      "title": "Tax figures for 2026, guide for sole proprietors",
+      "publisher": "State Tax Service of Ukraine, Mykolaiv region",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://mk.tax.gov.ua/media-ark/news-ark/992491.html",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: the same rates and limits. Above a limit a person moves to the general system."
+    }
+  ],
+  "open": [
+    {
+      "en": "The 18 percent of the general system is from a page older than 2025. The military levy of 5 percent is from a page of November 2025. No page of 2026 with both opened.",
+      "ar": "الـ18 في المئة بتاعة النظام العام من صفحة أقدم من 2025. الرسم العسكري 5 في المئة من صفحة نوفمبر 2025. ما فتحتش صفحة من 2026 فيها الاتنين."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "group-3",
+      "receipts": "1000000",
+      "expenses": "300000",
+      "expect": { "single-tax": "50000", "military-levy": "10000", "social": "22828.08" }
+    },
+    {
+      "scheme": "group-3",
+      "receipts": "10091049",
+      "expenses": "0",
+      "expect": { "single-tax": "504552.45", "military-levy": "100910.49", "social": "22828.08" }
+    },
+    {
+      "scheme": "group-2",
+      "receipts": "1000000",
+      "expenses": "0",
+      "expect": { "single-tax": "20752.80", "military-levy": "10376.40", "social": "22828.08" }
+    },
+    {
+      "scheme": "general",
+      "receipts": "103764",
+      "expenses": "0",
+      "expect": { "social": "22828.08", "income-tax": "14568.46", "military-levy": "4046.80" }
+    },
+    {
+      "scheme": "general",
+      "receipts": "700000",
+      "expenses": "200000",
+      "expect": { "social": "110000", "income-tax": "70200", "military-levy": "19500" }
+    },
+    {
+      "scheme": "general",
+      "receipts": "2500000",
+      "expenses": "0",
+      "expect": { "social": "456561.60", "income-tax": "367818.91", "military-levy": "102171.92" }
+    }
+  ]
+}

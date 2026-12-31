@@ -102,6 +102,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
         days: (await db.query(
           `SELECT d::date::text AS day, coalesce(sum(a.calls), 0)::int AS calls, coalesce(sum(a.micro_usd), 0)::text AS "microUsd", coalesce(sum(a.simulated_micro_usd), 0)::text AS "simulatedMicroUsd"
            FROM generate_series($1::date - 13, $1::date, interval '1 day') d LEFT JOIN ai_usage a ON a.day = d::date GROUP BY 1 ORDER BY 1`, [ctx.now().toISOString().slice(0, 10)])).rows,
+        mail: { mode: ctx.options.mail ?? "staged", ...(await db.query("SELECT * FROM app.outbox_counts()")).rows[0] },
       };
       await noteRead(db, "numbers.read", { countries: body.countries.length, days: body.days.length });
       return body;

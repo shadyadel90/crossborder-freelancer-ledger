@@ -7,6 +7,7 @@ struct LineView: View {
     enum Source: Hashable {
         case page(document: String, index: Int)
         case byHand
+        case entry(Entry)
     }
 
     let source: Source
@@ -20,8 +21,10 @@ struct LineView: View {
             if let editor {
                 switch editor.phase {
                 case .editing: EditingPart(editor: editor)
-                case .confirmed(let input, let preview): ConfirmedPart(editor: editor, input: input, preview: preview)
-                case .locked(let entry): LockedPart(entry: entry)
+                case .confirmed(let input, let preview):
+                    if editor.alike.isEmpty { ConfirmedPart(editor: editor, input: input, preview: preview) } else { SamePart(editor: editor, input: input, preview: preview) }
+                case .locked(let entry): LockedPart(title: .actLocked, home: entry.home)
+                case .same: LockedPart(title: editor.isCorrection ? .ledgerRemoved : .lineRepeat, note: editor.isCorrection ? .sameReason : nil)
                 }
             } else {
                 Paper { ProblemText(t(.errNotFound)) }
@@ -33,6 +36,8 @@ struct LineView: View {
             switch source {
             case .byHand:
                 editor = workspace.editorByHand()
+            case .entry(let entry):
+                editor = workspace.editor(correcting: workspace.latest(entry))
             case .page(let document, let index):
                 if let reading = workspace.page(document).detail.value?.reading { editor = workspace.editor(line: index, of: reading) }
             }
@@ -42,6 +47,7 @@ struct LineView: View {
     private var title: String {
         switch source {
         case .byHand: t(.docsByhand)
+        case .entry: t(.ledgerCorrect)
         case .page(_, let index): t(.lineTitle, ["n": String(index + 1)])
         }
     }
@@ -55,7 +61,7 @@ private struct EditingPart: View {
     @State private var isChanging = false
 
     var body: some View {
-        let isWhole = editor.target != .byHand && editor.date != nil && editor.direction != nil && !editor.amount.isEmpty && editor.currency != nil
+        let isWhole = editor.isLine && editor.date != nil && editor.direction != nil && !editor.amount.isEmpty && editor.currency != nil
         Paper {
             if isWhole && !isChanging {
                 VStack(spacing: 4) {
@@ -72,8 +78,8 @@ private struct EditingPart: View {
                 ])
                 if editor.needsRate { RatePart(editor: editor) }
             } else {
-                Title(t(editor.target == .byHand ? .docsByhand : .lineAsk))
-                Text(t(editor.target == .byHand ? .lineByhandNote : .fieldsNote)).font(.note).foregroundStyle(Palette.soft)
+                Title(t(editor.isCorrection ? .ledgerCorrect : editor.isLine ? .lineAsk : .docsByhand))
+                Text(t(editor.isCorrection ? .ledgerSub : editor.isLine ? .fieldsNote : .lineByhandNote)).font(.note).foregroundStyle(Palette.soft)
                 fields
             }
         } foot: {
@@ -97,9 +103,9 @@ private struct EditingPart: View {
             .labelsHidden()
         }
         .inked(editor.isCopied(.direction))
-        NumberField(label: t(.fieldAmount), note: editor.amount.isEmpty && editor.target != .byHand ? t(.blankAmount) : nil, text: $editor.amount)
+        NumberField(label: t(.fieldAmount), note: editor.amount.isEmpty && editor.isLine ? t(.blankAmount) : nil, text: $editor.amount)
             .inked(editor.isCopied(.amount))
-        RuledField(label: t(.fieldCurrency), note: editor.currency == nil && editor.target != .byHand ? t(.blankCurrency) : nil) {
+        RuledField(label: t(.fieldCurrency), note: editor.currency == nil && editor.isLine ? t(.blankCurrency) : nil) {
             Picker(t(.fieldCurrency), selection: $editor.currency) {
                 if editor.currency == nil { Text(t(.fieldChoose)).tag(String?.none) }
                 ForEach(choices, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
@@ -123,7 +129,8 @@ private struct RatePart: View {
     @Environment(\.wording) private var t
 
     var body: some View {
-        PartTitle(t(.lineRateTitle))
+        PartTitle(t(.lineRateTitle)).task(id: editor.rateQuestion) { await editor.findRate() }
+        if let offer = editor.offer { OfferPart(editor: editor, offer: offer) }
         NumberField(
             label: t(.lineRateValue, ["quote": Isolate.leftToRight(editor.homeCurrency), "base": Isolate.leftToRight(editor.currency ?? "")]),
             text: $editor.rate)
@@ -133,6 +140,38 @@ private struct RatePart: View {
         DayField(label: .ledgerAsof, missing: .errBadRateDate, day: $editor.shownRateDay)
         if editor.needsReason { ReasonField(editor: editor) }
         Text(t(.homeKeeps)).font(.note).foregroundStyle(Palette.soft)
+    }
+}
+
+/// The published rate above the fields. The button goes once they hold it.
+private struct OfferPart: View {
+    let editor: LineEditor
+    let offer: RateOffer
+    @Environment(\.wording) private var t
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(t(.offerTitle)).font(.rowStrong)
+                Text(verbatim: Isolate.leftToRight("1 \(editor.currency ?? "") = \(offer.rate) \(editor.homeCurrency)")).font(.row).monospacedDigit()
+                Group {
+                    Text(t(.offerFrom, ["source": t(offer.source.name), "date": t.date(offer.day)]))
+                    if offer.quarterly { Text(t(.offerQuarterly)) }
+                    if let through = offer.through { Text(t(.offerThrough, ["currency": Isolate.leftToRight(through)])) }
+                }
+                .font(.note)
+                .foregroundStyle(Palette.soft)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
+            if !editor.holdsOffer {
+                Rule()
+                Button(t(.offerUse)) { editor.takeOffer() }.buttonStyle(QuietButton()).padding(.horizontal, 20).accessibilityIdentifier("offer")
+            }
+        }
     }
 }
 
@@ -166,7 +205,7 @@ private struct ConfirmedPart: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 32)
-            PartTitle(t(.homePreview))
+            if !editor.isCorrection { PartTitle(t(.homePreview)) }
             Pairs(rows: rows(isHome: isHome))
             Text(verbatim: notes.joined(separator: ". ")).font(.note).foregroundStyle(Palette.soft)
             Notice()
@@ -177,7 +216,7 @@ private struct ConfirmedPart: View {
             } else if let problem = editor.problem {
                 ProblemText(problem.text(t))
             }
-            TaskButton(t(.actLock)) { await editor.lock() }.buttonStyle(MainButton()).accessibilityIdentifier("lock")
+            TaskButton(t(editor.isCorrection ? .ledgerSave : .actLock)) { await editor.lock() }.buttonStyle(MainButton()).accessibilityIdentifier("lock")
             Button(t(.actEdit)) { editor.change() }.buttonStyle(QuietButton()).disabled(editor.isBusy)
         }
     }
@@ -190,29 +229,81 @@ private extension ConfirmedPart {
             (label: t(.fieldDirection), value: input.direction.map { t($0.name) } ?? ""),
             (label: t(.lineRateTitle), value: isHome ? t(.lineSame) : t(.lineRate, ["amount": t.amount(preview.amount), "rate": Isolate.leftToRight(preview.rate)])),
         ]
-        if preview.hasFigure, let total = preview.setAside { all.append((label: t(.lineSetaside), value: t.amount(total))) }
+        if !editor.isCorrection, preview.hasFigure, let total = preview.setAside { all.append((label: t(.lineSetaside), value: t.amount(total))) }
         return all
     }
 
-    /// Without a tax figure there is nothing that this entry changes, so nothing is said of it.
+    /// Without a tax figure there is nothing that this entry changes, so nothing is said of it. The figure for a correction would count
+    /// the old entry too, so it is left out as well.
     var notes: [String] {
         var all: [String] = []
-        if preview.hasFigure, let change = preview.change { all.append(t(.lineEffect, ["amount": t.amount(change)])) }
+        if !editor.isCorrection, preview.hasFigure, let change = preview.change { all.append(t(.lineEffect, ["amount": t.amount(change)])) }
         all.append(t(.calYear, ["year": t.taxYear(preview.taxYear, from: workspace.overview.value?.setAside.taxYearStart)]))
         if preview.level != "basic" { all.append(t(.setRates)) }
         return all
     }
 }
 
+/// Two payments that look alike, one under the other. Only the person says what they are, and until then nothing is saved.
+private struct SamePart: View {
+    let editor: LineEditor
+    let input: EntryInput
+    let preview: EntryPreview
+    @Environment(\.wording) private var t
+
+    var body: some View {
+        let yes = t(editor.isCorrection ? .sameYesFix : .sameYes)
+        Paper {
+            VStack(alignment: .leading, spacing: 8) {
+                Title(t(.sameTitle))
+                Text(t(editor.isCorrection ? .sameWhyFix : .sameWhy)).font(.note).foregroundStyle(Palette.soft)
+            }
+            PartTitle(t(.sameNew))
+            Pairs(rows: rows(preview.amount, input.direction, input.description, input.date))
+            ForEach(editor.alike) { other in
+                PartTitle(t(.sameOld))
+                Pairs(rows: rows(other.amount, other.direction, other.description, other.date, from: place(of: other)))
+                // With more than one, the answer has to say which.
+                if editor.alike.count > 1 {
+                    TaskButton(yes) { await editor.same(as: other.entryId) }.buttonStyle(QuietButton()).disabled(editor.isBusy)
+                        .accessibilityLabel(yes + t.comma + t(.ledgerNamed, ["name": Isolate.natural(other.description), "date": t.date(other.date)]))
+                }
+            }
+        } foot: {
+            if let problem = editor.problem { ProblemText(problem.text(t)) }
+            if editor.alike.count == 1, let other = editor.alike.first {
+                TaskButton(yes) { await editor.same(as: other.entryId) }.buttonStyle(MainButton()).disabled(editor.isBusy).accessibilityIdentifier("same")
+            }
+            TaskButton(t(.sameNo)) { await editor.another() }.buttonStyle(QuietButton()).disabled(editor.isBusy).accessibilityIdentifier("another")
+            Button(t(.actEdit)) { editor.change() }.buttonStyle(QuietButton()).disabled(editor.isBusy)
+        }
+    }
+
+    private func place(of other: Alike) -> String {
+        guard let page = other.page else { return t(.sameHand) }
+        return Isolate.natural(page.fileName ?? "")
+    }
+
+    private func rows(_ amount: Money, _ direction: Direction?, _ description: String, _ date: String?, from place: String? = nil) -> [(label: String, value: String)] {
+        var all: [(label: String, value: String)] = [(label: t(.fieldAmount), value: t.amount(amount, out: direction == .out))]
+        if !description.isEmpty { all.append((label: t(.fieldDescription), value: Isolate.natural(description))) }
+        if let date { all.append((label: t(.fieldDate), value: t.date(date))) }
+        if let place { all.append((label: t(.sameWhere), value: place)) }
+        return all
+    }
+}
+
 private struct LockedPart: View {
-    let entry: LockedEntry
+    let title: Message
+    var note: Message?
+    var home: Money?
     @Environment(\.wording) private var t
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Paper {
-            Middle(symbol: "checkmark", title: t(.actLocked))
-            BigAmount(entry.home).frame(maxWidth: .infinity)
+            Middle(symbol: "checkmark", title: t(title), text: note.map { t($0) })
+            if let home { BigAmount(home).frame(maxWidth: .infinity) }
         } foot: { Button(t(.commonDone)) { dismiss() }.buttonStyle(MainButton()).accessibilityIdentifier("done") }
     }
 }

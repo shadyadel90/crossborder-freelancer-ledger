@@ -22,7 +22,7 @@ const percentOf = (amount: bigint, basisPoints: bigint): bigint => {
   if (product % 10_000n !== 0n) throw new MoneyError("The scale is too small for this rule");
   return product / 10_000n;
 };
-const atLeastZero = (n: bigint) => (n > 0n ? n : 0n);
+const atLeast = (n: bigint, least: bigint) => (n > least ? n : least), atLeastZero = (n: bigint) => atLeast(n, 0n);
 
 /** Everything the engine holds is in 10^16 parts of a minor unit. */
 export function workOut(rules: Rules, schemeId: string, receipts: Money, expenses: Money): WorkedOut {
@@ -42,15 +42,18 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
 
   const exact = scheme.buckets.map((b) => {
     const start = b.of !== null ? done.get(b.of)! : atLeastZero(b.base === "profit" ? profit.minor : receipts.minor) * SCALE;
-    const starts = b.receiptsOver === null || receipts.minor * SCALE > b.receiptsOver * unit;
+    const starts = (b.receiptsOver === null || receipts.minor * SCALE > b.receiptsOver * unit)
+      && (b.profitFrom === null || profit.minor * SCALE >= b.profitFrom * unit);
     let taxable = 0n, amount = 0n, bands: BandLine[] = [];
     if (starts) {
       taxable = percentOf(start, b.share) - b.deduct * unit;
       for (const m of b.minus) taxable -= percentOf(done.get(m.bucket)!, m.share);
       taxable = atLeastZero(taxable);
       if (b.tables) {
-        const lines = applyTable(pick(b.tables, taxable, unit), taxable, unit, currency);
-        amount = lines.amount; bands = lines.bands;
+        const table = pick(b.tables, taxable, unit), lines = applyTable(table, taxable, unit, currency), fixed = table.add > 0n && receipts.minor > 0n;
+        amount = lines.amount + (fixed ? table.add * unit / 100n : 0n);
+        // An amount that is only fixed has no rate to show.
+        bands = table.add > 0n && table.bands.every((x) => x.rate === 0n) ? [] : lines.bands;
         const most = b.atMostShare === null ? null : percentOf(taxable, b.atMostShare);
         if (most !== null && amount > most) {
           amount = most;
@@ -58,10 +61,19 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
           const all = money(divideRounded(taxable, SCALE), currency);
           bands = [{ from: money(0n, currency), to: null, inBand: all, basisPoints: b.atMostShare! }];
         }
+        const above = b.atMostAbove === null ? null : atLeastZero(taxable - b.atMostAbove * unit);
+        if (above !== null && amount > above) {
+          amount = above;
+          const shown = (n: bigint) => money(divideRounded(n, SCALE), currency), edge = shown(b.atMostAbove! * unit);
+          bands = [{ from: money(0n, currency), to: edge, inBand: shown(taxable - above), basisPoints: 0n }, { from: edge, to: null, inBand: shown(above), basisPoints: 10_000n }];
+        }
       } else amount = applyCurve(b, taxable, unit);
-      amount = atLeastZero(amount - b.credit * unit);
+      amount -= b.credit * unit;
+      for (const c of b.creditOf) amount -= percentOf(done.get(c.bucket)!, c.share);
+      amount = atLeastZero(amount);
       // A minimum on receipts is due in a losing year too. One on profit is not.
       if (start > 0n && amount < b.minimum * unit) amount = b.minimum * unit;
+      if (b.minimumWith && start > 0n) amount = atLeast(amount, b.minimumWith.amount * unit - b.minimumWith.buckets.reduce((t, x) => t + done.get(x)!, 0n));
       if (b.maximum !== null && amount > b.maximum * unit) amount = b.maximum * unit;
     }
     done.set(b.id, amount);
@@ -69,11 +81,11 @@ export function workOut(rules: Rules, schemeId: string, receipts: Money, expense
   });
 
   // One rounding for the total, then the parts are cut from it, so they always agree.
-  const total = money(divideRounded(exact.reduce((t, x) => t + x.amount, 0n), SCALE), currency);
-  const parts = allocate(total, exact.map((x) => x.amount));
+  const paid = exact.filter((x) => !x.b.aside), total = money(divideRounded(paid.reduce((t, x) => t + x.amount, 0n), SCALE), currency);
+  const parts = allocate(total, paid.map((x) => x.amount));
   return {
     packId: id, packVersion: rules.version, schemeId, receipts, expenses, profit, total,
-    buckets: exact.map((x, i) => ({
+    buckets: paid.map((x, i) => ({
       bucketId: x.b.id, labelKey: x.b.id, name: x.b.name, amount: parts[i]!,
       taxable: money(divideRounded(x.taxable, SCALE), currency), bands: x.bands,
     })),

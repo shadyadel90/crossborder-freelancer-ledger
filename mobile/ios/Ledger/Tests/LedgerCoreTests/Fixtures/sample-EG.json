@@ -113,7 +113,9 @@
     "en": "Whether your service is in the table of the value added tax law.",
     "ar": "هل خدمتك مذكورة في جدول قانون القيمة المضافة."
    }
-  ]
+  ],
+  "version": "2026.1",
+  "signed": null
  },
  "me": {
   "userId": "a6a6bb9b-56e1-4447-8caa-9c2a355d0899",
@@ -729,6 +731,116 @@
   ],
   "next": null
  },
+ "suggestions": {
+  "disclaimer": "Estimates only. NOT licensed tax, legal, or accounting advice. Verify every rule pack with a licensed accountant in your jurisdiction.",
+  "taxYear": 2026,
+  "borrowed": null,
+  "suggestions": [
+   {
+    "id": "simplified",
+    "text": {
+     "en": "The simplified system takes a small share of what you receive and not of your profit. You ask to join, and you stay for five years.",
+     "ar": "النظام المبسط يأخذ نسبة صغيرة من اللي بتستلمه وليس من ربحك. الانضمام بطلب منك، وتستمر فيه خمس سنين."
+    },
+    "ask": {
+     "en": "Do you give professional advice, with 90 percent or more of your income from one or two clients? Then this system is closed to you.",
+     "ar": "هل تقدّم استشارات مهنية و90 في المئة أو أكثر من دخلك من عميل أو اثنين؟ في هذه الحالة النظام غير متاح لك."
+    },
+    "source": {
+     "title": "قانون رقم 6 لسنة 2025",
+     "publisher": "Egyptian Tax Authority",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf",
+     "checkedOn": "2026-12-27",
+     "supports": "Article 10: the shares of turnover and their limits. Article 1: up to 20 million EGP. Article 4: the 90 percent rule for advice. Article 5: five years."
+    },
+    "away": false
+   },
+   {
+    "id": "vat",
+    "text": {
+     "en": "From 500,000 EGP of turnover the value added tax law asks for registration. For some services it asks at any turnover.",
+     "ar": "من 500,000 جنيه حجم أعمال يطلب قانون القيمة المضافة التسجيل. وفي بعض الخدمات يطلبه مهما كان الرقم."
+    },
+    "ask": null,
+    "source": {
+     "title": "قانون رقم 67 لسنة 2016 وفقا لآخر تعديل",
+     "publisher": "Financial Regulatory Authority",
+     "official": true,
+     "taxYear": 2025,
+     "url": "https://fra.gov.eg/wp-content/uploads/2025/01/قانون-رقم-67-لسنة-2016-وفقا-لاخر-تعديل.pdf",
+     "checkedOn": "2026-12-23",
+     "supports": "Articles 16 and 41 of the value added tax law: 500,000 EGP, and registration at any turnover for the table."
+    },
+    "away": false
+   },
+   {
+    "id": "register",
+    "text": {
+     "en": "If you have just started, ask for tax registration within 30 days of starting.",
+     "ar": "لو بدأت حديثا، اطلب التسجيل الضريبي خلال 30 يوما من بداية العمل."
+    },
+    "ask": null,
+    "source": {
+     "title": "Unified Tax Procedures Law 206 of 2020, in English",
+     "publisher": "Andersen in Egypt",
+     "official": false,
+     "taxYear": 2026,
+     "url": "https://eg.andersen.com/wp-content/uploads/2025/09/Law-206-of-2020.pdf",
+     "checkedOn": "2026-12-23",
+     "supports": "Article 25: registration within 30 days. Article 31: a natural person files before 1 April."
+    },
+    "away": false
+   },
+   {
+    "id": "books",
+    "text": {
+     "en": "Since the end of July 2026 the law asks professionals to keep regular books, on paper or on a computer. Keep every invoice and receipt.",
+     "ar": "من نهاية يوليو 2026 يطلب القانون من أصحاب المهن دفاتر منتظمة، على ورق أو على الكمبيوتر. احتفظ بكل فاتورة وإيصال."
+    },
+    "ask": null,
+    "source": {
+     "title": "قانون رقم 150 لسنة 2026",
+     "publisher": "Egyptian Tax Authority",
+     "official": true,
+     "taxYear": 2026,
+     "url": "https://eta.gov.eg/sites/default/files/2026-08/law.no_.150.of_.2026.pdf",
+     "checkedOn": "2026-12-27",
+     "supports": "Article 38 of law 206 of 2020 as replaced: regular books for professional activity."
+    },
+    "away": false
+   }
+  ]
+ },
+ "help": {
+  "listed": false,
+  "request": {
+   "id": "b693dc90-8756-4f9e-874a-ed260eb7e9a2",
+   "language": "ar",
+   "taxYear": 2026,
+   "question": "هل النظام المبسط مناسب لعملي مع عملاء خارج مصر؟",
+   "state": "open",
+   "askedAt": "2026-12-29T17:45:38.871Z",
+   "offeredAt": null,
+   "acceptedAt": null,
+   "accountant": null
+  }
+ },
+ "reminders": {
+  "daysAhead": null,
+  "web": false,
+  "email": false,
+  "emailDelivery": "staged",
+  "calendar": null
+ },
+ "reminded": {
+  "daysAhead": 7,
+  "web": false,
+  "email": false,
+  "emailDelivery": "staged",
+  "calendar": null
+ },
  "pages": [
   {
    "documentId": "ec55422d-2858-4e9b-969e-03b598a90ddb",
@@ -1334,6 +1446,21 @@
    }
   }
  ],
+ "rate": {
+  "offer": {
+   "rate": "78.125",
+   "source": "ecb",
+   "name": "European Central Bank",
+   "day": "2026-12-08",
+   "quarterly": false,
+   "through": "EUR"
+  },
+  "reason": null
+ },
+ "noOffer": {
+  "offer": null,
+  "reason": "NO_RATE"
+ },
  "preview": {
   "amount": {
    "amount": "100.00",
@@ -1450,7 +1577,10 @@
      "capturedAt": "2026-12-27T17:31:56.938Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "71c4fee4-2f43-4325-8d97-1cad49f0077e"
+    ]
    },
    {
     "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
@@ -1950,7 +2080,10 @@
      "capturedAt": "2026-12-27T17:31:56.938Z",
      "reason": "The bank used another rate"
     },
-    "check": null
+    "check": null,
+    "notSameAs": [
+     "71c4fee4-2f43-4325-8d97-1cad49f0077e"
+    ]
    },
    {
     "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
@@ -2419,5 +2552,82 @@
    }
   ],
   "next": null
+ },
+ "alike": {
+  "error": {
+   "code": "SAME_PAYMENT",
+   "message": "This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one"
+  },
+  "entries": [
+   {
+    "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "EGP"
+    },
+    "page": null
+   },
+   {
+    "entryId": "da5dbccf-fb4a-48d4-a58d-4245bc68330b",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "EGP"
+    },
+    "page": null
+   }
+  ]
+ },
+ "repeats": {
+  "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
+  "repeats": true
+ },
+ "removed": {
+  "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
+  "date": "2026-12-10",
+  "description": "Sample entry",
+  "direction": "in",
+  "correctsEntryId": null,
+  "replaced": true,
+  "lockedAt": "2026-12-31T17:43:49.538Z",
+  "confirmedAt": "2026-12-31T17:43:49.538Z",
+  "confirmedBy": "نور السيد",
+  "edited": [],
+  "readBy": null,
+  "amount": {
+   "amount": "100.00",
+   "currency": "GBP"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "EGP"
+  },
+  "fx": {
+   "rate": "1.5",
+   "source": "SAMPLE",
+   "isSample": true,
+   "asOf": "2026-12-10T00:00:00.000Z",
+   "capturedAt": "2026-12-31T17:43:49.538Z",
+   "reason": null
+  },
+  "check": null,
+  "voided": {
+   "reason": "Sample reason",
+   "by": "نور السيد",
+   "at": "2026-12-31T17:43:49.646Z"
+  }
  }
 }

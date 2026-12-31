@@ -61,3 +61,6 @@ form.tools .f { flex: 1 1 240px; }
 .offer { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; } .offer .f { flex: 1 1 200px; min-width: 0; } .offer .f :is(input, select) { background-color: var(--ground); }
 .counts.wide { min-width: 720px; } .counts.wide :is(th, td) { padding-inline-end: 16px; } :is(.counts, .rows-list) .question { color: var(--warn); }
 main:has(.counts.wide) { --column: 860px; }
+/* A published rate, above the fields it can fill. */
+.rate-offer { grid-column: 1 / -1; display: grid; gap: 8px; text-align: start; }
+.rate-offer p { margin: 0; }

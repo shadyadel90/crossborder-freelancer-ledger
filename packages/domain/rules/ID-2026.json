@@ -1,0 +1,160 @@
+{
+  "country": "ID",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "IDR",
+  "timeZone": "Asia/Jakarta",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "general",
+      "name": { "en": "Ordinary income tax, with books", "ar": "ضريبة الدخل العادية، بدفاتر" },
+      "when": {
+        "en": "You do independent professional work, such as a consultant, a writer, a translator, a teacher or a content creator, or you chose the ordinary rates. You keep books.",
+        "ar": "شغلك مهني مستقل، زي الاستشاري والكاتب والمترجم والمدرس وصانع المحتوى، أو اخترت النِسب العادية. وبتمسك دفاتر."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "deduct": 54000000,
+          "tables": [{ "bands": [[0, "5"], [60000000, "15"], [250000000, "25"], [500000000, "30"], [5000000000, "35"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": { "en": "Final tax of 0.5 percent on turnover", "ar": "ضريبة نهائية 0.5 في المئة على رقم الأعمال" },
+      "when": {
+        "en": "Your income is from a business and not from independent professional work, and your turnover is up to 4,800,000,000 IDR a year.",
+        "ar": "دخلك من نشاط تجاري ومش من شغل مهني مستقل، ورقم أعمالك لحد 4,800,000,000 روبية في السنة."
+      },
+      "receiptsUpTo": 4800000000,
+      "buckets": [
+        {
+          "id": "final-tax",
+          "kind": "income",
+          "name": { "en": "Final income tax", "ar": "ضريبة الدخل النهائية" },
+          "base": "receipts",
+          "deduct": 500000000,
+          "tables": [{ "bands": [[0, "0.5"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social insurance of BPJS for health and for work. No official page with this year's amounts was read.",
+      "ar": "التأمينات الاجتماعية BPJS للصحة والشغل. ما قريناش صفحة رسمية بمبالغ السنة دي."
+    },
+    {
+      "en": "The deemed profit norm, a fixed share of turnover for people who keep no books. The list of shares did not open.",
+      "ar": "نسبة الربح المقدّر، حصة ثابتة من رقم الأعمال للي مش بيمسك دفاتر. قايمة النِسب ما فتحتش."
+    },
+    {
+      "en": "The figure is for one resident person and takes off 54,000,000 IDR. A spouse and children add more. Tax law cuts taxable income down to whole thousands first.",
+      "ar": "الرقم لشخص واحد مقيم وبيخصم 54,000,000 روبية. الزوج والأولاد بيزوّدوا الخصم. والقانون بيقرّب الدخل الخاضع لأقل ألف الأول."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and tax that a client already held back.", "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return", "ar": "الإقرار السنوي" },
+      "when": {
+        "en": "For the calendar year before, by the end of March. The page we read is about 2025. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت، لحد آخر مارس. الصفحة اللي قريناها عن 2025. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "final-tax",
+      "if": { "receiptsUpTo": 4800000000 },
+      "text": {
+        "en": "Since April 2026 a person with a business may use the final tax of 0.5 percent with turnover up to 4,800,000,000 IDR. Independent professional work is shut out, but its income counts toward the limit.",
+        "ar": "من أبريل 2026 اللي عنده نشاط تجاري يقدر يستخدم الضريبة النهائية 0.5 في المئة برقم أعمال لحد 4,800,000,000 روبية. الشغل المهني المستقل مش داخل، بس دخله بيتحسب في الحد."
+      },
+      "ask": { "en": "Is your work on the list of independent professions?", "ar": "هل شغلك في قايمة المهن المستقلة؟" },
+      "cite": 1
+    },
+    {
+      "id": "first-500",
+      "if": { "receiptsUpTo": 500000000 },
+      "text": {
+        "en": "For a person under the final tax, the first 500,000,000 IDR of turnover in a year is not taxed.",
+        "ar": "للي ماشي على الضريبة النهائية، أول 500,000,000 روبية من رقم الأعمال في السنة من غير ضريبة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "final-limit",
+      "if": { "receiptsOver": 4800000000 },
+      "text": {
+        "en": "Above 4,800,000,000 IDR of turnover in a year, the final tax ends for later years.",
+        "ar": "فوق 4,800,000,000 روبية رقم أعمال في السنة، الضريبة النهائية بتقف للسنين اللي بعدها."
+      },
+      "cite": 1
+    }
+  ],
+  "sources": [
+    {
+      "title": "Law 7 of 2021 on the harmonisation of tax regulations",
+      "publisher": "Republic of Indonesia, database of the Audit Board (BPK)",
+      "official": true,
+      "taxYear": 2021,
+      "url": "https://peraturan.bpk.go.id/Download/178620/UU%20Nomor%207%20Tahun%202021.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Article 17: 5 percent to 60,000,000 IDR, 15 to 250,000,000, 25 to 500,000,000, 30 to 5,000,000,000, 35 above. Article 7: 54,000,000 for the person, and no tax on the first 500,000,000 of turnover for people under the turnover tax."
+    },
+    {
+      "title": "Government Regulation 20 of 2026, change of Regulation 55 of 2022",
+      "publisher": "Republic of Indonesia, database of the Audit Board (BPK)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://peraturan.bpk.go.id/Download/413101/PP%20Nomor%2020%20Tahun%202026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Since 22 April 2026: final tax of 0.5 percent for people with turnover up to 4,800,000,000 IDR. The list of independent professions that are shut out."
+    },
+    {
+      "title": "Yearly returns of individuals now go through Coretax",
+      "publisher": "Ministry of Finance",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://opini.kemenkeu.go.id/pages/read/tak-lagi-menggunakan-djponline-lapor-spt-tahunan-orang-pribadi-kini-menggunakan-coretax",
+      "checkedOn": "2026-12-30",
+      "supports": "The return for 2025 by the end of March 2026."
+    }
+  ],
+  "open": [
+    {
+      "en": "Whether software and design work counts as independent professional work. The list in the regulation names consultants, writers and content creators, and not those two by name in what we read.",
+      "ar": "هل شغل البرمجة والتصميم يتحسب شغل مهني مستقل. القايمة فيها الاستشاريين والكتّاب وصنّاع المحتوى، والاتنين دول مش مكتوبين بالاسم في اللي قريناه."
+    }
+  ],
+  "examples": [
+    { "scheme": "general", "receipts": "114000000", "expenses": "0", "expect": { "income-tax": "3000000" } },
+    { "scheme": "general", "receipts": "354000000", "expenses": "50000000", "expect": { "income-tax": "31500000" } },
+    { "scheme": "general", "receipts": "554000000", "expenses": "0", "expect": { "income-tax": "94000000" } },
+    { "scheme": "final", "receipts": "500000000", "expenses": "200000000", "expect": { "final-tax": "0" } },
+    { "scheme": "final", "receipts": "800000000", "expenses": "0", "expect": { "final-tax": "1500000" } },
+    { "scheme": "final", "receipts": "4800000000", "expenses": "0", "expect": { "final-tax": "21500000" } }
+  ]
+}

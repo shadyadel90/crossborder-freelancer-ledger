@@ -1,0 +1,185 @@
+{
+  "country": "RO",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "RON",
+  "timeZone": "Europe/Bucharest",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "real",
+      "name": { "en": "Tax on real income", "ar": "الضريبة على الدخل الفعلي" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "cas",
+          "kind": "social",
+          "name": { "en": "Pension contribution (CAS)", "ar": "اشتراك المعاش (CAS)" },
+          "base": "profit",
+          "tables": [
+            { "under": 48600, "bands": [[0, "0"]] },
+            { "under": 97200, "add": "12150", "bands": [[0, "0"]] },
+            { "add": "24300", "bands": [[0, "0"]] }
+          ],
+          "cite": [0, 1]
+        },
+        {
+          "id": "cass",
+          "kind": "social",
+          "name": { "en": "Health contribution (CASS)", "ar": "اشتراك الصحة (CASS)" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "10"], [291600, "0"]] }],
+          "cite": [0, 1]
+        },
+        {
+          "id": "cass-difference",
+          "kind": "social",
+          "name": { "en": "Health contribution up to the minimum", "ar": "تكملة اشتراك الصحة للحد الأدنى" },
+          "base": "profit",
+          "minimumWith": { "buckets": ["cass"], "amount": 2430 },
+          "tables": [{ "bands": [[0, "0"]] }],
+          "cite": [0, 1]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "minus": [{ "bucket": "cas", "share": "100" }, { "bucket": "cass", "share": "100" }],
+          "tables": [{ "bands": [[0, "10"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The income norm, where a fixed yearly amount for the activity and the county is taxed in place of the real income. The app does not know the norm for your work.",
+      "ar": "نظام الدخل المقدّر، اللي بتتحسب فيه الضريبة على مبلغ سنوي ثابت للنشاط والمحافظة بدل الدخل الفعلي. التطبيق ما يعرفش المبلغ بتاع شغلك."
+    },
+    {
+      "en": "The lowest health contribution in a year with no profit, and other income that counts for the contributions.",
+      "ar": "أقل اشتراك صحة في سنة من غير ربح، وأي دخل تاني بيتحسب في الاشتراكات."
+    },
+    {
+      "en": "Pensioners pay no pension contribution on this income. A person whose salary of the year reaches six minimum wages does not pay the difference to the minimum for health.",
+      "ar": "أصحاب المعاشات ما بيدفعوش اشتراك معاش على الدخل ده. واللي مرتبه في السنة وصل لستة أمثال الحد الأدنى ما بيدفعش تكملة الصحة."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax, and the discount for paying early.", "ar": "ضريبة القيمة المضافة، وخصم الدفع بدري." }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 5,
+      "day": 25,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Single declaration, and pay", "ar": "الإقرار الموحد (Declarația unică) والدفع" },
+      "when": {
+        "en": "For income tax and both contributions of the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "عن ضريبة الدخل والاشتراكين للسنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 395000 },
+      "text": {
+        "en": "The limit for VAT registration is 395,000 RON of turnover.",
+        "ar": "حد التسجيل في ضريبة القيمة المضافة 395,000 ليو رقم أعمال."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 0
+    },
+    {
+      "id": "income-norm",
+      "if": {},
+      "text": {
+        "en": "For some activities tax can go by a yearly income norm in place of real income. It ends for people whose gross income of the year before was above 25,000 EUR.",
+        "ar": "في أنشطة معينة الضريبة ممكن تبقى على دخل سنوي مقدّر بدل الفعلي. وده بيقف للي إجمالي دخله في السنة اللي فاتت كان فوق 25,000 يورو."
+      },
+      "ask": { "en": "Does your county publish a norm for your activity?", "ar": "هل محافظتك ناشرة مبلغ مقدّر لنشاطك؟" },
+      "cite": 0
+    },
+    {
+      "id": "pension-step",
+      "if": { "receiptsFrom": 48600 },
+      "text": {
+        "en": "The pension contribution starts when net income reaches 48,600 RON a year, and doubles at 97,200. The app counts the lowest base allowed. You may choose a higher one.",
+        "ar": "اشتراك المعاش بيبدأ لما صافي الدخل يوصل 48,600 ليو في السنة، وبيتضاعف عند 97,200. التطبيق بيحسب أقل أساس مسموح. تقدر تختار أساس أعلى."
+      },
+      "cite": 0
+    }
+  ],
+  "sources": [
+    {
+      "title": "Independent activity, information material, November 2026",
+      "publisher": "National Agency for Fiscal Administration (ANAF), Iași",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://static.anaf.ro/static/10/Iasi/material_informativ_23-11-2026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "2026: 10 percent income tax. CAS from 12 minimum wages (48,600 RON), on 48,600 or 97,200. CASS of 10 percent on at least 24,300 and at most 72 minimum wages, with a minimum wage of 4,050. Declaration by 25 May. VAT limit of 395,000. Income norm and its limit of 25,000 EUR."
+    },
+    {
+      "title": "Filling in the single declaration, independent activities, 22 April 2026",
+      "publisher": "National Agency for Fiscal Administration (ANAF), Cluj",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://static.anaf.ro/static/10/Cluj/cj_DU_activ_indep_22apr2026.pdf",
+      "checkedOn": "2026-12-30",
+      "supports": "Income of 2025: CAS of 25 percent. Both contributions come off before the tax, but not the difference to the lowest CASS. Its example: 95,000 of income less 38,000 gives CAS of 12,150, CASS of 5,700 and tax of 3,915. For 2026 the highest CASS base is 291,600."
+    }
+  ],
+  "open": [
+    {
+      "en": "The pension rate of 25 percent and the order of deductions are from a guide for income of 2025. The page for 2026 gives the steps and not that rate.",
+      "ar": "نسبة المعاش 25 في المئة وترتيب الخصم من دليل عن دخل 2025. صفحة 2026 فيها الحدود ومش فيها النسبة دي."
+    },
+    {
+      "en": "The minimum wage rose to 4,325 RON from July 2026. The page of November still counts with 4,050 for the whole year, and so does the file.",
+      "ar": "الحد الأدنى للأجور زاد لـ4,325 ليو من يوليو 2026. صفحة نوفمبر لسه بتحسب بـ4,050 للسنة كلها، والملف زيها."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "real",
+      "receipts": "95000",
+      "expenses": "38000",
+      "expect": { "cas": "12150", "cass": "5700", "cass-difference": "0", "income-tax": "3915" }
+    },
+    {
+      "scheme": "real",
+      "receipts": "10000",
+      "expenses": "0",
+      "expect": { "cas": "0", "cass": "1000", "cass-difference": "1430", "income-tax": "900" }
+    },
+    {
+      "scheme": "real",
+      "receipts": "48600",
+      "expenses": "0",
+      "expect": { "cas": "12150", "cass": "4860", "cass-difference": "0", "income-tax": "3159" }
+    },
+    {
+      "scheme": "real",
+      "receipts": "97200",
+      "expenses": "0",
+      "expect": { "cas": "24300", "cass": "9720", "cass-difference": "0", "income-tax": "6318" }
+    },
+    {
+      "scheme": "real",
+      "receipts": "300000",
+      "expenses": "0",
+      "expect": { "cas": "24300", "cass": "29160", "cass-difference": "0", "income-tax": "24654" }
+    }
+  ]
+}

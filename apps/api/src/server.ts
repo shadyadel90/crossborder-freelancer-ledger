@@ -10,6 +10,7 @@ import { answerInJson } from "./http.ts";
 import { logRequests } from "./log.ts";
 import { peopleRoutes } from "./people.ts";
 import { PgQuotaStore } from "./quota.ts";
+import { rateRoutes } from "./rates.ts";
 import { reminderRoutes } from "./reminders.ts";
 import { reportRoutes } from "./reports.ts";
 import { ruleRoutes } from "./rules.ts";
@@ -33,6 +34,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   adminRoutes(app, ctx, gate);
   documentRoutes(app, ctx, quota);
   entryRoutes(app, ctx);
+  rateRoutes(app, ctx);
   reportRoutes(app, ctx, quota);
   ruleRoutes(app, ctx);
   helpRoutes(app, ctx);

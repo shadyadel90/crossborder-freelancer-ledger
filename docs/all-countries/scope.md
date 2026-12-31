@@ -12,7 +12,7 @@ A freelancer in any country, paid in any currency, sees how much to keep aside f
 2. Every currency in use, for entries and as a home currency.
 3. Real rates from the authorities' own pages, one file for each country and tax year.
 4. A percentage of the person's own, where the law is not worked out.
-5. Exchange rates from two public sources, offered and never imposed.
+5. Exchange rates from two public sources, offered and never imposed. Done on the server, the web, Android and the iPhone.
 6. Suggestions with a source, and a request to an accountant.
 7. Reminders: calendar, phone, web, email.
 8. A Countries page in the admin panel.

@@ -82,15 +82,19 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 | Route | Send | Get |
 |---|---|---|
 | `POST /v1/preview` | Fields, `rate` | `amount`, `home`, `rate`, `taxYear`, `setAside` after, `change`, `level`, `figure`, `why`. `change` is 0.00 when there is no figure before or after. Stores nothing |
-| `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
-| `POST /v1/entries` | Fields, `rate`, `key` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
+| `POST /v1/extractions/:id/lines/:line/lock` | Fields, `rate`, and `sameAs` or `notSameAs` after a `SAME_PAYMENT` | `entryId`, `amount`, `home`, `rate`, `edited`. One transaction |
+| `POST /v1/entries` | Fields, `rate`, `key`, and `sameAs` or `notSameAs` after a `SAME_PAYMENT` | The same, for money with no readable page. `key` is a UUID the client makes up once per entry. Sent again after a lost answer it gets 409 `ALREADY_DONE`, which means the first one arrived |
 | `GET /v1/entries/:id` | | One entry, as in the list |
-| `POST /v1/entries/:id/correct` | Any of the fields, `rate`. Only what was wrong, at least one | The new entry. The first rate stays while the day and the currency stay. A new day or currency needs `rate`, unless the entry is in the home currency |
+| `POST /v1/entries/:id/correct` | Any of the fields, `rate`. Only what was wrong, at least one. `notSameAs` after a `SAME_PAYMENT` | The new entry. The first rate stays while the day and the currency stay. A new day or currency needs `rate`, unless the entry is in the home currency |
 | `POST /v1/entries/:id/void` | `reason`, up to 200 characters | `entryId`, `voided`. For an entry that should not be there, such as one typed twice. It stays in the list and no longer counts |
-| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. A voided entry has `replaced` true and `voided` (`reason`, `by`, `at`); others have no `voided`. `next` or null |
+| `GET /v1/entries?before=<next>` | | `entries`, newest first, 50 at a time: both amounts, `fx`, `readBy`, `replaced`, `correctsEntryId`, `date`, `description`, `direction`, `confirmedAt`, `confirmedBy`, `lockedAt`, `fx.reason`, `check` (null, or `state`, `note`, `by`, `at`), `edited`. A voided entry has `replaced` true and `voided` (`reason`, `by`, `at`); others have no `voided`. `notSameAs` is there only when the person said that it is another payment than those entries. `next` or null |
 | `GET /v1/entries.csv` | | The whole ledger, for an accountant |
 
-Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`, `ALREADY_VOIDED`, `REASON_NEEDED`.
+Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`, `ALREADY_VOIDED`, `REASON_NEEDED`, `SAME_PAYMENT`.
+
+**A rate to offer.** `GET /v1/rates?from=USD&to=EGP&day=2026-11-02`, for the owner and the accountant, gives `offer` and `reason`, one of them null. `offer` has `rate`, `source` (`ecb` or `treasury`), `name` to send as the source of the rate, `day` to send as `asOf`, `quarterly`, and `through`: the third currency it went through, or null. It is never from after the day, and at most 7 days older when daily and 100 when quarterly. `reason` is `NO_RATE`, `SAME_CURRENCY` or `OUT_OF_RANGE`, for a rate an entry cannot hold well enough. Show the source, the day and both marks, and let the person decide ([ADR 0035](adr/0035-rates-from-two-public-sources.md)). Codes: `BAD_CURRENCY`, `BAD_DATE`, `FUTURE_DATE`.
+
+**One payment twice.** When the entry looks like one that counts already ([ADR 0025](adr/0025-ask-before-the-same-payment-counts-twice.md)), nothing is saved and the answer is 409 `SAME_PAYMENT` with `entries`, at most three: `entryId`, `date`, `description`, `direction`, `amount`, `home` and `page` (null for one typed by hand, or `documentId`, `fileName`, `kind`). Send the same request again with one answer. `sameAs`, one of those ids, adds nothing and gets 201 with that `entryId` and `repeats: true`. `notSameAs`, all of those ids, writes the entry. A line closed this way has the `entryId` of the entry it repeats, and `repeats: true`, in `GET /v1/documents/:id`.
 
 ## Figures
 
@@ -109,12 +113,12 @@ Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`,
 
 ## Reminders
 
-Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **Email and phone notices do not exist yet, and the server sends nothing.**
+Each person has their own, the accountant too, and nobody else in the workspace sees them. Everything starts off. **The server sends no email yet: messages are only prepared.** The phone apps set their notices themselves, from `GET /v1/deadlines` and `daysAhead`. They send `web` back as they found it.
 
 | Route | Send | Get |
 |---|---|---|
-| `GET /v1/reminders` | | `daysAhead` (1, 3, 7, 14, 30 or null for off), `web`, whether the web app shows notices while it is open, and `calendar`: null, or `madeAt` of the live address |
-| `PUT /v1/reminders` | `daysAhead`, `web` | The same. `web` needs a number of days |
+| `GET /v1/reminders` | | `daysAhead` (1, 3, 7, 14, 30 or null for off), `web`, whether the web app shows notices while it is open, `email`, `emailDelivery`: `"staged"` means that no email leaves this server, and `calendar`: null, or `madeAt` of the live address |
+| `PUT /v1/reminders` | `daysAhead`, `web`, optional `email` and `language` (`en`, `ar`, for the messages) | The same. `web` and `email` need a number of days. What is left out stays as it is, except that `daysAhead` null turns `email` off |
 | `POST /v1/calendar-link` | `language` | 201 with `path`, shown once. The client puts the address of the server before it. The address made before ends |
 | `DELETE /v1/calendar-link` | | 204, or 404 when there is none |
 | `GET /calendar/<secret>.ics`, no session | | The dates as RFC 5545, `Cache-Control: private, no-store`: the duty, its day and the source, with an alarm the chosen days before. No amount and no name. A wrong address and an ended one get the same 404. After 30 misses from one place the answer is 429 `WAIT` |
@@ -128,7 +132,7 @@ For the people who run the service, on `/admin`, with a sign-in of its own. Only
 | Route | Who | Get |
 |---|---|---|
 | `POST /admin/v1/sessions`, `DELETE /admin/v1/sessions`, `GET /admin/v1/me`, `POST /admin/v1/me/password` | Staff | Sign in, sign out, who I am, a new password |
-| `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost |
+| `GET /admin/v1/numbers` | Staff | `countries` with counts of people, `days` with pages read and their cost, `mail` with `mode` and how many messages are `waiting`, `staged`, `sent` and `failed` |
 | `GET /admin/v1/people?search=&country=&before=` | Staff | `people`: `userId`, `name`, `email`, `role`, `country`, `region`, `joinedAt`, `suspendedAt`. `next` or null |
 | `POST /admin/v1/people/:id/suspend`, `.../restore` | Admin | 204 |
 | `GET /admin/v1/staff` | Staff | The team |

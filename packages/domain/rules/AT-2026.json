@@ -1,0 +1,303 @@
+{
+  "country": "AT",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Vienna",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "New self-employed, by actual expenses", "ar": "عمل حر (Neue Selbständige) بالمصاريف الفعلية" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "allowance-first",
+          "kind": "other",
+          "name": { "en": "Profit allowance for the insurance base", "ar": "إعفاء الربح لحساب التأمين" },
+          "base": "profit",
+          "aside": true,
+          "tables": [{ "bands": [[0, "11.65"]] }],
+          "maximum": 4950,
+          "cite": [2]
+        },
+        {
+          "id": "insurance",
+          "kind": "social",
+          "name": { "en": "Pension and health insurance (SVS)", "ar": "تأمين المعاش والصحة (SVS)" },
+          "base": "profit",
+          "minus": [{ "bucket": "allowance-first", "share": "100" }],
+          "tables": [{ "upTo": 6613, "bands": [[0, "0"]] }, { "bands": [[0, "25.3"], [97020, "0"]] }],
+          "cite": [0, 3]
+        },
+        {
+          "id": "provision",
+          "kind": "social",
+          "name": { "en": "Provision fund and accident insurance (SVS)", "ar": "صندوق المستقبل وتأمين الحوادث (SVS)" },
+          "base": "profit",
+          "minus": [{ "bucket": "allowance-first", "share": "100" }],
+          "tables": [{ "upTo": 6613, "bands": [[0, "0"]] }, { "add": "155.40", "bands": [[0, "1.53"], [97020, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "allowance",
+          "kind": "other",
+          "name": { "en": "Profit allowance", "ar": "إعفاء الربح" },
+          "base": "profit",
+          "aside": true,
+          "minus": [{ "bucket": "insurance", "share": "100" }, { "bucket": "provision", "share": "100" }],
+          "tables": [{ "bands": [[0, "15"]] }],
+          "maximum": 4950,
+          "cite": [2]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "minus": [
+            { "bucket": "insurance", "share": "100" },
+            { "bucket": "provision", "share": "100" },
+            { "bucket": "allowance", "share": "100" }
+          ],
+          "tables": [
+            {
+              "bands": [[0, "0"], [13539, "20"], [21992, "30"], [36458, "40"], [70365, "48"], [104859, "50"], [1000000, "55"]]
+            }
+          ],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for a new self-employed person (Neue Selbständige) without a trade licence, insured for twelve months. Trades with a licence and some professions, such as doctors, have other rules.",
+      "ar": "الرقم لصاحب عمل حر من غير رخصة تجارة (Neue Selbständige)، مؤمّن عليه 12 شهر. أصحاب الرخص وبعض المهن زي الدكاترة ليهم قواعد تانية."
+    },
+    {
+      "en": "The flat rates for expenses: 15 percent of receipts in 2026, and 6 percent for consulting, writing, teaching and science. The app uses the expenses you entered.",
+      "ar": "المصاريف الجزافية: 15 في المئة من الإيراد في 2026، و6 في المئة للاستشارات والكتابة والتدريس والعلوم. التطبيق بيستخدم المصاريف اللي كتبتها."
+    },
+    {
+      "en": "The second part of the profit allowance, for people who invest.",
+      "ar": "الجزء التاني من إعفاء الربح، للي بيستثمر."
+    },
+    { "en": "Tax credits for families, earners and commuters.", "ar": "خصومات الأسرة والعاملين والمواصلات." },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    {
+      "en": "Value added tax, and tax that a client already held back.",
+      "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 2,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment 1 of 4", "ar": "ضريبة الدخل المقدمة 1 من 4" },
+      "when": {
+        "en": "For the running year, by the notice of the tax office. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية، حسب إخطار مصلحة الضرائب. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 5,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment 2 of 4", "ar": "ضريبة الدخل المقدمة 2 من 4" },
+      "when": {
+        "en": "For the running year, by the notice of the tax office. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية، حسب إخطار مصلحة الضرائب. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 8,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment 3 of 4", "ar": "ضريبة الدخل المقدمة 3 من 4" },
+      "when": {
+        "en": "For the running year, by the notice of the tax office. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية، حسب إخطار مصلحة الضرائب. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 11,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax prepayment 4 of 4", "ar": "ضريبة الدخل المقدمة 4 من 4" },
+      "when": {
+        "en": "For the running year, by the notice of the tax office. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية، حسب إخطار مصلحة الضرائب. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return, online", "ar": "الإقرار السنوي لضريبة الدخل، أونلاين" },
+      "when": {
+        "en": "Through FinanzOnline, for the calendar year before. On paper it is 30 April. With a tax adviser it can be later. The date is shown as it is, even on a weekend.",
+        "ar": "عن طريق FinanzOnline، عن السنة الميلادية اللي فاتت. على الورق الميعاد 30 أبريل. مع مستشار ضريبي ممكن يبقى بعد كده. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 4
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "insurance-limit",
+      "if": { "receiptsFrom": 6613 },
+      "text": {
+        "en": "Above 6,613.20 EUR of yearly income in 2026 pension and health insurance with SVS is compulsory for the new self-employed.",
+        "ar": "فوق 6,613.20 يورو دخل في السنة في 2026، تأمين المعاش والصحة في SVS إجباري لأصحاب العمل الحر."
+      },
+      "ask": { "en": "Did you tell SVS what you expect to earn?", "ar": "هل بلّغت SVS بالدخل اللي متوقعه؟" },
+      "cite": 0
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 55000 },
+      "text": {
+        "en": "The VAT exemption for small businesses ends at 55,000 EUR of sales in a calendar year. It lasts to the end of that year when the limit is passed by no more than 10 percent.",
+        "ar": "إعفاء المشاريع الصغيرة من القيمة المضافة بينتهي عند 55,000 يورو مبيعات في السنة. وبيكمل لآخر السنة لو الزيادة مش أكتر من 10 في المئة."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 5
+    },
+    {
+      "id": "flat-expenses",
+      "if": { "receiptsUpTo": 420000 },
+      "text": {
+        "en": "Instead of actual expenses you may take a flat share of receipts: 15 percent in 2026, or 6 for consulting, writing, teaching and science. Social insurance comes off besides.",
+        "ar": "بدل المصاريف الفعلية ممكن تاخد نسبة ثابتة من الإيراد: 15 في المئة في 2026، أو 6 للاستشارات والكتابة والتدريس والعلوم. والتأمينات بتتخصم كمان."
+      },
+      "ask": { "en": "Are your real expenses lower than that?", "ar": "هل مصاريفك الفعلية أقل من كده؟" },
+      "cite": 6
+    }
+  ],
+  "sources": [
+    {
+      "title": "Insurance for the new self-employed, 2026",
+      "publisher": "Social Insurance Institution for the Self-Employed (SVS)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.svs.at/cdscontent/load?contentid=10008.765255",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: health 6.8 percent, pension 18.5, provision fund 1.53, accident insurance 12.95 EUR a month. Highest base of 97,020 a year. Compulsory above 6,613.20. The prescribed contributions are added back to the income."
+    },
+    {
+      "title": "Tax rates and credits",
+      "publisher": "Federal Ministry of Finance",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/steuertarif-steuerabsetzbetraege/steuertarif-steuerabsetzbetraege.html",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: nothing to 13,539 EUR, 20 percent to 21,992, 30 to 36,458, 40 to 70,365, 48 to 104,859, 50 to 1,000,000, 55 above."
+    },
+    {
+      "title": "Profit allowance",
+      "publisher": "Business Service Portal, usp.gv.at",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebseinnahmen-und-ausgaben/gewinnfreibetrag.html",
+      "checkedOn": "2026-12-31",
+      "supports": "15 percent of profit up to 33,000 EUR, at most 4,950, without any investment. State of 1 January 2026."
+    },
+    {
+      "title": "Final contributions from the fourth year",
+      "publisher": "Social Insurance Institution for the Self-Employed (SVS)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.svs.at/cdscontent/?contentid=10007.816610",
+      "checkedOn": "2026-12-31",
+      "supports": "The base is the income of the tax notice plus the pension and health contributions of the year. The page shows no year."
+    },
+    {
+      "title": "Prepayments and income tax return",
+      "publisher": "Business Service Portal, usp.gv.at",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.usp.gv.at/themen/steuern-finanzen/einkommensteuer-ueberblick/est-vorauszahlungen-und-est-erklaerung.html",
+      "checkedOn": "2026-12-31",
+      "supports": "15 February, 15 May, 15 August and 15 November. Return by 30 April on paper and 30 June online."
+    },
+    {
+      "title": "Small businesses, rules since 1 January 2025",
+      "publisher": "Business Service Portal, usp.gv.at",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/weitere-steuertatbestaende-und-befreiungen/kleinunternehmen.html",
+      "checkedOn": "2026-12-31",
+      "supports": "55,000 EUR in a calendar year, with 10 percent of tolerance in the year it is passed."
+    },
+    {
+      "title": "Flat expenses: higher limits in 2025 and 2026",
+      "publisher": "Business Service Portal, usp.gv.at",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.usp.gv.at/aktuelles/newsliste/basispauschalierung-hoehere-grenzen-ab-2025-und-2026.html",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: 15 percent of receipts, 6 for some work, up to 420,000 EUR of receipts. Compulsory social insurance comes off besides."
+    }
+  ],
+  "open": [
+    {
+      "en": "No page says whether the profit allowance lowers the insurance base. SVS starts from the income of the tax notice, so the figure takes the allowance off first.",
+      "ar": "مفيش صفحة بتقول إذا كان إعفاء الربح بيقلل أساس التأمين. SVS بتبدأ من الدخل اللي في إخطار الضريبة، فالرقم بيخصم الإعفاء الأول."
+    },
+    {
+      "en": "The insurance and the allowance depend on each other. The file uses 11.65 percent of profit for the first step, which is a rounded share, so the insurance can be up to about 30 EUR off below 43,500 EUR of profit.",
+      "ar": "التأمين والإعفاء معتمدين على بعض. الملف بيستخدم 11.65 في المئة من الربح في أول خطوة، ودي نسبة مقرّبة، فالتأمين ممكن يفرق لحد حوالي 30 يورو تحت 43,500 يورو ربح."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "normal",
+      "receipts": "7000",
+      "expenses": "0",
+      "expect": { "insurance": "0", "provision": "0", "income-tax": "0" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "25000",
+      "expenses": "1000",
+      "expect": { "insurance": "5364.61", "provision": "479.82", "income-tax": "378.65" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "70000",
+      "expenses": "10000",
+      "expect": { "insurance": "13927.65", "provision": "997.67", "income-tax": "7497.07" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "160000",
+      "expenses": "0",
+      "expect": { "insurance": "24546.06", "provision": "1639.81", "income-tax": "48152.88" }
+    }
+  ]
+}

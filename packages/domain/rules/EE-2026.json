@@ -1,0 +1,253 @@
+{
+  "country": "EE",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Tallinn",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Sole proprietor (FIE)", "ar": "نشاط فردي (FIE)" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "social-tax",
+          "kind": "social",
+          "name": { "en": "Social tax", "ar": "الضريبة الاجتماعية" },
+          "base": "profit",
+          "share": "75.19",
+          "tables": [{ "add": "3508.56", "bands": [[0, "0"], [10632, "33"], [111720, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "deduct": 8400,
+          "minus": [{ "bucket": "social-tax", "share": "100" }],
+          "tables": [{ "bands": [[0, "22"]] }],
+          "cite": [1, 2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The contribution to the second pillar of the pension, 2, 4 or 6 percent of the income after social tax. Whoever joined must pay it, and the app does not know if you did. At 2 percent it is at most 2,234.40 EUR.",
+      "ar": "اشتراك الركن التاني للمعاش، 2 أو 4 أو 6 في المئة من الدخل بعد الضريبة الاجتماعية. اللي مشترك لازم يدفعه، والتطبيق ما يعرفش إنت مشترك ولا لأ. عند 2 في المئة أقصاه 2,234.40 يورو."
+    },
+    {
+      "en": "The figure is for twelve months as a sole proprietor and no salary. An employer's social tax can lower the four advances.",
+      "ar": "الرقم لـ12 شهر نشاط فردي ومن غير مرتب. الضريبة الاجتماعية اللي بيدفعها صاحب شغل ممكن تقلل الدفعات الأربعة."
+    },
+    {
+      "en": "The entrepreneur account, and a private limited company, which have their own rules.",
+      "ar": "حساب رائد الأعمال، والشركة المحدودة، وكل واحد ليه قواعده."
+    },
+    {
+      "en": "The higher tax-free amount at pension age, 9,312 EUR a year.",
+      "ar": "الإعفاء الأعلى لسن المعاش، 9,312 يورو في السنة."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    {
+      "en": "Value added tax, and tax that a client already held back.",
+      "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "social-1",
+      "kind": "pay",
+      "month": 3,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social tax advance 1 of 4", "ar": "دفعة الضريبة الاجتماعية 1 من 4" },
+      "when": {
+        "en": "877.14 EUR a quarter in 2026. The date is shown as it is, even on a weekend.",
+        "ar": "877.14 يورو كل ربع سنة في 2026. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "social-2",
+      "kind": "pay",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social tax advance 2 of 4", "ar": "دفعة الضريبة الاجتماعية 2 من 4" },
+      "when": {
+        "en": "877.14 EUR a quarter in 2026. The date is shown as it is, even on a weekend.",
+        "ar": "877.14 يورو كل ربع سنة في 2026. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "social-3",
+      "kind": "pay",
+      "month": 9,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social tax advance 3 of 4", "ar": "دفعة الضريبة الاجتماعية 3 من 4" },
+      "when": {
+        "en": "877.14 EUR a quarter in 2026. The date is shown as it is, even on a weekend.",
+        "ar": "877.14 يورو كل ربع سنة في 2026. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "social-4",
+      "kind": "pay",
+      "month": 12,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Social tax advance 4 of 4", "ar": "دفعة الضريبة الاجتماعية 4 من 4" },
+      "when": {
+        "en": "877.14 EUR a quarter in 2026. The date is shown as it is, even on a weekend.",
+        "ar": "877.14 يورو كل ربع سنة في 2026. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return with form E", "ar": "الإقرار السنوي مع نموذج E" },
+      "when": {
+        "en": "Opens on 15 February, for the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "بيفتح 15 فبراير، عن السنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "final-payment",
+      "kind": "pay",
+      "month": 10,
+      "day": 1,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Pay the rest of income tax and social tax", "ar": "دفع باقي ضريبة الدخل والضريبة الاجتماعية" },
+      "when": {
+        "en": "By the notice of the tax board, which comes by 1 September. The date is shown as it is, even on a weekend.",
+        "ar": "حسب إخطار مصلحة الضرائب، اللي بييجي لحد 1 سبتمبر. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "least-social-tax",
+      "if": {},
+      "text": {
+        "en": "A sole proprietor pays at least 3,508.56 EUR of social tax for a full year in 2026, in four advances of 877.14, even with a small profit.",
+        "ar": "صاحب النشاط الفردي بيدفع على الأقل 3,508.56 يورو ضريبة اجتماعية عن سنة كاملة في 2026، على أربع دفعات 877.14، حتى لو الربح قليل."
+      },
+      "ask": { "en": "Does an employer already pay social tax for you?", "ar": "هل فيه صاحب شغل بيدفعها عنك بالفعل؟" },
+      "cite": 0
+    },
+    {
+      "id": "income-advance",
+      "if": {},
+      "text": {
+        "en": "Who had business income last year pays income tax in advance by 15 September and 15 December, a quarter of last year's tax each time.",
+        "ar": "اللي كان عنده دخل من نشاط السنة اللي فاتت بيدفع ضريبة دخل مقدمة لحد 15 سبتمبر و15 ديسمبر، كل مرة ربع ضريبة السنة اللي فاتت."
+      },
+      "cite": 1
+    },
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 40000 },
+      "text": {
+        "en": "Registration for VAT is required when supplies in Estonia pass 40,000 EUR from the start of the calendar year.",
+        "ar": "التسجيل في ضريبة القيمة المضافة مطلوب لما المبيعات في إستونيا تعدي 40,000 يورو من أول السنة."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "The ABCs for a self-employed person",
+      "publisher": "Estonian Tax and Customs Board",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.emta.ee/en/node/125/handbook/7/pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: 33 percent on business income divided by 1.33. An advance of 877.14 EUR a quarter from a monthly rate of 886. At most 36,867.60, from ten times the minimum wage of 886 for three months and 946 for nine. Second pillar: 2, 4 or 6 percent for people who joined."
+    },
+    {
+      "title": "Income tax for self-employed persons",
+      "publisher": "Estonian Tax and Customs Board",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.emta.ee/en/business-client/registration-business/businesses/self-employed-persons/income-tax",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: 22 percent. Return by 30 April, payment by 1 October, advances by 15 September and 15 December."
+    },
+    {
+      "title": "Calculation of basic exemption",
+      "publisher": "Estonian Tax and Customs Board",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.emta.ee/en/private-client/taxes-and-payment/tax-incentives/calculation-basic-exemption",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: 8,400 EUR a year whatever the income, 9,312 at pension age."
+    },
+    {
+      "title": "Obligation to register for VAT",
+      "publisher": "Estonian Tax and Customs Board",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.emta.ee/en/node/333/chapter/36102/pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "Above 40,000 EUR of supplies in Estonia from the start of the calendar year."
+    }
+  ],
+  "open": [
+    {
+      "en": "Social tax is on business income divided by 1.33. The file uses 75.19 percent, which is the same to two decimals, so the figure can be about 0.7 cents off for each 1,000 EUR.",
+      "ar": "الضريبة الاجتماعية على دخل النشاط مقسوم على 1.33. الملف بيستخدم 75.19 في المئة، وده نفس الرقم لحد خانتين، فممكن يفرق حوالي 0.7 سنت لكل 1,000 يورو."
+    },
+    {
+      "en": "The guide says the pension contribution goes on form A and is not a business expense. We did not find whether it lowers income tax.",
+      "ar": "الدليل بيقول إن اشتراك المعاش بيتكتب في نموذج A ومش مصروف نشاط. ما لقيناش إذا كان بيقلل ضريبة الدخل."
+    },
+    {
+      "en": "The four dates in the guide are 16 March, 15 June, 15 September and 15 December 2026. The file shows the 15th.",
+      "ar": "المواعيد الأربعة في الدليل 16 مارس و15 يونيو و15 سبتمبر و15 ديسمبر 2026. الملف مكتوب فيه يوم 15."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "normal",
+      "receipts": "10000",
+      "expenses": "0",
+      "expect": { "social-tax": "3508.56", "income-tax": "0" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "40000",
+      "expenses": "10000",
+      "expect": { "social-tax": "7443.81", "income-tax": "3114.36" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "150000",
+      "expenses": "0",
+      "expect": { "social-tax": "36867.60", "income-tax": "23041.13" }
+    }
+  ]
+}

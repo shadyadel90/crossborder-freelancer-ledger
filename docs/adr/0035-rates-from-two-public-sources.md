@@ -24,3 +24,11 @@ With `LEDGER_RATES=off`, and in every test, no outside address is called.
 ## What it costs
 
 For a currency only the Treasury has, the rate can be weeks old. The screen says so.
+
+## Note, 31 December 2026
+
+Built on the server, the web, Android and the iPhone. Three things the text above leaves open:
+
+- The Treasury can change a rate inside a quarter, with a day of its own. That day counts, and the newest figure on or before the day of the entry is offered. When two currencies have different days, the older one is shown.
+- A figure that a source puts right later is kept as a new row. Entries keep the rate they have.
+- No offer when a name of the Treasury can mean two currencies, or when the rate has fewer than four digits that count within ten decimals.

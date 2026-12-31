@@ -1,0 +1,211 @@
+{
+  "country": "TZ",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "TZS",
+  "timeZone": "Africa/Dar_es_Salaam",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "By profit, with full accounts", "ar": "على الربح، بحسابات كاملة" },
+      "when": {
+        "en": "Your turnover is above 200 million TZS, or you chose to leave the presumptive tax.",
+        "ar": "رقم أعمالك فوق 200 مليون شلن، أو اخترت تسيب الضريبة التقديرية."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "0"], [3240000, "8"], [6240000, "20"], [9120000, "25"], [12000000, "30"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "presumptive",
+      "name": { "en": "Presumptive tax on turnover, with records", "ar": "ضريبة تقديرية على رقم الأعمال، بدفاتر" },
+      "when": {
+        "en": "You live in Tanzania, all your income is from a business there, turnover is up to 200 million TZS, and you keep the records the law asks for.",
+        "ar": "مقيم في تنزانيا، وكل دخلك من نشاط هناك، ورقم أعمالك لحد 200 مليون شلن، وماسك الدفاتر اللي القانون طالبها."
+      },
+      "steps": true,
+      "receiptsUpTo": 200000000,
+      "buckets": [
+        {
+          "id": "turnover-tax",
+          "kind": "income",
+          "name": { "en": "Presumptive tax", "ar": "الضريبة التقديرية" },
+          "base": "receipts",
+          "tables": [{ "upTo": 11000000, "bands": [[0, "0"], [4000000, "3"]] }, { "bands": [[0, "4"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social security. We did not read whether a person who works for themselves must join a fund.",
+      "ar": "التأمينات الاجتماعية. ما قريناش إذا كان اللي شغال لحسابه لازم يشترك في صندوق."
+    },
+    {
+      "en": "The presumptive tax without records: 100,000 TZS a year for turnover from 4 to 7 million, 250,000 to 11 million, and 4 percent above.",
+      "ar": "الضريبة التقديرية من غير دفاتر: 100,000 شلن في السنة لرقم أعمال من 4 لـ7 مليون، و250,000 لحد 11 مليون، و4 في المئة فوق كده."
+    },
+    {
+      "en": "No presumptive tax in the first twelve months after a new tax number.",
+      "ar": "مفيش ضريبة تقديرية في أول 12 شهر بعد رقم ضريبي جديد."
+    },
+    {
+      "en": "Fixed amounts for vehicles, value added tax, the skills levy and local fees.",
+      "ar": "المبالغ الثابتة للعربيات، وضريبة القيمة المضافة، ورسم المهارات، ورسوم المحليات."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 1 of 4", "ar": "قسط ضريبة الدخل 1 من 4" },
+      "when": {
+        "en": "For people taxed by profit, for the running calendar year. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع على الربح، عن السنة الميلادية الجارية. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 2 of 4", "ar": "قسط ضريبة الدخل 2 من 4" },
+      "when": {
+        "en": "For people taxed by profit, for the running calendar year. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع على الربح، عن السنة الميلادية الجارية. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 9,
+      "day": 30,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 3 of 4", "ar": "قسط ضريبة الدخل 3 من 4" },
+      "when": {
+        "en": "For people taxed by profit, for the running calendar year. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع على الربح، عن السنة الميلادية الجارية. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 12,
+      "day": 31,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 4 of 4", "ar": "قسط ضريبة الدخل 4 من 4" },
+      "when": {
+        "en": "For people taxed by profit, for the running calendar year. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع على الربح، عن السنة الميلادية الجارية. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 6,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "الإقرار السنوي لضريبة الدخل" },
+      "when": {
+        "en": "For people taxed by profit, for the calendar year before. The presumptive tax asks for no return. The date is shown as it is, even on a weekend.",
+        "ar": "للي بيدفع على الربح، عن السنة الميلادية اللي فاتت. الضريبة التقديرية مالهاش إقرار. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "turnover-step",
+      "if": { "receiptsOver": 9000000, "receiptsUpTo": 11000000 },
+      "text": {
+        "en": "Above 11 million TZS of turnover the presumptive tax is 4 percent of all of it, and no longer 3 percent of the part above 4 million.",
+        "ar": "فوق 11 مليون شلن رقم أعمال، الضريبة التقديرية بتبقى 4 في المئة من كله، مش 3 في المئة من اللي فوق 4 مليون."
+      },
+      "cite": 1
+    },
+    {
+      "id": "new-business",
+      "if": {},
+      "text": {
+        "en": "A new business pays no presumptive tax in its first twelve months from the tax number. You have to apply for it.",
+        "ar": "النشاط الجديد ما بيدفعش ضريبة تقديرية في أول 12 شهر من الرقم الضريبي. لازم تقدم طلب."
+      },
+      "ask": { "en": "When did you get your tax number?", "ar": "أخدت رقمك الضريبي إمتى؟" },
+      "cite": 1
+    }
+  ],
+  "sources": [
+    {
+      "title": "Income tax for individuals",
+      "publisher": "Tanzania Revenue Authority",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.tra.go.tz/page/income-tax-for-individuals",
+      "checkedOn": "2026-12-31",
+      "supports": "A month: nothing to 270,000 TZS, 8 percent to 520,000, 20 to 760,000, 25 to 1,000,000, 30 above. Four instalments, and the return within six months. The page shows no year and still has the presumptive rate of 3.5 percent."
+    },
+    {
+      "title": "The Finance Act, 2026",
+      "publisher": "Tanzania Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.tra.go.tz/images/uploads/acts/THE_FINANCE_ACT,_2026.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "Section 27, from 1 July 2026: turnover to 200,000,000 TZS. With records 3 percent of what is above 4,000,000 to 11,000,000, then 4 percent of turnover. Without records 100,000 and 250,000. Nothing for the first twelve months of a new taxpayer. No change to the bands of individuals."
+    }
+  ],
+  "open": [
+    {
+      "en": "The rate of 4 percent is in an act that starts on 1 July 2026, and the tax year is the calendar year. We did not read which rate goes on the first half of 2026. It was 3.5 percent.",
+      "ar": "نسبة الـ4 في المئة في قانون بيبدأ 1 يوليو 2026، والسنة الضريبية هي السنة الميلادية. ما قريناش أنهي نسبة على أول نص من 2026. كانت 3.5 في المئة."
+    },
+    { "en": "The bands are by month. The file counts twelve of them.", "ar": "الشرايح بالشهر. الملف بيحسب 12 شهر." },
+    {
+      "en": "Whether money from clients abroad keeps a person out of the presumptive tax. Its business must have a source in Tanzania.",
+      "ar": "هل فلوس العملاء اللي برة بتخرّج الواحد من الضريبة التقديرية. شرطها إن مصدر النشاط يكون في تنزانيا."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "3240000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "15000000", "expenses": "3000000", "expect": { "income-tax": "1536000" } },
+    { "scheme": "normal", "receipts": "30000000", "expenses": "0", "expect": { "income-tax": "6936000" } },
+    { "scheme": "presumptive", "receipts": "7000000", "expenses": "0", "expect": { "turnover-tax": "90000" } },
+    { "scheme": "presumptive", "receipts": "11000000", "expenses": "0", "expect": { "turnover-tax": "210000" } },
+    { "scheme": "presumptive", "receipts": "11000001", "expenses": "0", "expect": { "turnover-tax": "440000.04" } },
+    {
+      "scheme": "presumptive",
+      "receipts": "50000000",
+      "expenses": "40000000",
+      "expect": { "turnover-tax": "2000000" }
+    }
+  ]
+}

@@ -57,9 +57,9 @@ test("an entry by hand, its correction, and the CSV", async () => {
   await page.fill("#date-hand", "2026-05-06"); await page.fill("#amount-hand", "١٢٥٠٫٥٠"); await page.selectOption("#direction-hand", "in"); await page.fill("#description-hand", "=SUM(A1) <b>invoice</b>");
   await page.click("#ok-hand"); await page.click("#k-hand"); await page.waitForSelector(".entry");
   assert.match(await page.textContent(".entry .desc"), /=SUM\(A1\) <b>invoice<\/b>/);
-  await page.locator(".entry summary").click(); await page.locator("[data-act=fix]").click(); await page.keyboard.type("12.345");
-  await page.locator("[data-act=save-fix]").click(); await page.waitForSelector(".fix .bad");
-  await page.locator(".fix input").fill("1300"); await page.locator("[data-act=save-fix]").click(); await page.waitForSelector(".entry.old");
+  await page.locator(".entry summary").click(); await page.locator("[data-act=fix]").click(); assert.equal(await page.evaluate(() => document.activeElement.id), "amount-fix"); await page.fill("#amount-fix", "12.345");
+  await page.click("#ok-fix"); await page.waitForSelector("#amount-fix[aria-invalid]");
+  await page.fill("#amount-fix", "1300"); await page.click("#ok-fix"); await page.click("#k-fix"); await page.waitForSelector(".entry.old");
   assert.equal(await page.locator(".entry").count(), 2);
   const [file] = await Promise.all([page.waitForEvent("download"), page.click("#csv-link")]);
   const csv = (await (await file.createReadStream()).toArray()).join("");

@@ -63,7 +63,7 @@ export function createViews(host: Host) {
   /** One line at a time, so there is one thing to look at and one thing to answer. */
   function readingView(r: ReadingModel): string {
     if (!r.lines.length) return `<p class="alert">${icon("triangle-alert")}${esc(t("fields.none"))}</p>`;
-    if (r.at == null && r.lines.every((l) => l.locked)) return savedView(r.lines.length, r.total);
+    if (r.at == null && r.lines.every((l) => l.locked)) return savedView(r.lines.filter((l) => !l.repeats).length, r.total);
     const n = r.lines.length, i = Math.min(lineToShow(r.lines, r.at), n - 1), l = r.lines[i]!;
     const step = (id: string, to: number, label: MessageKey, name: string) => `<button id="ln-${id}" class="step" data-act="line" data-v="${to}" aria-label="${esc(t(label))}" ${to < 0 || to >= n ? "disabled" : ""}>${icon(name, "flip")}</button>`;
     return `
@@ -73,7 +73,7 @@ export function createViews(host: Host) {
     ${l.locked && r.lines.some((x) => !x.locked) ? `<div class="acts"><button id="ln-on" class="main" data-act="line" data-v="${r.lines.findIndex((x) => !x.locked)}">${esc(t("line.go"))}</button></div>` : ""}`;
   }
   /** Every line of the page is in the ledger: what that changed, and the way on. */
-  const savedView = (n: number, total?: Money | null) => `<div class="saved"><span class="tick">${icon("check")}</span><h2>${esc(t(n === 1 ? "saved.one" : "saved.other", { n }))}</h2>
+  const savedView = (n: number, total?: Money | null) => `<div class="saved"><span class="tick">${icon("check")}</span><h2>${esc(n ? t(n === 1 ? "saved.one" : "saved.other", { n }) : t("line.repeat"))}</h2>
     ${total ? `<div><p class="lab">${esc(t("saved.total"))}</p><p class="big">${grand(amount(total))}</p></div>` : ""}</div>
     <div class="acts"><a id="done" class="main" href="#overview">${esc(t("saved.done"))}</a><a id="to-ledger" class="quiet" href="#ledger">${esc(t("saved.ledger"))}</a></div>`;
 
@@ -82,6 +82,8 @@ export function createViews(host: Host) {
   const whoWhen = (what: string, direction: "in" | "out", date: string) => [[esc(t(direction === "in" ? "line.from.in" : "line.from.out")), data(what)], [esc(t("field.date")), day(date, "full")]] as const;
   function lineView(l: LineModel): string {
     const { key, index: i, draft: f } = l;
+    const asked = host.question?.(l);
+    if (asked) return asked;
     if (l.checked) {
       const c = l.checked, land = l.landing, same = land?.fx.source === "IDENTITY", read = [[esc(t("line.read")), amount(signed(c.amount, c.direction))]] as const;
       return `<li class="line ink">
@@ -90,7 +92,7 @@ export function createViews(host: Host) {
         <p class="soft">${same ? esc(t("line.same")) : rateFrom(land.fx)}${land.effect ? `<br>${t("line.effect", { amount: amount(land.effect, true) })}` : ""}</p>`
         : said("line.ask", amount(signed(c.amount, c.direction)), whoWhen(c.description, c.direction, c.date))}
       ${l.rate ? rateForm(l.rate, key, i) : ""}
-      ${!land ? "" : l.locked ? `<p class="stamp">${icon("lock")}${esc(t("act.locked"))}</p>` : `<div class="acts"><button id="k-${key}" class="main" data-act="lock" data-v="${i}">${esc(t("act.lock"))}</button><button id="u-${key}" class="quiet" data-act="unconfirm" data-v="${i}">${esc(t("act.edit"))}</button></div>`}
+      ${!land ? "" : l.locked ? `<p class="stamp">${icon("lock")}${esc(t(l.repeats ? "line.repeat" : "act.locked"))}</p>` : `<div class="acts"><button id="k-${key}" class="main" data-act="lock" data-v="${i}">${esc(t(l.fixes ? "ledger.save" : "act.lock"))}</button><button id="u-${key}" class="quiet" data-act="unconfirm" data-v="${i}">${esc(t("act.edit"))}</button></div>`}
       ${l.error && !RATE_ERROR[l.error] ? `<p class="alert">${icon("x")}${esc(kit.problem(l.error))}</p>` : ""}
     </li>`;
     }
@@ -144,7 +146,7 @@ export function createViews(host: Host) {
       const bad = r.error !== null && RATE_ERROR[r.error] === name, text = bad ? kit.problem(r.error!) : hint;
       return `<div class="f mine f-${name} ${bad ? "need" : ""}"><label for="${name}-${key}">${label}</label><input id="${name}-${key}" data-rate="${name}" data-v="${i}" value="${esc(r[name] ?? "")}" autocomplete="off" ${text ? `aria-describedby="h-${name}-${key}"` : ""} ${bad ? 'aria-invalid="true"' : ""} ${attrs}>${text ? `<small id="h-${name}-${key}">${esc(text)}</small>` : ""}</div>`;
     };
-    return `<div class="rate-form">
+    return `<div class="rate-form">${host.offer?.(i) ?? ""}
       ${field("rate", t("rate.rate", { base: ltr(r.base), quote: ltr(r.quote) }), 'dir="ltr" inputmode="decimal"')}
       ${field("source", esc(t("rate.source")), `dir="auto" maxlength="80" placeholder="${esc(t("rate.source.hint"))}"`)}
       ${field("asOf", esc(t("rate.asof")), 'dir="ltr" inputmode="numeric" placeholder="YYYY-MM-DD"')}
@@ -246,7 +248,7 @@ export function createViews(host: Host) {
     const same = e.fx.source === "IDENTITY", old = e.replaced;
     const row = (k: MessageKey, v: string) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`;
     return `<li class="entry ${old ? "old" : ""}"><details name="entry" data-fold="${e.entryId}" ${host.open.has(e.entryId) ? "open" : ""}>
-    <summary><span class="desc">${data(e.description)}<small class="date">${day(e.date)}</small>${old ? `<small>${esc(t("ledger.replaced"))}</small>` : e.correctsEntryId ? `<small>${esc(t("ledger.correction"))}</small>` : ""}${e.check && !old ? `<small class="${e.check.state}">${esc(t(e.check.state === "question" ? "ledger.question" : "ledger.checked"))}</small>` : ""}</span>
+    <summary id="e-${e.entryId}"><span class="desc">${data(e.description)}<small class="date">${day(e.date)}</small>${old ? `<small>${esc(t(e.voided ? "ledger.removed" : "ledger.replaced"))}</small>` : e.correctsEntryId ? `<small>${esc(t("ledger.correction"))}</small>` : ""}${e.check && !old ? `<small class="${e.check.state}">${esc(t(e.check.state === "question" ? "ledger.question" : "ledger.checked"))}</small>` : ""}</span>
       <span class="n home">${amount(signed(e.home, e.direction))}</span>${icon("chevron-right", "chev flip")}</summary>
     <div class="body"><dl class="trail">
       ${same ? "" : row("ledger.amount", amount(signed(e.amount, e.direction)))}
@@ -337,6 +339,6 @@ export function createViews(host: Host) {
   </section>`;
   }
 
-  return { kit, langPick, notice, drawer, nav, top, side, back, readingNow, pageStatus, readingView, lineView, fieldsForm, rateForm, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView, yearName, daysLeft };
+  return { kit, langPick, notice, drawer, nav, top, side, back, readingNow, pageStatus, readingView, lineView, fieldsForm, rateForm, traceSteps, arithmetic, setAsideView, ledgerList, correction, calendarView, overviewView, yearName, daysLeft, facts, whoWhen, signed };
 }
 export type Views = ReturnType<typeof createViews>;

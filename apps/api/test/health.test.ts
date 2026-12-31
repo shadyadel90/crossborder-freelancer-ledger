@@ -104,7 +104,7 @@ test("what looks private is taken out of a line, and ids stay", () => {
 /** Runs main.ts as its own process until it says that it started, or until it ends. */
 async function start(env: Record<string, string>) {
   const { LEDGER_OWNER_URL, ...rest } = process.env, at = new URL(LEDGER_OWNER_URL ?? "postgres://127.0.0.1:54329");
-  const child = spawn(process.execPath, [new URL("../src/main.ts", import.meta.url).pathname], { env: { ...rest, LEDGER_DATABASE_URL: `postgres://${at.host}`, LEDGER_DATABASE: db.name, LEDGER_STORAGE: storage, PORT: "0", ...env } });
+  const child = spawn(process.execPath, [new URL("../src/main.ts", import.meta.url).pathname], { env: { ...rest, LEDGER_DATABASE_URL: `postgres://${at.host}`, LEDGER_DATABASE: db.name, LEDGER_STORAGE: storage, PORT: "0", LEDGER_RATES: "off", ...env } });
   let said = ""; const ended = new Promise<number | null>((yes) => child.once("close", yes));
   const url = new Promise<string | undefined>((yes) => { for (const s of [child.stdout, child.stderr]) s.on("data", (b) => { said += b; const m = /"event":"started".*?"url":"([^"]+)"/.exec(said); if (m) yes(m[1]); }); void ended.then(() => yes(undefined)); });
   return { url: await url, said: () => said, stop: () => { child.kill("SIGTERM"); return ended; } };

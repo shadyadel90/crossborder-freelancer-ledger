@@ -53,6 +53,7 @@ jobs:
           - { name: dark and the largest text, tests: "testDarkMode testLargestText" }
     env:
       LEDGER_STORAGE: /tmp/ledger-storage
+      LEDGER_RATES: "off"
       PG_DIR: /tmp/ledger-pgdata
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

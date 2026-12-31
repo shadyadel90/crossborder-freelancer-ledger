@@ -169,7 +169,6 @@ public enum Message: String, CaseIterable, Sendable {
     case ledgerAssist = "ledger.assist"
     case ledgerAssistNone = "ledger.assist.none"
     case ledgerCorrect = "ledger.correct"
-    case ledgerNewamount = "ledger.newamount"
     case ledgerSave = "ledger.save"
     case ledgerCancel = "ledger.cancel"
     case ledgerReplaced = "ledger.replaced"
@@ -178,7 +177,6 @@ public enum Message: String, CaseIterable, Sendable {
     case ledgerEmpty = "ledger.empty"
     case ledgerReason = "ledger.reason"
     case ledgerSample = "ledger.sample"
-    case ledgerCorrectNote = "ledger.correct.note"
     case checkTitle = "check.title"
     case checkNone = "check.none"
     case checkChecked = "check.checked"
@@ -321,6 +319,84 @@ public enum Message: String, CaseIterable, Sendable {
     case errUnknownScheme = "err.UNKNOWN_SCHEME"
     case upFind = "up.find"
     case upNofind = "up.nofind"
+    case navHelp = "nav.help"
+    case admCountry = "adm.country"
+    case ledgerNamed = "ledger.named"
+    case tipHome = "tip.home"
+    case tipTitle = "tip.title"
+    case tipGeneral = "tip.general"
+    case tipSource = "tip.source"
+    case tipAway = "tip.away"
+    case tipGone = "tip.gone"
+    case tipAsk = "tip.ask"
+    case tipAskWhy = "tip.ask.why"
+    case tipSee = "tip.see"
+    case tipSigned = "tip.signed"
+    case helpGoes = "help.goes"
+    case helpNobody = "help.nobody"
+    case helpQuestion = "help.question"
+    case helpSend = "help.send"
+    case helpNone = "help.none"
+    case helpAsked = "help.asked"
+    case helpYear = "help.year"
+    case helpState = "help.state"
+    case helpStateOpen = "help.state.open"
+    case helpStateOffered = "help.state.offered"
+    case helpStateAccepted = "help.state.accepted"
+    case helpWho = "help.who"
+    case helpSample = "help.sample"
+    case helpName = "help.name"
+    case helpLicence = "help.licence"
+    case helpIssuer = "help.issuer"
+    case helpLanguages = "help.languages"
+    case helpChecked = "help.checked"
+    case helpMeans = "help.means"
+    case helpAccept = "help.accept"
+    case helpDecline = "help.decline"
+    case helpClose = "help.close"
+    case helpCode = "help.code"
+    case helpLost = "help.lost"
+    case errOneRequest = "err.ONE_REQUEST"
+    case errTooManyRequests = "err.TOO_MANY_REQUESTS"
+    case errHelpStep = "err.HELP_STEP"
+    case remTitle = "rem.title"
+    case remDays = "rem.days"
+    case remOff = "rem.off"
+    case remDOne = "rem.d.one"
+    case remDFew = "rem.d.few"
+    case remDOther = "rem.d.other"
+    case helpShare = "help.share"
+    case remPhone = "rem.phone"
+    case remPhoneWhy = "rem.phone.why"
+    case remPhoneNo = "rem.phone.no"
+    case ledgerRemoved = "ledger.removed"
+    case removeOpen = "remove.open"
+    case removeWhat = "remove.what"
+    case removeWhy = "remove.why"
+    case removeGo = "remove.go"
+    case offerTitle = "offer.title"
+    case offerFrom = "offer.from"
+    case offerEcb = "offer.ecb"
+    case offerTreasury = "offer.treasury"
+    case offerQuarterly = "offer.quarterly"
+    case offerThrough = "offer.through"
+    case offerUse = "offer.use"
+    case sameTitle = "same.title"
+    case sameWhy = "same.why"
+    case sameWhyFix = "same.why.fix"
+    case sameNew = "same.new"
+    case sameOld = "same.old"
+    case sameWhere = "same.where"
+    case sameHand = "same.hand"
+    case sameYes = "same.yes"
+    case sameYesFix = "same.yes.fix"
+    case sameNo = "same.no"
+    case sameReason = "same.reason"
+    case lineRepeat = "line.repeat"
+    case errSamePayment = "err.SAME_PAYMENT"
+    case errNothingChanged = "err.NOTHING_CHANGED"
+    case errAlreadyVoided = "err.ALREADY_VOIDED"
+    case errReasonNeeded = "err.REASON_NEEDED"
 
     /// A switch and not a dictionary, so a sentence without its Arabic does not compile.
     var words: (en: String, ar: String) {
@@ -657,8 +733,6 @@ public enum Message: String, CaseIterable, Sendable {
             "إدخال يدوي")
         case .ledgerCorrect: ("Correct this entry",
             "تصحيح القيد")
-        case .ledgerNewamount: ("Right amount in {currency}",
-            "المبلغ الصحيح بعملة {currency}")
         case .ledgerSave: ("Add correction",
             "إضافة التصحيح")
         case .ledgerCancel: ("Cancel",
@@ -675,8 +749,6 @@ public enum Message: String, CaseIterable, Sendable {
             "سبب اختلاف السعر")
         case .ledgerSample: ("Sample rate",
             "سعر تجريبي")
-        case .ledgerCorrectNote: ("The old entry stays on record. The correction keeps its rate.",
-            "يبقى القيد القديم محفوظًا، ويحتفظ التصحيح بسعره.")
         case .checkTitle: ("Accountant's check",
             "مراجعة المحاسب")
         case .checkNone: ("Not checked yet",
@@ -713,8 +785,8 @@ public enum Message: String, CaseIterable, Sendable {
             "السنة الضريبية {year}")
         case .calFrom: ("Counted from {date}",
             "محسوبة من {date}")
-        case .calNoremind: ("This app sends no reminders.",
-            "لا يرسل هذا التطبيق أي تذكير.")
+        case .calNoremind: ("Email reminders do not exist yet.",
+            "لا توجد تذكيرات بالبريد الإلكتروني بعد.")
         case .calEmpty: ("No dates ahead",
             "لا توجد مواعيد قادمة")
         case .deadlineEgReturn: ("File the annual income tax return",
@@ -961,6 +1033,162 @@ public enum Message: String, CaseIterable, Sendable {
             "ابحث عن دولة")
         case .upNofind: ("No country has this name",
             "لا توجد دولة بهذا الاسم")
+        case .navHelp: ("Ask an accountant",
+            "اسأل محاسبًا")
+        case .admCountry: ("Country",
+            "البلد")
+        case .ledgerNamed: ("{name}, {date}",
+            "{name}، {date}")
+        case .tipHome: ("Things to know about tax: {n}",
+            "أمور تفيدك عن الضرائب: {n}")
+        case .tipTitle: ("Worth knowing",
+            "أمور تفيدك")
+        case .tipGeneral: ("General information, not advice.",
+            "معلومات عامة وليست استشارة.")
+        case .tipSource: ("Source: {source}",
+            "المصدر: {source}")
+        case .tipAway: ("Put away for this year",
+            "أخفِه هذه السنة")
+        case .tipGone: ("Put away",
+            "تم الإخفاء")
+        case .tipAsk: ("Ask an accountant",
+            "اسأل محاسبًا")
+        case .tipAskWhy: ("The team looks for an accountant in your country and passes on your question.",
+            "يبحث الفريق عن محاسب في دولتك وينقل إليه سؤالك.")
+        case .tipSee: ("See what was asked",
+            "اعرض السؤال")
+        case .tipSigned: ("Checked by {name}, licence {licence}, on {date}, for version {version}",
+            "راجعها {name}، ترخيص {licence}، في {date}، للنسخة {version}")
+        case .helpGoes: ("Your question goes to the Keepside team, who look for an accountant in {country}. No figure goes with it. Do not write account numbers.",
+            "يذهب سؤالك إلى فريق Keepside، ويبحث الفريق عن محاسب في {country}. لا يُرسل معه أي رقم من دفترك. لا تكتب أرقام حسابات.")
+        case .helpNobody: ("Nobody is listed for {country} yet. A question waits until the team finds someone.",
+            "لا يوجد محاسب في القائمة لدولة {country} بعد. ينتظر السؤال حتى يجد الفريق شخصًا.")
+        case .helpQuestion: ("Your question",
+            "سؤالك")
+        case .helpSend: ("Send to the team",
+            "أرسل إلى الفريق")
+        case .helpNone: ("Nothing was asked.",
+            "لا يوجد سؤال.")
+        case .helpAsked: ("Asked on",
+            "تاريخ السؤال")
+        case .helpYear: ("Tax year",
+            "السنة الضريبية")
+        case .helpState: ("State",
+            "الحالة")
+        case .helpStateOpen: ("Waiting for the team",
+            "ينتظر الفريق")
+        case .helpStateOffered: ("Someone was found",
+            "وجد الفريق محاسبًا")
+        case .helpStateAccepted: ("You let them in",
+            "سمحت له بالاطلاع")
+        case .helpWho: ("The team suggests this accountant",
+            "يقترح الفريق هذا المحاسب")
+        case .helpSample: ("Sample accountant. This is not a real person.",
+            "محاسب تجريبي. هذا ليس شخصًا حقيقيًا.")
+        case .helpName: ("Name",
+            "الاسم")
+        case .helpLicence: ("Licence",
+            "الترخيص")
+        case .helpIssuer: ("Issued by",
+            "جهة الإصدار")
+        case .helpLanguages: ("Languages",
+            "اللغات")
+        case .helpChecked: ("Checked by the team",
+            "راجعه الفريق")
+        case .helpMeans: ("If you let them in, they can read your whole ledger and leave checks. They cannot change anything, and you can end it at any time in your account.",
+            "إذا سمحت له، يستطيع قراءة دفترك كله وترك ملاحظات المراجعة. لا يستطيع تغيير شيء، ويمكنك إنهاء ذلك في أي وقت من حسابك.")
+        case .helpAccept: ("Let them in",
+            "اسمح له بالاطلاع")
+        case .helpDecline: ("Not this one",
+            "ليس هذا المحاسب")
+        case .helpClose: ("Close the request",
+            "أغلق الطلب")
+        case .helpCode: ("Give this code to {name}, or to the Keepside team to pass on. It works once, until {date}. Nothing is sent from here.",
+            "أعطِ هذا الرمز إلى {name}، أو إلى فريق Keepside لينقله. يعمل مرة واحدة حتى {date}. لا يُرسل شيء من هنا.")
+        case .helpLost: ("The code was shown once. If it was lost, make another one in your account.",
+            "ظهر الرمز مرة واحدة. إذا ضاع، أنشئ رمزًا آخر من حسابك.")
+        case .errOneRequest: ("One question at a time. Close the open one first.",
+            "سؤال واحد في كل مرة. أغلق السؤال المفتوح أولًا.")
+        case .errTooManyRequests: ("You asked five times today. Try again tomorrow.",
+            "سألت خمس مرات اليوم. حاول غدًا.")
+        case .errHelpStep: ("This request has moved on. Load it again.",
+            "تغيّرت حالة هذا الطلب. حمّله من جديد.")
+        case .remTitle: ("Reminders",
+            "التذكيرات")
+        case .remDays: ("How many days ahead",
+            "قبل الموعد بكم يوم")
+        case .remOff: ("No reminder",
+            "بدون تذكير")
+        case .remDOne: ("{n} day",
+            "{n} يوم")
+        case .remDFew: ("{n} days",
+            "{n} أيام")
+        case .remDOther: ("{n} days",
+            "{n} يومًا")
+        case .helpShare: ("Share the code",
+            "شارك الرمز")
+        case .remPhone: ("Notices on this phone",
+            "تنبيهات على هذا الهاتف")
+        case .remPhoneWhy: ("Around 9 in the morning, once for each date, with the name of the duty and its date and never an amount. This phone gives them by itself, also when the app is closed.",
+            "نحو التاسعة صباحًا، مرة واحدة لكل موعد، باسم الواجب وتاريخه وبدون أي مبلغ. يعطيها هذا الهاتف وحده، حتى والتطبيق مغلق.")
+        case .remPhoneNo: ("This phone does not allow notices from Keepside. Allow them in the settings of the phone, under Notifications, then turn this on.",
+            "لا يسمح هذا الهاتف بتنبيهات من Keepside. اسمح بها من إعدادات الهاتف، في قسم الإشعارات، ثم شغّل هذا الخيار.")
+        case .ledgerRemoved: ("Removed",
+            "أُزيل")
+        case .removeOpen: ("Remove this entry",
+            "إزالة القيد")
+        case .removeWhat: ("It stays in the history and no longer counts.",
+            "يبقى في السجل ولا يُحسب بعد الآن.")
+        case .removeWhy: ("Why should it not count?",
+            "لماذا لا يُحسب؟")
+        case .removeGo: ("Remove",
+            "إزالة")
+        case .offerTitle: ("A published rate",
+            "سعر منشور")
+        case .offerFrom: ("{source}, {date}",
+            "{source}، {date}")
+        case .offerEcb: ("European Central Bank",
+            "البنك المركزي الأوروبي")
+        case .offerTreasury: ("US Treasury",
+            "وزارة الخزانة الأمريكية")
+        case .offerQuarterly: ("This is a quarterly rate, so it can be weeks old. The rate of your bank on the day can differ.",
+            "هذا سعر ربع سنوي، فقد يكون عمره أسابيع. وقد يختلف عنه سعر بنكك في ذلك اليوم.")
+        case .offerThrough: ("Worked out through {currency}, because this pair is not published.",
+            "محسوب عن طريق {currency}، لأن السعر بين العملتين غير منشور.")
+        case .offerUse: ("Fill in this rate",
+            "املأ بهذا السعر")
+        case .sameTitle: ("Is this the same payment?",
+            "هل هذه هي الدفعة نفسها؟")
+        case .sameWhy: ("It looks like a payment that already counts. If it is the same one, nothing is added.",
+            "تشبه دفعة محسوبة بالفعل. إن كانت هي نفسها فلن يُضاف شيء.")
+        case .sameWhyFix: ("With this correction it looks like another entry that already counts. If it is the same payment, this entry is removed.",
+            "بعد هذا التصحيح يشبه القيد قيدًا آخر محسوبًا بالفعل. إن كانت الدفعة نفسها فسيُزال هذا القيد.")
+        case .sameNew: ("This one",
+            "هذه الدفعة")
+        case .sameOld: ("Already in the ledger",
+            "في الدفتر بالفعل")
+        case .sameWhere: ("Read from",
+            "المصدر")
+        case .sameHand: ("Added by hand",
+            "أُضيف باليد")
+        case .sameYes: ("Same payment",
+            "الدفعة نفسها")
+        case .sameYesFix: ("Same payment, remove this entry",
+            "الدفعة نفسها، أزل هذا القيد")
+        case .sameNo: ("Another payment",
+            "دفعة أخرى")
+        case .sameReason: ("The same payment as another entry",
+            "الدفعة نفسها في قيد آخر")
+        case .lineRepeat: ("Already in the ledger. Nothing was added.",
+            "في الدفتر بالفعل. لم يُضف شيء.")
+        case .errSamePayment: ("This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one.",
+            "تشبه هذه دفعة موجودة في الدفتر بالفعل. افتح تطبيق الويب لتوضّح إن كانت هي نفسها.")
+        case .errNothingChanged: ("Nothing is different yet. Change what was wrong.",
+            "لم يتغير شيء بعد. غيّر ما كان خطأ.")
+        case .errAlreadyVoided: ("This entry was removed already",
+            "أُزيل هذا القيد من قبل")
+        case .errReasonNeeded: ("Say why in a few words",
+            "اكتب السبب في كلمات قليلة")
         }
     }
 }

@@ -5,6 +5,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -46,18 +49,36 @@ fun day(text: String?): LocalDate? = runCatching { LocalDate.parse(text!!.take(1
 @Serializable data class PageDetail(val documentId: String, val fileName: String, val mediaType: String, val uploadedAt: String, val deleteAfter: String, val deleted: Boolean = false, val pages: Int = 1, val reading: Reading? = null)
 sealed interface Paper { class Picture(val bytes: ByteArray) : Paper; data class Text(val text: String) : Paper }
 
-data class Rate(val rate: String, val source: String, val asOf: String, /** Sent only after the server asked for one. */ val reason: String? = null)
+data class Rate(val rate: String, val source: String, val asOf: String, /** Sent only after the server asked for one. */ val reason: String? = null) {
+    fun body() = buildJsonObject { put("rate", rate); put("source", source); put("asOf", asOf); reason?.let { put("reason", it) } }
+}
 /** The five fields as a person confirmed them, with a rate when the currency is not the home one. */
 data class Input(val date: String?, val description: String, val direction: String?, val amount: String?, val currency: String?, val rate: Rate? = null) {
     /** The server wants all five fields every time, so a blank one is sent as null and not left out. */
-    fun body(key: String? = null): JsonObject = buildJsonObject {
-        put("date", date); put("description", description); put("direction", direction); put("amount", amount); put("currency", currency)
-        rate?.let { r -> put("rate", buildJsonObject { put("rate", r.rate); put("source", r.source); put("asOf", r.asOf); r.reason?.let { put("reason", it) } }) }
-        key?.let { put("key", it) }
+    fun body(key: String? = null, said: Said? = null): JsonObject = buildJsonObject {
+        for ((k, v) in five()) put(k, v); rate?.let { put("rate", it.body()) }; key?.let { put("key", it) }; said?.into(this)
     }
+    private fun five() = listOf("date" to date, "description" to description, "direction" to direction, "amount" to amount, "currency" to currency)
+    /** What is different from the entry. The rate goes along when it, the day or the currency is another one, and otherwise the server keeps the first one. */
+    fun fixes(e: Entry, said: Said? = null): JsonObject = buildJsonObject {
+        val was = of(e); for ((new, old) in five().zip(was.five())) if (new != old) put(new.first, new.second)
+        if (rate != null && (rate != was.rate || date != was.date || currency != was.currency)) put("rate", rate.body()); said?.into(this)
+    }
+    companion object { fun of(e: Entry) = Input(e.date, e.description, e.direction, e.amount.amount, e.amount.currency, if (e.isHome) null else Rate(e.fx.rate, e.fx.source, e.fx.asOf.take(10), e.fx.reason)) }
 }
+/** What a person answered when the server asked whether two payments are one. */
+sealed interface Said {
+    data class Same(val entry: String) : Said
+    data class Another(val entries: List<String>) : Said
+    fun into(to: JsonObjectBuilder) { when (this) { is Same -> to.put("sameAs", entry); is Another -> to.put("notSameAs", buildJsonArray { entries.forEach { add(it) } }) } }
+}
+/** A published rate for a currency and a day. `name` goes into the ledger as its source, and `day` as its day. It is shown, and only a press uses it. */
+@Serializable data class Offer(val rate: String, val source: Source, val name: String, val day: String, /** It can be weeks old. */ val quarterly: Boolean = false, /** The third currency it was worked out with. */ val through: String? = null) { @Serializable enum class Source { ecb, treasury } }
+/** An entry that counts already and looks like the one that was sent. `page` is missing for one typed by hand. */
+@Serializable data class Alike(val entryId: String, val date: String, val description: String, val direction: String, val amount: Money, val page: From? = null) { @Serializable data class From(val fileName: String? = null) }
 @Serializable data class Preview(val amount: Money, val home: Money, val rate: String, val taxYear: Int, val setAside: Money? = null, val change: Money? = null, /** False when there is no tax figure. The two amounts then mean nothing. */ val figure: Boolean = true)
-@Serializable data class Locked(val entryId: String? = null, val amount: Money, val home: Money, val rate: String)
+/** Where the payment is now. The figures are missing when it was one that counted already. */
+@Serializable data class Locked(val entryId: String? = null, val amount: Money? = null, val home: Money? = null, val rate: String? = null)
 
 @Serializable data class Entry(
     val entryId: String, val date: String, val description: String, val direction: String, val correctsEntryId: String? = null, val replaced: Boolean = false, val lockedAt: String, val readBy: String? = null,
@@ -90,7 +111,22 @@ data class Input(val date: String?, val description: String, val direction: Stri
 }
 @Serializable data class Source(val title: String, val publisher: String, val url: String, val checkedOn: String, val supports: String = "")
 /** The part of a rule file that a screen shows as it is. */
-@Serializable data class RuleNotes(val sources: List<Source> = emptyList(), val open: List<Both> = emptyList())
+@Serializable data class RuleNotes(val sources: List<Source> = emptyList(), val open: List<Both> = emptyList(), val version: String? = null, val signed: Signature? = null) {
+    /** A sample signature never takes away the line that nobody has checked. */
+    val checked get() = signed != null && !signed.sample
+}
+/** An accountant's name under one version of the rules. */
+@Serializable data class Signature(val name: String, val licence: String, val on: String, val sample: Boolean = true)
+/** General information from the country's file, with the page it rests on. Never advice. `ask` is something the app does not know, asked and never assumed. */
+@Serializable data class Suggestion(val id: String, val text: Both, val ask: Both? = null, val source: Source, /** Put away for this tax year. */ val away: Boolean = false)
+@Serializable data class Suggestions(val taxYear: Int, val suggestions: List<Suggestion> = emptyList()) { val standing get() = suggestions.filter { !it.away } }
+/** Somebody the team checked, and offers for one question. `sample` means invented, and every screen says so. */
+@Serializable data class Accountant(val id: String, val name: String, val country: String, val licence: String, val issuer: String, val languages: List<String> = emptyList(), val checkedBy: String, val checkedOn: String, val sample: Boolean = false)
+@Serializable data class HelpRequest(val id: String, val taxYear: Int, val question: String, val state: Step, val askedAt: String, val accountant: Accountant? = null) { @Serializable enum class Step { open, offered, accepted } }
+/** `listed` is whether the team knows a real accountant for the country, and `request` the one that is not closed. */
+@Serializable data class Help(val listed: Boolean, val request: HelpRequest? = null)
+/** What the server keeps about reminders. `web` is the choice of the web app, and the phone sends it back as it was. */
+@Serializable data class Reminders(val daysAhead: Int? = null, val web: Boolean = false)
 @Serializable data class Deadline(val id: String, val labelKey: String = "", val name: Both? = null, @SerialName("when") val whom: Both? = null, val taxYear: Int, val date: String, val movedFrom: String? = null, val appliesWhen: String = "", val confidence: String? = null, val source: Source)
 @Serializable data class Deadlines(val today: String, val deadlines: List<Deadline> = emptyList(), val level: String = "", val taxYearStart: YearStart? = null)
 @Serializable data class Overview(val today: String, val setAside: SetAside, val waiting: Waiting, val pages: Pages, val questions: Int = 0, val income: Income) {

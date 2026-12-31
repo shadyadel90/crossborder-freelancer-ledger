@@ -45,7 +45,7 @@ test("a second rate for the same currency and day needs a reason, and keeps it",
 });
 test("two different rates arriving together cannot both pass without a reason", async () => {
   const day = { source: "Sample bank", asOf: "2026-11-09" };
-  const both = await Promise.all(["47.1", "47.2", "47.3"].map((r) => call("POST", "/v1/entries", "owner", { ...entry("10.00"), rate: { rate: r, ...day } })));
+  const both = await Promise.all(["47.1", "47.2", "47.3"].map((r, i) => call("POST", "/v1/entries", "owner", { ...entry(`${10 + i}.00`), rate: { rate: r, ...day } })));
   assert.deepEqual(both.map((r) => r.status).sort(), [201, 422, 422]);
 });
 test("an invitation lets one person in, once", async () => {

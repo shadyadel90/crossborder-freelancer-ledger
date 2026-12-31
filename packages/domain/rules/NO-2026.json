@@ -1,0 +1,225 @@
+{
+  "country": "NO",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "official",
+  "currency": "NOK",
+  "timeZone": "Europe/Oslo",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Sole proprietor", "ar": "نشاط فردي" },
+      "when": null,
+      "steps": true,
+      "buckets": [
+        {
+          "id": "general",
+          "kind": "income",
+          "name": { "en": "Tax on general income, 22 percent", "ar": "ضريبة الدخل العام، 22 في المئة" },
+          "base": "profit",
+          "deduct": 114540,
+          "tables": [{ "bands": [[0, "22"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "bracket",
+          "kind": "income",
+          "name": { "en": "Bracket tax (trinnskatt)", "ar": "ضريبة الشرائح (trinnskatt)" },
+          "base": "profit",
+          "tables": [
+            {
+              "bands": [[0, "0"], [226100, "1.7"], [318300, "4"], [725050, "13.7"], [980100, "16.8"], [1467200, "17.8"]]
+            }
+          ],
+          "cite": [0]
+        },
+        {
+          "id": "insurance",
+          "kind": "social",
+          "name": { "en": "National insurance contribution", "ar": "اشتراك التأمين القومي (trygdeavgift)" },
+          "base": "profit",
+          "tables": [{ "upTo": 175440, "bands": [[0, "0"], [99650, "25"]] }, { "bands": [[0, "10.8"]] }],
+          "cite": [0]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "en": "The figure is for one person whose only income is a business. It takes off the personal allowance of 114,540 NOK. A salary beside it changes the bracket tax and the allowance.",
+      "ar": "الرقم لشخص دخله الوحيد من نشاطه. بيخصم الإعفاء الشخصي 114,540 كرونة. لو معاه مرتب، ضريبة الشرائح والإعفاء بيتغيروا."
+    },
+    {
+      "en": "The deduction for a normal return on money in the business. It lowers the income that bracket tax and insurance are on.",
+      "ar": "خصم العائد العادي على فلوس النشاط. بيقلل الدخل اللي عليه ضريبة الشرائح والتأمين."
+    },
+    {
+      "en": "Lower rates in Finnmark and part of Troms, and the insurance rate of 7.6 percent for fishing, hunting and child care at home.",
+      "ar": "النِسب الأقل في فينمارك وجزء من ترومس، ونسبة التأمين 7.6 في المئة للصيد ورعاية الأطفال في البيت."
+    },
+    {
+      "en": "Wealth tax, value added tax and voluntary insurance.",
+      "ar": "ضريبة الثروة، وضريبة القيمة المضافة، والتأمين الاختياري."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 3,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 1 of 4", "ar": "الضريبة المقدمة 1 من 4" },
+      "when": {
+        "en": "For the running year. When all of it is under 2,000 NOK it is due on 15 June. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية. لو كلها أقل من 2,000 كرونة بتتدفع يوم 15 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 6,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 2 of 4", "ar": "الضريبة المقدمة 2 من 4" },
+      "when": {
+        "en": "For the running year. When all of it is under 2,000 NOK it is due on 15 June. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية. لو كلها أقل من 2,000 كرونة بتتدفع يوم 15 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 9,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 3 of 4", "ar": "الضريبة المقدمة 3 من 4" },
+      "when": {
+        "en": "For the running year. When all of it is under 2,000 NOK it is due on 15 June. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية. لو كلها أقل من 2,000 كرونة بتتدفع يوم 15 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 12,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Advance tax 4 of 4", "ar": "الضريبة المقدمة 4 من 4" },
+      "when": {
+        "en": "For the running year. When all of it is under 2,000 NOK it is due on 15 June. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الجارية. لو كلها أقل من 2,000 كرونة بتتدفع يوم 15 يونيو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 0
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 5,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly tax return", "ar": "الإقرار السنوي" },
+      "when": {
+        "en": "For sole proprietors, for the calendar year before. The date is shown as it is, even on a weekend.",
+        "ar": "لأصحاب النشاط الفردي، عن السنة الميلادية اللي فاتت. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "vat",
+      "if": { "receiptsOver": 50000 },
+      "text": {
+        "en": "Registration for VAT is required when taxable sales pass 50,000 NOK in 12 months.",
+        "ar": "التسجيل في ضريبة القيمة المضافة مطلوب لما المبيعات الخاضعة تعدي 50,000 كرونة في 12 شهر."
+      },
+      "ask": { "en": "Are you registered already?", "ar": "هل أنت مسجّل بالفعل؟" },
+      "cite": 2
+    },
+    {
+      "id": "expected-profit",
+      "if": {},
+      "text": {
+        "en": "Nobody holds tax back for you. Enter the profit you expect in your tax deduction card, and the tax office sends four invoices.",
+        "ar": "محدش بيحجز الضريبة بدالك. اكتب الربح اللي متوقعه في بطاقة الضريبة، والمصلحة تبعت أربع فواتير."
+      },
+      "ask": { "en": "Did you enter an expected profit for this year?", "ar": "هل كتبت ربح متوقع للسنة دي؟" },
+      "cite": 2
+    }
+  ],
+  "sources": [
+    {
+      "title": "Advance tax for 2026, statement of the tax administration",
+      "publisher": "Norwegian Tax Administration (Skatteetaten)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.skatteetaten.no/en/rettskilder/type/uttalelser/uttalelser/forskuddsutskrivingen-2026/",
+      "checkedOn": "2026-12-31",
+      "supports": "2026: 22 percent on general income, personal allowance of 114,540 NOK. Bracket tax: 1.7 percent above 226,100, 4 above 318,300, 13.7 above 725,050, 16.8 above 980,100, 17.8 above 1,467,200. Insurance on business income: 10.8 percent, nothing to 99,650, and at most 25 percent of what is above that. Four dates of advance tax."
+    },
+    {
+      "title": "The tax return for sole proprietorships",
+      "publisher": "Norwegian Tax Administration (Skatteetaten)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.skatteetaten.no/en/business-and-organisation/tax-for-businesses/tax-return/sole-proprietorships/",
+      "checkedOn": "2026-12-31",
+      "supports": "31 May every year."
+    },
+    {
+      "title": "Starting your new sole proprietorship",
+      "publisher": "Norwegian Tax Administration (Skatteetaten)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.skatteetaten.no/en/business-and-organisation/start-and-run/new-as-a-business/new-enk/",
+      "checkedOn": "2026-12-31",
+      "supports": "VAT registration above 50,000 NOK in 12 months. The person pays advance tax, by invoice, four times a year."
+    }
+  ],
+  "open": [
+    {
+      "en": "The insurance contribution is at most 25 percent of the income above 99,650 NOK. That limit ends at 175,440.14, and the file has whole units, so it can be 2 øre off there.",
+      "ar": "اشتراك التأمين بحد أقصى 25 في المئة من الدخل فوق 99,650 كرونة. الحد ده بيخلص عند 175,440.14، والملف بأرقام صحيحة، فممكن يفرق 2 أوره هناك."
+    }
+  ],
+  "examples": [
+    {
+      "scheme": "normal",
+      "receipts": "99650",
+      "expenses": "0",
+      "expect": { "general": "0", "bracket": "0", "insurance": "0" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "150000",
+      "expenses": "0",
+      "expect": { "general": "7801.20", "bracket": "0", "insurance": "12587.50" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "650000",
+      "expenses": "50000",
+      "expect": { "general": "106801.20", "bracket": "12835.40", "insurance": "64800" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "1600000",
+      "expenses": "0",
+      "expect": { "general": "326801.20", "bracket": "158250.45", "insurance": "172800" }
+    }
+  ]
+}

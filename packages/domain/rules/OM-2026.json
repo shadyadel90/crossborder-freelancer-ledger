@@ -1,0 +1,175 @@
+{
+  "country": "OM",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "OMR",
+  "timeZone": "Asia/Muscat",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "establishment",
+      "name": { "en": "Establishment, normal rate", "ar": "مؤسسة، النسبة العادية" },
+      "when": {
+        "en": "You own a registered business alone, and it does not meet every condition of the small rate. A profession such as law, accounting or engineering belongs here.",
+        "ar": "عندك نشاط مسجّل باسمك لوحدك، ومش مستوفي كل شروط النسبة الصغيرة. المهن زي المحاماة والمحاسبة والهندسة مكانها هنا."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "15"]] }],
+          "cite": [0, 1, 2]
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "name": { "en": "Small establishment", "ar": "مؤسسة صغيرة" },
+      "receiptsUpTo": 150000,
+      "when": {
+        "en": "Your registered business has capital of 60,000 OMR or less, gross income of 150,000 OMR or less and 25 workers or fewer, and is not a profession.",
+        "ar": "نشاطك المسجّل رأس ماله 60,000 ريال أو أقل، وإجمالي دخله 150,000 ريال أو أقل، وعماله 25 أو أقل، ومش نشاط مهني."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [{ "bands": [[0, "3"]] }],
+          "cite": [0, 2]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "Social protection contributions. We have not read whether someone who works for themselves has to pay them, or how much.",
+      "ar": "اشتراكات الحماية الاجتماعية. لسه ما قريناش هل اللي بيشتغل لحسابه لازم يدفعها ولا لأ، ولا بكام."
+    },
+    {
+      "en": "Someone with no commercial registration. The authority says this tax applies to commercial registers, and the tax on people themselves starts only in 2028.",
+      "ar": "اللي ما عندوش سجل تجاري. الجهاز بيقول إن الضريبة دي على السجلات التجارية، والضريبة على الأفراد نفسهم بتبدأ في 2028 بس."
+    },
+    {
+      "en": "An exemption for some small establishments, such as one whose owner works in it full time. The page we read is cut off there, so the small figure can be too high.",
+      "ar": "إعفاء لبعض المؤسسات الصغيرة، زي اللي صاحبها متفرغ لإدارتها. الصفحة اللي قريناها ناقصة عند النقطة دي، فرقم المؤسسة الصغيرة ممكن يكون أعلى من اللازم."
+    },
+    {
+      "en": "Costs that the law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي القانون ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    { "en": "Value added tax.", "ar": "ضريبة القيمة المضافة." }
+  ],
+  "deadlines": [
+    {
+      "id": "small-return",
+      "kind": "file",
+      "month": 3,
+      "day": 31,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Return of a small establishment, and pay", "ar": "إقرار المؤسسة الصغيرة والدفع" },
+      "when": {
+        "en": "Only at the 3 percent rate, within three months of the end of the tax year. The date is shown as it is, even on a weekend.",
+        "ar": "بس لنسبة 3 في المئة، خلال تلات شهور من نهاية السنة الضريبية. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Return at the normal rate, and pay", "ar": "الإقرار بالنسبة العادية والدفع" },
+      "when": {
+        "en": "Only at the 15 percent rate, within four months of the end of the tax year. The date is shown as it is, even on a weekend.",
+        "ar": "بس لنسبة 15 في المئة، خلال أربع شهور من نهاية السنة الضريبية. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "scheme",
+      "if": {},
+      "text": {
+        "en": "A business owned by one person is taxed on its profit like a company. The rate is 15 percent, or 3 percent when every small condition is met. Read the conditions and pick the one that fits you.",
+        "ar": "النشاط اللي يملكه شخص واحد بيتحاسب على ربحه زي الشركة. النسبة 15 في المئة، أو 3 في المئة لو كل شروط المؤسسة الصغيرة موجودة. اقرا الشروط واختار اللي ينطبق عليك."
+      },
+      "ask": { "en": "Do you have a commercial registration?", "ar": "هل عندك سجل تجاري؟" },
+      "cite": 2
+    },
+    {
+      "id": "tax-2028",
+      "if": {},
+      "text": {
+        "en": "A law of 2025 brings in a tax on people from the beginning of 2028: 5 percent, for those whose yearly income is above 42,000 OMR.",
+        "ar": "قانون من 2025 بيبدأ ضريبة على دخل الأفراد من أول 2028: 5 في المئة، للي دخلهم السنوي فوق 42,000 ريال."
+      },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Income Tax Law, English version",
+      "publisher": "Oman Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tms.taxoman.gov.om/portal/documents/20126/1455220/income+tax+law+english.pdf",
+      "checkedOn": "2026-12-29",
+      "supports": "An establishment is owned by one natural person. Professions such as medicine, law, accounting and engineering are included. Article 112: 15 percent for an establishment. Article 150: the tax is due on the date of the return. The Arabic text prevails."
+    },
+    {
+      "title": "Tax rate",
+      "publisher": "Oman Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tms.taxoman.gov.om/portal/web/taxportal/tax-rate",
+      "checkedOn": "2026-12-29",
+      "supports": "15 percent of net taxable income for institutions and companies, and 3 percent for small enterprises that meet conditions."
+    },
+    {
+      "title": "Income tax questions and answers",
+      "publisher": "Oman Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tms.taxoman.gov.om/portal/income-tax-faqs",
+      "checkedOn": "2026-12-29",
+      "supports": "The tax applies to commercial registers, individual traders included. The conditions of the 3 percent rate. Three months to file at 3 percent, four at 15."
+    },
+    {
+      "title": "Issuance of the personal income tax law",
+      "publisher": "Oman Tax Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://tms.taxoman.gov.om/portal/w/issuance-of-personal-income-tax-pit-law",
+      "checkedOn": "2026-12-29",
+      "supports": "In force from the beginning of 2028, 5 percent, for people with more than 42,000 OMR a year."
+    }
+  ],
+  "open": [
+    {
+      "en": "Which freelance services the authority counts as a profession. The law names some and leaves the rest to a decision.",
+      "ar": "أنهي خدمات عمل حر الجهاز بيعتبرها مهنة. القانون بيسمّي بعضها وسايب الباقي لقرار."
+    },
+    {
+      "en": "How a person with a freelance permit and no commercial registration is treated before 2028.",
+      "ar": "إزاي بيتعامل اللي معاه تصريح عمل حر ومن غير سجل تجاري قبل 2028."
+    }
+  ],
+  "examples": [
+    { "scheme": "establishment", "receipts": "40000", "expenses": "10000", "expect": { "income-tax": "4500" } },
+    { "scheme": "establishment", "receipts": "150000.001", "expenses": "0", "expect": { "income-tax": "22500" } },
+    { "scheme": "establishment", "receipts": "5000", "expenses": "6000", "expect": { "income-tax": "0" } },
+    { "scheme": "small", "receipts": "150000", "expenses": "50000", "expect": { "income-tax": "3000" } },
+    { "scheme": "small", "receipts": "40000", "expenses": "10000", "expect": { "income-tax": "900" } }
+  ]
+}
