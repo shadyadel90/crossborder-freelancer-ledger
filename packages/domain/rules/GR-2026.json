@@ -1,0 +1,176 @@
+{
+  "country": "GR",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "EUR",
+  "timeZone": "Europe/Athens",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Freelancer, books and actual expenses", "ar": "عمل حر، بالدفاتر والمصاريف الفعلية" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "efka",
+          "kind": "social",
+          "name": { "en": "Social insurance (e-EFKA), first category", "ar": "التأمينات الاجتماعية (e-EFKA)، الفئة الأولى" },
+          "base": "profit",
+          "tables": [{ "add": "3129.24", "bands": [[0, "0"]] }],
+          "cite": [0]
+        },
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "minus": [{ "bucket": "efka", "share": "100" }],
+          "tables": [{ "bands": [[0, "9"], [10000, "20"], [20000, "26"], [30000, "34"], [40000, "39"], [60000, "44"]] }],
+          "cite": [1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The lowest income that the law presumes for freelancers. When your profit is below it, tax goes by the presumed income. It depends on the minimum wage and your years in business, and we did not read the amount for 2026.",
+      "ar": "أقل دخل بيفترضه القانون لأصحاب العمل الحر. لو ربحك أقل منه، الضريبة بتتحسب على الدخل المفترض. بيعتمد على الحد الأدنى للأجور وسنين الشغل، وما قريناش مبلغ 2026."
+    },
+    {
+      "en": "The figure is for a person without children who is over 30. People under 25, people from 26 to 30 and parents pay less in the first bands.",
+      "ar": "الرقم لشخص من غير أولاد وفوق الـ30. اللي تحت 25، واللي من 26 لـ30، والأهل بيدفعوا أقل في أول الشرائح."
+    },
+    {
+      "en": "The higher insurance categories, supplementary pension and lump-sum insurance of some professions, and lower contributions for beginners.",
+      "ar": "فئات التأمين الأعلى، والمعاش التكميلي وتأمين مكافأة النهاية لبعض المهن، والاشتراكات الأقل للمبتدئين."
+    },
+    {
+      "en": "The advance of 55 percent for the next year. It is paid with the tax and comes off next year's.",
+      "ar": "الدفعة المقدمة 55 في المئة عن السنة اللي بعدها. بتتدفع مع الضريبة وبتتخصم السنة الجاية."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    },
+    {
+      "en": "Value added tax, and tax that a client already held back.",
+      "ar": "ضريبة القيمة المضافة، وأي ضريبة حجزها العميل."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 7,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly return, E1 with E3", "ar": "الإقرار السنوي، E1 مع E3" },
+      "when": {
+        "en": "For the calendar year before. The page is about income of 2025, and that year the tax office moved the day to 24 July. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة الميلادية اللي فاتت. الصفحة عن دخل 2025، والسنة دي المصلحة مدّت الميعاد لـ24 يوليو. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "advance",
+      "if": {},
+      "text": {
+        "en": "With the yearly tax you also pay 55 percent of it in advance for the next year. It is half of that the first time you declare business income.",
+        "ar": "مع ضريبة السنة بتدفع كمان 55 في المئة منها مقدم عن السنة اللي بعدها. وبتبقى النص أول مرة تقر فيها بدخل من نشاط."
+      },
+      "ask": { "en": "Is this your first year with business income?", "ar": "هل دي أول سنة ليك بدخل من نشاط؟" },
+      "cite": 3
+    },
+    {
+      "id": "category",
+      "if": {},
+      "text": {
+        "en": "There are six insurance categories, from 250.77 to 675.87 EUR a month in 2026, plus 10 for unemployment. You choose one for the whole year. The figure uses the first.",
+        "ar": "فيه ست فئات تأمين، من 250.77 لحد 675.87 يورو في الشهر في 2026، و10 كمان للبطالة. بتختار فئة للسنة كلها. الرقم ماشي على الأولى."
+      },
+      "ask": { "en": "Which category are you in?", "ar": "أنت في أنهي فئة؟" },
+      "cite": 0
+    },
+    {
+      "id": "least-income",
+      "if": {},
+      "text": {
+        "en": "The law presumes a lowest income for freelancers, up to 50,000 EUR. You can contest it.",
+        "ar": "القانون بيفترض أقل دخل لأصحاب العمل الحر، لحد 50,000 يورو. تقدر تعترض عليه."
+      },
+      "ask": { "en": "How many years have you been in business?", "ar": "بقالك كام سنة في النشاط؟" },
+      "cite": 1
+    }
+  ],
+  "sources": [
+    {
+      "title": "Insurance contributions of 2026 for the self-employed, circular 6",
+      "publisher": "e-EFKA",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.e-efka.gov.gr/sites/default/files/2026-02/%CE%91%CF%83%CF%86%CE%B1%CE%BB%CE%B9%CF%83%CF%84%CE%B9%CE%BA%CE%AD%CF%82_%CE%B5%CE%B9%CF%83%CF%86%CE%BF%CF%81%CE%AD%CF%82_%CE%AD%CF%84%CE%BF%CF%85%CF%82_2026_%CE%BC%CE%B7_%CE%BC%CE%B9%CF%83%CE%B8%CF%89%CF%84%CF%8E%CE%BD_%CE%95%CE%BB%CE%B5%CF%85%CE%B8%CE%AD%CF%81%CF%89%CE%BD_%CE%95%CF%80%CE%B1%CE%B3%CE%B3%CE%B5%CE%BB%CE%BC%CE%B1%CF%84%CE%B9%CF%8E%CE%BD_%CE%91%CF%85%CF%84%CE%BF%CE%B1%CF%80%CE%B1%CF%83%CF%87%CE%BF%CE%BB%CE%BF%CF%8D%CE%BC%CE%B5%CE%BD%CF%89%CE%BD_%CE%91%CE%B3%CF%81%CE%BF%CF%84%CF%8E%CE%BD_V1.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "2026, first category: 185.09 EUR for pension and 65.68 for health, together 250.77 a month, and 10 for unemployment. The other five: 300.93, 360.63, 433.47, 519.45 and 675.87."
+    },
+    {
+      "title": "Income taxation, tax guide",
+      "publisher": "Ministry of Economy and Finance",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://minfin.gov.gr/en/tax-policy/tax-guide/income-taxation/",
+      "checkedOn": "2026-12-31",
+      "supports": "2026, business income without children: 9 percent to 10,000 EUR, 20 to 20,000, 26 to 30,000, 34 to 40,000, 39 to 60,000, 44 above. The presumed lowest income, up to 50,000."
+    },
+    {
+      "title": "Personal income tax return E1, E2, E3",
+      "publisher": "Independent Authority for Public Revenue (AADE)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.aade.gr/en/personal-income-tax-return-e1-e2-e3",
+      "checkedOn": "2026-12-31",
+      "supports": "Income of 2025: 15 July 2026."
+    },
+    {
+      "title": "Questions and answers on tax, May 2026",
+      "publisher": "Independent Authority for Public Revenue (AADE)",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.aade.gr/sites/default/files/2026-05/egxeiridio_erotiseon_apantiseon_forologias_may_2026.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "Question 26: an advance of 55 percent of the tax on business income, half for people who declare it for the first time."
+    }
+  ],
+  "open": [
+    {
+      "en": "That social insurance comes off the income before tax. We did not find it in words on an official page, and the figure takes it off.",
+      "ar": "إن التأمينات بتتخصم من الدخل قبل الضريبة. ما لقيناهاش بالنص في صفحة رسمية، والرقم بيخصمها."
+    },
+    { "en": "The day each month's insurance is due.", "ar": "يوم دفع التأمينات كل شهر." }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "3000", "expenses": "0", "expect": { "efka": "3129.24", "income-tax": "0" } },
+    {
+      "scheme": "normal",
+      "receipts": "25000",
+      "expenses": "5000",
+      "expect": { "efka": "3129.24", "income-tax": "2274.15" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "50000",
+      "expenses": "0",
+      "expect": { "efka": "3129.24", "income-tax": "11579.60" }
+    },
+    {
+      "scheme": "normal",
+      "receipts": "80000",
+      "expenses": "0",
+      "expect": { "efka": "3129.24", "income-tax": "24123.13" }
+    }
+  ]
+}

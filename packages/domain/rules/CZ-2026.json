@@ -1,0 +1,214 @@
+{
+  "country": "CZ",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "CZK",
+  "timeZone": "Europe/Prague",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "band-1",
+      "name": { "en": "Flat tax, band I", "ar": "الضريبة الموحدة، الفئة الأولى" },
+      "when": {
+        "en": "You joined the flat tax. Income to 1 million CZK for any work, to 1.5 million when three quarters of it is work with flat expenses of 60 or 80 percent, or to 2 million when it is work with 80.",
+        "ar": "اشتركت في الضريبة الموحدة. الدخل لحد مليون كرونة لأي شغل، أو 1.5 مليون لو تلات تربعه شغل مصاريفه الجزافية 60 أو 80 في المئة، أو 2 مليون لو 80."
+      },
+      "receiptsUpTo": 2000000,
+      "buckets": [
+        {
+          "id": "flat",
+          "kind": "other",
+          "name": {
+            "en": "Flat payment: income tax, pension and health together",
+            "ar": "الدفعة الموحدة: ضريبة الدخل والمعاش والصحة مع بعض"
+          },
+          "base": "receipts",
+          "tables": [{ "add": "109944", "bands": [[0, "0"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    },
+    {
+      "id": "band-2",
+      "name": { "en": "Flat tax, band II", "ar": "الضريبة الموحدة، الفئة التانية" },
+      "when": {
+        "en": "You joined the flat tax. Income to 1.5 million CZK for any work, or to 2 million when three quarters of it is work with flat expenses of 60 or 80 percent.",
+        "ar": "اشتركت في الضريبة الموحدة. الدخل لحد 1.5 مليون كرونة لأي شغل، أو 2 مليون لو تلات تربعه شغل مصاريفه الجزافية 60 أو 80 في المئة."
+      },
+      "receiptsUpTo": 2000000,
+      "buckets": [
+        {
+          "id": "flat",
+          "kind": "other",
+          "name": {
+            "en": "Flat payment: income tax, pension and health together",
+            "ar": "الدفعة الموحدة: ضريبة الدخل والمعاش والصحة مع بعض"
+          },
+          "base": "receipts",
+          "tables": [{ "add": "200940", "bands": [[0, "0"]] }],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "band-3",
+      "name": { "en": "Flat tax, band III", "ar": "الضريبة الموحدة، الفئة التالتة" },
+      "when": {
+        "en": "You joined the flat tax. Income to 2 million CZK for any work.",
+        "ar": "اشتركت في الضريبة الموحدة. الدخل لحد 2 مليون كرونة لأي شغل."
+      },
+      "receiptsUpTo": 2000000,
+      "buckets": [
+        {
+          "id": "flat",
+          "kind": "other",
+          "name": {
+            "en": "Flat payment: income tax, pension and health together",
+            "ar": "الدفعة الموحدة: ضريبة الدخل والمعاش والصحة مع بعض"
+          },
+          "base": "receipts",
+          "tables": [{ "add": "325668", "bands": [[0, "0"]] }],
+          "cite": [0]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The ordinary way, with a yearly return, income tax by bands and separate pension and health insurance. We could not read all its parts for 2026, so people outside the flat tax have no figure here.",
+      "ar": "الطريقة العادية، بإقرار سنوي وضريبة بالشرائح وتأمين معاش وصحة لوحدهم. ما قدرناش نقرا كل أجزائها لـ2026، فاللي برة الضريبة الموحدة مالوش رقم هنا."
+    },
+    {
+      "en": "The figure is for twelve months. Who starts during the year pays only from that month.",
+      "ar": "الرقم لـ12 شهر. اللي بيبدأ في نص السنة بيدفع من الشهر ده بس."
+    },
+    {
+      "en": "Sickness insurance, which is your choice, and value added tax. A VAT payer cannot be in the flat tax.",
+      "ar": "تأمين المرض، وده اختياري، وضريبة القيمة المضافة. اللي مسجّل في القيمة المضافة ما ينفعش يبقى في الضريبة الموحدة."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "join",
+      "kind": "register",
+      "month": 1,
+      "day": 10,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Join the flat tax, or change your band", "ar": "الاشتراك في الضريبة الموحدة، أو تغيير الفئة" },
+      "when": {
+        "en": "For the year that has just started. In 2026 the day was Monday 12 January. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة اللي لسه بادئة. في 2026 اليوم كان الاتنين 12 يناير. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    },
+    {
+      "id": "last-advance",
+      "kind": "pay",
+      "month": 12,
+      "day": 20,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Last flat payment of the year", "ar": "آخر دفعة موحدة في السنة" },
+      "when": {
+        "en": "A payment is due by the 20th of every month. The date is shown as it is, even on a weekend.",
+        "ar": "كل شهر دفعة لحد يوم 20. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "band-1-refund",
+      "if": {},
+      "text": {
+        "en": "The first band fell from 9,984 to 9,162 CZK a month, back to January 2026. Who paid the old amount for six months has 4,932 CZK to use or to ask back.",
+        "ar": "الفئة الأولى نزلت من 9,984 لـ9,162 كرونة في الشهر، من أول يناير 2026. اللي دفع القديم ست شهور ليه 4,932 كرونة يستخدمهم أو يستردهم."
+      },
+      "ask": {
+        "en": "Did you lower a later payment, or will you ask for the money?",
+        "ar": "هل قللت دفعة بعد كده، ولا هتطلب الفلوس؟"
+      },
+      "cite": 1
+    },
+    {
+      "id": "limit",
+      "if": { "receiptsOver": 1000000 },
+      "text": {
+        "en": "The first band is for any kind of work only up to 1 million CZK of income. Above it the band depends on the kind of work.",
+        "ar": "الفئة الأولى لأي نوع شغل لحد مليون كرونة دخل بس. فوق كده الفئة بتعتمد على نوع الشغل."
+      },
+      "ask": {
+        "en": "What share of your income is work with flat expenses of 60 or 80 percent?",
+        "ar": "كام في المئة من دخلك شغل مصاريفه الجزافية 60 أو 80 في المئة؟"
+      },
+      "cite": 2
+    },
+    {
+      "id": "limit-near",
+      "if": { "receiptsOver": 1700000 },
+      "text": {
+        "en": "The flat tax is closed to people whose income was above 2 million CZK.",
+        "ar": "الضريبة الموحدة مقفولة للي دخله عدى 2 مليون كرونة."
+      },
+      "cite": 2
+    }
+  ],
+  "sources": [
+    {
+      "title": "Flat tax 2026: news, dates and advice",
+      "publisher": "Financial Administration of the Czech Republic",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/pausalni-dan-2026-novinky-terminy",
+      "checkedOn": "2026-12-31",
+      "supports": "2026, a month: 9,984 CZK in the first band, 16,745 in the second and 27,139 in the third, with income tax, pension and health inside. To join by 12 January 2026."
+    },
+    {
+      "title": "Change of the flat payment for the first band from 1 July 2026",
+      "publisher": "Financial Administration of the Czech Republic, public questions",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/zmena-pausalnich-zaloh-pro-prvni-pasmo-od-1-7-2026-4578",
+      "checkedOn": "2026-12-31",
+      "supports": "9,162 CZK a month in place of 9,984, back to 1 January 2026. 4,932 CZK for six months can be used or asked back."
+    },
+    {
+      "title": "Flat tax, general information",
+      "publisher": "Financial Administration of the Czech Republic",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace",
+      "checkedOn": "2026-12-31",
+      "supports": "Income limits of the three bands, who may join, and the day, the tenth of the tax period."
+    },
+    {
+      "title": "Information on the flat tax for 2025, 2026 and 2027",
+      "publisher": "Financial Administration of the Czech Republic",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok",
+      "checkedOn": "2026-12-31",
+      "supports": "A payment by the 20th of every month."
+    }
+  ],
+  "open": [
+    {
+      "en": "The ordinary way for 2026. The social security office has two lowest monthly bases on two pages, 19,587 and 17,139 CZK, and the page of the health insurer did not open.",
+      "ar": "الطريقة العادية لـ2026. مصلحة التأمينات عندها أقل أساس شهري برقمين في صفحتين، 19,587 و17,139 كرونة، وصفحة التأمين الصحي ما فتحتش."
+    },
+    {
+      "en": "The limits go by the income of the year before. The app looks at this year's receipts and closes the bands above 2 million CZK.",
+      "ar": "الحدود بتمشي على دخل السنة اللي فاتت. التطبيق بيبص على إيراد السنة دي وبيقفل الفئات فوق 2 مليون كرونة."
+    }
+  ],
+  "examples": [
+    { "scheme": "band-1", "receipts": "900000", "expenses": "200000", "expect": { "flat": "109944" } },
+    { "scheme": "band-1", "receipts": "1", "expenses": "0", "expect": { "flat": "109944" } },
+    { "scheme": "band-2", "receipts": "1400000", "expenses": "0", "expect": { "flat": "200940" } },
+    { "scheme": "band-3", "receipts": "2000000", "expenses": "100000", "expect": { "flat": "325668" } }
+  ]
+}

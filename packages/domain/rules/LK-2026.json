@@ -1,0 +1,195 @@
+{
+  "country": "LK",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "LKR",
+  "timeZone": "Asia/Colombo",
+  "taxYearStart": { "month": 4, "day": 1 },
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "Income tax, resident", "ar": "ضريبة الدخل، مقيم" },
+      "when": null,
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "deduct": 1800000,
+          "tables": [{ "bands": [[0, "6"], [1000000, "18"], [1500000, "24"], [2000000, "30"], [2500000, "36"]] }],
+          "cite": [0, 1]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The highest rate of 15 percent for services used outside Sri Lanka and paid in foreign money through a bank. If your clients are abroad, your tax can be lower than this figure.",
+      "ar": "أعلى نسبة 15 في المئة للخدمات اللي بتتستخدم برة سريلانكا وبتتدفع بعملة أجنبية عن طريق بنك. لو عملاءك برة، ضريبتك ممكن تبقى أقل من الرقم ده."
+    },
+    {
+      "en": "The figure takes off the personal relief of 1,800,000 LKR. The reliefs for rent and solar panels are left out.",
+      "ar": "الرقم بيخصم الإعفاء الشخصي 1,800,000 روبية. إعفاءات الإيجار وألواح الشمس مش محسوبة."
+    },
+    {
+      "en": "Tax that a client already held back, value added tax, and saving for a pension, which we did not read about.",
+      "ar": "أي ضريبة حجزها العميل، وضريبة القيمة المضافة، وادخار المعاش، وده ما قريناش عنه."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "instalment-1",
+      "kind": "pay",
+      "month": 8,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 1 of 4", "ar": "قسط ضريبة الدخل 1 من 4" },
+      "when": {
+        "en": "For the year from April to March. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة من أبريل لمارس. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "instalment-2",
+      "kind": "pay",
+      "month": 11,
+      "day": 15,
+      "yearOffset": 0,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 2 of 4", "ar": "قسط ضريبة الدخل 2 من 4" },
+      "when": {
+        "en": "For the year from April to March. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة من أبريل لمارس. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "instalment-3",
+      "kind": "pay",
+      "month": 2,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 3 of 4", "ar": "قسط ضريبة الدخل 3 من 4" },
+      "when": {
+        "en": "For the year from April to March. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة من أبريل لمارس. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "instalment-4",
+      "kind": "pay",
+      "month": 5,
+      "day": 15,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Income tax instalment 4 of 4", "ar": "قسط ضريبة الدخل 4 من 4" },
+      "when": {
+        "en": "For the year from April to March. The estimate is due with the first one. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة من أبريل لمارس. التقدير بيتقدم مع أول قسط. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "final-payment",
+      "kind": "pay",
+      "month": 9,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Pay the rest of the income tax", "ar": "دفع باقي ضريبة الدخل" },
+      "when": {
+        "en": "Six months after the year that ends on 31 March. The date is shown as it is, even on a weekend.",
+        "ar": "بعد ست شهور من السنة اللي بتخلص 31 مارس. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    },
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 11,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "الإقرار السنوي لضريبة الدخل" },
+      "when": {
+        "en": "For the year that ended on 31 March. The date is shown as it is, even on a weekend.",
+        "ar": "عن السنة اللي خلصت 31 مارس. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 1
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "foreign-clients",
+      "if": {},
+      "text": {
+        "en": "Income from services used outside Sri Lanka is taxed at no more than 15 percent when it is paid in foreign currency and comes in through a bank.",
+        "ar": "دخل الخدمات اللي بتتستخدم برة سريلانكا ضريبته ما تزيدش عن 15 في المئة لو بيتدفع بعملة أجنبية وداخل عن طريق بنك."
+      },
+      "ask": { "en": "Does your foreign income arrive through a bank?", "ar": "هل دخلك من برة بييجي عن طريق بنك؟" },
+      "cite": 0
+    },
+    {
+      "id": "estimate",
+      "if": { "receiptsOver": 1800000 },
+      "text": {
+        "en": "People who pay by instalments send a statement of estimated tax by 15 August.",
+        "ar": "اللي بيدفع على أقساط بيبعت تقدير للضريبة لحد 15 أغسطس."
+      },
+      "ask": { "en": "Did you send it this year?", "ar": "هل بعته السنة دي؟" },
+      "cite": 1
+    }
+  ],
+  "sources": [
+    {
+      "title": "Tax chart 2025 to 2026",
+      "publisher": "Inland Revenue Department of Sri Lanka",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.ird.gov.lk/en/publications/SitePages/tax_chart_2526.aspx?menuid=1404",
+      "checkedOn": "2026-12-31",
+      "supports": "Year 2025 to 2026: 6 percent on 1,000,000 LKR, 18 on 500,000, 24 on 500,000, 30 on 500,000, 36 on the rest. Relief of 1,800,000. At most 15 percent on services for use abroad, paid in foreign currency through a bank."
+    },
+    {
+      "title": "Income tax",
+      "publisher": "Inland Revenue Department of Sri Lanka",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ird.gov.lk/en/Type%20of%20Taxes/SitePages/Income%20Tax.aspx?menuid=1201",
+      "checkedOn": "2026-12-31",
+      "supports": "Relief of 1,800,000 LKR for each year that starts on or after 1 April 2025. Instalments on 15 August, 15 November, 15 February and 15 May, the rest six months after the year, the return by 30 November."
+    },
+    {
+      "title": "Statement of estimated tax, guide for 2025 to 2026",
+      "publisher": "Inland Revenue Department of Sri Lanka",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://www.ird.gov.lk/ta/Downloads/IT_SET_Doc/SET_25_26_Detail_Guide_E.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "The same bands and relief, and export services at 15 percent."
+    }
+  ],
+  "open": [
+    {
+      "en": "The chart of rates is of 2025 to 2026. The page on income tax keeps the relief for later years, and we found no chart of 2026 to 2027.",
+      "ar": "جدول النِسب بتاع 2025 إلى 2026. صفحة ضريبة الدخل بتكمّل الإعفاء للسنين اللي بعدها، وما لقيناش جدول 2026 إلى 2027."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "1800000", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "3500000", "expenses": "200000", "expect": { "income-tax": "150000" } },
+    { "scheme": "normal", "receipts": "4300000", "expenses": "0", "expect": { "income-tax": "420000" } },
+    { "scheme": "normal", "receipts": "6000000", "expenses": "0", "expect": { "income-tax": "1032000" } }
+  ]
+}

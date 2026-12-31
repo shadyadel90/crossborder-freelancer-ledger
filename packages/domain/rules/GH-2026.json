@@ -1,0 +1,177 @@
+{
+  "country": "GH",
+  "taxYear": 2026,
+  "version": "2026.1",
+  "level": "estimate",
+  "currency": "GHS",
+  "timeZone": "Africa/Accra",
+  "taxYearStart": { "month": 1, "day": 1 },
+  "choose": true,
+  "schemes": [
+    {
+      "id": "normal",
+      "name": { "en": "By profit", "ar": "على الربح" },
+      "when": {
+        "en": "You have a professional qualification, such as engineer, lawyer or accountant, or your turnover is above 750,000 GHS.",
+        "ar": "معاك مؤهل مهني زي مهندس أو محامي أو محاسب، أو رقم أعمالك فوق 750,000 سيدي."
+      },
+      "buckets": [
+        {
+          "id": "income-tax",
+          "kind": "income",
+          "name": { "en": "Income tax", "ar": "ضريبة الدخل" },
+          "base": "profit",
+          "tables": [
+            {
+              "bands": [[0, "0"], [7056, "5"], [8016, "10"], [9216, "17.5"], [44016, "25"], [236016, "30"], [600000, "35"]]
+            }
+          ],
+          "cite": [0]
+        }
+      ]
+    },
+    {
+      "id": "turnover",
+      "name": { "en": "Modified taxation, 3 percent of turnover", "ar": "النظام المبسط، 3 في المئة من رقم الأعمال" },
+      "when": {
+        "en": "You live in Ghana, all your income is from one business there, you are not a qualified professional and not registered for VAT, and turnover is from 20,000 to 750,000 GHS.",
+        "ar": "مقيم في غانا، وكل دخلك من نشاط واحد هناك، ومش صاحب مؤهل مهني ولا مسجّل في القيمة المضافة، ورقم أعمالك من 20,000 لحد 750,000 سيدي."
+      },
+      "receiptsUpTo": 750000,
+      "buckets": [
+        {
+          "id": "turnover-tax",
+          "kind": "income",
+          "name": { "en": "Presumptive tax", "ar": "الضريبة التقديرية" },
+          "base": "receipts",
+          "tables": [{ "bands": [[0, "3"]] }],
+          "receiptsOver": 20000,
+          "cite": [0]
+        }
+      ]
+    }
+  ],
+  "notCounted": [
+    {
+      "most": true,
+      "en": "The change during the year. The notice with these bands and limits starts on 1 September 2026, and it does not say how the months before are taxed. The figure uses the new ones for the whole year.",
+      "ar": "التغيير في نص السنة. الإشعار اللي فيه الشرايح والحدود دي بيبدأ 1 سبتمبر 2026، ومش بيقول الشهور اللي قبله تتحسب إزاي. الرقم ماشي على الجديد للسنة كلها."
+    },
+    {
+      "en": "Social security (SSNIT). It is your choice when you work for yourself.",
+      "ar": "التأمينات الاجتماعية (SSNIT). اختيارية للي شغال لحسابه."
+    },
+    {
+      "en": "Under 20,000 GHS of turnover the modified scheme asks for fixed instalments. We did not find their amounts, and the figure shows nothing there.",
+      "ar": "تحت 20,000 سيدي رقم أعمال النظام المبسط بياخد أقساط ثابتة. ما لقيناش مبالغها، والرقم هناك صفر."
+    },
+    {
+      "en": "Personal reliefs, value added tax and local fees.",
+      "ar": "الإعفاءات الشخصية، وضريبة القيمة المضافة، ورسوم المحليات."
+    },
+    {
+      "en": "Expenses that tax law does not let you take off, and losses from earlier years.",
+      "ar": "المصاريف اللي قانون الضرائب ما بيسمحش بخصمها، وخسائر السنين اللي فاتت."
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "annual-return",
+      "kind": "file",
+      "month": 4,
+      "day": 30,
+      "yearOffset": 1,
+      "weekend": "keep",
+      "name": { "en": "Yearly income tax return", "ar": "الإقرار السنوي لضريبة الدخل" },
+      "when": {
+        "en": "Not later than four months after the end of the year. The date is shown as it is, even on a weekend.",
+        "ar": "في خلال أربع شهور بعد آخر السنة. التاريخ مكتوب زي ما هو، حتى لو يوم إجازة."
+      },
+      "cite": 2
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "professional",
+      "if": { "receiptsUpTo": 750000 },
+      "text": {
+        "en": "Qualified professionals, such as engineers, lawyers and accountants, cannot pay by turnover.",
+        "ar": "أصحاب المؤهلات المهنية، زي المهندسين والمحامين والمحاسبين، ما ينفعش يدفعوا على رقم الأعمال."
+      },
+      "ask": { "en": "Do you work on a professional qualification?", "ar": "هل بتشتغل بمؤهل مهني؟" },
+      "cite": 1
+    },
+    {
+      "id": "limit",
+      "if": { "receiptsOver": 600000, "receiptsUpTo": 750000 },
+      "text": {
+        "en": "The tax of 3 percent on turnover ends at 750,000 GHS a year. It was 500,000 before September 2026.",
+        "ar": "ضريبة الـ3 في المئة على رقم الأعمال بتخلص عند 750,000 سيدي في السنة. كانت 500,000 قبل سبتمبر 2026."
+      },
+      "cite": 0
+    },
+    {
+      "id": "ssnit",
+      "if": {},
+      "text": { "en": "Joining SSNIT is optional for the self-employed.", "ar": "الاشتراك في SSNIT اختياري للي شغال لحسابه." },
+      "cite": 3
+    }
+  ],
+  "sources": [
+    {
+      "title": "Amendments to the Income Tax Act, 2015, notice of 2026",
+      "publisher": "Ghana Revenue Authority",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://gra.gov.gh/wp-content/uploads/2026/09/Amendments-To-The-Income-Tax-2015-Act-896_Updated-1.pdf",
+      "checkedOn": "2026-12-31",
+      "supports": "Year of assessment 2026: nothing on the first 7,056 GHS, 5 percent on 960, 10 on 1,200, 17.5 on 34,800, 25 on 192,000, 30 on 363,984, 35 above 600,000. Turnover above 20,000 and up to 750,000: 3 percent. In force from 1 September 2026."
+    },
+    {
+      "title": "Modified taxation",
+      "publisher": "Ghana Revenue Authority",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://gra.gov.gh/modified-taxation/",
+      "checkedOn": "2026-12-31",
+      "supports": "Who may use the scheme. Qualified professionals may not pay by turnover. The page still has the limit of 500,000 GHS."
+    },
+    {
+      "title": "Domestic tax, frequent questions",
+      "publisher": "Ghana Revenue Authority",
+      "official": true,
+      "taxYear": 2025,
+      "url": "https://gra.gov.gh/domestic-tax/domestic-tax-faq/",
+      "checkedOn": "2026-12-31",
+      "supports": "The return within four months after the end of the year."
+    },
+    {
+      "title": "Frequent questions",
+      "publisher": "Social Security and National Insurance Trust (SSNIT)",
+      "official": true,
+      "taxYear": 2026,
+      "url": "https://www.ssnit.org.gh/faqs/",
+      "checkedOn": "2026-12-31",
+      "supports": "Under Act 766 joining is optional for the self-employed."
+    }
+  ],
+  "open": [
+    {
+      "en": "The dates of the instalments that self-employed people pay during the year.",
+      "ar": "مواعيد الأقساط اللي أصحاب العمل الحر بيدفعوها خلال السنة."
+    },
+    {
+      "en": "What a person with a qualification pays under the modified cash basis. The page gives no rate, and the figure uses the ordinary bands.",
+      "ar": "اللي معاه مؤهل بيدفع كام في النظام النقدي المبسط. الصفحة مش فيها نسبة، والرقم ماشي على الشرايح العادية."
+    }
+  ],
+  "examples": [
+    { "scheme": "normal", "receipts": "7056", "expenses": "0", "expect": { "income-tax": "0" } },
+    { "scheme": "normal", "receipts": "50000", "expenses": "5984", "expect": { "income-tax": "6258" } },
+    { "scheme": "normal", "receipts": "236016", "expenses": "0", "expect": { "income-tax": "54258" } },
+    { "scheme": "normal", "receipts": "700000", "expenses": "0", "expect": { "income-tax": "198453.20" } },
+    { "scheme": "turnover", "receipts": "20000", "expenses": "0", "expect": { "turnover-tax": "0" } },
+    { "scheme": "turnover", "receipts": "100000", "expenses": "60000", "expect": { "turnover-tax": "3000" } },
+    { "scheme": "turnover", "receipts": "750000", "expenses": "0", "expect": { "turnover-tax": "22500" } }
+  ]
+}

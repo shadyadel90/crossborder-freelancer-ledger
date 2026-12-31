@@ -6,7 +6,7 @@ import { CURRENT, KEPT, NO_CHOICE, clockOf, figureOf, fileOf, levelOf, readRules
 import type { Rules } from "@ledger/domain/rules";
 import { PACKS } from "../src/packs/index.ts";
 import { COUNTRIES, COUNTRY_CODES } from "../src/countries.ts";
-import { DISCLAIMER, deadlinesFor, isCurrency, money, parseDecimal, sum, toDecimal, zero } from "../src/index.ts";
+import { DISCLAIMER, deadlinesFor, exponentOf, isCurrency, money, parseDecimal, sum, toDecimal, zero } from "../src/index.ts";
 import { random } from "./random.ts";
 
 const folder = new URL("../rules/", import.meta.url);
@@ -128,13 +128,26 @@ test("every worked example, by hand", () => {
   // Indonesia 2026. Less 54 million: 60 million at 5% = 3 million, + 190 million at 15% = 31.5 million, + 250 million at 25% = 94 million.   Final: 300 million and 4,300 million at 0.5%.
   // Tunisia 2026. 20,000: 750 + 2,500 = 3,250, the code's own 16.25%.   50,000: + 3,000 + 3,300 + 3,600 = 13,150, its 26.30%.   70,000: + 7,600 = 20,750.   Flat: 80% of 100,000 = 80,000, so 24,750, and 0.5% = 400.   5,000: no tax, so the 300.
   // Pakistan, July 2026 to June 2027. 1,200,000: 90,000.   5,600,000: 90,000 + 80,000 + 480,000 + 960,000 = 1,610,000.   12,000,000: + 6,400,000 at 45% = 4,490,000, and a tenth of it.
+  // Norway 2026. 150,000: 35,460 at 22% = 7,801.20. Insurance: 50,350 at 25% = 12,587.50, less than 10.8%.   600,000: 1,567.40 + 281,700 at 4% = 12,835.40, and 10.8% = 64,800.
+  //   1,600,000: 1,567.40 + 16,270 + 34,941.85 + 81,832.80 + 132,800 at 17.8% = 23,638.40, together 158,250.45.
+  // Malta 2026. 36.18 for 52 weeks = 1,881.36, and 83.89 = 4,362.28.   20,000: 15% = 3,000, and 600 + 1,000 = 1,600.   60,000 at 25% less 3,400 = 11,600, the page's own way.
+  // Austria 2026. 60,000: 55,050 at 25.3% = 13,927.65, and at 1.53% + 12.95 for twelve months = 997.665. Taxable 60,000 - 14,925.315 - 4,950 = 40,124.685: 6,030.40 + 3,666.685 at 40% = 7,497.074.
+  //   160,000: 97,020 at 25.3% = 24,546.06 and 1,639.806. Taxable 128,864.134: 36,150.32 + 24,005.134 at 50% = 48,152.887. Together 74,338.753, so 74,338.75, and the last cent goes to the larger remainder: 1,639.81 and 48,152.88.
+  // Estonia 2026. 10,000: at least 3,508.56, four times the guide's 877.14.   30,000: 22,557 at 33% = 7,443.81, then 14,156.19 at 22% = 3,114.3618.   150,000: the guide's own maximum of 36,867.60.
+  // Greece 2026. 260.77 for twelve months = 3,129.24.   20,000: 900 + 6,870.76 at 20% = 2,274.152.   50,000: 8,900 + 6,870.76 at 39% = 11,579.5964.   80,000: 16,700 + 16,870.76 at 44% = 24,123.1344.
+  // Czechia 2026. 9,162, 16,745 and 27,139 for twelve months = 109,944, 200,940 and 325,668.
+  // Tanzania 2026. 12,000,000: twelve times the page's 128,000 = 1,536,000, and 18,000,000 at 30% more = 6,936,000.   Turnover: 7,000,000 at 3% above 4,000,000 = 90,000, the act's own. 11,000,001 at 4% = 440,000.04.
+  // Uganda, July 2026 to June 2027. 5,820,000: 180,000 + 225,000 = 405,000, the bill's own.   30,000,000: + 24,180,000 at 30% = 7,659,000.   150,000,000: 405,000 + 34,254,000 + 30,000,000 at 40% = 46,659,000.   Small business: 80,000 and 360,000 are the page's own, + 70,000,000 at 0.7% = 850,000.
+  // Ghana 2026. 44,016: 48 + 120 + 6,090 = 6,258.   236,016: + 48,000 = 54,258.   700,000: + 109,195.20 + 35,000 = 198,453.20.
+  // Vietnam 2026. Nothing at 1 billion.   2 billion: 5% = 100 million, and 1 billion at 2% = 20 million, or 500 million of profit at 15% = 75 million.   4 billion: 200 million, and 3 billion at 17% = 510 million.
+  // Sri Lanka 2026 to 2027. Less 1,800,000. 1,500,000: 60,000 + 90,000 = 150,000.   2,500,000: + 120,000 + 150,000 = 420,000.   4,200,000: + 612,000 = 1,032,000.
   let ran = 0;
   for (const rules of [...CURRENT, ...KEPT]) for (const e of rules.examples) {
     const r = workOut(rules, e.scheme, parseDecimal(e.receipts, rules.currency), parseDecimal(e.expenses, rules.currency));
     for (const b of r.buckets) assert.equal(b.amount.minor, parseDecimal(e.expect[b.bucketId]!, rules.currency).minor, `${rules.country} ${e.scheme} ${e.receipts} ${b.bucketId}`);
     ran += 1;
   }
-  assert.ok(ran >= 170);
+  assert.ok(ran >= 215);
 });
 
 test("Egypt: a level, a disclaimer, two names and lines for the screen", () => {
@@ -283,14 +296,33 @@ test("Poland and Brazil: a fixed amount is due with the first receipts, in a los
   }
   assert.equal(taxes("BR", 60_000n, "self-employed").buckets[1]!.amount.minor, 0n);
 });
+test("Norway: the insurance is never more than a quarter of the income above the limit", () => {
+  assert.equal(rulesFor("NO", 2026).rules.level, "official");
+  for (const x of [1n, 99_650n, 99_651n, 175_440n, 175_441n, ...Array.from({ length: 300 }, (_, i) => BigInt(i) * 997n)]) {
+    const full = x * 108n * 100n, most = x > 99_650n ? (x - 99_650n) * 250n * 100n : 0n; // In thousandths of an øre.
+    const gap = taxes("NO", x).buckets[2]!.amount.minor * 1000n - (full < most ? full : most);
+    assert.ok(gap <= 2000n && gap >= -2000n, `${x}: ${gap}`);
+  }
+});
+test("Malta: official, and one more euro never costs more in the top step of social security", () => {
+  assert.equal(rulesFor("MT", 2026).rules.level, "official");
+  const social = (x: bigint) => taxes("MT", x).buckets[0]!.amount.minor;
+  assert.deepEqual([909n, 910n, 12_543n, 29_081n, 29_082n, 90_000n].map(social), [0n, 188_136n, 188_136n, 436_215n, 436_228n, 436_228n]);
+});
+test("Vietnam: nothing at a billion of turnover, and closed above each limit", () => {
+  const { rules } = rulesFor("VN", 2026), at = (n: bigint, id: string) => figureOf(rules, { schemeId: id, own: null }, money(n, "VND"), zero("VND"));
+  assert.equal(at(1_000_000_000n, "turnover").worked!.total.minor, 0n);
+  assert.equal(at(1_000_000_100n, "turnover").worked!.total.minor, 50_000_007n);
+  assert.deepEqual(at(3_000_000_001n, "turnover"), { worked: null, why: "CLOSED" });
+});
 test("a country whose law has two ways waits for the person to choose", () => {
-  for (const country of ["BR", "ES", "FR", "ID", "IN", "KE", "MA", "MX", "NL", "OM", "PH", "PK", "PL", "QA", "SG", "TN", "UA", "ZA"]) {
+  for (const country of ["BR", "CZ", "ES", "FR", "GH", "ID", "IN", "KE", "MA", "MX", "NL", "OM", "PH", "PK", "PL", "QA", "SG", "TN", "TZ", "UA", "UG", "VN", "ZA"]) {
     const { rules } = rulesFor(country, 2026);
     assert.ok(rules.choose, country);
     assert.deepEqual(figureOf(rules, NO_CHOICE, money(100n, rules.currency), zero(rules.currency)), { worked: null, why: "CHOOSE" }, country);
   }
   // No file: the rates could not be read on an official page.
-  assert.deepEqual(["BD", "BH", "JO", "TR"].map((c) => levelOf(c)), ["basic", "basic", "basic", "basic"]);
+  assert.deepEqual(["BD", "BH", "HU", "IL", "JO", "TR"].map((c) => levelOf(c)), Array(6).fill("basic"));
 });
 test("the new files give the dates that the old packs give, with their holidays", () => {
   for (const country of ["GB", "US"] as const) {
@@ -313,7 +345,7 @@ test("the parts equal the total, and the total and yours equal the profit", () =
   const r = random(41);
   const all = [...CURRENT, readRules(chained())];
   for (const rules of all) for (const s of rules.schemes) for (let i = 0; i < 2000; i++) {
-    const receipts = money(BigInt(r(2 ** 31)) % ((s.receiptsUpTo ?? 10n ** 9n) * 100n), rules.currency), expenses = money(BigInt(r(2 ** 27)), rules.currency);
+    const receipts = money(BigInt(r(2 ** 31)) % ((s.receiptsUpTo ?? 10n ** 9n) * 10n ** BigInt(exponentOf(rules.currency))), rules.currency), expenses = money(BigInt(r(2 ** 27)), rules.currency);
     const w = workOut(rules, s.id, receipts, expenses);
     assert.equal(sum(w.buckets.map((b) => b.amount), rules.currency).minor, w.total.minor);
     assert.equal(w.total.minor + w.yours.minor, w.profit.minor);
@@ -495,9 +527,9 @@ test("counts one level for each country, from its newest file", () => {
   const eg = rulesFor("EG", 2026).rules;
   assert.deepEqual(ruleCounts([eg, { ...eg, taxYear: 2025, level: "official" }, { ...eg, country: "FR", level: "official" }]), { official: 1, estimate: 1, basic: COUNTRY_CODES.length - 2 });
   const now = ruleCounts();
-  assert.deepEqual(now, { official: 6, estimate: 28, basic: 209 }); // docs/progress.md and docs/status.md give these counts.
-  assert.deepEqual(["AE", "GB", "IE", "NG", "SG", "ZA"].map((c) => levelOf(c)), Array(6).fill("official"));
-  for (const c of ["AU", "BR", "CA", "DE", "EG", "ES", "FR", "ID", "IN", "IT", "KE", "KW", "MA", "MX", "MY", "NL", "NZ", "OM", "PH", "PK", "PL", "PT", "QA", "RO", "SA", "TN", "UA", "US"]) assert.equal(levelOf(c), "estimate", c);
+  assert.deepEqual(now, { official: 8, estimate: 37, basic: 198 }); // docs/progress.md and docs/status.md give these counts.
+  assert.deepEqual(["AE", "GB", "IE", "MT", "NG", "NO", "SG", "ZA"].map((c) => levelOf(c)), Array(8).fill("official"));
+  for (const c of ["AT", "AU", "BR", "CA", "CZ", "DE", "EE", "EG", "ES", "FR", "GH", "GR", "ID", "IN", "IT", "KE", "KW", "LK", "MA", "MX", "MY", "NL", "NZ", "OM", "PH", "PK", "PL", "PT", "QA", "RO", "SA", "TN", "TZ", "UA", "UG", "US", "VN"]) assert.equal(levelOf(c), "estimate", c);
   assert.equal(now.official + now.estimate + now.basic, COUNTRY_CODES.length);
 });
 test("nothing a screen needs imports from node", () => {
