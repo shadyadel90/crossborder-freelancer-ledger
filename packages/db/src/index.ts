@@ -9,6 +9,7 @@ pg.types.setTypeParser(20, (v) => BigInt(v));
 pg.types.setTypeParser(1082, (v) => v);
 
 export type { PoolClient } from "pg";
+export { PRINTED, printedSecret } from "./printed.ts";
 export const Pool = pg.Pool;
 
 export interface Scope {

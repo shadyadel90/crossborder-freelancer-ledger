@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { MockProvider } from "@ledger/ai";
-import { connectDatabase, createTestDatabase } from "@ledger/db";
+import { PRINTED, connectDatabase, createTestDatabase, printedSecret } from "@ledger/db";
 import { type Level, createLog, scrub } from "../src/log.ts";
 import { hashPassword } from "../src/password.ts";
 import { seedAccount } from "../src/seed.ts";
@@ -130,6 +130,29 @@ test("every answer carries the safety headers, also one that is not there", asyn
   }
   const secure = build({ secureCookies: true });
   assert.equal((await secure.inject("/v1/me")).headers["strict-transport-security"], "max-age=31536000"); await secure.close();
+});
+test("a server that strangers can reach does not start on a secret that is printed in the repository", async () => {
+  for (const env of [{ LEDGER_HTTPS: "1" }, { LEDGER_PROXY: "loopback" }] as Record<string, string>[]) {
+    const s = await start({ ...env, LEDGER_DB_SECRET: "only-on-this-machine" }); if (s.url) await s.stop();
+    assert.equal(s.url, undefined); assert.match(s.said(), /LEDGER_DB_SECRET is still the one printed/);
+  }
+  const here = { LEDGER_DB_SECRET: PRINTED, LEDGER_OWNER_URL: `postgres://ledger_owner:${PRINTED}@database:5432/postgres` };
+  assert.equal(printedSecret(here), null, "on this machine it is fine");
+  assert.equal(printedSecret({ ...here, LEDGER_HTTPS: "1", LEDGER_DB_SECRET: "own" }), "LEDGER_OWNER_PASSWORD");
+  assert.equal(printedSecret({ LEDGER_DB_SECRET: "own", LEDGER_HTTPS: "1" }), null);
+  const compose = await readFile(new URL("../../../docker-compose.yml", import.meta.url), "utf8");
+  for (const name of ["LEDGER_HTTPS", "LEDGER_PROXY"]) assert.equal(compose.split(`      ${name}:\n`).length, 3, `${name} reaches both containers`);
+  assert.deepEqual(new Set([...compose.matchAll(/:-([^}]+)}/g)].map((m) => m[1])), new Set([PRINTED]));
+});
+test("over HTTPS a cookie has a name that a browser takes from this host alone", async () => {
+  const secure = build({ secureCookies: true, admin: db.admin }), headers = { "x-ledger-client": "web" };
+  const signIn = async (url: string, email: string) => String((await secure.inject({ method: "POST", url, headers, payload: { email, password: PASSWORD } })).headers["set-cookie"]);
+  await db.owner.query("SELECT app.staff_add('team@staff.test', 'Team', 'support', $1)", [await hashPassword(PASSWORD)]);
+  const person = await signIn("/v1/sessions", EMAIL), team = await signIn("/admin/v1/sessions", "team@staff.test");
+  assert.match(person, /^__Host-ledger_session=[^;]+; Path=\/; .*; Secure$/); assert.match(team, /^__Secure-ledger_staff=[^;]+; Path=\/admin; .*; Secure$/);
+  for (const [url, cookie] of [["/v1/me", person], ["/admin/v1/me", team]] as const) assert.equal((await secure.inject({ url, headers: { cookie: cookie.split(";")[0]! } })).statusCode, 200, url);
+  assert.equal((await secure.inject({ url: "/v1/me", headers: { cookie: person.split(";")[0]!.replace("__Host-", "") } })).statusCode, 401, "the plain name counts for nothing");
+  await secure.close();
 });
 test("the sample people never join a server for real people", async () => {
   assert.equal(await refuseSample(db.owner, {}), null, "this machine, with nobody but invented people");

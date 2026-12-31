@@ -8,7 +8,7 @@ import { COUNTRIES, Refused, body, id, missing, params, sha256, text } from "./h
 import { note } from "./log.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
-const COOKIE = "ledger_staff", HOURS = 8, PAGE_SIZE = 50;
+const HOURS = 8, PAGE_SIZE = 50;
 interface Staff { id: string; email: string; name: string; role: "admin" | "support"; mustChange: boolean; token: Buffer }
 
 /**
@@ -19,6 +19,7 @@ interface Staff { id: string; email: string; name: string; role: "admin" | "supp
 export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGate): void {
   const pool = ctx.options.admin;
   if (!pool) return;
+  const COOKIE = `${ctx.options.secureCookies ? "__Secure-" : ""}ledger_staff`;
 
   async function asStaff<T>(staffId: string | null, work: (db: PoolClient) => Promise<T>): Promise<T> {
     const db = await pool!.connect();
@@ -30,9 +31,9 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
       return result;
     } catch (error) { await db.query("ROLLBACK").catch(() => {}); throw error; } finally { db.release(); }
   }
-  const noteRead = (db: PoolClient, action: string, detail: Record<string, unknown>) =>
   /** The same lock as app.staff_change, so a sign-in and a change of password or access never run side by side. */
   const waitForStaff = (db: PoolClient) => db.query("SELECT pg_advisory_xact_lock(4)");
+  const noteRead = (db: PoolClient, action: string, detail: Record<string, unknown>) =>
     db.query("SELECT app.staff_note_read($1, $2::jsonb)", [action, JSON.stringify(detail)]);
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
     reply.header("set-cookie", `${COOKIE}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${seconds}${ctx.options.secureCookies ? "; Secure" : ""}`);
@@ -82,8 +83,8 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     await done();
     const hash = await hashPassword(request.body.password);
     await asStaff(s.id, async (db) => {
-      await db.query("SELECT app.staff_password($1)", [hash]);
       await waitForStaff(db);
+      await db.query("SELECT app.staff_password($1)", [hash]);
       await db.query("DELETE FROM staff_sessions WHERE staff_id = $1 AND token_sha256 <> $2", [s.id, s.token]);
     });
     return reply.status(204).send();

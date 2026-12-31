@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
 import { type PoolClient, type Scope, createWorkspace, findLogin, withScope } from "@ledger/db";
 import { countryOf } from "@ledger/domain/countries";
-import { COOKIE, type Context, type Session, fromBrowser } from "./context.ts";
+import { cookieName, type Context, type Session, fromBrowser } from "./context.ts";
 import { COUNTRIES, Refused, body, senderOf, sha256, text } from "./http.ts";
 import { mark, note } from "./log.ts";
 import { checkPassword, hashPassword } from "./password.ts";
@@ -90,7 +90,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
     await done();
   }
   const setCookie = (reply: FastifyReply, value: string, seconds: number) =>
-    reply.header("set-cookie", `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
+    reply.header("set-cookie", `${cookieName(options.secureCookies)}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${options.secureCookies ? "; Secure" : ""}`);
 
   app.post<{ Body: { email: string; password: string; name: string; country: string; device?: Device } }>("/v1/accounts", {
     schema: body({ ...credentials, password: newPassword, name: text(80), country: { enum: COUNTRIES } }, ["email", "password", "name", "country"]),

@@ -1028,6 +1028,7 @@ components:
       type: apiKey
       in: cookie
       name: ledger_session
+      description: Over HTTPS the name is __Host-ledger_session.
   parameters:
     Id:
       in: path
