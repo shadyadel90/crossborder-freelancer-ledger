@@ -2687,5 +2687,82 @@
    }
   ],
   "next": null
+ },
+ "alike": {
+  "error": {
+   "code": "SAME_PAYMENT",
+   "message": "This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one"
+  },
+  "entries": [
+   {
+    "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "USD"
+    },
+    "page": null
+   },
+   {
+    "entryId": "bc631c11-78fd-4809-98d9-7f0d386ed7fa",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "USD"
+    },
+    "page": null
+   }
+  ]
+ },
+ "repeats": {
+  "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
+  "repeats": true
+ },
+ "removed": {
+  "entryId": "d322312e-83ad-4266-8367-bcbab2d00681",
+  "date": "2026-12-10",
+  "description": "Sample entry",
+  "direction": "in",
+  "correctsEntryId": null,
+  "replaced": true,
+  "lockedAt": "2026-12-31T17:43:50.434Z",
+  "confirmedAt": "2026-12-31T17:43:50.434Z",
+  "confirmedBy": "Casey Lind",
+  "edited": [],
+  "readBy": null,
+  "amount": {
+   "amount": "100.00",
+   "currency": "GBP"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "USD"
+  },
+  "fx": {
+   "rate": "1.5",
+   "source": "SAMPLE",
+   "isSample": true,
+   "asOf": "2026-12-10T00:00:00.000Z",
+   "capturedAt": "2026-12-31T17:43:50.434Z",
+   "reason": null
+  },
+  "check": null,
+  "voided": {
+   "reason": "Sample reason",
+   "by": "Casey Lind",
+   "at": "2026-12-31T17:43:50.511Z"
+  }
  }
 }

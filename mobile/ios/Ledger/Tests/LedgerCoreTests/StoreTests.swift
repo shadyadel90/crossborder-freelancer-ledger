@@ -165,6 +165,58 @@ private func app(_ server: FakeServer, _ vault: any SessionVault, settings: Memo
         #expect(workspace.entries.items?.count == 3)
     }
 
+    /// The outbox holds pages and nothing else. A line that waits for an answer stays on its screen, and sending what waits does not touch it.
+    @Test func sendingWhatWaitsNeverAnswersForAPerson() async throws {
+        let server = FakeServer(), lock = "POST /v1/extractions/79d63fec-9a0a-4988-b3f3-8aca09fde741/lines/1/lock"
+        await server.on("POST /v1/documents") { _ in throw TransportFailure.notSent }
+        await server.on("POST /v1/preview") { _ in HTTPResponse(status: 200, body: try fixture("preview")) }
+        await server.on(lock) { _ in
+            reply(409, #"{"error":{"code":"SAME_PAYMENT"},"entries":[{"entryId":"a","date":"2026-12-09","description":"","direction":"out","amount":{"amount":"4.80","currency":"GBP"},"page":null}]}"#)
+        }
+        let model = app(server, MemoryVault(stored(me: owner)))
+        await model.start()
+        let workspace = try #require(model.workspace), reading = try #require(try fixture("document", as: DocumentDetail.self).reading)
+        #expect(await workspace.capture.keep(Data([0xFF, 0xD8, 0xFF]), fileName: "page.jpg"))
+        let editor = try #require(workspace.editor(line: 1, of: reading))
+        await editor.confirm()
+        await editor.lock()
+        await workspace.capture.send(everything: true)
+        await workspace.capture.send(everything: true)
+        #expect(await server.sent(lock).count == 1)
+        #expect(editor.alike.map(\.entryId) == ["a"] && editor.alike.first?.page == nil)
+        guard case .confirmed = editor.phase else { Issue.record("the payment is gone"); return }
+        #expect(workspace.capture.items.count == 1)
+    }
+
+    @Test func anEntryIsRemovedWithItsReasonAndStays() async throws {
+        let server = FakeServer()
+        await server.on("GET /v1/entries") { _ in HTTPResponse(status: 200, body: try fixture("entries")) }
+        let model = app(server, MemoryVault(stored(me: owner)))
+        await model.start()
+        let workspace = try #require(model.workspace)
+        await workspace.entries.load()
+        let entry = try #require(workspace.entries.items?.first), route = "POST /v1/entries/\(entry.entryId)/void"
+        await server.on(route) { _ in throw TransportFailure.noReply }
+        #expect(await workspace.remove(entry, reason: " Typed twice ") == .noReply)
+        #expect(!workspace.latest(entry).replaced)
+
+        // The first try arrived. The entry is so far down that the first part of the list does not hold it.
+        await server.on(route) { _ in refusal(409, "ALREADY_VOIDED") }
+        await server.on("GET /v1/entries") { _ in reply(200, #"{"entries":[],"next":null}"#) }
+        await server.on("GET /v1/entries/\(entry.entryId)") { _ in
+            let list = try JSONSerialization.jsonObject(with: fixture("entries")) as? [String: Any]
+            var raw = (list?["entries"] as? [[String: Any]])?.first ?? [:]
+            raw["replaced"] = true
+            raw["voided"] = ["reason": "Typed twice", "by": "Mona Example", "at": "2026-12-23T20:00:00.000Z"]
+            return HTTPResponse(status: 200, body: try JSONSerialization.data(withJSONObject: raw))
+        }
+        #expect(await workspace.remove(entry, reason: " Typed twice ") == nil)
+        let sent = await server.sent(route)
+        #expect(sent.count == 2)
+        #expect(try jsonObject(sent.first)["reason"] as? String == "Typed twice")
+        #expect(workspace.latest(entry).replaced && workspace.latest(entry).voided?.reason == "Typed twice")
+    }
+
     @Test func aViewerChecksAnEntryAndCannotChangeIt() async throws {
         let server = FakeServer(), viewer = Me(email: "v@example.test", name: "Omar Example", role: .viewer, country: .GB, region: "eu-central", homeCurrency: "GBP")
         await server.on("GET /v1/entries") { _ in HTTPResponse(status: 200, body: try fixture("entries")) }

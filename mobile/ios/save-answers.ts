@@ -46,6 +46,12 @@ export async function collectAnswers(): Promise<Record<string, Record<string, un
       const { people } = await get("/v1/people");
       await post(`/v1/people/${people.find((p: { role: string }) => p.role === "viewer").userId}/remove`);
       answers.afterTheAccountantLeft = await get("/v1/entries");
+      // The same payment once more: the question, the answer that it is the same one, and what an entry looks like once it is removed.
+      const first = (answers.locked as { entryId: string }).entryId, again = { ...typed, rate, key: randomUUID() };
+      answers.alike = await post("/v1/entries", again);
+      answers.repeats = await post("/v1/entries", { ...again, sameAs: first });
+      await post(`/v1/entries/${first}/void`, { reason: "Sample reason" });
+      answers.removed = await get(`/v1/entries/${first}`);
       all[country] = answers;
     }
     return all;

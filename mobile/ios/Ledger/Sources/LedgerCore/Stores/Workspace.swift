@@ -20,13 +20,16 @@ public final class Workspace {
 
     @ObservationIgnored private let api: LedgerAPI
     @ObservationIgnored private let now: @Sendable () -> Date
+    @ObservationIgnored private let wording: @MainActor () -> Wording
     @ObservationIgnored private var openPage: PageStore?
+    /// Entries that changed here and that the first part of the list may not hold.
+    private var changedEntries: [String: Entry] = [:]
 
     init(
         me: Me, api: LedgerAPI, outbox: any OutboxStore, settings: any AppSettings, bell: any NoticeBell,
         now: @escaping @Sendable () -> Date, wording: @escaping @MainActor () -> Wording
     ) {
-        (self.me, self.api, self.now) = (me, api, now)
+        (self.me, self.api, self.now, self.wording) = (me, api, now, wording)
         overview = Loader { try await api.overview() }
         setAside = Loader { try await api.setAside() }
         let dates: Loader<DeadlineList> = Loader { try await api.deadlines() }
@@ -63,14 +66,26 @@ public final class Workspace {
         LineEditor(target: .byHand, proposal: nil, homeCurrency: me.homeCurrency, api: api) { [weak self] in await self?.ledgerChanged() }
     }
 
-    /// Adds a new entry beside the old one, which stays. The server keeps the first rate.
-    public func correct(_ entry: Entry, amount: String) async -> Problem? {
-        do {
-            _ = try await api.correct(entry.entryId, amount: Typed.number(amount))
-        } catch {
-            return Problem(error)
+    /// Adds a new entry beside the old one, which stays.
+    public func editor(correcting entry: Entry) -> LineEditor {
+        LineEditor(target: .entry(entry), proposal: nil, homeCurrency: entry.home.currency, sameReason: wording()(.sameReason), api: api) { [weak self] in
+            await self?.entryChanged(entry.entryId)
         }
-        await ledgerChanged()
+    }
+
+    /// The entry as it is now. It can have been replaced, removed or checked since it was opened.
+    public func latest(_ entry: Entry) -> Entry { entries.items?.first { $0.id == entry.id } ?? changedEntries[entry.id] ?? entry }
+
+    /// For an entry that should not be there. It stays in the list with the reason, and no longer counts.
+    public func remove(_ entry: Entry, reason: String) async -> Problem? {
+        do {
+            try await api.remove(entry.entryId, reason: Typed.text(reason))
+        } catch {
+            // One that is removed already is what the person asked for, also when the first answer was lost.
+            let problem = Problem(error)
+            if problem.code != "ALREADY_VOIDED" { return problem }
+        }
+        await entryChanged(entry.entryId)
         return nil
     }
 
@@ -81,8 +96,8 @@ public final class Workspace {
         } catch {
             return Problem(error)
         }
-        // There is no call that reads one entry, and the list may be many parts long. The server has
-        // just stored these words, so they are shown until the list is loaded again.
+        // The list may be many parts long. The server has just stored these words, so they are shown
+        // until the list is loaded again.
         var checked = entries.items?.first { $0.id == entry.id } ?? entry
         checked.check = Entry.Check(state: state, note: kept, by: me.name, at: Instant.text(from: now()))
         entries.replace(checked)
@@ -176,6 +191,11 @@ public final class Workspace {
         async let list: Void = documents.load()
         async let first: Void = overview.load()
         _ = await (list, first)
+    }
+
+    private func entryChanged(_ id: String) async {
+        await ledgerChanged()
+        if entries.items?.contains(where: { $0.id == id }) != true, let entry = try? await api.entry(id) { changedEntries[id] = entry }
     }
 
     private func ledgerChanged() async {

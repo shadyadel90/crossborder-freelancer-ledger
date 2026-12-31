@@ -3129,5 +3129,82 @@
    }
   ],
   "next": null
+ },
+ "alike": {
+  "error": {
+   "code": "SAME_PAYMENT",
+   "message": "This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one"
+  },
+  "entries": [
+   {
+    "entryId": "0eaf5d74-b3aa-439c-9ff4-b5883769c1b9",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "GBP"
+    },
+    "page": null
+   },
+   {
+    "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "USD"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "GBP"
+    },
+    "page": null
+   }
+  ]
+ },
+ "repeats": {
+  "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
+  "repeats": true
+ },
+ "removed": {
+  "entryId": "8a38aa11-6ea3-43cc-805e-4a646e492f01",
+  "date": "2026-12-10",
+  "description": "Sample entry",
+  "direction": "in",
+  "correctsEntryId": null,
+  "replaced": true,
+  "lockedAt": "2026-12-31T17:43:50.000Z",
+  "confirmedAt": "2026-12-31T17:43:50.000Z",
+  "confirmedBy": "Robin Hale",
+  "edited": [],
+  "readBy": null,
+  "amount": {
+   "amount": "100.00",
+   "currency": "USD"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "GBP"
+  },
+  "fx": {
+   "rate": "1.5",
+   "source": "SAMPLE",
+   "isSample": true,
+   "asOf": "2026-12-10T00:00:00.000Z",
+   "capturedAt": "2026-12-31T17:43:50.000Z",
+   "reason": null
+  },
+  "check": null,
+  "voided": {
+   "reason": "Sample reason",
+   "by": "Robin Hale",
+   "at": "2026-12-31T17:43:50.086Z"
+  }
  }
 }

@@ -2537,5 +2537,82 @@
    }
   ],
   "next": null
+ },
+ "alike": {
+  "error": {
+   "code": "SAME_PAYMENT",
+   "message": "This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one"
+  },
+  "entries": [
+   {
+    "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "150.00",
+     "currency": "EGP"
+    },
+    "page": null
+   },
+   {
+    "entryId": "da5dbccf-fb4a-48d4-a58d-4245bc68330b",
+    "date": "2026-12-10",
+    "description": "Sample entry",
+    "direction": "in",
+    "amount": {
+     "amount": "100.00",
+     "currency": "GBP"
+    },
+    "home": {
+     "amount": "160.00",
+     "currency": "EGP"
+    },
+    "page": null
+   }
+  ]
+ },
+ "repeats": {
+  "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
+  "repeats": true
+ },
+ "removed": {
+  "entryId": "71c4fee4-2f43-4325-8d97-1cad49f0077e",
+  "date": "2026-12-10",
+  "description": "Sample entry",
+  "direction": "in",
+  "correctsEntryId": null,
+  "replaced": true,
+  "lockedAt": "2026-12-31T17:43:49.538Z",
+  "confirmedAt": "2026-12-31T17:43:49.538Z",
+  "confirmedBy": "نور السيد",
+  "edited": [],
+  "readBy": null,
+  "amount": {
+   "amount": "100.00",
+   "currency": "GBP"
+  },
+  "home": {
+   "amount": "150.00",
+   "currency": "EGP"
+  },
+  "fx": {
+   "rate": "1.5",
+   "source": "SAMPLE",
+   "isSample": true,
+   "asOf": "2026-12-10T00:00:00.000Z",
+   "capturedAt": "2026-12-31T17:43:49.538Z",
+   "reason": null
+  },
+  "check": null,
+  "voided": {
+   "reason": "Sample reason",
+   "by": "نور السيد",
+   "at": "2026-12-31T17:43:49.646Z"
+  }
  }
 }

@@ -83,6 +83,7 @@ enum Route: Hashable {
     case choice
     case help
     case entry(Entry)
+    case correct(Entry)
 }
 
 private struct TabsView: View {
@@ -141,6 +142,7 @@ private struct Sheets<First: View>: View {
                 case .choice: ChoiceView()
                 case .help: HelpView()
                 case .entry(let entry): EntryView(opened: entry)
+                case .correct(let entry): LineView(source: .entry(entry))
                 }
                 }
                 .toolbar(.hidden, for: .tabBar)

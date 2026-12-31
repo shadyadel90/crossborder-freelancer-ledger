@@ -74,6 +74,8 @@ final class LedgerUITests: XCTestCase {
         shot("\(n)-07-what-it-adds")
         lock.tap()
         let done = el(app, "done")
+        // A line that looks like an entry of an earlier test is asked about first. Here it is another payment.
+        if !done.waitForExistence(timeout: 20), el(app, "another").exists { tap(app, "another") }
         XCTAssertTrue(done.waitForExistence(timeout: 20), "The line was not locked")
         settle()
         shot("\(n)-08-locked")
@@ -89,6 +91,7 @@ final class LedgerUITests: XCTestCase {
         el(app, "entry").tap()
         settle()
         shot("\(n)-10-entry")
+        if !p.isRightToLeft { remove(app) }
         app.navigationBars.buttons.element(boundBy: 0).tap()
         place(app, p.dates)
         settle()
@@ -100,6 +103,24 @@ final class LedgerUITests: XCTestCase {
         XCTAssertTrue(el(app, "signOut").waitForExistence(timeout: 10))
         settle()
         shot("\(n)-12-account")
+    }
+
+    /// The entry that is open is removed with a reason, and stays on the screen with it. Once is enough, so only the English walk does it.
+    private func remove(_ app: XCUIApplication) {
+        guard el(app, "remove").waitForExistence(timeout: 10) else { return print("Noted: the first entry no longer counts, so it cannot be removed") }
+        let field = el(app, "reason"), removed = el(app, "removed")
+        // On a slow Mac a press is lost now and then, so each one is repeated when nothing came of it.
+        for _ in 0..<3 where !field.exists { tap(app, "remove"); _ = field.waitForExistence(timeout: 10) }
+        reveal(app, field)
+        type(app, field, "Typed in a test")
+        if hasFocus(field) { field.typeText("\n") } // puts the keyboard away
+        for _ in 0..<3 where !removed.exists {
+            if el(app, "go").exists { tap(app, "go") }
+            _ = removed.waitForExistence(timeout: 30)
+        }
+        XCTAssertTrue(removed.exists, "The entry was not removed")
+        settle()
+        shot("en-13-removed")
     }
 
     /// The largest text must leave every figure and button within reach.

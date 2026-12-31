@@ -82,8 +82,13 @@ public struct LedgerAPI: Sendable {
         return try await post("/v1/entries", input)
     }
 
-    public func correct(_ entry: String, amount: String) async throws -> LockedEntry {
-        try await post("/v1/entries/\(entry)/correct", ["amount": amount])
+    public func correct(_ entry: String, _ fixes: EntryFixes) async throws -> LockedEntry {
+        try await post("/v1/entries/\(entry)/correct", fixes)
+    }
+
+    /// The entry stays in the list with the reason, and stops counting.
+    public func remove(_ entry: String, reason: String) async throws {
+        _ = try await send(HTTPRequest("POST", "/v1/entries/\(entry)/void", headers: json, body: write(["reason": reason])))
     }
 
     public func check(_ entry: String, state: Entry.Check.State, note: String?) async throws {
@@ -105,6 +110,8 @@ public struct LedgerAPI: Sendable {
         let list: List = try await get("/v1/entries", query: cursor(before))
         return Page(items: list.entries, next: list.next)
     }
+
+    public func entry(_ id: String) async throws -> Entry { try await get("/v1/entries/\(id)") }
 
     public func csv() async throws -> Data { try await send(HTTPRequest("GET", "/v1/entries.csv")).body }
 

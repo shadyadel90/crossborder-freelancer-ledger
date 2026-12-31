@@ -205,6 +205,40 @@ public struct Rate: Encodable, Equatable, Sendable {
     }
 }
 
+/// What a person answered when the server asked whether two payments are one.
+public enum SameAnswer: Equatable, Sendable {
+    case same(String)
+    /// Every entry the person was shown.
+    case another([String])
+}
+
+/// An entry that counts already and looks like the payment that was sent.
+public struct Alike: Decodable, Equatable, Identifiable, Sendable {
+    public struct Source: Decodable, Equatable, Sendable { public let fileName: String? }
+
+    public var id: String { entryId }
+    public let entryId: String
+    public let date: String
+    public let description: String
+    public let direction: Direction
+    public let amount: Money
+    /// Missing for one typed by hand.
+    public let page: Source?
+}
+
+/// What is different from an entry. The rest is left out, and the server keeps it.
+public struct EntryFixes: Encodable, Equatable, Sendable {
+    public var date: String?
+    public var description: String?
+    public var direction: Direction?
+    public var amount: String?
+    public var currency: String?
+    public var rate: Rate?
+    public var notSameAs: [String]?
+
+    public init() {}
+}
+
 /// The five fields as a person confirmed them, with a rate when the currency is not the home one.
 public struct EntryInput: Encodable, Equatable, Sendable {
     public var date: String?
@@ -215,13 +249,36 @@ public struct EntryInput: Encodable, Equatable, Sendable {
     public var rate: Rate?
     /// Only for an entry typed by hand. See `LedgerAPI.add`.
     var key: String?
+    /// Only after the server asked. A correction sends it in another way, see `fixes`.
+    var answer: SameAnswer?
 
     public init(date: String?, description: String, direction: Direction?, amount: String?, currency: String?, rate: Rate? = nil) {
         (self.date, self.description, self.direction) = (date, description, direction)
         (self.amount, self.currency, self.rate) = (amount, currency, rate)
     }
 
-    private enum CodingKeys: String, CodingKey { case date, description, direction, amount, currency, rate, key }
+    /// The values that an entry has now.
+    public init(_ entry: Entry) {
+        let fx = entry.fx
+        self.init(date: Day(String(entry.date.prefix(10)))?.text, description: entry.description, direction: entry.direction, amount: entry.amount.amount, currency: entry.amount.currency,
+                  rate: entry.isHomeCurrency ? nil : Rate(rate: fx.rate, source: fx.source, asOf: String(fx.asOf.prefix(10)), reason: fx.reason))
+    }
+
+    /// The rate goes along when it, the day or the currency is another one. Otherwise the server keeps the first one.
+    public func fixes(of entry: Entry) -> EntryFixes {
+        let was = EntryInput(entry)
+        var fixes = EntryFixes()
+        if date != was.date { fixes.date = date }
+        if description != was.description { fixes.description = description }
+        if direction != was.direction { fixes.direction = direction }
+        if amount != was.amount { fixes.amount = amount }
+        if currency != was.currency { fixes.currency = currency }
+        if rate != was.rate || date != was.date || currency != was.currency { fixes.rate = rate }
+        if case .another(let entries)? = answer { fixes.notSameAs = entries }
+        return fixes
+    }
+
+    private enum CodingKeys: String, CodingKey { case date, description, direction, amount, currency, rate, key, sameAs, notSameAs }
 
     /// The server wants all five fields every time, so a blank one is sent as null and not left out.
     public func encode(to encoder: any Encoder) throws {
@@ -233,6 +290,11 @@ public struct EntryInput: Encodable, Equatable, Sendable {
         try fields.encode(currency, forKey: .currency)
         try fields.encodeIfPresent(rate, forKey: .rate)
         try fields.encodeIfPresent(key, forKey: .key)
+        switch answer {
+        case .same(let entry)?: try fields.encode(entry, forKey: .sameAs)
+        case .another(let entries)?: try fields.encode(entries, forKey: .notSameAs)
+        case nil: break
+        }
     }
 }
 
@@ -253,9 +315,10 @@ public struct EntryPreview: Codable, Equatable, Sendable {
 public struct LockedEntry: Codable, Equatable, Sendable {
     /// Unknown when the answer was lost and only a second try showed that the entry is there.
     public let entryId: String?
-    public let amount: Money
-    public let home: Money
-    public let rate: String
+    /// The figures are missing when it was a payment that counts already.
+    public let amount: Money?
+    public let home: Money?
+    public let rate: String?
 }
 
 public struct Entry: Codable, Hashable, Identifiable, Sendable {
@@ -285,13 +348,22 @@ public struct Entry: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
+    /// Why an entry no longer counts, and who said so.
+    public struct Voided: Codable, Hashable, Sendable {
+        public let reason: String
+        public let by: String?
+        public let at: String
+    }
+
     public var id: String { entryId }
     public let entryId: String
     public let date: String
     public let description: String
     public let direction: Direction
     public let correctsEntryId: String?
+    /// Also true for an entry that was removed. It no longer counts.
     public let replaced: Bool
+    public let voided: Voided?
     public let lockedAt: String
     public let confirmedAt: String
     public let readBy: String?

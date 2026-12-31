@@ -61,6 +61,8 @@ The connection is as safe as the address: `http` works only in a debug build, fo
 - **A photo from the library goes as it is** when it is a JPEG or PNG, so the same photo has the same key. The server takes out what the camera wrote into it, which can include a place, before it keeps the photo. HEIC becomes a JPEG without it.
 - **Blue means copied and not checked.** It turns to ink when a person changes or confirms it. The words beside it say the same.
 - **IBM Plex Sans Arabic**, as on the web page. It is inside the package, has the Latin letters too, and follows the reader's text size.
+- **A correction starts from the entry.** It has the fields of any other line, sends only what is different, and asks for a rate again when the day or the currency is another one. An entry that should not be there is removed with a reason. Old and removed entries stay in the list, struck out.
+- **Only a person says that two payments are one.** When the server answers `SAME_PAYMENT`, both are shown and nothing is saved before an answer. Entries never wait in the outbox, which holds pages only, so no answer is ever sent by itself.
 - **A question to an accountant is sent once.** It is not kept on the phone and does not wait in the outbox.
 - **Notices are set by the phone.** The switch starts off, and iOS is asked only when it is turned on. Signing out takes every notice away and turns it off.
 - **Western digits in Arabic**, as on the web page.

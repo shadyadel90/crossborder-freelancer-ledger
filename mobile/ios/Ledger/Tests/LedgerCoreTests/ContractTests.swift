@@ -80,6 +80,9 @@ import Testing
             let entries: Entries, afterTheAccountantLeft: Entries
             let preview: EntryPreview
             let locked: LockedEntry
+            let alike: Asked
+            let repeats: LockedEntry
+            let removed: Entry
             let invitation: Invitation
             let refusals: [String: Refused]
             let countries: [Place]
@@ -90,6 +93,7 @@ import Testing
             let letIn: Invitation?
             let reminders: ReminderChoice, reminded: ReminderChoice
         }
+        struct Asked: Decodable { let entries: [Alike] }
         struct Refused: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
         let all = try fixture("sample-\(country.code)", as: Answers.self)
         #expect(all.me.country == country && all.me.role == .owner && all.accountant.role == .viewer)
@@ -99,7 +103,11 @@ import Testing
         #expect(all.entries.entries.contains { $0.check?.by != nil })
         #expect(all.afterTheAccountantLeft.entries.contains { $0.check != nil && $0.check?.by == nil })
         #expect(all.entries.entries.contains { $0.fx.reason != nil })
-        #expect(all.locked.entryId != nil)
+        #expect(all.locked.entryId != nil && all.locked.home != nil)
+        #expect(all.alike.entries.contains { $0.entryId == all.locked.entryId && $0.amount == all.locked.amount && $0.page == nil })
+        #expect(all.repeats == LockedEntry(entryId: all.locked.entryId, amount: nil, home: nil, rate: nil))
+        #expect(all.removed.replaced && all.removed.voided?.reason == "Sample reason" && all.removed.voided?.by == all.me.name)
+        #expect(all.entries.entries.allSatisfy { $0.voided == nil })
         for (what, refused) in all.refusals {
             #expect(Problem.refused(code: refused.error.code, retryAfter: nil).text(Wording(.arabic)) != Wording(.arabic)(.errFailed), "\(what)")
         }

@@ -169,7 +169,6 @@ public enum Message: String, CaseIterable, Sendable {
     case ledgerAssist = "ledger.assist"
     case ledgerAssistNone = "ledger.assist.none"
     case ledgerCorrect = "ledger.correct"
-    case ledgerNewamount = "ledger.newamount"
     case ledgerSave = "ledger.save"
     case ledgerCancel = "ledger.cancel"
     case ledgerReplaced = "ledger.replaced"
@@ -178,7 +177,6 @@ public enum Message: String, CaseIterable, Sendable {
     case ledgerEmpty = "ledger.empty"
     case ledgerReason = "ledger.reason"
     case ledgerSample = "ledger.sample"
-    case ledgerCorrectNote = "ledger.correct.note"
     case checkTitle = "check.title"
     case checkNone = "check.none"
     case checkChecked = "check.checked"
@@ -371,6 +369,27 @@ public enum Message: String, CaseIterable, Sendable {
     case remPhone = "rem.phone"
     case remPhoneWhy = "rem.phone.why"
     case remPhoneNo = "rem.phone.no"
+    case ledgerRemoved = "ledger.removed"
+    case removeOpen = "remove.open"
+    case removeWhat = "remove.what"
+    case removeWhy = "remove.why"
+    case removeGo = "remove.go"
+    case sameTitle = "same.title"
+    case sameWhy = "same.why"
+    case sameWhyFix = "same.why.fix"
+    case sameNew = "same.new"
+    case sameOld = "same.old"
+    case sameWhere = "same.where"
+    case sameHand = "same.hand"
+    case sameYes = "same.yes"
+    case sameYesFix = "same.yes.fix"
+    case sameNo = "same.no"
+    case sameReason = "same.reason"
+    case lineRepeat = "line.repeat"
+    case errSamePayment = "err.SAME_PAYMENT"
+    case errNothingChanged = "err.NOTHING_CHANGED"
+    case errAlreadyVoided = "err.ALREADY_VOIDED"
+    case errReasonNeeded = "err.REASON_NEEDED"
 
     /// A switch and not a dictionary, so a sentence without its Arabic does not compile.
     var words: (en: String, ar: String) {
@@ -707,8 +726,6 @@ public enum Message: String, CaseIterable, Sendable {
             "إدخال يدوي")
         case .ledgerCorrect: ("Correct this entry",
             "تصحيح القيد")
-        case .ledgerNewamount: ("Right amount in {currency}",
-            "المبلغ الصحيح بعملة {currency}")
         case .ledgerSave: ("Add correction",
             "إضافة التصحيح")
         case .ledgerCancel: ("Cancel",
@@ -725,8 +742,6 @@ public enum Message: String, CaseIterable, Sendable {
             "سبب اختلاف السعر")
         case .ledgerSample: ("Sample rate",
             "سعر تجريبي")
-        case .ledgerCorrectNote: ("The old entry stays on record. The correction keeps its rate.",
-            "يبقى القيد القديم محفوظًا، ويحتفظ التصحيح بسعره.")
         case .checkTitle: ("Accountant's check",
             "مراجعة المحاسب")
         case .checkNone: ("Not checked yet",
@@ -1111,6 +1126,48 @@ public enum Message: String, CaseIterable, Sendable {
             "نحو التاسعة صباحًا، مرة واحدة لكل موعد، باسم الواجب وتاريخه وبدون أي مبلغ. يعطيها هذا الهاتف وحده، حتى والتطبيق مغلق.")
         case .remPhoneNo: ("This phone does not allow notices from Keepside. Allow them in the settings of the phone, under Notifications, then turn this on.",
             "لا يسمح هذا الهاتف بتنبيهات من Keepside. اسمح بها من إعدادات الهاتف، في قسم الإشعارات، ثم شغّل هذا الخيار.")
+        case .ledgerRemoved: ("Removed",
+            "أُزيل")
+        case .removeOpen: ("Remove this entry",
+            "إزالة القيد")
+        case .removeWhat: ("It stays in the history and no longer counts.",
+            "يبقى في السجل ولا يُحسب بعد الآن.")
+        case .removeWhy: ("Why should it not count?",
+            "لماذا لا يُحسب؟")
+        case .removeGo: ("Remove",
+            "إزالة")
+        case .sameTitle: ("Is this the same payment?",
+            "هل هذه هي الدفعة نفسها؟")
+        case .sameWhy: ("It looks like a payment that already counts. If it is the same one, nothing is added.",
+            "تشبه دفعة محسوبة بالفعل. إن كانت هي نفسها فلن يُضاف شيء.")
+        case .sameWhyFix: ("With this correction it looks like another entry that already counts. If it is the same payment, this entry is removed.",
+            "بعد هذا التصحيح يشبه القيد قيدًا آخر محسوبًا بالفعل. إن كانت الدفعة نفسها فسيُزال هذا القيد.")
+        case .sameNew: ("This one",
+            "هذه الدفعة")
+        case .sameOld: ("Already in the ledger",
+            "في الدفتر بالفعل")
+        case .sameWhere: ("Read from",
+            "المصدر")
+        case .sameHand: ("Added by hand",
+            "أُضيف باليد")
+        case .sameYes: ("Same payment",
+            "الدفعة نفسها")
+        case .sameYesFix: ("Same payment, remove this entry",
+            "الدفعة نفسها، أزل هذا القيد")
+        case .sameNo: ("Another payment",
+            "دفعة أخرى")
+        case .sameReason: ("The same payment as another entry",
+            "الدفعة نفسها في قيد آخر")
+        case .lineRepeat: ("Already in the ledger. Nothing was added.",
+            "في الدفتر بالفعل. لم يُضف شيء.")
+        case .errSamePayment: ("This looks like a payment that is already in the ledger. Open the web app to say whether it is the same one.",
+            "تشبه هذه دفعة موجودة في الدفتر بالفعل. افتح تطبيق الويب لتوضّح إن كانت هي نفسها.")
+        case .errNothingChanged: ("Nothing is different yet. Change what was wrong.",
+            "لم يتغير شيء بعد. غيّر ما كان خطأ.")
+        case .errAlreadyVoided: ("This entry was removed already",
+            "أُزيل هذا القيد من قبل")
+        case .errReasonNeeded: ("Say why in a few words",
+            "اكتب السبب في كلمات قليلة")
         }
     }
 }
