@@ -72,4 +72,15 @@ A 409 `SAME_PAYMENT` puts its entries on the line (`alike`). Both payments are s
 
 ## Exchange rates
 
-`public_rates`: source, day, base, quote, digits, scale, primary key on the first four. A daily job reads both sources. `GET /v1/rate?base=&day=` answers with the rate, its source and day, whether it is quarterly, and the path when it goes through a third currency.
+`published_rates`: source, base, quote, day, rate as an exact decimal, and when it was fetched. No tenant and no person. Rows are never changed. The same figure again adds nothing, and a figure the source put right is a new row that counts from then on.
+
+`rate_reads`: when each source may be asked next. The keeper role takes a turn with `app.rates_take` and stores with `app.rates_add`, all of a feed or none. The next try is put off six hours before anything is asked, so a server that keeps starting again does not keep asking. After a good answer the next turn is 16:00 UTC, once the European Central Bank has published.
+
+`rate-feeds.ts` reads both feeds without a new package: https and two fixed addresses, no redirect, 20 seconds, 2 MB. A file of another shape, a figure that is not a plain decimal above zero or a wrong day refuses the whole feed. The log gets counts and a reason in our own words. A currency not in our list is left out and counted. The Treasury's names map to codes in a table, and names that could mean two currencies are not in it.
+
+The first time, and after a pause of a day and a half, the server asks for 90 days of the European Central Bank and 460 days of the Treasury. Otherwise for the newest day, and for 130 days.
+
+`offerRate` in `packages/domain` works the offer out with whole numbers. The daily source comes first. The rate is rounded once, half away from zero, to ten decimals, the most an entry takes. Under four digits that count, nothing is offered, because the rounding would show. Both sides of a daily rate are of one day. The Treasury can put one currency right inside a quarter, so there each side takes its newest and the older day is named.
+
+`GET /v1/rates?from=&to=&day=` answers with `offer` or with null and a `reason`.
+

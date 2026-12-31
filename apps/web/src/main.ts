@@ -3,6 +3,7 @@ import { type ProposedFields, addDays, isIsoDate, parseDecimal, rateToString, to
 import type { Level } from "@ledger/domain/rules/browser";
 import { type Lang, type MessageKey, countryName, formatDate, hasMessage, localeFor } from "@ledger/i18n";
 import { type EntryModel, type LineModel, type RateDraft, type Views, createViews, esc, figureIn, toLatinDigits } from "@ledger/ui";
+import { type Offer, offerLine } from "./offer.ts";
 import { sameQuestion } from "./same.ts";
 import { ApiError, api, speakFor } from "./api.ts";
 import { helpViews } from "./help.ts";
@@ -19,7 +20,7 @@ const NAV_ICON: Record<(typeof VIEWS)[number], string> = { overview: "house", le
 
 interface Me { userId: string; email: string; name: string; role: "owner" | "viewer"; country: string; region: string; homeCurrency: string; /** The ones in the ledger, home first. */ currencies: string[] }
 /** A line on its way into the ledger. It lives here until it is locked, so moving between screens loses nothing. */
-interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; /** The entry that this corrects, and the rate it has. */ entryId?: string; rateWas?: RateDraft | null; /** Entries the person said are other payments. */ said?: string[]; rateUsed?: RateDraft | null; /** What the server was asked about and the person was shown. Only this can be locked. */ shown?: { draft: ProposedFields; rate: RateDraft | null } }
+interface Work extends LineModel { url: string; entryKey?: string; unanswered?: string; /** The entry that this corrects, and the rate it has. */ entryId?: string; rateWas?: RateDraft | null; /** Entries the person said are other payments. */ said?: string[]; rateUsed?: RateDraft | null; /** The published rate for this currency and day. */ offer?: Offer | null; /** What the server was asked about and the person was shown. Only this can be locked. */ shown?: { draft: ProposedFields; rate: RateDraft | null } }
 interface Page { documentId: string; fileName: string; mediaType: string; pages: number; deleted: boolean; reading: any | null }
 
 const saved = localStorage.getItem("lang");
@@ -37,7 +38,7 @@ const state = {
 };
 const country = () => state.me?.country ?? "GB";
 const locale = () => localeFor(state.lang, country());
-const views: Views = createViews({ question: (l) => sameQuestion(views, state.lang === "ar" ? "،" : ",", l), lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
+const views: Views = createViews({ offer: (line) => { const w = lineAt(String(line)); return w.rate && w.offer ? offerLine(views, line, w.rate, w.offer) : ""; }, question: (l) => sameQuestion(views, state.lang === "ar" ? "،" : ",", l), lang: () => state.lang, locale, icons, open: state.open, currencies: () => state.me?.currencies ?? [] });
 const help = helpViews(views, { lang: () => state.lang, locale });
 const remind = remindViews(views, { lang: () => state.lang, locale });
 const home = () => state.me!.homeCurrency;
@@ -350,7 +351,8 @@ async function check(w: Work): Promise<void> {
     w.shown = shown;
     w.checked = { date: w.draft.date!, description: w.draft.description, direction: w.draft.direction!, amount: parseDecimal(p.amount.amount, p.amount.currency) };
     w.landing = { fx: p.amount.currency === home() ? { ...fxIn(home(), home(), { rate: "1", source: "IDENTITY" }) } : fxIn(p.amount.currency, home(), { rate: p.rate, source: w.rate!.source, asOf: w.rate!.asOf }), home: parseDecimal(p.home.amount, home()), effect: p.figure && !w.fixes ? changeIn(p.change) : null };
-    if (w.rate) state.lastSource = w.rate.source;
+    // The next rate typed by hand does not come from the source of an offer.
+    if (w.rate && w.rate.source !== w.offer?.name) state.lastSource = w.rate.source;
     w.rateUsed = w.rate; w.rate = null; w.error = null;
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
@@ -360,6 +362,8 @@ async function check(w: Work): Promise<void> {
       w.checked = { date: f.date, description: f.description, direction: f.direction, amount: parseDecimal(f.amount, f.currency as never) }; w.landing = null; w.error = null;
       const was = w.rateWas, stays = was && was.base === f.currency && w.proposed.date === f.date;
       w.rate = (w.rateUsed?.base === f.currency ? w.rateUsed : null) ?? (stays ? { ...was } : { base: f.currency as never, quote: home(), rate: "", source: state.lastSource || (was?.source ?? ""), asOf: f.date, reason: null, error: null });
+      // Without an answer the person types the rate, as always.
+      w.offer = await api<{ offer: Offer | null }>("GET", `/v1/rates?from=${f.currency}&to=${home()}&day=${f.date}`).then((r) => r.offer, () => null);
       return;
     }
     if (w.rate) { w.rate.error = e.code; if (e.code === "RATE_REASON") w.rate.reason ??= ""; }
@@ -468,6 +472,8 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
   async confirm(v) { const w = lineAt(v); state.at.set(state.docId!, Number(v)); await check(w); if (w.checked) w.editing = false; },
   "confirm-hand": () => check(state.hand!),
   rate: (v) => check(lineAt(v)),
+  /** Fills the fields. The person still looks at them and presses the button below. */
+  offer(v) { const w = lineAt(v), o = w.offer!; w.rate = { ...w.rate!, rate: o.rate, source: o.name, asOf: o.day, error: null }; w.error = null; },
   unconfirm(v) { const w = lineAt(v); w.checked = null; w.landing = null; w.rate = null; w.error = null; w.same = null; w.editing = true; },
   lock: (v) => settle(v),
   /** The person says that it is another payment. What they were shown goes with the answer. */
@@ -527,7 +533,7 @@ const ACTIONS: Record<string, (value: string) => void | boolean | Promise<void |
 };
 /** Where the keyboard goes after a button is replaced by what it led to. */
 const NEXT: Record<string, (v: string) => string[]> = {
-  confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; },
+  confirm: (v) => { const { key } = lineAt(v); return [`k-${key}`, `rate-${key}`]; }, "confirm-hand": () => ["k-hand", "rate-hand"], rate: (v) => { const { key } = lineAt(v); return [`k-${key}`, `reason-${key}`]; }, offer: (v) => [`rt-${lineAt(v).key}`],
   unconfirm: (v) => [`amount-${lineAt(v).key}`], "edit-line": (v) => [`amount-${lineAt(v).key}`], line: (v) => [`ok-${lineAt(v).key}`], lock: (v) => [`sq-${lineAt(v).key}`, "ln-on", "done"], another: (v) => [`sq-${lineAt(v).key}`, "ln-on", "done"], same: (v) => [`sq-${lineAt(v.split(":")[0]!).key}`, "ln-on", "done"], fix: () => ["amount-fix"], "fix-close": (v) => [`fx-${v}`], remove: (v) => [`why-${v}`], "remove-go": (v) => [`why-${v}`], "remove-stop": (v) => [`rm-${v}`], ask: (v) => [`ask-${v}`], "hand-open": () => ["date-hand"], "hand-close": () => ["hand-open"], away: () => ["tips"],
 };
 

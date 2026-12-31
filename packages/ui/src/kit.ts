@@ -10,6 +10,8 @@ export interface Host {
   readonly open: ReadonlySet<string>;
   /** A question about a line that comes before everything else on it, as markup. Only the web app has one. */
   readonly question?: (l: LineModel) => string | null;
+  /** What stands above the fields of a rate, as markup. Only the web app has a rate to offer. */
+  readonly offer?: (line: number) => string;
   /** The currencies this person uses, home first. The picker starts with them. */
   readonly currencies?: () => readonly string[];
 }

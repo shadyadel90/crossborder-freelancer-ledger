@@ -705,6 +705,20 @@ paths:
       responses:
         "200":
           description: text/calendar, to download
+  /v1/rates:
+    get:
+      tags: [ledger]
+      summary: A published exchange rate to offer for a day. Nothing is used until the person says so
+      security: [{ bearer: [] }, { cookie: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+        - { name: to, in: query, required: true, schema: { type: string, pattern: "^[A-Z]{3}$" } }
+        - { name: day, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: "offer (rate, source, name, day, quarterly, through) or null, and reason (NO_RATE, SAME_CURRENCY, OUT_OF_RANGE) or null"
+        "422":
+          description: BAD_CURRENCY, BAD_DATE or FUTURE_DATE
   /v1/reminders:
     get:
       tags: [figures]

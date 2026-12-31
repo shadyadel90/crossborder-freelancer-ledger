@@ -11,7 +11,7 @@ Read from the code at `7a52998` on 27 December 2026.
 | First suggestions | None | ADR 0036 |
 | A real accountant | An invited reader, one email for one client | ADR 0037. One accountant with many clients is still open |
 | Reminders on phone, web, email | Worked out and shown, never sent | ADR 0038 |
-| Exchange rates | Typed by hand | ADR 0035 |
+| Exchange rates | Typed by hand | ADR 0035. Done in the server and on the web. The phones still ask the person to type |
 | Dashboard across countries | One table of three rows | ADR 0040 |
 | Put a wrong entry right | The server could. Screens changed only the amount | Done on the web: any field, the rate too, and removing an entry. Done on Android and the iPhone as well |
 | The same payment on two pages | Counted twice without a word | ADR 0025. Done in the server, the database, the web, Android and the iPhone |
@@ -23,5 +23,7 @@ Read from the code at `7a52998` on 27 December 2026.
 - An official page can be read wrongly. No accountant has checked any country.
 - 198 countries have no figure yet. Of the 45 that do, 37 leave out something that matters, and each file says what.
 - Some official pages of one country do not agree, as in Uganda and Czechia. [Tax sources](../tax-sources.md) names them.
+- Exchange rates go back 90 days for the daily source and about 15 months for the quarterly one, counted from the first time the server asked. An older entry is typed by hand.
+- Cuba and Syria get no offer from the quarterly source, because its names there can mean two currencies.
 - Weekend rules know Saturday and Sunday. Countries with another weekend keep the plain date and say so.
 - Backups, the owner login of the server and a second factor for the team are proposed in ADR 0027 to 0029 and are not part of this plan.

@@ -146,7 +146,7 @@ export function createViews(host: Host) {
       const bad = r.error !== null && RATE_ERROR[r.error] === name, text = bad ? kit.problem(r.error!) : hint;
       return `<div class="f mine f-${name} ${bad ? "need" : ""}"><label for="${name}-${key}">${label}</label><input id="${name}-${key}" data-rate="${name}" data-v="${i}" value="${esc(r[name] ?? "")}" autocomplete="off" ${text ? `aria-describedby="h-${name}-${key}"` : ""} ${bad ? 'aria-invalid="true"' : ""} ${attrs}>${text ? `<small id="h-${name}-${key}">${esc(text)}</small>` : ""}</div>`;
     };
-    return `<div class="rate-form">
+    return `<div class="rate-form">${host.offer?.(i) ?? ""}
       ${field("rate", t("rate.rate", { base: ltr(r.base), quote: ltr(r.quote) }), 'dir="ltr" inputmode="decimal"')}
       ${field("source", esc(t("rate.source")), `dir="auto" maxlength="80" placeholder="${esc(t("rate.source.hint"))}"`)}
       ${field("asOf", esc(t("rate.asof")), 'dir="ltr" inputmode="numeric" placeholder="YYYY-MM-DD"')}

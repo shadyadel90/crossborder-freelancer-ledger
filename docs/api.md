@@ -92,6 +92,8 @@ Fields are `date`, `description`, `direction`, `amount`, `currency`, all five ev
 
 Codes: `BAD_DATE`, `FUTURE_DATE`, `BAD_DIRECTION`, `BAD_AMOUNT`, `BAD_CURRENCY`, `RATE_NEEDED`, `BAD_RATE`, `RATE_SOURCE`, `BAD_RATE_DATE`, `RATE_REASON`, `OLD_READING`, `ALREADY_DONE`, `ALREADY_CORRECTED`, `ALREADY_VOIDED`, `REASON_NEEDED`, `SAME_PAYMENT`.
 
+**A rate to offer.** `GET /v1/rates?from=USD&to=EGP&day=2026-11-02`, for the owner and the accountant, gives `offer` and `reason`, one of them null. `offer` has `rate`, `source` (`ecb` or `treasury`), `name` to send as the source of the rate, `day` to send as `asOf`, `quarterly`, and `through`: the third currency it went through, or null. It is never from after the day, and at most 7 days older when daily and 100 when quarterly. `reason` is `NO_RATE`, `SAME_CURRENCY` or `OUT_OF_RANGE`, for a rate an entry cannot hold well enough. Show the source, the day and both marks, and let the person decide ([ADR 0035](adr/0035-rates-from-two-public-sources.md)). Codes: `BAD_CURRENCY`, `BAD_DATE`, `FUTURE_DATE`.
+
 **One payment twice.** When the entry looks like one that counts already ([ADR 0025](adr/0025-ask-before-the-same-payment-counts-twice.md)), nothing is saved and the answer is 409 `SAME_PAYMENT` with `entries`, at most three: `entryId`, `date`, `description`, `direction`, `amount`, `home` and `page` (null for one typed by hand, or `documentId`, `fileName`, `kind`). Send the same request again with one answer. `sameAs`, one of those ids, adds nothing and gets 201 with that `entryId` and `repeats: true`. `notSameAs`, all of those ids, writes the entry. A line closed this way has the `entryId` of the entry it repeats, and `repeats: true`, in `GET /v1/documents/:id`.
 
 ## Figures

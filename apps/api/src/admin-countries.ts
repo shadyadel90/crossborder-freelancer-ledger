@@ -22,9 +22,9 @@ export function countryRoutes(app: FastifyInstance, staff: (r: FastifyRequest) =
   /** Counts, and what the files say. No ledger is read. */
   app.get("/admin/v1/countries", async (request) => {
     const s = await staff(request);
-    const { counts, people } = await asStaff(s.id, async (db) => ({ counts: (await db.query("SELECT * FROM app.staff_countries()")).rows, people: (await accountants(db)).filter((a) => !a.disabled_at) }));
+    const { counts, people, rates } = await asStaff(s.id, async (db) => ({ rates: (await db.query("SELECT source, day FROM app.rates_newest()")).rows as { source: string; day: string | null }[], counts: (await db.query("SELECT * FROM app.staff_countries()")).rows, people: (await accountants(db)).filter((a) => !a.disabled_at) }));
     const of = new Map(counts.map((c) => [c.country_code as string, c]));
-    return { countries: COUNTRY_CODES.map((code) => {
+    return { rates, countries: COUNTRY_CODES.map((code) => {
       const r = newest.get(code), by = r && people.filter((a) => a.country_code === code).flatMap((a) => a.signed.filter((x) => isFor(r, x)).map((x) => ({ name: a.name, on: x.on, sample: a.sample }))).sort((a, b) => Number(a.sample) - Number(b.sample) || (a.on < b.on ? -1 : 1))[0];
       return { code, level: r?.level ?? "basic", version: r?.version ?? null, readOn: r?.sources.map((x) => x.checkedOn).sort()[0] ?? null, signed: by ?? null, workspaces: of.get(code)?.workspaces ?? 0, waiting: of.get(code)?.waiting ?? 0 };
     }) };

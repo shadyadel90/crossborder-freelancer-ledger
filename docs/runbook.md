@@ -16,6 +16,7 @@ Nothing is deployed. This covers a local machine and what an operator would need
 | Add the first admin | `npm run admin:add -- name@example.test "Their name"`. Prints a first password once. They sign in on http://127.0.0.1:8787/admin |
 | Delete what has passed its date | The server does it when it starts and once a day. By hand: `npm run clean`, with the same `LEDGER_STORAGE` as the server. Pages whose folder is not there are left and counted as `missing` |
 | Prepare reminders by email | Start the server with `LEDGER_REMINDERS=1`. Off without it. Once an hour, and nothing is sent, see below |
+| Exchange rates | The server asks the European Central Bank and the US Treasury once a day by itself. `LEDGER_RATES=off` stops that, see below |
 | Check every history | `npm run audit:verify`, with a database name after `--` if it is not `ledger_local` |
 | Everything in containers | `docker compose up --build`, then http://127.0.0.1:8787. `docker compose down` stops it and keeps the data, `down --volumes` deletes it |
 | Is it alive, can it work | `GET /healthz` and `GET /readyz`. The second names the part that fails |
@@ -72,6 +73,7 @@ The server writes one JSON object to a line. Each reply carries `x-trace-id`, an
 |---|---|---|
 | `started`, `stopping`, `cleaned` | Around a run | The readers in use, what the daily run deleted |
 | `reminders` | Once an hour, with `LEDGER_REMINDERS=1` | Counts only: added, staged, again, failed, dropped |
+| `rates` | When a source was asked | `source`, `added`, `skipped` (currencies we do not know), and `failed` with a reason. Never what the source sent |
 | `request` | Each request, except a health check that passed | The pattern of the route, never the address, with status and milliseconds |
 | `request` with `from` or `account` | A try to sign in, or a 401, 403 or 429 | `code` is why it was refused. `from` stands for the address and `account` for the email: the same letters mean the same one. They change when the server starts again, so they cannot be followed longer or worked back. `user` is the id of the person or staff member, when there is one |
 | `page.read` | A page was read | Which reader, attempts, cost in micro-USD |
@@ -98,6 +100,14 @@ One email leads to one workspace, so an accountant needs another email for each 
 **Someone to stop trusting.** Press "Stop suggesting". Open offers go back, and their signatures no longer show. If an owner let them in already, only the owner can end that.
 
 A licence that starts with `SAMPLE-` marks an invented person on every screen.
+
+## Exchange rates
+
+The server calls `www.ecb.europa.eu` and `api.fiscaldata.treasury.gov`, over https and with no key. A firewall has to let it reach both. It sends nothing about anyone. The first time it asks for the past as well.
+
+A source is asked once a day, after 16:00 UTC, by one server at a time. After a failure the next try is six hours later, also when the server starts again. To try at once, as the owner: `UPDATE rate_reads SET next_at = now();` and wait up to an hour, or start the server again. A `failed` that stays means that a source changed its format: people then type their rates, as before, and the old ones age out by themselves. The panel shows the newest day of each source under Countries.
+
+With `LEDGER_RATES=off` nobody is asked. What is stored already is still offered while it is new enough. Any other word than `on` or `off` stops the start.
 
 ## Reminders by email
 

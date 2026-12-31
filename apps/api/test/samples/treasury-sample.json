@@ -1,0 +1,16 @@
+{
+  "sample": "SAMPLE, written by hand, invented rates",
+  "data": [
+    { "country_currency_desc": "Egypt-Pound", "exchange_rate": "50.0", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Kuwait-Dinar", "exchange_rate": "0.3", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Brazil-Real", "exchange_rate": "5.0", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Brazil-Real", "exchange_rate": "6.0", "record_date": "2026-09-30", "effective_date": "2026-12-15" },
+    { "country_currency_desc": "Benin-Cfa Franc", "exchange_rate": "570.5", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Mali-Cfa Franc", "exchange_rate": "570.5", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Chad-Cfa Franc", "exchange_rate": "571", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Gabon-Cfa Franc", "exchange_rate": "572", "record_date": "2026-09-30", "effective_date": "2026-09-30" },
+    { "country_currency_desc": "Cuba-Peso", "exchange_rate": "24", "record_date": "2026-09-30", "effective_date": "2026-09-30" }
+  ],
+  "meta": { "count": 9, "total-count": 9, "total-pages": 1 },
+  "links": { "self": "&page%5Bnumber%5D=1&page%5Bsize%5D=5000", "next": null }
+}

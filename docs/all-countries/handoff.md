@@ -8,7 +8,9 @@ For whoever carries on.
 4. A changed law: a new version in a new file. The old one goes to `rules/kept`.
 5. Leave these alone: `ios/look-1` until pull request 52 is merged, and branches of the security review.
 6. A correction has no key. After a lost answer both apps look in the ledger for the entry that replaced the old one. They look through the whole list, and also before they remove an entry as the same payment.
-7. No em dashes, no invented numbers, and everything staged says so.
+7. The phones do not ask for a rate yet. They need `GET /v1/rates` when a rate has to be typed, a line with its source and day, the two marks (`quarterly`, `through`), and a button that fills `rate`, `source` with `name`, and `asOf` with `day`. No answer means no line. The words are the `offer.` ones in `packages/i18n`.
+8. The feeds were never fetched by this code on a real network. Look at the `rates` lines in the log after the first start on a host.
+9. No em dashes, no invented numbers, and everything staged says so.
 
 ## Needs the owner
 
