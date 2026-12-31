@@ -129,7 +129,8 @@ private struct RatePart: View {
     @Environment(\.wording) private var t
 
     var body: some View {
-        PartTitle(t(.lineRateTitle))
+        PartTitle(t(.lineRateTitle)).task(id: editor.rateQuestion) { await editor.findRate() }
+        if let offer = editor.offer { OfferPart(editor: editor, offer: offer) }
         NumberField(
             label: t(.lineRateValue, ["quote": Isolate.leftToRight(editor.homeCurrency), "base": Isolate.leftToRight(editor.currency ?? "")]),
             text: $editor.rate)
@@ -139,6 +140,38 @@ private struct RatePart: View {
         DayField(label: .ledgerAsof, missing: .errBadRateDate, day: $editor.shownRateDay)
         if editor.needsReason { ReasonField(editor: editor) }
         Text(t(.homeKeeps)).font(.note).foregroundStyle(Palette.soft)
+    }
+}
+
+/// The published rate above the fields. The button goes once they hold it.
+private struct OfferPart: View {
+    let editor: LineEditor
+    let offer: RateOffer
+    @Environment(\.wording) private var t
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(t(.offerTitle)).font(.rowStrong)
+                Text(verbatim: Isolate.leftToRight("1 \(editor.currency ?? "") = \(offer.rate) \(editor.homeCurrency)")).font(.row).monospacedDigit()
+                Group {
+                    Text(t(.offerFrom, ["source": t(offer.source.name), "date": t.date(offer.day)]))
+                    if offer.quarterly { Text(t(.offerQuarterly)) }
+                    if let through = offer.through { Text(t(.offerThrough, ["currency": Isolate.leftToRight(through)])) }
+                }
+                .font(.note)
+                .foregroundStyle(Palette.soft)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
+            if !editor.holdsOffer {
+                Rule()
+                Button(t(.offerUse)) { editor.takeOffer() }.buttonStyle(QuietButton()).padding(.horizontal, 20).accessibilityIdentifier("offer")
+            }
+        }
     }
 }
 

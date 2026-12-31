@@ -374,6 +374,13 @@ public enum Message: String, CaseIterable, Sendable {
     case removeWhat = "remove.what"
     case removeWhy = "remove.why"
     case removeGo = "remove.go"
+    case offerTitle = "offer.title"
+    case offerFrom = "offer.from"
+    case offerEcb = "offer.ecb"
+    case offerTreasury = "offer.treasury"
+    case offerQuarterly = "offer.quarterly"
+    case offerThrough = "offer.through"
+    case offerUse = "offer.use"
     case sameTitle = "same.title"
     case sameWhy = "same.why"
     case sameWhyFix = "same.why.fix"
@@ -1136,6 +1143,20 @@ public enum Message: String, CaseIterable, Sendable {
             "لماذا لا يُحسب؟")
         case .removeGo: ("Remove",
             "إزالة")
+        case .offerTitle: ("A published rate",
+            "سعر منشور")
+        case .offerFrom: ("{source}, {date}",
+            "{source}، {date}")
+        case .offerEcb: ("European Central Bank",
+            "البنك المركزي الأوروبي")
+        case .offerTreasury: ("US Treasury",
+            "وزارة الخزانة الأمريكية")
+        case .offerQuarterly: ("This is a quarterly rate, so it can be weeks old. The rate of your bank on the day can differ.",
+            "هذا سعر ربع سنوي، فقد يكون عمره أسابيع. وقد يختلف عنه سعر بنكك في ذلك اليوم.")
+        case .offerThrough: ("Worked out through {currency}, because this pair is not published.",
+            "محسوب عن طريق {currency}، لأن السعر بين العملتين غير منشور.")
+        case .offerUse: ("Fill in this rate",
+            "املأ بهذا السعر")
         case .sameTitle: ("Is this the same payment?",
             "هل هذه هي الدفعة نفسها؟")
         case .sameWhy: ("It looks like a payment that already counts. If it is the same one, nothing is added.",

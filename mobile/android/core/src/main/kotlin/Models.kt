@@ -72,6 +72,8 @@ sealed interface Said {
     data class Another(val entries: List<String>) : Said
     fun into(to: JsonObjectBuilder) { when (this) { is Same -> to.put("sameAs", entry); is Another -> to.put("notSameAs", buildJsonArray { entries.forEach { add(it) } }) } }
 }
+/** A published rate for a currency and a day. `name` goes into the ledger as its source, and `day` as its day. It is shown, and only a press uses it. */
+@Serializable data class Offer(val rate: String, val source: Source, val name: String, val day: String, /** It can be weeks old. */ val quarterly: Boolean = false, /** The third currency it was worked out with. */ val through: String? = null) { @Serializable enum class Source { ecb, treasury } }
 /** An entry that counts already and looks like the one that was sent. `page` is missing for one typed by hand. */
 @Serializable data class Alike(val entryId: String, val date: String, val description: String, val direction: String, val amount: Money, val page: From? = null) { @Serializable data class From(val fileName: String? = null) }
 @Serializable data class Preview(val amount: Money, val home: Money, val rate: String, val taxYear: Int, val setAside: Money? = null, val change: Money? = null, /** False when there is no tax figure. The two amounts then mean nothing. */ val figure: Boolean = true)

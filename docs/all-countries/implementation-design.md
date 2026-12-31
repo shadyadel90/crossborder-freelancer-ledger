@@ -84,3 +84,4 @@ The first time, and after a pause of a day and a half, the server asks for 90 da
 
 `GET /v1/rates?from=&to=&day=` answers with `offer` or with null and a `reason`.
 
+On both phones the state behind the screens asks, not the view: `Desk.findRate` and `LineEditor.findRate`. They ask only when a rate has to be typed, so not for an entry that keeps its currency and day, and not in the sample. The offer stands on the line with the currency and day it was asked for. A change of either takes it away, and an answer that comes after such a change is dropped. An error or no connection is not told, because the person can type anyway. The button fills the three fields and goes once they hold the offer. Confirming goes the same way as for a typed rate.

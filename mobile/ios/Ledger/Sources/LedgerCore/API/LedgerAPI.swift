@@ -67,6 +67,13 @@ public struct LedgerAPI: Sendable {
 
     // MARK: The ledger
 
+    /// The published rate for a day, or nothing when there is none.
+    public func offer(from currency: String, to home: String, on day: Day) async throws -> RateOffer? {
+        struct Answer: Decodable { let offer: RateOffer? }
+        let answer: Answer = try await get("/v1/rates", query: [URLQueryItem(name: "from", value: currency), URLQueryItem(name: "to", value: home), URLQueryItem(name: "day", value: day.text)])
+        return answer.offer
+    }
+
     public func preview(_ input: EntryInput) async throws -> EntryPreview {
         try await post("/v1/preview", input)
     }

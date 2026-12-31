@@ -17,6 +17,8 @@ export async function collectAnswers(): Promise<Record<string, Record<string, un
   const server = buildServer({ app: db.app, extractor: db.extractor, providers: [new MockProvider()], storageDir, now: NOW });
   try {
     await seedDemo(db, storageDir, () => {}, NOW);
+    // Invented rates, so that there is one to offer.
+    await db.keeper.query("SELECT app.rates_add('ecb', $1::jsonb)", [JSON.stringify([["USD", "1.25"], ["GBP", "0.8"], ["EGP", "62.5"]].map(([quote, rate]) => ({ quote, day: "2026-12-08", rate })))]);
     const all: Record<string, Record<string, unknown>> = {};
     for (const [country, s] of Object.entries(SAMPLES)) {
       const signIn = async (email: string) => (await server.inject({ method: "POST", url: "/v1/sessions", payload: { email, password: SAMPLE_PASSWORD, device: "phone" } })).json().token as string;
@@ -32,6 +34,8 @@ export async function collectAnswers(): Promise<Record<string, Record<string, un
       if (request?.accountant) { answers.letIn = await post(`/v1/help/${request.id}/accept`, { accountantId: request.accountant.id }); answers.accepted = await get("/v1/help"); }
       answers.reminded = (await server.inject({ method: "PUT", url: "/v1/reminders", payload: { daysAhead: 7, web: false }, headers: { authorization: `Bearer ${token}` } })).json();
       answers.pages = await Promise.all((answers.documents as { documents: { documentId: string }[] }).documents.map((d) => get(`/v1/documents/${d.documentId}`)));
+      const offer = (from: string, day: string) => get(`/v1/rates?from=${from}&to=${(answers.me as { homeCurrency: string }).homeCurrency}&day=${day}`);
+      answers.rate = await offer(typed.currency, typed.date); answers.noOffer = await offer(typed.currency, "2026-06-10");
       answers.preview = await post("/v1/preview", { ...typed, rate });
       answers.locked = await post("/v1/entries", { ...typed, rate, key });
       const other = { ...typed, rate: { ...rate, rate: "1.6" }, notSameAs: [(answers.locked as { entryId: string }).entryId] }; // the same day and amount, so the server asks

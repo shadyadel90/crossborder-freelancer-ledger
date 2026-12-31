@@ -1918,6 +1918,21 @@
    }
   }
  ],
+ "rate": {
+  "offer": {
+   "rate": "0.64",
+   "source": "ecb",
+   "name": "European Central Bank",
+   "day": "2026-12-08",
+   "quarterly": false,
+   "through": "EUR"
+  },
+  "reason": null
+ },
+ "noOffer": {
+  "offer": null,
+  "reason": "NO_RATE"
+ },
  "preview": {
   "amount": {
    "amount": "100.00",

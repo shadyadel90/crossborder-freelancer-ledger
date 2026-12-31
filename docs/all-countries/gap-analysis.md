@@ -11,7 +11,7 @@ Read from the code at `7a52998` on 27 December 2026.
 | First suggestions | None | ADR 0036 |
 | A real accountant | An invited reader, one email for one client | ADR 0037. One accountant with many clients is still open |
 | Reminders on phone, web, email | Worked out and shown, never sent | ADR 0038 |
-| Exchange rates | Typed by hand | ADR 0035. Done in the server and on the web. The phones still ask the person to type |
+| Exchange rates | Typed by hand | ADR 0035. Done in the server, on the web, Android and the iPhone. The sample in the Android app has none |
 | Dashboard across countries | One table of three rows | ADR 0040 |
 | Put a wrong entry right | The server could. Screens changed only the amount | Done on the web: any field, the rate too, and removing an entry. Done on Android and the iPhone as well |
 | The same payment on two pages | Counted twice without a word | ADR 0025. Done in the server, the database, the web, Android and the iPhone |

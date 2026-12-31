@@ -172,6 +172,34 @@ class LineTest {
         d.line { copy(rate = "0.75", rateSource = "Bank") }; d.answer(); assertEquals(Field.REASON, d.state.value.line!!.asking); assertNull((f.asked.last { it.path == "/v1/preview" }.body!!.jsonObject.getValue("rate") as JsonObject)["reason"])
         d.line { copy(reason = "The bank used it") }; d.answer(); assertNotNull(d.state.value.line!!.confirmed); assertEquals("The bank used it", f.asked.last { it.path == "/v1/preview" }.body!!.jsonObject.getValue("rate").jsonObject.getValue("reason").jsonPrimitive.content)
     }
+    private fun offer(day: String = "2026-12-09", more: String = "") = Answer(200, """{"offer":{"rate":"0.64","source":"ecb","name":"European Central Bank","day":"$day","quarterly":false,"through":"EUR"$more},"reason":null}""")
+    private suspend fun dollars(f: Fake): Desk { val d = desk(f); d.add(photo); f.reply("preview", { no(422, "RATE_NEEDED") }); d.confirm(); assertEquals(Field.RATE, d.state.value.line!!.asking); return d }
+    private fun Fake.rates() = asked.filter { it.path.startsWith("/v1/rates") }.map { it.path }
+    private val usd = whole.copy(currency = "USD")
+    @Test fun `a published rate is shown, fills the fields only on a press, and is still confirmed by the person`() = runBlocking {
+        val f = Fake(listOf(usd)); val d = dollars(f); f.reply("rates", { offer() }); d.findRate(); d.findRate(); assertEquals(listOf("/v1/rates?from=USD&to=GBP&day=2026-12-10"), f.rates())
+        val shown = d.state.value.line!!; assertEquals(Offer("0.64", Offer.Source.ecb, "European Central Bank", "2026-12-09", through = "EUR"), shown.offer); assertEquals("", shown.rate + shown.rateSource); assertNull(shown.rateDay); assertFalse(shown.holds(shown.offer!!))
+        d.takeRate(); val l = d.state.value.line!!; assertTrue(l.holds(l.offer!!)); assertEquals(Rate("0.64", "European Central Bank", "2026-12-09"), l.input().rate); assertEquals(Field.RATE, l.asking); assertNull(l.confirmed); d.lock(); assertTrue(f.saves().isEmpty())
+        d.line { copy(rate = "0.65") }; assertFalse(d.state.value.line!!.let { it.holds(it.offer!!) }); d.answer(); assertNotNull(d.state.value.line!!.confirmed); assertTrue(f.saves().isEmpty())
+        d.lock(); assertEquals("0.65", f.saves().single().body!!.jsonObject.getValue("rate").jsonObject.getValue("rate").jsonPrimitive.content)
+    }
+    @Test fun `a rate that comes after the day or the currency has changed is dropped, and what was typed meanwhile stays`() = runBlocking {
+        val f = Fake(listOf(usd)); val d = dollars(f)
+        f.reply("rates", { d.line { copy(date = LocalDate.parse("2026-11-02")) }; offer() }, { d.line { copy(currency = "EUR") }; offer() }, { d.line { copy(rate = "0.7") }; offer() })
+        d.findRate(); assertNull(d.state.value.line!!.offer); d.findRate(); assertNull(d.state.value.line!!.offer); d.findRate(); assertNotNull(d.state.value.line!!.offer); assertEquals("0.7", d.state.value.line!!.rate)
+        d.line { copy(date = LocalDate.parse("2026-11-03")) }; assertNull(d.state.value.line!!.offer); assertEquals(3, f.rates().size)
+    }
+    @Test fun `without a rate to offer nothing is said, and the person types as always`() = runBlocking {
+        val f = Fake(listOf(usd)); val d = dollars(f); val before = d.state.value
+        f.reply("rates", { Answer(200, """{"offer":null,"reason":"NO_RATE"}""") }, { no(422, "FUTURE_DATE") }, { no(404, "NOT_FOUND") }, { Answer(200, "<p>") }, { throw ConnectException("no network") }, { throw IOException("cut") }, { offer("soon") }, { Answer(200, """{"offer":{"rate":"1","source":"other","name":"Other","day":"2026-12-09"}}""") })
+        repeat(8) { d.findRate(); assertEquals(before, d.state.value) }; assertEquals(8, f.rates().size); d.takeRate(); assertEquals("", d.state.value.line!!.rate)
+    }
+    @Test fun `only a line that needs a rate asks for one, and the sample never does`() = runBlocking {
+        val f = Fake(); val d = desk(f); d.findRate(); d.add(photo); d.findRate(); assertTrue(f.rates().isEmpty()); val old = json.decodeFromJsonElement<Api.Entries>(gb.getValue("entries")).entries.first { !it.replaced && !it.isHome }
+        val fix = Line.fixing(old); assertFalse(fix.wantsOffer); assertTrue(fix.change { copy(date = LocalDate.parse("2026-11-02")) }.wantsOffer); assertTrue(fix.change { copy(currency = "JPY") }.wantsOffer); assertFalse(fix.change { copy(currency = "GBP") }.wantsOffer)
+        val s = Fake(listOf(usd)); val e = desk(s); e.openSample("GB"); s.read += "d1"; e.open(Page.Statement("d1")); assertTrue(e.state.value.line!!.wantsOffer); e.findRate(); assertTrue(s.rates().isEmpty())
+    }
+    @Test fun `the rate that the server really offers can be read`() { for (c in listOf("GB", "EG", "US")) { val o = json.decodeFromJsonElement<Offer>(answers(c).getValue("rate").jsonObject.getValue("offer")); assertEquals("European Central Bank", o.name); assertEquals("EUR", o.through); assertNotNull(day(o.day)) } }
     @Test fun `a lost answer can be tried again and is never saved twice`() = runBlocking {
         val f = Fake(); val d = desk(f); d.add(photo); d.confirm(); f.reply("extractions", { throw IOException("cut") }, { no(409, "ALREADY_DONE") }); d.lock(); assertNotNull(d.state.value.line!!.unanswered); assertEquals("NO_REPLY", d.state.value.line!!.problem!!.code)
         d.lock(); assertEquals(f.saves()[0].body, f.saves()[1].body); assertTrue(d.state.value.page is Page.Saved || d.state.value.line != null)

@@ -28,6 +28,7 @@ Every run of the [Android workflow](../../.github/workflows/android.yml) keeps a
 - **The reader never saves a figure.** It copies lines. A person looks at each one, sees what it would do, and presses the button that saves it. That button is the only way in, and tests hold it there.
 - Any field of an entry can be put right, starting from what it says now, and an entry can be removed with a reason. The old one stays in the list, struck out.
 - When the server says that a payment looks like one that counts already, both are shown and the person says whether it is the same one. The payment stays on the screen until there is an answer that the server took.
+- When a rate has to be typed, a published one is shown above the fields with its source and day. It fills them only on a press, and nothing is said when there is none. The sample has none.
 - A blank stays a question. The app never offers a guess.
 - Countries and their levels come from `GET /v1/countries`, their names from the phone, and the codes of the currencies from the table of the server at build time. The sample has three countries.
 - Where no rules are known there is no tax figure. The app shows what was received, and never a zero in its place.

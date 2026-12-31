@@ -290,6 +290,14 @@ class Desk(private val s: Services, lang: Lang) {
     fun edit() = set { it.copy(line = it.line?.copy(editing = true, asking = null, confirmed = null, problem = null, alike = emptyList())) }
     /** From a question to the next one, and from the last one to "Is this right?". */
     suspend fun answer() { val l = st.line ?: return; val asked = l.asking; if (asked == Field.RATE || asked == Field.REASON) { set { it.copy(line = l.copy(asking = null)) }; confirm() } else set { it.copy(line = if (l.fixes != null) l.copy(asking = null, editing = true, problem = null) else l.ask()) } }
+    /** Looks for a published rate while the person can already type. Without one, or without an answer, nothing is said. One for another day or currency is dropped. */
+    suspend fun findRate() {
+        val a = api ?: return; val l = st.line ?: return; if (st.sample || l.offer != null || !l.wantsOffer) return
+        val found = try { a.offer(l.currency ?: return, l.home, l.date.toString()) } catch (_: ApiError) { null }
+        if (found == null || day(found.day) == null || a !== api) return
+        set { it.copy(line = it.line?.let { now -> if (now.key == l.key && now.currency == l.currency && now.date == l.date) now.copy(offer = found) else now }) }
+    }
+    fun takeRate() = set { it.copy(line = it.line?.let { l -> l.offer?.let(l::take) ?: l }, error = null) }
     /** Asks the server what the entry would do. Nothing is stored. */
     suspend fun confirm() = line { l -> if (!l.changed) return@line l.copy(asking = null, editing = true, problem = ApiError("NOTHING_CHANGED")); val input = l.input(); val p = api!!.preview(input); l.copy(confirmed = Line.Confirmed(input, p), problem = null, asking = null, editing = false) }
     /** The only way into the ledger for a line. It sends exactly what the person confirmed, and there is no call to it outside a press. */

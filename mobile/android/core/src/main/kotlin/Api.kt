@@ -133,6 +133,9 @@ class Api(private val server: Server, session: Session, private val now: () -> I
     suspend fun paper(id: String, number: Int): Paper { val a = raw { Ask("GET", "/v1/documents/$id/page?page=$number", it) }; return if (a.type.startsWith("text/")) Paper.Text(a.text) else Paper.Picture(a.body) }
     suspend fun extract(id: String) { post("documents/$id/extract") }
 
+    @Serializable private class Offered(val offer: Offer? = null)
+    /** The published rate for a day, or null when there is none. */
+    suspend fun offer(currency: String, home: String, day: String) = get(Offered.serializer(), "rates?from=${encoded(currency)}&to=${encoded(home)}&day=${encoded(day)}").offer
     /** Stores nothing. */
     suspend fun preview(input: Input) = read(Preview.serializer(), post("preview", input.body()))
     suspend fun lock(input: Input, extraction: String, line: Int, said: Said? = null) = read(Locked.serializer(), post("extractions/$extraction/lines/$line/lock", input.body(said = said)))

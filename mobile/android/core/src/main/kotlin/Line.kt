@@ -21,6 +21,7 @@ data class Line(
     /** What was sent when no answer came. If the server has the entry, these are its figures. */ val unanswered: Sent? = null,
     /** The entry that this puts right. Its values are what the fields start with. */ val fixes: Entry? = null,
     /** Entries that count already and look like this payment. The question stays until the person answers it or changes the line. */ val alike: List<Alike> = emptyList(), /** Those the person said are other payments. */ val others: List<String> = emptyList(),
+    /** The published rate for this currency and day. */ val offer: Offer? = null,
     /** It is in the ledger. The screen stands a moment longer, and a second press on it sends nothing. */ val settled: Boolean = false,
     val problem: ApiError? = null, val key: String = UUID.randomUUID().toString(),
 ) {
@@ -30,13 +31,18 @@ data class Line(
     /** Whether there is anything to send. A correction with nothing in it is not one. */
     val changed get() = fixes == null || input().fixes(fixes).isNotEmpty()
     val needsRate get() = currency != null && currency != home
+    /** Whether a rate has to be found. An entry that keeps its currency and day has one. */
+    val wantsOffer get() = needsRate && date != null && (fixes == null || currency != fixes.amount.currency || date != day(fixes.date))
+    fun holds(o: Offer) = Typed.number(rate) == o.rate && rateSource.trim() == o.name && (rateDay ?: date)?.toString() == o.day
+    /** Fills the three fields. They stay open, and confirming is still to come. */
+    fun take(o: Offer) = change { copy(rate = o.rate, rateSource = o.name, rateDay = day(o.day)) }
 
     fun answered(f: Field) = when (f) { Field.DIRECTION -> direction != null; Field.AMOUNT -> amount.isNotBlank(); Field.CURRENCY -> currency != null; Field.DATE -> date != null; Field.DESCRIPTION -> description.isNotBlank(); Field.RATE -> !needsRate || (rate.isNotBlank() && rateSource.isNotBlank()); Field.REASON -> !needsReason || reason.isNotBlank() }
     /** What is still blank. A guess is never offered. A page may leave out what the money is for, and then it is not asked. */
     fun missing(): Field? = Field.entries.firstOrNull { it != Field.RATE && it != Field.REASON && !answered(it) && ((byHand && fixes == null) || it != Field.DESCRIPTION) }
     fun ask() = copy(asking = missing(), editing = false, problem = null)
     /** Any change means confirming again. */
-    fun change(f: Line.() -> Line) = f().copy(confirmed = null, problem = null, alike = emptyList()).let { if (fixes != null && (it.currency != currency || it.date != date)) it.rateFor(fixes) else it }
+    fun change(f: Line.() -> Line) = f().copy(confirmed = null, problem = null, alike = emptyList()).let { if (it.currency == currency && it.date == date) it else it.copy(offer = null).run { if (fixes != null) rateFor(fixes) else this } }
     /** A rate belongs to one currency and one day. The one of the entry comes back with them, and any other day or currency is asked for again. */
     private fun rateFor(e: Entry): Line { val r = Input.of(e).rate.takeIf { currency == e.amount.currency && date == day(e.date) }; return copy(rate = r?.rate.orEmpty(), rateSource = r?.source.orEmpty(), rateDay = r?.let { day(it.asOf) }, reason = r?.reason.orEmpty(), needsReason = r?.reason != null) }
 

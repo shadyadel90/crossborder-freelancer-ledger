@@ -27,7 +27,7 @@ For a currency only the Treasury has, the rate can be weeks old. The screen says
 
 ## Note, 31 December 2026
 
-Built on the server and the web. Three things the text above leaves open:
+Built on the server, the web, Android and the iPhone. Three things the text above leaves open:
 
 - The Treasury can change a rate inside a quarter, with a day of its own. That day counts, and the newest figure on or before the day of the entry is offered. When two currencies have different days, the older one is shown.
 - A figure that a source puts right later is kept as a new row. Entries keep the rate they have.

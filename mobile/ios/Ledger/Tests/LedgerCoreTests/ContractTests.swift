@@ -92,7 +92,9 @@ import Testing
             let asked: HelpAnswer?, accepted: HelpAnswer?
             let letIn: Invitation?
             let reminders: ReminderChoice, reminded: ReminderChoice
+            let rate: Offered, noOffer: Offered
         }
+        struct Offered: Decodable { let offer: RateOffer? }
         struct Asked: Decodable { let entries: [Alike] }
         struct Refused: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
         let all = try fixture("sample-\(country.code)", as: Answers.self)
@@ -121,6 +123,7 @@ import Testing
         #expect(all.suggestions.standing.contains { $0.ask != nil })
         #expect(all.reminders == ReminderChoice(daysAhead: nil, web: false) && all.reminded == ReminderChoice(daysAhead: 7, web: false))
         #expect(all.rules.version != nil && all.rules.signed == nil)
+        #expect(all.rate.offer?.source == .ecb && all.rate.offer?.through == "EUR" && all.rate.offer?.day == "2026-12-08" && all.noOffer.offer == nil)
         // One person has nobody yet, one was offered somebody, and one has asked nothing.
         let states: [Country: HelpRequest.State] = [.EG: .open, .GB: .offered]
         #expect(all.help.request?.state == states[country] && !all.help.listed)

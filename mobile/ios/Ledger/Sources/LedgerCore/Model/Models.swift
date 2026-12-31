@@ -205,6 +205,26 @@ public struct Rate: Encodable, Equatable, Sendable {
     }
 }
 
+/// A published rate for a currency and a day. It is shown, and only a press uses it.
+public struct RateOffer: Decodable, Equatable, Sendable {
+    public enum Source: String, Decodable, Sendable {
+        case ecb, treasury
+
+        public var name: Message { self == .ecb ? .offerEcb : .offerTreasury }
+    }
+
+    public let rate: String
+    public let source: Source
+    /// Goes into the ledger as the source of the rate.
+    public let name: String
+    /// Goes into the ledger as the day of the rate.
+    public let day: String
+    /// It can be weeks old.
+    public let quarterly: Bool
+    /// The third currency it was worked out with.
+    public let through: String?
+}
+
 /// What a person answered when the server asked whether two payments are one.
 public enum SameAnswer: Equatable, Sendable {
     case same(String)

@@ -13,7 +13,7 @@ Table changes are new migrations. This work uses 014 to 029. Nothing old is edit
 | 6 | Suggestions | rule files, `packages/domain`, screens | Remove the lines from the files |
 | 7 | Accountant requests, signatures, Countries page | `016_accountants.sql`, `apps/api/src/admin.ts`, panel | Hide the page. Rows stay |
 | 8 | Reminders | `017_reminders.sql`, `packages/notify`, `apps/api` | Turn the job off with a setting |
-| 9 | Exchange rates | `021_published_rates.sql`, `packages/domain`, `apps/api`, web. The phones after that | `LEDGER_RATES=off` |
+| 9 | Exchange rates | `021_published_rates.sql`, `packages/domain`, `apps/api`, web, `mobile` | `LEDGER_RATES=off` |
 | 10 | Android, then iPhone | `mobile` | Revert. The server still answers old apps |
 
 The server's answers only gain fields. An older phone app keeps working.

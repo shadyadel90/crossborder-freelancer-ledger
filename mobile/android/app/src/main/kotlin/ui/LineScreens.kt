@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -83,6 +84,7 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
     var dayOpen by remember(f) { mutableStateOf(false) }; val next = { go { answer() } }
     val quick = f == Field.DIRECTION || f == Field.CURRENCY // picking is the answer
     val number = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done)
+    if (f == Field.RATE) LaunchedEffect(l.key, l.currency, l.date) { go { findRate() } }
     Screen(::back, w("back"), progress = part, corner = paper, actions = { if (!quick) MainButton(w("ask.go"), !st.busy && l.answered(f), "next") { next() }; if (!l.byHand) QuietButton(w("act.correct"), !st.busy, "edit") { desk.edit() } }) {
         Title(if (f == Field.RATE) w("rate.rate", "quote" to Words.ltr(l.home), "base" to Words.ltr(l.currency ?: "")) else w(if (f == Field.REASON) "ask.reason" else "ask.${f.name.lowercase()}"), START)
         if (!l.byHand && !l.answered(f) && f != Field.RATE && f != Field.REASON) { Gap(8); Quiet(w("ask.why"), align = START) }; Gap(24); warned()
@@ -96,12 +98,22 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
             Field.DESCRIPTION -> Field(l.description, { v -> desk.line { copy(description = v) } }, "", w("field.description"), "description", keyboard = KeyboardOptions(imeAction = ImeAction.Done), onDone = { if (l.answered(f)) next() })
             Field.REASON -> Field(l.reason, { v -> desk.line { copy(reason = v) } }, "", w("ledger.reason"), "reason", lines = 3)
             Field.RATE -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                l.offer?.let { Offered(l, it) }
                 Field(l.rate, { v -> desk.line { copy(rate = v) } }, w("line.rate.row"), tag = "rate", latin = true, keyboard = number.copy(imeAction = ImeAction.Next)); Field(l.rateSource, { v -> desk.line { copy(rateSource = v) } }, w("rate.source"), w("rate.source.hint"), "source", keyboard = KeyboardOptions(imeAction = ImeAction.Done))
                 val on = l.rateDay ?: l.date; Rows(listOf(on)) { x -> Fact(w("rate.asof"), x?.let(w::date) ?: w("field.choose"), x == null, "rateDay") { dayOpen = !dayOpen } }
                 if (dayOpen) Month(on, desk.today, { w.month(it.toString()) }, w::date, w("date.less"), w("date.more")) { v -> desk.line { copy(rateDay = v) }; dayOpen = false }
             }
         }
     }
+}
+
+/** The published rate above the fields. The button goes once they hold it. */
+@Composable private fun Ui.Offered(l: Line, o: Offer) = Card(Modifier0.testTag("offer")) {
+    Column(Modifier0.semantics(mergeDescendants = true) {}.padding(vertical = 16.dp), Arrangement.spacedBy(4.dp)) {
+        Txt(w("offer.title"), type = Type.Label); Txt(w.rate(l.currency ?: "", o.rate, l.home), type = Type.Row); Small(w("offer.from", "source" to w("offer.${o.source}"), "date" to w.date(o.day)))
+        if (o.quarterly) Small(w("offer.quarterly")); o.through?.let { Small(w("offer.through", "currency" to Words.ltr(it))) }
+    }
+    if (!l.holds(o)) { Rule(); QuietButton(w("offer.use"), tag = "offer.use") { desk.takeRate() } }
 }
 
 @Composable fun Ui.Saved(n: Int) = Screen(null, "", middle = true, actions = { MainButton(w("saved.done"), tag = "done") { desk.finish(Tab.HOME) }; QuietButton(w("saved.ledger"), tag = "ledger") { desk.finish(Tab.LEDGER) } }) {

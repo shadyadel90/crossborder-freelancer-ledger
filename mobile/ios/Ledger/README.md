@@ -57,6 +57,7 @@ The connection is as safe as the address: `http` works only in a debug build, fo
 - **No arithmetic with money.** Amounts are text from the server. The app groups their digits and adds nothing. That is why income is a list of figures here and has no bars: a bar to scale means dividing amounts.
 - **No figure is not zero.** The server knows every country and has rules for some. Where it has none it says `figure: false`, and the app shows what was received and why there is no tax figure.
 - **Countries are codes.** The list comes from `GET /v1/countries` and the names from iOS. `Model/Currencies.swift` has the codes of the server's table, and a test compares the two.
+- **A published rate is only offered.** It stands above the fields with its source and day, fills them on a press, and is confirmed like a typed one. Without one, or without a connection, nothing is said.
 - **A page arrives once.** Its key is the SHA-256 of its bytes. It leaves the phone after the server says that it has it, and `DUPLICATE` says exactly that. Sending happens while the app is open. There is no upload in the background, because the files cannot be read while the phone is locked.
 - **A photo from the library goes as it is** when it is a JPEG or PNG, so the same photo has the same key. The server takes out what the camera wrote into it, which can include a place, before it keeps the photo. HEIC becomes a JPEG without it.
 - **Blue means copied and not checked.** It turns to ink when a person changes or confirms it. The words beside it say the same.

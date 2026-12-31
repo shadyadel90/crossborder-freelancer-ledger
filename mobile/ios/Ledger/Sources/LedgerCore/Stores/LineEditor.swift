@@ -24,6 +24,12 @@ public final class LineEditor {
         case same(String)
     }
 
+    /// What a published rate is looked for with.
+    public struct RateQuestion: Equatable, Sendable {
+        let currency: String
+        let day: Day
+    }
+
     public enum Field: Sendable { case date, description, direction, amount, currency }
 
     public let target: Target
@@ -61,6 +67,9 @@ public final class LineEditor {
         get { rateDay ?? date }
         set { rateDay = newValue }
     }
+
+    /// The published rate for this currency and day.
+    public private(set) var offer: RateOffer?
 
     public private(set) var phase = Phase.editing
     public private(set) var isBusy = false
@@ -112,6 +121,7 @@ public final class LineEditor {
 
     /// A rate belongs to one currency and one day. The one of the entry comes back with them, and for any other day or currency it is asked for again.
     private func takeRate() {
+        offer = nil
         guard let corrected else { return }
         let was = EntryInput(corrected), kept = pickedDate?.text == was.date && pickedCurrency == was.currency ? was.rate : nil
         rate = kept?.rate ?? ""
@@ -122,6 +132,39 @@ public final class LineEditor {
     }
 
     public var needsRate: Bool { currency.map { $0 != homeCurrency } ?? false }
+
+    /// Missing while no rate has to be found. An entry that keeps its currency and day has one.
+    public var rateQuestion: RateQuestion? {
+        guard needsRate, let currency, let date else { return nil }
+        if let corrected {
+            let was = EntryInput(corrected)
+            if was.currency == currency, was.date == date.text { return nil }
+        }
+        return RateQuestion(currency: currency, day: date)
+    }
+
+    /// Looks for a published rate while the person can already type. Without one, or without an answer, nothing is said.
+    /// One for another day or currency is dropped.
+    public func findRate() async {
+        guard offer == nil, let asked = rateQuestion else { return }
+        let found = try? await api.offer(from: asked.currency, to: homeCurrency, on: asked.day)
+        guard let found, Day(found.day) != nil, asked == rateQuestion else { return }
+        offer = found
+    }
+
+    /// Whether the fields hold what is offered.
+    public var holdsOffer: Bool {
+        guard let offer else { return false }
+        return Typed.number(rate) == offer.rate && Typed.text(rateSource) == offer.name && shownRateDay?.text == offer.day
+    }
+
+    /// Fills the three fields. They stay open, and confirming is still to come.
+    public func takeOffer() {
+        guard phase == .editing, let offer else { return }
+        rate = offer.rate
+        rateSource = offer.name
+        rateDay = Day(offer.day)
+    }
 
     /// Whether a field still holds what the reader copied, which is what the blue ink means.
     public func isCopied(_ field: Field) -> Bool {
