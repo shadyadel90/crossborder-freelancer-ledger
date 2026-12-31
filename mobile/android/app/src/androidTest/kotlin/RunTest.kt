@@ -73,13 +73,13 @@ class RunTest {
         phone.uiAutomation.takeScreenshot().run { File(dir, "$name.png").outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
     /** Looks at the open line as a careful person would, up to the figures. Nothing may be in the ledger before the last button. */
-    private fun toFigures(shots: String? = null) {
+    private fun toFigures(shots: String? = null, amount: String = "100.00", currency: String = "USD") {
         val before = state().overview!!.setAside
         repeat(12) {
             calm(); val l = state().line!!; if (l.confirmed != null) { see("lock"); assertEquals("Nothing is saved before a person locks it", before, state().overview!!.setAside); if (shots != null) shot("$shots-figures"); return }
             if (shots != null) shot("$shots-${l.asking ?: "check"}")
             when (l.asking) {
-                null -> tap("right"); Field.DIRECTION -> tap("direction.yes"); Field.CURRENCY -> tap("currency.USD"); Field.AMOUNT -> { type("amount", "100.00"); tap("next") }
+                null -> tap("right"); Field.DIRECTION -> tap("direction.yes"); Field.CURRENCY -> tap("currency.$currency"); Field.AMOUNT -> { type("amount", amount); tap("next") }
                 Field.DATE -> { tap("day.${state().overview!!.today}"); tap("next") }; Field.DESCRIPTION -> { type("description", "Typed in a test"); tap("next") }
                 Field.RATE -> { type("rate", "0.87"); type("source", "Test bank"); tap("next") }; Field.REASON -> { type("reason", "The bank used it"); tap("next") }
             }
@@ -90,7 +90,7 @@ class RunTest {
     private fun lock() { val key = state().line!!.key; tap("lock"); until { state().line?.key != key || state().line?.problem != null }; calm(); assertEquals(null, state().line?.problem?.code) }
 
     @Test fun sampleRun() = story("sampleRun") {
-        if (has("sample")) tap("sample"); see("sample.GB"); shot("01-start"); tap("sample.GB"); see("aside"); shot("02-home"); tap("made"); shot("03-made"); tap("help"); see("question"); shot("03-help"); tap("back"); tap("back"); tap("tab.LEDGER"); shot("04-ledger"); tap("tab.DATES"); shot("05-dates"); tap("tab.HOME")
+        if (has("sample")) tap("sample"); see("sample.GB"); shot("01-start"); tapUntil("sample.GB", "aside"); shot("02-home"); tap("made"); shot("03-made"); tap("help"); see("question"); shot("03-help"); tap("back"); tap("back"); tap("tab.LEDGER"); shot("04-ledger"); tap("tab.DATES"); shot("05-dates"); tap("tab.HOME")
         val locked = state().overview!!.setAside.entries; tap("add"); until { state().line != null }; calm(); assertEquals("The reader saves nothing", locked, state().overview!!.setAside.entries)
         val lines = state().statement!!.reading!!.lines.size; for (i in 1..lines) { toFigures(if (i == 1) "06" else null); lock() }
         see("done"); shot("07-saved"); assertEquals(Page.Saved(lines), state().page); assertEquals(locked + lines, state().overview!!.setAside.entries); tap("done")
@@ -110,9 +110,18 @@ class RunTest {
         see("door.in"); shot("30-real-start"); tapUntil("door.in", "email"); type("email", "robin@example.test"); type("password", password!!); shot("31-real-sign-in"); tap("enter"); see("aside"); until { state().loaded }; shot("32-real-home")
         val locked = state().overview!!.setAside.entries; tap("waiting"); until { state().line != null }; calm(); toFigures("33-real"); lock(); until { state().overview!!.setAside.entries == locked + 1 }; home()
         // A page of its own, sent from this phone and read by the server. It has to be new to the server each time.
-        val page = "SYNTHETIC SAMPLE,,,,\nDate,Description,Type,Amount,Currency\n${state().overview!!.today},Invoice ${System.nanoTime()} from Test Client,Received,31.40,GBP\n"
-        app.activity.runOnUiThread { app.activity.home.work { add(page.encodeToByteArray()) } }; until { state().line?.amount == "31.40" }; calm(); assertEquals(locked + 1, state().overview!!.setAside.entries); assertTrue(state().kept.isEmpty())
+        val sum = "${1000 + System.currentTimeMillis() / 1000 % 8000}.40"; val page = "SYNTHETIC SAMPLE,,,,\nDate,Description,Type,Amount,Currency\n${state().overview!!.today},Invoice ${System.nanoTime()} from Test Client,Received,$sum,GBP\n"
+        app.activity.runOnUiThread { app.activity.home.work { add(page.encodeToByteArray()) } }; until { state().line?.amount == sum }; calm(); assertEquals(locked + 1, state().overview!!.setAside.entries); assertTrue(state().kept.isEmpty())
         toFigures(); lock(); see("done"); shot("34-real-saved"); tap("done"); assertEquals(locked + 2, state().overview!!.setAside.entries)
+        // What it was for is put right. The entry of a moment ago is the first one, and the text goes beside what is there.
+        fun ledger() { tapUntil("tab.LEDGER", "entry"); calm() }
+        ledger(); val first = state().entries.first(); assertEquals(sum, first.amount.amount); tapUntil("entry", "correct"); tapUntil("correct", "edit.DESCRIPTION"); shot("35-real-correct"); tapUntil("edit.DESCRIPTION", "description"); type("description", "Put right "); tap("next"); tapUntil("edited", "lock"); tap("lock")
+        until { state().entries.any { it.correctsEntryId == first.entryId } || state().line?.problem != null }; calm(); val right = state().entries.first { it.correctsEntryId == first.entryId }; assertTrue(right.description, "Put right" in right.description); assertEquals(first.amount, right.amount); home()
+        // The same amount on the same day, by hand: the server asks, and the person says that it is another payment.
+        tapUntil("ways", "add.hand"); tap("add.hand"); until { state().line != null }; toFigures(amount = sum, currency = "GBP"); tapUntil("lock", "same.no"); shot("36-real-same"); assertEquals(right.entryId, state().line!!.alike.first().entryId); tap("same.no"); see("done"); assertEquals(locked + 3, state().overview!!.setAside.entries); tap("done")
+        // It should not have been there, so it is removed. It stays in the list and no longer counts.
+        ledger(); val typed = state().entries.first { !it.replaced && it.amount == first.amount && it.entryId != right.entryId }; app.activity.runOnUiThread { app.activity.home.work { open(Page.One(typed.entryId)) } }; tapUntil("remove", "reason"); type("reason", "Typed in a test"); tap("remove.go")
+        until { state().entries.any { it.entryId == typed.entryId && it.voided != null } }; calm(); shot("37-real-removed"); assertTrue(!has("remove")); assertEquals(locked + 2, state().overview!!.setAside.entries); home()
         tap("account"); tap("out"); see("door.in"); assertEquals(null, state().me)
     }
 }

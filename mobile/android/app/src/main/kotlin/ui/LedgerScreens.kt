@@ -20,7 +20,7 @@ import app.keepside.core.Words.Companion.natural
     Title(w("nav.ledger"), START); Gap(24); Stale()
     for ((month, all) in st.entries.groupBy { it.date.take(7) }) {
         Small(w.month("$month-01"), Modifier0); Gap(8)
-        Rows(all) { e -> LinkRow(natural(e.description), if (e.replaced) w("ledger.replaced") else if (e.check?.state == "question") w("check.question") else w.short(e.date), w.figure(e.home, e.isOut), warn = !e.replaced && e.check?.state == "question", faded = e.replaced, tag = "entry") { open(Page.One(e.entryId)) } }; Gap(24)
+        Rows(all) { e -> LinkRow(natural(e.description), if (e.voided != null) w("ledger.removed") else if (e.replaced) w("ledger.replaced") else if (e.check?.state == "question") w("check.question") else w.short(e.date), w.figure(e.home, e.isOut), warn = !e.replaced && e.check?.state == "question", faded = e.replaced, tag = "entry") { open(Page.One(e.entryId)) } }; Gap(24)
     }
     if (st.older != null) QuietButton(w("ledger.older")) { go { loadOlder() } }
     Small(w("ledger.sub"), Modifier0, TextAlign.Center)
@@ -29,10 +29,10 @@ import app.keepside.core.Words.Companion.natural
 @Composable fun Ui.OneEntry(id: String) {
     val e = desk.entry(id) ?: run { Screen(::back, w("back"), middle = true) { Title(w("err.NOT_FOUND")) }; return }; val open = !e.replaced
     Screen(::back, w("back"), actions = {
-        if (open && st.isOwner) QuietButton(w("ledger.correct"), !st.busy, "correct") { open(Page.Correct(id)) }
+        if (open && st.isOwner) QuietButton(w("ledger.correct"), !st.busy, "correct") { open(Page.Correct(id)) }; if (open && st.isOwner) QuietButton(w("remove.open"), !st.busy, "remove") { open(Page.Remove(id)) }
         if (open && !st.isOwner) { MainButton(w("check.ok"), !st.busy && e.check?.state != "checked", "check") { go { check(id, null) } }; QuietButton(w("check.ask"), !st.busy, "question") { open(Page.Question(id)) } }
     }) {
-        Stale(); Quiet(w(if (e.isOut) "field.out" else "field.in")); Gap(8); Big(e.home, e.isOut, w.amount(e.home, e.isOut)); if (e.replaced) { Gap(8); Small(e.voided?.let { natural(it.reason) } ?: w("ledger.replaced"), align = TextAlign.Center) }; Gap(32)
+        Stale(); Quiet(w(if (e.isOut) "field.out" else "field.in")); Gap(8); Big(e.home, e.isOut, w.amount(e.home, e.isOut), struck = e.replaced); if (e.replaced) { Gap(8); Small(e.voided?.let { w("ledger.removed") + ": " + natural(it.reason) } ?: w("ledger.replaced"), align = TextAlign.Center) }; Gap(32)
         if (e.check != null || open) {
             val k = e.check; Card { Row(Modifier0.padding(vertical = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) { Column(Modifier0.weight(1f)) { Txt(w(when (k?.state) { "checked" -> "check.checked"; "question" -> "check.question"; else -> "check.none" }), type = Type.Row, color = if (k?.state == "question") c.warn else c.text); k?.note?.let { Txt(natural(it), type = Type.Row) }; if (k != null) Small(w("check.by", "name" to natural(k.by ?: w("ledger.nobody")), "time" to w.time(k.at))) } } }; Gap(24)
         }
@@ -44,11 +44,12 @@ import app.keepside.core.Words.Companion.natural
         if (!e.isHome) { Gap(16); Small(w("home.keeps"), align = TextAlign.Center) }
     }
 }
-@Composable fun Ui.Correct(id: String) {
-    val e = desk.entry(id) ?: return; var amount by rememberSaveable { mutableStateOf("") }; val send = { go { correct(id, amount) } }
-    Screen(::back, w("back"), actions = { MainButton(w("ledger.save"), !st.busy && amount.isNotBlank(), "save") { send() } }) {
-        Title(w("ledger.newamount", "currency" to Words.ltr(e.amount.currency)), START); Gap(8); Quiet(w("ledger.correct.note"), align = START); Gap(24); Notice(st.error, null); if (st.error != null) Gap(16)
-        Rows(listOf(natural(e.description) to w.amount(e.amount, e.isOut))) { (k, v) -> Fact(k, v) }; Gap(24); Field(amount, { amount = it }, "", w("ask.type"), "amount", latin = true, keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), onDone = { if (amount.isNotBlank()) send() })
+/** The entry stays in the list, and the reason stays with it. */
+@Composable fun Ui.Remove(id: String) {
+    val e = desk.entry(id) ?: return; var reason by rememberSaveable { mutableStateOf("") }; val send = { go { remove(id, reason) } }
+    Screen(::back, w("back"), actions = { MainButton(w("remove.go"), !st.busy && reason.isNotBlank(), "remove.go") { send() } }) {
+        Title(w("remove.open"), START); Gap(8); Quiet(w("remove.what"), align = START); Gap(24); Notice(st.error, null); if (st.error != null) Gap(16)
+        Rows(listOf(natural(e.description) to w.amount(e.amount, e.isOut))) { (k, v) -> Fact(k, v) }; Gap(24); Field(reason, { reason = it.take(200) }, w("remove.why"), tag = "reason", keyboard = KeyboardOptions(imeAction = ImeAction.Done), onDone = { if (reason.isNotBlank()) send() })
     }
 }
 @Composable fun Ui.Question(id: String) {

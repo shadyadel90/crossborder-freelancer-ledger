@@ -34,9 +34,18 @@ test("a line with a gap is refused until a person fills it, and a repeated entry
   assert.equal((await call("POST", "entries", blank)).body.error.code, "BAD_AMOUNT"); assert.equal((await call("POST", "entries", { ...blank, amount: "5.00" })).status, 201); assert.equal((await call("POST", "entries", { ...blank, amount: "5.00" })).body.error.code, "ALREADY_DONE");
   assert.equal((await call("POST", "entries", { ...blank, amount: "5.00", currency: "USD", key: "k2", rate: { rate: "0.8", source: "Bank", asOf: "2026-12-10" } })).body.home.amount, "4.00");
 });
+test("any field of an entry is put right, and one that should not be there is removed and stays in the list", async () => {
+  const call = await open("GB"), list = async () => (await call("GET", "entries")).body.entries as any[], old = (await list()).find((e) => !e.replaced && e.amount.currency === "GBP" && e.direction === "in"), was = (await call("GET", "set-aside")).body;
+  const { entryId } = (await call("POST", `entries/${old.entryId}/correct`, { description: "Another name", date: "2026-12-01" })).body, made = (await list()).find((e) => e.entryId === entryId);
+  assert.deepEqual([made.description, made.date, made.amount, made.correctsEntryId], ["Another name", "2026-12-01", old.amount, old.entryId]); assert.equal((await call("GET", "set-aside")).body.receipts, was.receipts);
+  assert.equal((await call("POST", `entries/${entryId}/correct`, {})).body.error.code, "BAD_REQUEST"); assert.equal((await call("POST", `entries/${entryId}/void`, { reason: " " })).body.error.code, "REASON_NEEDED"); assert.equal((await call("POST", `entries/${old.entryId}/void`, { reason: "x" })).body.error.code, "ALREADY_CORRECTED");
+  assert.equal((await call("POST", `entries/${entryId}/void`, { reason: "Typed twice" })).status, 201); const gone = (await list()).find((e) => e.entryId === entryId); assert.equal(gone.replaced, true); assert.equal(gone.voided.reason, "Typed twice");
+  const now = (await call("GET", "set-aside")).body; assert.equal(now.entries, was.entries - 1); assert.notEqual(now.receipts, was.receipts);
+  for (const path of ["void", "correct"]) assert.equal((await call("POST", `entries/${entryId}/${path}`, { reason: "x", description: "x" })).body.error.code, "ALREADY_VOIDED");
+});
 test("the accountant reads and checks, and changes nothing", async () => {
   const call = await open("US", "viewer"), id = (await call("GET", "entries")).body.entries[0].entryId;
-  for (const [path, body] of [["documents"], ["preview", {}], ["entries", {}], [`entries/${id}/correct`, { amount: "1.00" }]] as const) assert.equal((await call("POST", path, body)).body.error.code, "READ_ONLY");
+  for (const [path, body] of [["documents"], ["preview", {}], ["entries", {}], [`entries/${id}/correct`, { amount: "1.00" }], [`entries/${id}/void`, { reason: "x" }]] as const) assert.equal((await call("POST", path, body)).body.error.code, "READ_ONLY");
   assert.equal((await call("POST", `entries/${id}/checks`, { state: "question", note: " " })).body.error.code, "NOTE_NEEDED"); assert.equal((await call("POST", `entries/${id}/checks`, { state: "checked", note: null })).status, 201);
   assert.equal((await call("POST", `entries/${id}/checks`, { state: "checked", note: null }, "owner")).body.error.code, "SECOND_PERSON");
 });

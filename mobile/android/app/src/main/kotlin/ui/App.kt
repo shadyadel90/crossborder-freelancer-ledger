@@ -39,7 +39,7 @@ class Ui(val desk: Desk, val st: State, val phone: Phone, private val scope: Cor
 
 @Composable fun App(desk: Desk, st: State, phone: Phone, scope: CoroutineScope) {
     val ui = Ui(desk, st, phone, scope)
-    Turn(ui, { x -> x.st.let { s -> listOf(s.phase, s.door, s.tab, s.pages, s.lang, s.loaded, s.reading, s.statement?.reading == null, s.line?.index, s.line?.asking, s.line?.editing, s.line?.confirmed != null) } }) { x ->
+    Turn(ui, { x -> x.st.let { s -> listOf(s.phase, s.door, s.tab, s.pages, s.lang, s.loaded, s.reading, s.statement?.reading == null, s.line?.index, s.line?.asking, s.line?.editing, s.line?.confirmed != null, s.line?.alike?.map { it.entryId }) } }) { x ->
         when (x.st.phase) {
             Phase.STARTING -> Screen(null, "", middle = true) { Spinner() }
             Phase.STUCK -> Screen(null, "", middle = true, actions = { MainButton(x.w("common.retry"), tag = "retry") { x.go { retry() } }; QuietButton(x.w("account.signout")) { x.go { signOut() } } }) { Badge(Glyph.Offline, true); Gap(24); Title(x.st.error ?: x.w("err.FAILED")) }
@@ -49,7 +49,7 @@ class Ui(val desk: Desk, val st: State, val phone: Phone, private val scope: Cor
                 null -> when (x.st.tab) { Tab.HOME -> x.Home(); Tab.LEDGER -> x.Ledger(); Tab.DATES -> x.Dates() }
                 Page.Made -> x.Made(); Page.How -> x.How(); Page.Income -> x.Income(); Page.Choice -> x.Choice(); Page.Sources -> x.Sources(); Page.Help -> x.HelpPage(); Page.Add -> x.AddWays(); Page.Statements -> x.Statements()
                 is Page.Statement -> x.Statement(); is Page.Paper -> x.PaperView(page.id); Page.ByHand -> x.st.line?.let { l -> x.LineView(l) } ?: Unit; is Page.Saved -> x.Saved(page.lines)
-                is Page.One -> x.OneEntry(page.entry); is Page.Correct -> x.Correct(page.entry); is Page.Question -> x.Question(page.entry); is Page.Date -> x.OneDate(page)
+                is Page.One -> x.OneEntry(page.entry); is Page.Correct -> x.st.line?.let { l -> x.LineView(l) } ?: Unit; is Page.Remove -> x.Remove(page.entry); is Page.Question -> x.Question(page.entry); is Page.Date -> x.OneDate(page)
                 Page.Account -> x.Account(); Page.Password -> x.Password(); Page.Invite -> x.Invite(); Page.Close -> x.Close(); Page.Csv -> x.Csv()
             }
         }

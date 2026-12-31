@@ -5,6 +5,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -46,18 +49,34 @@ fun day(text: String?): LocalDate? = runCatching { LocalDate.parse(text!!.take(1
 @Serializable data class PageDetail(val documentId: String, val fileName: String, val mediaType: String, val uploadedAt: String, val deleteAfter: String, val deleted: Boolean = false, val pages: Int = 1, val reading: Reading? = null)
 sealed interface Paper { class Picture(val bytes: ByteArray) : Paper; data class Text(val text: String) : Paper }
 
-data class Rate(val rate: String, val source: String, val asOf: String, /** Sent only after the server asked for one. */ val reason: String? = null)
+data class Rate(val rate: String, val source: String, val asOf: String, /** Sent only after the server asked for one. */ val reason: String? = null) {
+    fun body() = buildJsonObject { put("rate", rate); put("source", source); put("asOf", asOf); reason?.let { put("reason", it) } }
+}
 /** The five fields as a person confirmed them, with a rate when the currency is not the home one. */
 data class Input(val date: String?, val description: String, val direction: String?, val amount: String?, val currency: String?, val rate: Rate? = null) {
     /** The server wants all five fields every time, so a blank one is sent as null and not left out. */
-    fun body(key: String? = null): JsonObject = buildJsonObject {
-        put("date", date); put("description", description); put("direction", direction); put("amount", amount); put("currency", currency)
-        rate?.let { r -> put("rate", buildJsonObject { put("rate", r.rate); put("source", r.source); put("asOf", r.asOf); r.reason?.let { put("reason", it) } }) }
-        key?.let { put("key", it) }
+    fun body(key: String? = null, said: Said? = null): JsonObject = buildJsonObject {
+        for ((k, v) in five()) put(k, v); rate?.let { put("rate", it.body()) }; key?.let { put("key", it) }; said?.into(this)
     }
+    private fun five() = listOf("date" to date, "description" to description, "direction" to direction, "amount" to amount, "currency" to currency)
+    /** What is different from the entry. The rate goes along when it, the day or the currency is another one, and otherwise the server keeps the first one. */
+    fun fixes(e: Entry, said: Said? = null): JsonObject = buildJsonObject {
+        val was = of(e); for ((new, old) in five().zip(was.five())) if (new != old) put(new.first, new.second)
+        if (rate != null && (rate != was.rate || date != was.date || currency != was.currency)) put("rate", rate.body()); said?.into(this)
+    }
+    companion object { fun of(e: Entry) = Input(e.date, e.description, e.direction, e.amount.amount, e.amount.currency, if (e.isHome) null else Rate(e.fx.rate, e.fx.source, e.fx.asOf.take(10), e.fx.reason)) }
 }
+/** What a person answered when the server asked whether two payments are one. */
+sealed interface Said {
+    data class Same(val entry: String) : Said
+    data class Another(val entries: List<String>) : Said
+    fun into(to: JsonObjectBuilder) { when (this) { is Same -> to.put("sameAs", entry); is Another -> to.put("notSameAs", buildJsonArray { entries.forEach { add(it) } }) } }
+}
+/** An entry that counts already and looks like the one that was sent. `page` is missing for one typed by hand. */
+@Serializable data class Alike(val entryId: String, val date: String, val description: String, val direction: String, val amount: Money, val page: From? = null) { @Serializable data class From(val fileName: String? = null) }
 @Serializable data class Preview(val amount: Money, val home: Money, val rate: String, val taxYear: Int, val setAside: Money? = null, val change: Money? = null, /** False when there is no tax figure. The two amounts then mean nothing. */ val figure: Boolean = true)
-@Serializable data class Locked(val entryId: String? = null, val amount: Money, val home: Money, val rate: String)
+/** Where the payment is now. The figures are missing when it was one that counted already. */
+@Serializable data class Locked(val entryId: String? = null, val amount: Money? = null, val home: Money? = null, val rate: String? = null)
 
 @Serializable data class Entry(
     val entryId: String, val date: String, val description: String, val direction: String, val correctsEntryId: String? = null, val replaced: Boolean = false, val lockedAt: String, val readBy: String? = null,

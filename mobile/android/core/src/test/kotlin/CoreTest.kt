@@ -41,11 +41,11 @@ private class Fake(var lines: List<Proposed> = listOf(whole), var viewer: Boolea
             p == "documents" && ask.method == "POST" -> Answer(201, """{"documentId":"d1"}"""); p.startsWith("documents?") || p == "documents" -> Answer(200, """{"documents":[],"next":null}""")
             p == "documents/d1/extract" -> { read += "d1"; Answer(201, "{}") }
             p == "documents/d1" -> Answer(200, """{"documentId":"d1","fileName":"page.jpg","mediaType":"image/jpeg","uploadedAt":"2026-12-23T12:00:00Z","deleteAfter":"2027-12-23","reading":${if ("d1" in read) reading else "null"}}""")
-            p == "preview" -> Answer(200, gb.getValue("preview").toString()); p.endsWith("/lock") -> { done[p.split("/")[3].toInt()] = whole; Answer(201, gb.getValue("locked").toString()) }; p == "entries" -> Answer(201, gb.getValue("locked").toString())
+            p == "preview" -> Answer(200, gb.getValue("preview").toString()); p.endsWith("/lock") -> { done[p.split("/")[3].toInt()] = whole; Answer(201, gb.getValue("locked").toString()) }; p == "entries" || p.endsWith("/correct") -> Answer(201, gb.getValue("locked").toString())
             else -> Answer(204, "")
         }
     }
-    fun saves() = asked.filter { it.method == "POST" && (it.path.endsWith("/lock") || it.path == "/v1/entries" || it.path.endsWith("/correct")) }
+    fun saves() = asked.filter { it.method == "POST" && (it.path.endsWith("/lock") || it.path == "/v1/entries" || it.path.endsWith("/correct") || it.path.endsWith("/void")) }
 }
 private fun desk(f: Fake, shelf: Shelf? = MemoryShelf(), lang: Lang = Lang.en, clock: () -> Instant = { now }) = Desk(Services(f, { f }, shelf = { shelf }, now = clock), lang).also { runBlocking { it.signIn("robin@example.test", "long enough password"); assertEquals(Phase.READY, it.state.value.phase, it.state.value.error) } }
 private val photo = byteArrayOf(-1, -40, -1, 0, 1)
@@ -77,8 +77,82 @@ class NobodySavesButAPersonTest {
     @Test fun `an accountant is offered no line and no way to save`() = runBlocking { val f = Fake(viewer = true); f.read += "d1"; val d = desk(f); d.open(Page.Statement("d1")); assertFalse(d.state.value.isOwner); assertNull(d.state.value.line); d.lock(); assertTrue(f.saves().isEmpty()) }
     @Test fun `only a press locks a line, and only the desk can send it`() {
         val root = java.io.File("..").canonicalFile; val files = listOf("core/src/main/kotlin", "app/src/main/kotlin").flatMap { d -> java.io.File(root, d).walk().filter { it.extension == "kt" }.toList() }; assertTrue(files.size > 8)
-        assertEquals(listOf("Desk.kt"), files.filter { Regex("api!!\\.(lock|add)\\(").containsMatchIn(it.readText()) }.map { it.name })
+        assertEquals(listOf("Desk.kt"), files.filter { Regex("api!!\\.(lock|add|correct|remove)\\(").containsMatchIn(it.readText()) }.map { it.name })
         val calls = files.flatMap { f -> f.readLines().filter { Regex("(?<!fun )\\block\\(\\)").containsMatchIn(it) } }; assertEquals(1, calls.size, calls.joinToString("\n")); assertTrue("Button(" in calls.single())
+        val answers = files.filter { it.name != "Desk.kt" }.flatMap { f -> f.readLines().filter { Regex("(?<!Ui\\.)\\b(same|another)\\(").containsMatchIn(it) } }; assertEquals(2, answers.size, answers.joinToString("\n")); assertTrue(answers.all { "Button(" in it })
+    }
+}
+
+/** Any field of an entry, an entry that should not be there, and the question before one payment counts twice. */
+class RightTest {
+    private val all = json.decodeFromJsonElement<Api.Entries>(gb.getValue("entries")).entries
+    private val pounds = all.first { !it.replaced && it.isHome }; private val foreign = all.first { !it.replaced && !it.isHome }
+    private fun alike(vararg ids: String) = no(409, "SAME_PAYMENT", ""","entries":[${ids.joinToString(",") { """{"entryId":"$it","date":"2026-12-09","description":"Oxbow Lane Ltd","direction":"in","amount":{"amount":"100.00","currency":"GBP"},"home":{"amount":"100.00","currency":"GBP"},"page":{"documentId":"d0","fileName":"payout.pdf","kind":"payout"}}""" }}]""")
+    private fun Fake.sent() = saves().map { it.path.removePrefix("/v1/") to it.body.toString() }
+    private fun Fake.list(vararg e: String) = Answer(200, """{"entries":[${e.joinToString(",")}],"next":null}""")
+    private fun Entry.json(more: String = "") = json.encodeToString(Entry.serializer(), this).dropLast(1) + more + "}"
+    private suspend fun fixing(f: Fake, e: Entry): Desk { val d = desk(f); d.show(Tab.LEDGER); d.open(Page.One(e.entryId)); d.open(Page.Correct(e.entryId)); return d }
+
+    @Test fun `a correction starts from the present values and sends only what is different`() = runBlocking {
+        val f = Fake(); val d = fixing(f, pounds); val l = d.state.value.line!!; assertTrue(l.editing); assertFalse(l.changed); assertEquals(Input.of(pounds), l.input())
+        d.confirm(); assertEquals("NOTHING_CHANGED", d.state.value.line!!.problem!!.code); assertTrue(f.asked.none { it.path == "/v1/preview" })
+        d.askFor(Field.DESCRIPTION); d.line { copy(description = "Another name") }; d.answer(); assertTrue(d.state.value.line!!.editing); d.askFor(Field.DIRECTION); d.line { copy(direction = "out") }; d.answer(); d.confirm(); assertTrue(f.saves().isEmpty())
+        d.lock(); d.lock(); assertEquals(listOf("entries/${pounds.entryId}/correct" to """{"description":"Another name","direction":"out"}"""), f.sent()); assertEquals(listOf<Page>(Page.One(json.decodeFromJsonElement<Locked>(gb.getValue("locked")).entryId!!)), d.state.value.pages); assertNull(d.state.value.line)
+    }
+    @Test fun `the rate stays with its day and currency, and goes along when one of them is another`() = runBlocking {
+        val f = Fake(); val d = fixing(f, foreign); val was = foreign.fx.rate; assertEquals(was, d.state.value.line!!.rate)
+        d.line { copy(amount = "7.00") }; assertEquals("""{"amount":"7.00"}""", d.state.value.line!!.input().fixes(foreign).toString())
+        d.line { copy(date = LocalDate.parse("2026-11-02")) }; assertEquals("", d.state.value.line!!.rate); f.reply("preview", { no(422, "RATE_NEEDED") }); d.confirm(); assertEquals(Field.RATE, d.state.value.line!!.asking)
+        d.line { copy(rate = "0.75", rateSource = "Bank") }; d.answer(); d.lock(); assertEquals("""{"date":"2026-11-02","amount":"7.00","rate":{"rate":"0.75","source":"Bank","asOf":"2026-11-02"}}""", f.sent().single().second)
+        val l = Line.fixing(foreign).change { copy(currency = "GBP") }.change { copy(currency = foreign.amount.currency) }; assertEquals(was, l.rate); assertFalse(l.changed); assertEquals(setOf("rate"), l.change { copy(rate = "0.5") }.input().fixes(foreign).keys)
+    }
+    @Test fun `a page may have left out what the money was for, and the rest can still be put right`() { val l = Line.fixing(pounds.copy(description = "")).change { copy(amount = "8.00") }; assertNull(l.missing()); assertEquals(setOf("amount"), l.input().fixes(l.fixes!!).keys) }
+    @Test fun `going back from a correction passes the figures and the fields, and saves nothing`() = runBlocking {
+        val f = Fake(); val d = fixing(f, pounds); d.line { copy(amount = "8.00") }; d.confirm(); assertNotNull(d.state.value.line!!.confirmed); d.back(); assertTrue(d.state.value.line!!.editing); assertEquals("8.00", d.state.value.line!!.amount); d.back(); assertEquals(Page.One(pounds.entryId), d.state.value.page); assertNull(d.state.value.line); assertTrue(f.saves().isEmpty())
+    }
+    @Test fun `a correction whose answer was lost is found in the ledger, and not made twice`() = runBlocking {
+        val f = Fake(); val d = fixing(f, pounds); d.line { copy(amount = "8.00") }; d.confirm(); f.reply("entries/${pounds.entryId}/correct", { throw IOException("cut") }, { alike("new") }); d.lock(); assertNotNull(d.state.value.line!!.unanswered)
+        f.reply("entries", { f.list(pounds.copy(replaced = true).json(), pounds.copy(entryId = "new", correctsEntryId = pounds.entryId, amount = Money("8.00", "GBP")).json()) }); f.next = linkedMapOf("entries/${pounds.entryId}" to ArrayDeque(listOf({ alike("new") })), "entries" to f.next.getValue("entries"))
+        d.lock(); assertEquals(Page.One("new"), d.state.value.page); assertNull(d.state.value.line); assertEquals(2, f.saves().size)
+    }
+    @Test fun `an entry is removed with a reason, once, and stays in the list`() = runBlocking {
+        val f = Fake(); val d = desk(f); d.open(Page.One(pounds.entryId)); d.open(Page.Remove(pounds.entryId)); d.remove(pounds.entryId, "  "); assertTrue(f.saves().isEmpty())
+        f.reply("entries/${pounds.entryId}/void", { throw ConnectException() }, { no(409, "ALREADY_VOIDED") }); d.remove(pounds.entryId, "Typed twice"); assertEquals(Page.Remove(pounds.entryId), d.state.value.page); assertNotNull(d.state.value.error)
+        f.next = linkedMapOf("entries/${pounds.entryId}/void" to f.next.getValue("entries/${pounds.entryId}/void"), "entries" to ArrayDeque(listOf({ f.list(pounds.copy(replaced = true, voided = Entry.Voided("Typed twice", at = "2026-12-23T12:00:00Z")).json()) })))
+        val twice = listOf(async { d.remove(pounds.entryId, " Typed twice ") }, async { d.remove(pounds.entryId, "Typed twice") }); twice.forEach { it.await() }
+        assertEquals(List(2) { "entries/${pounds.entryId}/void" to """{"reason":"Typed twice"}""" }, f.sent()); assertEquals(Page.One(pounds.entryId), d.state.value.page); assertEquals("Typed twice", d.entry(pounds.entryId)!!.voided!!.reason); assertNull(d.state.value.error)
+    }
+    @Test fun `a line that looks like another payment is asked about, and a second press sends nothing more`() = runBlocking {
+        val f = Fake(listOf(whole, whole)); val d = desk(f); d.add(photo); d.confirm(); f.reply("extractions", { alike("a", "b") }, { alike("c") }); d.lock()
+        val l = d.state.value.line!!; assertEquals(listOf("a", "b"), l.alike.map { it.entryId }); assertEquals("payout.pdf", l.alike[0].page!!.fileName); assertNotNull(l.confirmed); assertNull(l.problem); assertNull(d.state.value.error)
+        d.lock(); d.same("z"); assertEquals(1, f.saves().size) // only one of the two answers goes on from here
+        d.another(); assertEquals(listOf("c"), d.state.value.line!!.alike.map { it.entryId }); listOf(async { d.another() }, async { d.another() }).forEach { it.await() }
+        assertEquals(3, f.saves().size); assertTrue(f.sent()[1].second.endsWith(""","notSameAs":["a","b"]}""")); assertTrue(f.sent()[2].second.endsWith(""","notSameAs":["a","b","c"]}""")); assertEquals(1, d.state.value.saved); assertEquals(1, d.state.value.line!!.index); assertTrue(d.state.value.line!!.alike.isEmpty())
+    }
+    @Test fun `the same payment closes the line and is not counted as saved`() = runBlocking {
+        val f = Fake(); val d = desk(f); d.add(photo); d.confirm(); f.reply("extractions", { alike("a") }, { f.done[0] = whole; Answer(201, """{"entryId":"a","repeats":true}""") }); d.lock(); d.same("a"); d.same("a")
+        assertEquals(2, f.saves().size); assertTrue(f.sent()[1].second.endsWith(""","sameAs":"a"}""")); assertEquals(Page.Saved(0), d.state.value.page); assertNull(d.state.value.line); assertNull(d.state.value.error)
+    }
+    @Test fun `without a connection the payment and its question stay on the screen, and the answer can be sent again`() = runBlocking {
+        val f = Fake(); val d = desk(f); d.add(photo); d.confirm(); f.reply("extractions", { alike("a") }, { throw ConnectException() }, { throw IOException("cut") }, { f.done[0] = whole; no(409, "ALREADY_DONE") }); d.lock()
+        repeat(2) { d.another(); val l = d.state.value.line!!; assertEquals("a", l.alike.single().entryId); assertNotNull(l.confirmed); assertTrue(l.problem!!.isOffline) }
+        d.another(); assertEquals(Page.Saved(1), d.state.value.page); assertEquals(1, f.saves().drop(1).map { it.body }.toSet().size); assertEquals(emptyList(), d.state.value.kept)
+    }
+    @Test fun `another answer than the one that arrived is not shown as saved`() = runBlocking {
+        val f = Fake(); val d = desk(f); d.add(photo); d.confirm(); f.reply("extractions", { alike("a") }, { throw IOException("cut") }, { no(409, "ALREADY_DONE") }); d.lock(); d.another(); d.same("a"); assertEquals("FIRST_SAVED", d.state.value.line!!.problem!!.code)
+    }
+    @Test fun `an entry typed by hand is asked about too, and keeps its key`() = runBlocking {
+        for (same in listOf(true, false)) {
+            val f = Fake(); val d = desk(f); d.open(Page.ByHand); d.line { copy(direction = "in", amount = "100.00", currency = "GBP", date = LocalDate.parse("2026-12-10"), description = "Oxbow Lane Ltd", asking = null) }; d.confirm()
+            f.next = linkedMapOf("entries/" to ArrayDeque(listOf({ Answer(200, pounds.copy(entryId = "a").json()) })), "entries" to ArrayDeque(listOf({ alike("a") }, { if (same) Answer(201, """{"entryId":"a","repeats":true}""") else Answer(201, gb.getValue("locked").toString()) }))); d.lock(); if (same) d.same("a") else d.another()
+            val keys = f.saves().map { it.body!!.jsonObject.getValue("key") }; assertEquals(2, keys.size); assertEquals(1, keys.toSet().size); assertEquals(if (same) Page.One("a") else Page.Saved(1), d.state.value.page); if (same) { assertNotNull(d.entry("a")); assertEquals(Words(Lang.en)("line.repeat"), d.state.value.note) }
+        }
+    }
+    @Test fun `a correction that looks like another entry is asked about, and the same payment removes it`() = runBlocking {
+        for (same in listOf(true, false)) {
+            val f = Fake(); val other = all.first { it.entryId != pounds.entryId && !it.replaced }.entryId; val d = fixing(f, pounds); d.line { copy(amount = "100.00") }; d.confirm(); f.reply("entries/${pounds.entryId}/correct", { alike(other) }); d.lock(); assertEquals(1, d.state.value.line!!.alike.size); if (same) d.same(other) else d.another()
+            assertEquals(if (same) "entries/${pounds.entryId}/void" to """{"reason":"${Words(Lang.en)("same.reason")}"}""" else "entries/${pounds.entryId}/correct" to """{"amount":"100.00","notSameAs":["$other"]}""", f.sent().last()); if (same) assertEquals(Page.One(other), d.state.value.page); assertNull(d.state.value.line); assertEquals(2, f.saves().size)
+        }
     }
 }
 

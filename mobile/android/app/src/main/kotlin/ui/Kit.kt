@@ -73,6 +73,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -101,7 +102,7 @@ private val Margin = 24.dp
 enum class Type(val size: Int, val line: Double, val weight: Int) { Title(28, 1.4, 500), Row(16, 1.5, 400), Body(17, 1.6, 400), Label(16, 1.4, 500), Small(14, 1.6, 400), Number(52, 1.15, 500), Tab(12, 1.4, 400), TabOn(12, 1.4, 500) }
 @Composable fun Type.style(color: Color = c.text, align: TextAlign = TextAlign.Unspecified) = TextStyle(color = color, fontFamily = LocalFont.current, fontSize = size.sp, lineHeight = line.em, fontWeight = FontWeight(weight), textAlign = align)
 
-@Composable fun Txt(text: String, modifier: Modifier = Modifier, type: Type = Type.Body, color: Color = c.text, align: TextAlign = TextAlign.Unspecified, lines: Int = Int.MAX_VALUE) = BasicText(text, modifier, type.style(color, align), maxLines = lines)
+@Composable fun Txt(text: String, modifier: Modifier = Modifier, type: Type = Type.Body, color: Color = c.text, align: TextAlign = TextAlign.Unspecified, lines: Int = Int.MAX_VALUE, struck: Boolean = false) = BasicText(text, modifier, type.style(color, align).copy(textDecoration = if (struck) TextDecoration.LineThrough else null), maxLines = lines)
 @Composable fun Title(text: String, align: TextAlign = TextAlign.Center) = Txt(text, Modifier.fillMaxWidth().semantics { heading() }.testTag("title"), Type.Title, align = align)
 @Composable fun Quiet(text: String, modifier: Modifier = Modifier.fillMaxWidth(), align: TextAlign = TextAlign.Center) = Txt(text, modifier, Type.Body, c.quiet, align)
 @Composable fun Small(text: String, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified) = Txt(text, modifier, Type.Small, c.quiet, align)
@@ -142,8 +143,8 @@ enum class Type(val size: Int, val line: Double, val weight: Int) { Title(28, 1.
     }
 @Composable fun LinkRow(title: String, more: String? = null, end: String? = null, warn: Boolean = false, faded: Boolean = false, tag: String = "", arrow: Boolean = true, onClick: () -> Unit) =
     Row(Modifier.fillMaxWidth().heightIn(min = if (more == null) 64.dp else 72.dp).press(onClick = onClick).padding(vertical = 12.dp).testTag(tag), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { Txt(title, type = Type.Row, color = if (faded) c.quiet else c.text); if (more != null) Txt(more, type = Type.Small, color = if (warn) c.warn else c.quiet) }
-        if (end != null) Txt(end, type = Type.Row, color = if (faded) c.quiet else c.text); if (arrow) Icon(Glyph.Next, c.quiet, 18.dp)
+        Column(Modifier.weight(1f)) { Txt(title, type = Type.Row, color = if (faded) c.quiet else c.text, struck = faded); if (more != null) Txt(more, type = Type.Small, color = if (warn) c.warn else c.quiet) }
+        if (end != null) Txt(end, type = Type.Row, color = if (faded) c.quiet else c.text, struck = faded); if (arrow) Icon(Glyph.Next, c.quiet, 18.dp)
     }
 /** One of several answers. */
 @Composable fun ChoiceRow(text: String, chosen: Boolean, tag: String = "", more: String? = null, end: String? = null, onClick: () -> Unit) =
@@ -224,8 +225,8 @@ data class Tabbed(val glyph: Glyph, val text: String, val tag: String, val on: B
 @Composable fun CornerButton(glyph: Glyph, label: String, tag: String, onClick: () -> Unit) = Box(Modifier.size(48.dp).press(onClick = onClick).semantics { contentDescription = label }.testTag(tag), Alignment.Center) { Icon(glyph) }
 
 /** The big number of a page. It reads from the left in both languages, and its decimals and currency are smaller and quiet. A screen reader hears it as one amount. */
-@Composable fun Big(m: Money, out: Boolean = false, said: String, tag: String = "big") {
-    val text = Words.grouped(m.amount); val dot = text.indexOf('.').let { if (it < 0) text.length else it }; val size = if (dot > 14) 28 else if (dot > 9) 38 else Type.Number.size; val big = Type.Number.style().copy(fontSize = size.sp); val quiet = big.copy(fontSize = (size / 2).sp, color = c.quiet, fontWeight = FontWeight(400))
+@Composable fun Big(m: Money, out: Boolean = false, said: String, tag: String = "big", struck: Boolean = false) {
+    val text = Words.grouped(m.amount); val dot = text.indexOf('.').let { if (it < 0) text.length else it }; val size = if (dot > 14) 28 else if (dot > 9) 38 else Type.Number.size; val big = Type.Number.style(if (struck) c.quiet else c.text).copy(fontSize = size.sp, textDecoration = if (struck) TextDecoration.LineThrough else null); val quiet = big.copy(fontSize = (size / 2).sp, color = c.quiet, fontWeight = FontWeight(400))
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.testTag(tag).clearAndSetSemantics { contentDescription = said }) { BasicText((if (out) Words.MINUS else "") + text.substring(0, dot), Modifier.alignByBaseline(), big, maxLines = 1); BasicText(text.substring(dot), Modifier.alignByBaseline(), quiet, maxLines = 1); BasicText(m.currency, Modifier.alignByBaseline().padding(start = 10.dp), quiet.copy(fontSize = 16.sp), maxLines = 1) }
     }

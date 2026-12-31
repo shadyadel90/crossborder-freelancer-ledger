@@ -33,6 +33,7 @@ sealed interface Page {
     data class Saved(val lines: Int) : Page
     data class One(val entry: String) : Page
     data class Correct(val entry: String) : Page
+    data class Remove(val entry: String) : Page
     data class Question(val entry: String) : Page
     data class Date(val id: String, val date: String) : Page
     data object Account : Page
@@ -144,6 +145,7 @@ class Desk(private val s: Services, lang: Lang) {
             is Page.Paper -> { set { it.copy(paper = null, paperAt = 1) }; loadPaper(page.id, 1) }
             Page.ByHand -> set { it.copy(line = Line.byHand(it.me!!.homeCurrency)) }
             is Page.One -> loadEntry()
+            is Page.Correct -> set { it.copy(line = entry(page.entry)?.let(Line::fixing)) }
             Page.Made -> loadRules()
             Page.Help -> guard { loadHelp() }
             Page.Statements -> guard { val p = api!!.pages(); set { it.copy(statements = p.documents, olderStatements = p.next) } }
@@ -154,7 +156,7 @@ class Desk(private val s: Services, lang: Lang) {
     fun back(): Boolean {
         if (st.phase != Phase.READY) { if (st.phase == Phase.SIGNED_OUT && st.door != Door.WELCOME) { go(Door.WELCOME); return true }; return false }
         val l = st.line; val p = st.page
-        if (l != null && (p is Page.Statement || p == Page.ByHand)) stepBack(l)?.let { back -> set { it.copy(line = back) }; return true }
+        if (l != null && (p is Page.Statement || p is Page.Correct || p == Page.ByHand)) stepBack(l)?.let { back -> set { it.copy(line = back) }; return true }
         if (p == null) { if (st.tab == Tab.HOME) return false; show(Tab.HOME); return true }
         // The statement stays while something is open on top of it, and so does its question while the person looks at the paper.
         val under = st.pages.dropLast(1); val on = under.lastOrNull() is Page.Statement
@@ -162,6 +164,8 @@ class Desk(private val s: Services, lang: Lang) {
         return true
     }
     private fun stepBack(l: Line): Line? = when {
+        l.alike.isNotEmpty() -> l.copy(alike = emptyList(), problem = null)
+        l.fixes != null -> if (l.editing) null else l.copy(asking = null, editing = true, confirmed = null, problem = null)
         l.confirmed != null -> l.copy(confirmed = null, problem = null, editing = false)
         l.asking != null && l.byHand && !l.answered(Field.DESCRIPTION) -> Field.entries.takeWhile { it != l.asking }.lastOrNull()?.let { l.copy(asking = it, problem = null) }
         l.asking != null && (l.byHand || l.missing() == null) -> l.copy(asking = null, editing = true, problem = null)
@@ -183,7 +187,7 @@ class Desk(private val s: Services, lang: Lang) {
     }
     /** The ledger is loaded from its newest end. An older entry that is open, from a statement or further down, is fetched by itself. */
     private suspend fun loadEntry() {
-        val id = when (val p = st.page) { is Page.One -> p.entry; is Page.Correct -> p.entry; is Page.Question -> p.entry; else -> null } ?: return
+        val id = when (val p = st.page) { is Page.One -> p.entry; is Page.Correct -> p.entry; is Page.Remove -> p.entry; is Page.Question -> p.entry; else -> null } ?: return
         if (st.entries.none { it.entryId == id }) guard { val e = api!!.entry(id); set { it.copy(entry = e) } }
     }
     /** What was loaded last stays on the screen, and says so, until the network is back. */
@@ -283,33 +287,51 @@ class Desk(private val s: Services, lang: Lang) {
 
     fun line(f: Line.() -> Line) = set { it.copy(line = it.line?.change(f), error = null) }
     fun askFor(field: Field) = set { it.copy(line = it.line?.copy(asking = field, editing = false, problem = null)) }
-    fun edit() = set { it.copy(line = it.line?.copy(editing = true, asking = null, confirmed = null, problem = null)) }
+    fun edit() = set { it.copy(line = it.line?.copy(editing = true, asking = null, confirmed = null, problem = null, alike = emptyList())) }
     /** From a question to the next one, and from the last one to "Is this right?". */
-    suspend fun answer() { val l = st.line ?: return; val asked = l.asking; if (asked == Field.RATE || asked == Field.REASON) { set { it.copy(line = l.copy(asking = null)) }; confirm() } else set { it.copy(line = l.ask()) } }
+    suspend fun answer() { val l = st.line ?: return; val asked = l.asking; if (asked == Field.RATE || asked == Field.REASON) { set { it.copy(line = l.copy(asking = null)) }; confirm() } else set { it.copy(line = if (l.fixes != null) l.copy(asking = null, editing = true, problem = null) else l.ask()) } }
     /** Asks the server what the entry would do. Nothing is stored. */
-    suspend fun confirm() = line { l -> val input = l.input(); val p = api!!.preview(input); l.copy(confirmed = Line.Confirmed(input, p), problem = null, asking = null, editing = false) }
+    suspend fun confirm() = line { l -> if (!l.changed) return@line l.copy(asking = null, editing = true, problem = ApiError("NOTHING_CHANGED")); val input = l.input(); val p = api!!.preview(input); l.copy(confirmed = Line.Confirmed(input, p), problem = null, asking = null, editing = false) }
     /** The only way into the ledger for a line. It sends exactly what the person confirmed, and there is no call to it outside a press. */
-    suspend fun lock() {
-        if (st.line?.confirmed == null) return
-        var done = false
+    suspend fun lock() { if (st.line?.alike?.isEmpty() == true) save(null) }
+    /** It is the payment of this entry. Nothing is added, and an entry that was being corrected is removed. */
+    suspend fun same(entry: String) { if (st.line?.alike.orEmpty().any { it.entryId == entry }) save(Said.Same(entry)) }
+    /** It is another payment. The answer names every entry the person was shown. */
+    suspend fun another() { val l = st.line ?: return; if (l.alike.isNotEmpty()) save(Said.Another((l.others + l.alike.map { it.entryId }).distinct())) }
+    private suspend fun save(said: Said?) {
+        val fixes = st.line?.also { if (it.confirmed == null || it.settled) return }?.fixes; var done = false; var id: String? = null
         line { l ->
-            val c = l.confirmed!!
-            try { if (l.byHand) api!!.add(c.input, l.key) else api!!.lock(c.input, l.extraction!!, l.index); done = true; l } catch (e: ApiError) {
+            val c = l.confirmed!!; val now = Line.Sent(c.input, said); val asked = if (said is Said.Another) l.copy(others = said.entries) else l
+            try {
+                if (fixes == null) id = (if (l.byHand) api!!.add(c.input, l.key, said) else api!!.lock(c.input, l.extraction!!, l.index, said)).entryId
+                else if (said is Said.Same) { api!!.remove(fixes.entryId, w("same.reason")); id = said.entry }
+                else id = api!!.correct(fixes, c.input, said).entryId
+                done = true; l.copy(settled = true)
+            } catch (e: ApiError) {
                 // The first try arrived. Its figures are in the ledger, so nothing else may be shown as saved.
-                if (e.code == "ALREADY_DONE" && l.unanswered != null) { if (l.unanswered.input != c.input) throw ApiError("FIRST_SAVED"); done = true; l }
-                else if (e.mayHaveHappened) l.copy(unanswered = l.unanswered ?: c, problem = e) else throw e
+                if (l.unanswered != null && e.status == 409 && arrived(l, e)) { if (l.unanswered != now) throw if (e.code == "ALREADY_VOIDED") e else ApiError("FIRST_SAVED"); id = if (said is Said.Same) said.entry else fixes?.let { made(it.entryId) }; done = true; l.copy(settled = true) }
+                else if (e.code == "SAME_PAYMENT" && e.alike.isNotEmpty()) asked.copy(alike = e.alike, unanswered = null, problem = null)
+                else if (e.mayHaveHappened) asked.copy(unanswered = l.unanswered ?: now, problem = e) else throw e
             }
         }
         if (!done) return
-        val saved = st.saved + 1; set { it.copy(saved = saved) }; refresh()
+        val repeats = said is Said.Same; val saved = if (repeats) st.saved else st.saved + 1; set { it.copy(saved = saved) }; refresh()
+        if (fixes != null) { if (st.page == Page.Correct(fixes.entryId)) shown(2, id, if (repeats) w("ledger.removed") else null); return }
+        if (repeats && st.page == Page.ByHand) return shown(1, id, w("line.repeat"))
+        if (repeats) set { it.copy(note = w("line.repeat")) }
         val p = st.page as? Page.Statement ?: return set { it.copy(line = null, pages = it.pages.dropLast(1) + Page.Saved(1), saved = 0) }
         // The line is saved. If the next one cannot be fetched, the button that saved it must not stand there again.
         val at = st.line?.index ?: -1; var found = false; guard { val d = api!!.page(p.id); set { it.copy(statement = d, line = next(d, at), statements = listed(it.statements, d)) }; found = true }
         if (st.phase != Phase.READY) return; if (!found) set { it.copy(line = null) }
         if (st.line == null) set { it.copy(pages = it.pages.dropLast(1) + Page.Saved(saved), saved = 0) }
     }
+    private fun made(from: String) = st.entries.find { it.correctsEntryId == from }?.entryId
+    /** Whether a try that got no answer was carried out. A correction has no key, so the ledger is asked for it. */
+    private suspend fun arrived(l: Line, e: ApiError): Boolean { if (l.fixes == null) return e.code == "ALREADY_DONE"; if (e.code == "ALREADY_VOIDED") return l.unanswered?.said is Said.Same; refresh(); return made(l.fixes.entryId) != null }
+    /** Opens the entry that holds the payment now, in place of the pages that led there. */
+    private suspend fun shown(pages: Int, id: String?, note: String?) { set { it.copy(line = null, saved = 0, pages = it.pages.dropLast(pages) + listOfNotNull(id?.let(Page::One)), note = note) }; loadEntry() }
     private suspend fun line(work: suspend (Line) -> Line) {
-        val l = st.line ?: return; if (st.busy) return; set { it.copy(busy = true, error = null) }
+        val l = st.line ?: return; if (st.busy) return; set { it.copy(busy = true, error = null, note = null) }
         try { val done = try { work(l) } catch (e: ApiError) { if (e.endsSession) throw e; l.refused(e) }; set { it.copy(line = if (it.line?.key == l.key) done else it.line) } } catch (_: ApiError) { leave(w("auth.ended")) } finally { set { it.copy(busy = false) } }
     }
     fun finish(tab: Tab) = show(tab)
@@ -317,8 +339,11 @@ class Desk(private val s: Services, lang: Lang) {
     // The ledger
 
     fun entry(id: String) = st.entries.find { it.entryId == id } ?: st.entry?.takeIf { it.entryId == id }
-    /** The old entry stays on record, and a new one takes its place. */
-    suspend fun correct(id: String, amount: String) = busy { val made = api!!.correct(id, Typed.number(amount)); refresh(); set { it.copy(pages = it.pages.dropLast(2) + listOfNotNull(made.entryId?.let(Page::One))) } }
+    /** For an entry that should not be there. It stays in the list with the reason, and no longer counts. One that is removed already is what the person asked for. */
+    suspend fun remove(id: String, reason: String) = busy {
+        if (reason.isBlank()) return@busy; try { api!!.remove(id, reason.trim()) } catch (e: ApiError) { if (e.code != "ALREADY_VOIDED") throw e }
+        refresh(); set { it.copy(pages = if (it.page == Page.Remove(id)) it.pages.dropLast(1) else it.pages, note = w("ledger.removed")) }
+    }
     /** An accountant's look at an entry. A question needs its words. */
     suspend fun check(id: String, question: String?) = busy { api!!.check(id, question?.trim()); refresh(); if (st.page is Page.Question) set { it.copy(pages = it.pages.dropLast(1)) } }
     suspend fun csv(): ByteArray? { var file: ByteArray? = null; busy { file = api!!.csv() }; return file }

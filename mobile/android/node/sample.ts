@@ -26,11 +26,14 @@ const QUESTION = { en: "Which client is this from?", ar: "من أي عميل ه�
 
 export class SampleServer {
   readonly #country: CountryCode; readonly #ws: Workspace; readonly #lang: "en" | "ar"; readonly #left: SamplePage[]; readonly #pages: Page[] = [];
-  readonly #checks = new Map<string, Check>(); readonly #keys = new Set<string>(); readonly #settled = new Map<string, string>();
+  readonly #voided = new Map<string, { reason: string; by: string; at: string }>(); readonly #checks = new Map<string, Check>(); readonly #keys = new Set<string>(); readonly #settled = new Map<string, string>();
   readonly #away = new Set<string>(); readonly #reminders: Record<Role, { daysAhead: number | null; web: boolean }> = { owner: { daysAhead: null, web: false }, viewer: { daysAhead: null, web: false } };
   #asked: Asked | null = null; #declined = false;
   constructor(country: CountryCode, pages: readonly SamplePage[]) {
     this.#country = country; this.#ws = new Workspace(country); this.#lang = country === "EG" ? "ar" : "en"; this.#left = pages.filter((p) => p.country === country);
+    // The ledger of the demo keeps no removed entry. Here one stays in the history and is left out of what counts.
+    const ledger = this.#ws.ledger, counted = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ledger), "effective")!.get!;
+    Object.defineProperty(ledger, "effective", { get: () => (counted.call(ledger) as LockedEntry[]).filter((e) => !this.#voided.has(e.entryId)) });
     const past = this.#ws.ledger.history, by = PEOPLE.viewer[this.#lang];
     this.#checks.set(past[0]!.entryId, { state: "checked", note: null, by, at: DEMO_NOW }); this.#checks.set(past[4]!.entryId, { state: "question", note: QUESTION[this.#lang], by, at: DEMO_NOW });
   }
@@ -60,7 +63,7 @@ export class SampleServer {
   #deadlines() { return deadlinesOut(this.#ws.rules, DEMO_TODAY); }
   #entryOut = (e: LockedEntry) => ({
     entryId: e.entryId, date: e.date, description: e.description, direction: e.direction, correctsEntryId: e.correctsEntryId, replaced: !this.#ws.ledger.effective.includes(e), lockedAt: e.lockedAt, confirmedAt: DEMO_NOW, edited: e.edited,
-    readBy: this.#ws.readBy.get(e.entryId) ?? null, amount: moneyOut(e.amount), home: moneyOut(e.home), fx: { rate: rateToString(e.fx), source: e.fx.source, isSample: e.fx.isSample, asOf: e.fx.asOf, capturedAt: e.fx.capturedAt, reason: null }, check: this.#checks.get(e.entryId) ?? null,
+    readBy: this.#ws.readBy.get(e.entryId) ?? null, amount: moneyOut(e.amount), home: moneyOut(e.home), fx: { rate: rateToString(e.fx), source: e.fx.source, isSample: e.fx.isSample, asOf: e.fx.asOf, capturedAt: e.fx.capturedAt, reason: null }, check: this.#checks.get(e.entryId) ?? null, ...(this.#voided.has(e.entryId) && { voided: this.#voided.get(e.entryId) }),
   });
   #locked = (e: LockedEntry) => ({ entryId: e.entryId, amount: moneyOut(e.amount), home: moneyOut(e.home), rate: rateToString(e.fx), edited: e.edited });
   #lines = (id: string): readonly Line[] => this.#ws.readings.get(id)?.lines ?? [];
@@ -149,7 +152,16 @@ export class SampleServer {
       }
       if (call === `POST entries/${id}/correct`) {
         const old = this.#ws.ledger.history.find((e) => e.entryId === id); if (!old) return no(404, "NOT_FOUND"); if (this.#ws.ledger.history.some((e) => e.correctsEntryId === id)) return no(409, "ALREADY_CORRECTED");
-        this.#ws.correct(old, (body as { amount: string }).amount); return ok(this.#locked(this.#ws.ledger.history.at(-1)!), 201);
+        if (this.#voided.has(old.entryId)) return no(409, "ALREADY_VOIDED");
+        const { rate, ...sent } = body as Partial<Sent>, fields: ProposedFields = { date: old.date, description: old.description, direction: old.direction, amount: toDecimal(old.amount), currency: old.amount.currency, ...sent };
+        if (!rate && !Object.keys(sent).length) return no(400, "BAD_REQUEST");
+        const c = confirmFields(PERSON, fields, fields, { id: this.#ws.id("c"), at: DEMO_NOW }), keeps = !rate && c.date === old.date && c.amount.currency === old.amount.currency; // the rate belongs to the day and the currency
+        const e = lockEntry(PERSON, c, keeps ? old.fx : this.#rate(c.amount.currency, c.date, rate), { id: this.#ws.id("e"), at: DEMO_NOW }, old.entryId); this.#ws.ledger.append(e); return ok(this.#locked(e), 201);
+      }
+      if (call === `POST entries/${id}/void`) {
+        const reason = (body as { reason: string }).reason.trim(); if (!reason) return no(422, "REASON_NEEDED"); if (!this.#ws.ledger.history.some((e) => e.entryId === id)) return no(404, "NOT_FOUND");
+        if (this.#voided.has(id!)) return no(409, "ALREADY_VOIDED"); if (this.#ws.ledger.history.some((e) => e.correctsEntryId === id)) return no(409, "ALREADY_CORRECTED");
+        const voided = { reason, by: name, at: DEMO_NOW }; this.#voided.set(id!, voided); return ok({ entryId: id, voided }, 201);
       }
     } catch (error) { if (error instanceof LedgerRefusal) return no(422, error.code); throw error; }
     return no(404, "NOT_FOUND");

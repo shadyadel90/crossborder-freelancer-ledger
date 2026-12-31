@@ -34,12 +34,13 @@ import app.keepside.core.Words.Companion.natural
 
 @Composable fun Ui.LineView(l: Line, paper: (@Composable () -> Unit)? = null, flagged: Boolean = false) {
     val part = if (l.of > 1) (l.index + 1f) / l.of else null
-    val warned: @Composable () -> Unit = { if (flagged && l.confirmed == null) { Notice(w("fields.flag"), null); Gap(24) }; Troubled(l) }
+    val warned: @Composable () -> Unit = { if (flagged && l.confirmed == null) { Notice(w("fields.flag"), null); Gap(24) }; Troubled(l); if (st.note != null) { Notice(null, st.note); Gap(24) } }
     when {
+        l.alike.isNotEmpty() && l.confirmed != null -> SamePayment(l, l.confirmed!!, part, paper)
         l.asking != null -> AskOne(l, l.asking!!, part, paper, warned)
-        l.editing -> Screen(::back, w("back"), progress = part, corner = paper, actions = { MainButton(w("ask.go"), l.missing() == null, "edited") { desk.line { copy(editing = false) } } }) {
-            Title(w("act.correct"), START); Gap(24); warned(); Rows(Field.entries.filter { it != Field.REASON && (it != Field.RATE || (l.needsRate && l.rate.isNotEmpty())) }) { f -> Fact(w(name(f, l)), shown(f, l) ?: w("blank.${f.name.lowercase()}".takeIf(w::has) ?: "field.choose"), shown(f, l) == null, "edit.$f") { desk.askFor(f) } }
-            if (l.byHand) { Gap(16); Small(w("line.byhand.note"), Modifier0) }
+        l.editing -> Screen(::back, w("back"), progress = part, corner = paper, actions = { if (l.fixes != null) MainButton(w("ask.go"), !st.busy && l.missing() == null && l.changed, "edited") { go { confirm() } } else MainButton(w("ask.go"), l.missing() == null, "edited") { desk.line { copy(editing = false) } } }) {
+            Title(w(if (l.fixes != null) "ledger.correct" else "act.correct"), START); if (l.fixes != null) { Gap(8); Quiet(w("ledger.sub"), align = START) }; Gap(24); warned(); Rows(Field.entries.filter { it != Field.REASON && (it != Field.RATE || (l.needsRate && l.rate.isNotEmpty())) }) { f -> Fact(w(name(f, l)), shown(f, l) ?: w("blank.${f.name.lowercase()}".takeIf(w::has) ?: "field.choose"), shown(f, l) == null, "edit.$f") { desk.askFor(f) } }
+            if (l.byHand && l.fixes == null) { Gap(16); Small(w("line.byhand.note"), Modifier0) }
         }
         l.confirmed != null -> Figures(l, l.confirmed!!, part, paper, warned)
         else -> Screen(::back, w("back"), middle = true, progress = part, corner = paper, actions = { MainButton(w("act.right"), !st.busy, "right") { go { confirm() } }; QuietButton(w("act.correct"), !st.busy, "edit") { desk.edit() } }) {
@@ -56,11 +57,24 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
 
 /** What the entry would be, worked out by the server. The button under it is the only one that saves. */
 @Composable private fun Ui.Figures(l: Line, c: Line.Confirmed, part: Float?, paper: (@Composable () -> Unit)?, warned: @Composable () -> Unit) {
-    val p = c.preview; val out = l.direction == "out"; val same = p.amount.currency == p.home.currency; val on = l.rateDay ?: l.date!!
-    Screen(::back, w("back"), middle = true, progress = part, corner = paper, actions = { MainButton(w("act.lock"), !st.busy, "lock") { go { lock() } }; QuietButton(w("act.edit"), !st.busy, "edit") { desk.edit() } }) {
-        warned(); Quiet(w("home.preview")); Gap(8); Big(p.home, out, w("home.preview") + " " + w.amount(p.home, out), "home"); Gap(32)
+    val p = c.preview; val out = l.direction == "out"; val same = p.amount.currency == p.home.currency; val on = l.rateDay ?: l.date!!; val title = w(if (l.fixes != null) "line.home" else "home.preview")
+    Screen(::back, w("back"), middle = true, progress = part, corner = paper, actions = { MainButton(w(if (l.fixes != null) "ledger.save" else "act.lock"), !st.busy, "lock") { go { lock() } }; QuietButton(w("act.edit"), !st.busy, "edit") { desk.edit() } }) {
+        warned(); Quiet(title); Gap(8); Big(p.home, out, title + " " + w.amount(p.home, out), "home"); Gap(32)
         Rows(buildList { if (l.description.isNotBlank()) add(w(name(Field.DESCRIPTION, l)) to natural(l.description)); add(w("field.date") to w.date(l.date!!)); if (!same) { add(w(if (l.byHand) "field.amount" else "line.read") to w.amount(p.amount, out)); add(w("line.rate.row") to w.rate(p.amount.currency, p.rate, p.home.currency)) } }) { (k, v) -> Fact(k, v) }
-        Gap(16); Small((if (same) w("line.same") else if (c.input.rate == null) w("line.sample", "date" to w.date(on)) else w("line.from", "source" to natural(l.rateSource), "date" to w.date(on))) + (p.change?.takeIf { p.figure && it.amount.isSomeMoney }?.let { "\n" + w("line.effect", "amount" to w.amount(it)) } ?: ""), align = TextAlign.Center)
+        Gap(16); Small((if (same) w("line.same") else if (c.input.rate == null || l.fixes?.fx?.isSample == true && l.rateSource == l.fixes!!.fx.source) w("line.sample", "date" to w.date(on)) else w("line.from", "source" to natural(l.rateSource), "date" to w.date(on))) + (p.change?.takeIf { l.fixes == null && p.figure && it.amount.isSomeMoney }?.let { "\n" + w("line.effect", "amount" to w.amount(it)) } ?: ""), align = TextAlign.Center)
+    }
+}
+
+/** Two payments, one under the other. The app says that they look alike, and only the person says what they are. */
+@Composable private fun Ui.SamePayment(l: Line, c: Line.Confirmed, part: Float?, paper: (@Composable () -> Unit)?) {
+    val fix = l.fixes != null; val yes = w(if (fix) "same.yes.fix" else "same.yes"); val one = l.alike.singleOrNull()
+    val facts: @Composable (String, Money, Boolean, String, String, String?) -> Unit = { title, m, out, what, on, where ->
+        Small(w(title), Modifier0); Gap(8); Rows(listOfNotNull(w("field.amount") to w.amount(m, out), if (what.isBlank()) null else w(if (out) "line.from.out" else "line.from.in") to natural(what), w("field.date") to w.date(on), where?.let { w("same.where") to it })) { (k, v) -> Fact(k, v) }
+    }
+    Screen(::back, w("back"), progress = part, corner = paper, actions = { if (one != null) MainButton(yes, !st.busy, "same.yes") { go { same(one.entryId) } }; QuietButton(w("same.no"), !st.busy, "same.no") { go { another() } } }) {
+        Title(w("same.title"), START); Gap(8); Quiet(w(if (fix) "same.why.fix" else "same.why"), align = START); Gap(24); Troubled(l)
+        facts("same.new", c.preview.amount, l.direction == "out", l.description, c.input.date!!, null)
+        for (e in l.alike) { Gap(24); facts("same.old", e.amount, e.direction == "out", e.description, e.date, e.page?.let { natural(it.fileName.orEmpty()) } ?: w("same.hand")); if (one == null) QuietButton(yes + ": " + natural(e.description) + w.comma + w.date(e.date), !st.busy, "same.yes") { go { same(e.entryId) } } }
     }
 }
 
@@ -91,7 +105,7 @@ private fun Ui.shown(f: Field, l: Line): String? = if (!l.answered(f)) null else
 }
 
 @Composable fun Ui.Saved(n: Int) = Screen(null, "", middle = true, actions = { MainButton(w("saved.done"), tag = "done") { desk.finish(Tab.HOME) }; QuietButton(w("saved.ledger"), tag = "ledger") { desk.finish(Tab.LEDGER) } }) {
-    val s = st.overview?.setAside; Badge(Glyph.Check, false); Gap(32); Title(w(if (n == 1) "saved.one" else "saved.other", "n" to n))
+    val s = st.overview?.setAside; Badge(Glyph.Check, false); Gap(32); Title(if (n == 0) w("line.repeat") else w(if (n == 1) "saved.one" else "saved.other", "n" to n)); if (n > 0 && st.note != null) { Gap(8); Quiet(st.note!!) }
     if (s != null && s.figure && !st.offline) { Gap(32); Quiet(w("saved.total")); Gap(8); Big(s.money(s.setAside), said = w("saved.total") + " " + w.amount(s.money(s.setAside)), tag = "aside") }
 }
 
