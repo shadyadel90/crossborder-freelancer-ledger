@@ -1,7 +1,9 @@
 package app.keepside.core
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.sync.Mutex
@@ -25,6 +27,14 @@ class SealedFile(private val file: File, private val sealer: Sealer) {
  *  Only pages wait here. A figure is never kept to be saved later. */
 @Serializable data class Kept(val key: String, val name: String, val at: Long, val attempts: Int = 0, val notBefore: Long = 0, /** Why the server will never take this file. */ val refusal: String? = null)
 
+/** The server takes no more than this in one file. */
+const val UPLOAD_LIMIT = 10 * 1024 * 1024
+/** Reads no further than this, so a file of any size cannot fill the memory. */
+fun InputStream.upTo(limit: Int): ByteArray {
+    val out = ByteArrayOutputStream(); val part = ByteArray(64 * 1024)
+    while (out.size() < limit) { val n = read(part, 0, minOf(part.size, limit - out.size())); if (n < 0) break; out.write(part, 0, n) }
+    return out.toByteArray()
+}
 fun hash(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 /** The server compares name and content, so the name of a photo follows its first bytes. */
 fun nameFor(b: ByteArray): String {

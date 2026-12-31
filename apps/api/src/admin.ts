@@ -5,6 +5,7 @@ import { CLIENT_HEADER, type Context, checkPerson, fromBrowser } from "./context
 import { countryRoutes } from "./admin-countries.ts";
 import { type AccountGate, newCode } from "./accounts.ts";
 import { COUNTRIES, Refused, body, id, missing, params, sha256, text } from "./http.ts";
+import { note } from "./log.ts";
 import { checkPassword, hashPassword } from "./password.ts";
 
 const COOKIE = "ledger_staff", HOURS = 8, PAGE_SIZE = 50;
@@ -49,6 +50,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
     if (!fromBrowser(request)) throw new Refused(403, "CROSS_SITE", `Send ${CLIENT_HEADER}`);
     const { email, password } = request.body, done = await gate.limitSignIn(email, request, "staff:");
     const row = (await asStaff(null, (db) => db.query("SELECT staff_id, password_hash FROM staff WHERE lower(email) = lower($1) AND disabled_at IS NULL", [email.trim()]))).rows[0];
+    if (row) note(request, { user: row.staff_id });
     if (!(await checkPassword(row?.password_hash ?? null, password)) || !row) throw new Refused(401, "WRONG_SIGN_IN", "Email or password is wrong");
     await done();
     const secret = randomBytes(32).toString("base64url");
@@ -68,6 +70,7 @@ export function adminRoutes(app: FastifyInstance, ctx: Context, gate: AccountGat
   app.get("/admin/v1/me", async (request) => { const { token: _, ...me } = await staff(request, true); return me; });
   app.post<{ Body: { current: string; password: string } }>("/admin/v1/me/password", { schema: body({ current: text(200), password: gate.newPassword }, ["current", "password"]) }, async (request, reply) => {
     const s = await staff(request, true), done = await gate.limitSignIn(s.email, request, "staff:");
+    note(request, { user: s.id });
     const { password_hash } = (await asStaff(s.id, (db) => db.query("SELECT password_hash FROM staff WHERE staff_id = $1", [s.id]))).rows[0];
     if (!(await checkPassword(password_hash, request.body.current))) throw new Refused(401, "WRONG_SIGN_IN", "The current password is wrong");
     if (request.body.current === request.body.password) throw new Refused(422, "SAME_PASSWORD", "Choose another password than the one you were given");

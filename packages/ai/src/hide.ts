@@ -22,7 +22,7 @@ const D = "[0-9٠-٩۰-۹]";
 const CURRENCY = "USD|EUR|GBP|EGP|JPY|KWD|BHD|JOD|TND|SAR|AED|[$€£¥]|دولار|يورو|جنيه|دينار|ريال|درهم";
 const IBAN = /(?<![A-Za-z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}(?![.,]\d)){2,7}(?: ?[A-Z0-9]{1,3}(?![.,]\d))?(?![A-Za-z0-9])/g;
 const CARD = new RegExp(`(?<!${D})${D}{4}(?:[ -]${D}{4}){3}(?!${D}|[.,٫٬]${D})`, "g");
-const MASKED = new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:[*•]{2,}|[xX]{2,})[ -]?)+${D}{2,6}(?!${D}|[.,٫٬]${D})`, "gu");
+const MASKED = new RegExp(`(?<![\\p{L}\\p{N}*•])[*•xX]{2,}(?:[ -][*•xX]{2,}){0,9}[ -]?${D}{2,6}(?!${D}|[.,٫٬]${D})`, "gu");
 /** Nine digits or more in one run. An amount that long is printed with separators. */
 const LONG = new RegExp(`(?<!${D}|[.٫])${D}{9,}(?!${D}|[.٫]${D})`, "g");
 const DIGITS = `(?:${D}{2}[ -]${D}{2}[ -]${D}{2}(?:[ ,;|]+${D}{6,})?|${D}{4}(?:[ -]${D}{4})+|${D}{4,}(?:-${D}+)*)(?!${D}|[.,٫٬]${D}{1,3}(?!${D}))`;

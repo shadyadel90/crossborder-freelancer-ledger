@@ -54,7 +54,7 @@ private struct PicturePart: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(t(.docsZoom))
-                    .fullScreenCover(isPresented: $isLarge) { LargePicture(image: image) }
+                    .fullScreenCover(isPresented: $isLarge) { LargePicture(image: image).coveredWhenAway() }
                 } else {
                     ProblemText(t(.docsNotopened))
                 }

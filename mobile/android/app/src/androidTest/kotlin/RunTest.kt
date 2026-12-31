@@ -100,6 +100,10 @@ class RunTest {
     @Test fun arabicRunsFromTheRight() = story("arabicRunsFromTheRight") {
         if (has("sample")) tap("sample"); see("lang"); tap("lang"); see("sample.EG"); app.waitForIdle(); shot("20-ar-start"); tap("sample.EG"); see("aside"); shot("21-ar-home"); tap("add"); until { state().line != null }; calm(); toFigures("22-ar"); lock(); home(); tap("tab.LEDGER"); shot("23-ar-ledger")
     }
+    @Test fun signingOutLeavesNoSharedFile() = story("signingOutLeavesNoSharedFile") {
+        if (has("sample")) tap("sample"); tap("sample.GB"); see("aside"); val shared = app.activity.home.handed("keepside-ledger.csv").apply { writeText("a ledger") }
+        tap("account"); tap("out"); see("lang"); until { !shared.exists() }
+    }
     /** A run against the real API and its database, which the workflow starts beside the emulator. */
     @Test fun realServer() = story("realServer") {
         assumeTrue("No server", !password.isNullOrEmpty() && BuildConfig.SERVER.isNotEmpty())

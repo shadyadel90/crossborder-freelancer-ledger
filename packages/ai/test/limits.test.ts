@@ -44,3 +44,11 @@ test("the same few names on many rows are still hidden", () => {
   assert.doesNotMatch(hidden.text, /Pim/);
   assert.ok(MAX_NAMES >= 200);
 });
+test("a rule of stars across a receipt does not hold up the server", () => {
+  for (const [mark, times] of [["*", 46], ["x", 46], ["*", 50_000], ["** ", 18_000]] as const) {
+    const began = performance.now();
+    hidePeople(`TOTAL 42.60\n${mark.repeat(times)}\nTHANK YOU`);
+    assert.ok(performance.now() - began < 1_000, `${times} of "${mark}" took ${Math.round(performance.now() - began)} ms`);
+  }
+  for (const masked of ["**** **** **** 4321", "XXXX-XXXX-1234", "****4321"]) assert.ok(!hidePeople(`Card ${masked} 42.60`)!.text.includes(masked.slice(-4)), masked);
+});

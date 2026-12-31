@@ -301,7 +301,23 @@ struct RuledField<Control: View>: View {
     }
 }
 
-/// A code that is shown once, with a way to copy it that does not leave it lying around.
+extension View {
+    /// iOS takes a picture of the screen for the app switcher when the app is left. This is what it gets to see.
+    func coveredWhenAway() -> some View { modifier(CoveredWhenAway()) }
+}
+
+private struct CoveredWhenAway: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if scenePhase != .active { Palette.ground.ignoresSafeArea() }
+        }
+    }
+}
+
+/// A code that is shown once, with a way to copy it that does not leave it lying around. It cannot be selected, because the
+/// system's own Copy keeps it longer and on every device.
 struct OneTimeCode: View {
     let code: String
     @Environment(\.wording) private var t
@@ -313,7 +329,6 @@ struct OneTimeCode: View {
                 .font(.system(.title3, design: .monospaced))
                 // Read letter by letter, because it is not a word.
                 .speechSpellsOutCharacters()
-                .textSelection(.enabled)
                 .frame(maxWidth: .infinity)
                 .padding(20)
                 .background(Palette.sheet, in: .rect(cornerRadius: corner))

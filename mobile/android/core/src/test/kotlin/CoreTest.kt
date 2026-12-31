@@ -143,6 +143,11 @@ class OutboxTest {
         assertFalse(dir.walk().filter { it.isFile }.any { "secret" in it.readText() || "page.csv" in it.readText() }); val again = SealedShelf(dir, Plain); assertEquals("a secret statement", again.bytes(again.all().single().key)!!.decodeToString())
     }
     @Test fun `a photo taken without a signal waits, and is read once the network is back`() = runBlocking { val f = Fake(); val d = desk(f); f.reply("documents", { throw ConnectException() }); d.add(photo); assertEquals(1, d.state.value.kept.size); assertEquals(Page.Statements, d.state.value.page); d.reconnected(); assertTrue(d.state.value.kept.isEmpty()); assertTrue(f.read.isEmpty()) }
+    @Test fun `a file over the limit is neither read whole, kept nor sent`() = runBlocking {
+        val f = Fake(); val d = desk(f); val asked = f.asked.size; d.add(ByteArray(UPLOAD_LIMIT + 1), "large.pdf"); assertEquals("This file is over 10 MB", d.state.value.error); assertTrue(d.state.value.kept.isEmpty()); assertEquals(asked, f.asked.size)
+        d.add(ByteArray(UPLOAD_LIMIT), "full.pdf"); assertTrue("d1" in f.read)
+        val much = ByteArray(200_000) { it.toByte() }; assertEquals(150_000, much.inputStream().upTo(150_000).size); assertTrue(much.contentEquals(much.inputStream().upTo(300_000)))
+    }
     @Test fun `a file is named by what is in it`() { assertEquals("page.jpg", nameFor(photo)); assertEquals("page.pdf", nameFor("%PDF-1.7".encodeToByteArray())); assertEquals("page.csv", nameFor("Date,Amount".encodeToByteArray())) }
 }
 

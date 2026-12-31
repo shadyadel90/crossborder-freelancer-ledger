@@ -9,8 +9,8 @@ import { type MediaType, Unreadable } from "./index.ts";
 
 const unreadable = () => new Unreadable("This file cannot be opened. It may be broken or locked with a password");
 const tooMuch = () => new Unreadable("This file takes too much time or memory to open");
-/** The program ran and gave up on the file. When it could not be started at all, that is our problem and not the file's. */
-const gaveUp = (error: unknown) => typeof (error as { code?: unknown }).code === "number";
+/** The program ran and gave up on the file, or was stopped at its limit. When it could not be started at all, that is our problem and not the file's. */
+const gaveUp = (error: unknown) => typeof (error as { code?: unknown }).code === "number" || (error as { killed?: unknown }).killed === true;
 
 /** Programs that open strangers' files get what they need to start, and none of the server's keys. */
 const programEnv = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
@@ -48,12 +48,12 @@ export const pdfToText = (bytes: Uint8Array, limits?: PdfLimits) => inWorker<str
 export const pageCount = (bytes: Uint8Array, limits?: PdfLimits) => inWorker<number>("pages", bytes, limits);
 
 /** One page of a PDF as a PNG, drawn by Poppler in a process of its own. Null when there is no such page. */
-export async function pageImage(bytes: Uint8Array, page: number): Promise<Buffer | null> {
+export async function pageImage(bytes: Uint8Array, page: number, timeoutMs = 30_000): Promise<Buffer | null> {
   const dir = await mkdtemp(join(tmpdir(), "ledger-page-"));
   try {
     const file = join(dir, "page.pdf");
     await writeFile(file, bytes, { mode: 0o600 });
-    await run("pdftoppm", ["-r", "110", "-png", "-singlefile", "-f", String(page), "-l", String(page), file, join(dir, "out")], 30_000);
+    await run("pdftoppm", ["-r", "110", "-png", "-singlefile", "-f", String(page), "-l", String(page), file, join(dir, "out")], timeoutMs);
     return await readFile(join(dir, "out.png"));
   } catch (error) {
     if (error instanceof Busy) throw error;
@@ -66,12 +66,12 @@ export async function pageImage(bytes: Uint8Array, page: number): Promise<Buffer
 }
 
 /** OCR with the Tesseract command line tool, in English and Arabic. */
-export async function imageToText(bytes: Uint8Array): Promise<string> {
+export async function imageToText(bytes: Uint8Array, timeoutMs = 60_000): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "ledger-ocr-"));
   try {
     const file = join(dir, "page");
     await writeFile(file, bytes);
-    const { stdout } = await run("tesseract", [file, "stdout", "-l", "eng+ara", "--psm", "6"], 60_000, programEnv({ OMP_THREAD_LIMIT: "1" }));
+    const { stdout } = await run("tesseract", [file, "stdout", "-l", "eng+ara", "--psm", "6"], timeoutMs, programEnv({ OMP_THREAD_LIMIT: "1" }));
     return stdout.trimEnd();
   } catch (error) {
     throw gaveUp(error) ? unreadable() : error;

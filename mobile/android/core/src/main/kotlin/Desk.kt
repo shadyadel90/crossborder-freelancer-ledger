@@ -247,6 +247,7 @@ class Desk(private val s: Services, lang: Lang) {
     /** Written to the phone first, and only then sent, so a lost signal never loses a photo. Then it is read, and a person looks at every line. */
     suspend fun add(bytes: ByteArray, name: String = nameFor(bytes)) {
         val box = outbox ?: return set { it.copy(error = w("docs.notsaved")) }
+        if (bytes.size > UPLOAD_LIMIT) return set { it.copy(error = w.problem(ApiError("TOO_LARGE"))) }
         val item = try { box.add(bytes, name) } catch (_: Exception) { return set { it.copy(error = w("docs.notsaved")) } }
         set { it.copy(kept = box.all(), pages = it.pages.filter { p -> p != Page.Add }, error = null, note = null) }
         val id = send(true)[item.key]

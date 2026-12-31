@@ -62,6 +62,24 @@ test("an ordinary PDF is read as before, and a damaged one is unreadable", async
   assert.match(await toText("application/pdf", whole), /GBP/);
   for (const open of [() => pageCount(whole.slice(0, 300)), () => toText("application/pdf", whole.slice(0, 300))]) await assert.rejects(open, Unreadable);
 });
+test("a PDF that opens and has a damaged page is unreadable, and not our mistake", async () => {
+  const file = new Uint8Array(Buffer.from(Buffer.from(pdf(Buffer.from("BT ET"))).toString("latin1").replace("[3 0 R]", "[9 0 R]"), "latin1"));
+  assert.equal(await pageCount(file), 1);
+  await assert.rejects(toText("application/pdf", file), Unreadable);
+});
+test("a program that never ends is stopped, and the file is unreadable", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "ledger-programs-")), path = process.env.PATH;
+  try {
+    for (const name of ["tesseract", "pdftoppm"]) { await writeFile(join(dir, name), "#!/bin/sh\nexec sleep 20\n"); await chmod(join(dir, name), 0o755); }
+    process.env.PATH = `${dir}:${path}`;
+    const whole = new Uint8Array(readFileSync(new URL("../../../evals/fixtures/d08-statement-gbp.pdf", import.meta.url)));
+    await assert.rejects(imageToText(new Uint8Array([1]), 200), Unreadable);
+    await assert.rejects(pageImage(whole, 1, 200), Unreadable);
+  } finally {
+    process.env.PATH = path;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 test("the programs that open files do not get the server's keys", async () => {
   const dir = await mkdtemp(join(tmpdir(), "ledger-programs-")), path = process.env.PATH;
   try {

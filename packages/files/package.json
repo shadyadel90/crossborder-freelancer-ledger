@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./bulkhead": "./src/bulkhead.ts",
+    "./place": "./src/place.ts",
     "./to-text": "./src/to-text.ts"
   },
   "dependencies": {

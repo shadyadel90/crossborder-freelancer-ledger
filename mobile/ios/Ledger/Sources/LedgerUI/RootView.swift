@@ -34,6 +34,7 @@ public struct LedgerRoot: View {
             case .signedIn(let workspace): TabsView(workspace: workspace).id(ObjectIdentifier(workspace))
             }
         }
+        .coveredWhenAway()
         .id(app.language)
         .onChange(of: app.language, initial: true) { _, new in Self.follow(new) }
         .tint(Palette.carbon)

@@ -28,8 +28,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
-        # The server of `npm run api`. A simulator reaches the Mac under this address.
-        LEDGER_SERVER: http://127.0.0.1:8787
+      configs:
+        Debug:
+          # The server of `npm run api`. A simulator reaches the Mac under this address. A release needs an https address of its own.
+          LEDGER_SERVER: http://127.0.0.1:8787
     info:
       path: Info.plist
       properties:

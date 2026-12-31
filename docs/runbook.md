@@ -73,6 +73,7 @@ The server writes one JSON object to a line. Each reply carries `x-trace-id`, an
 | `started`, `stopping`, `cleaned` | Around a run | The readers in use, what the daily run deleted |
 | `reminders` | Once an hour, with `LEDGER_REMINDERS=1` | Counts only: added, staged, again, failed, dropped |
 | `request` | Each request, except a health check that passed | The pattern of the route, never the address, with status and milliseconds |
+| `request` with `from` or `account` | A try to sign in, or a 401, 403 or 429 | `code` is why it was refused. `from` stands for the address and `account` for the email: the same letters mean the same one. They change when the server starts again, so they cannot be followed longer or worked back. `user` is the id of the person or staff member, when there is one |
 | `page.read` | A page was read | Which reader, attempts, cost in micro-USD |
 | `failed` | An unexpected error | Name, message and the first three places in the code |
 

@@ -388,3 +388,12 @@ test("deleting an account clears the person, ends the session and keeps the ledg
 test("a formula after a semicolon or a tab in a cell is text too", () => {
   for (const [value, cell] of [["x;=1+1;y", "x;'=1+1;y"], ["x\t@a", "x\t'@a"], ["=1;+2", "'=1;'+2"], ["\n=1", "\"'\n=1\""], ["-5.00", "'-5.00"], ["a = b; c-d", "a = b; c-d"]] as const) assert.equal(csvCell(value), cell);
 });
+test("a photo is kept without the place it was taken, and is still known when it comes again", async () => {
+  const place = "30.0444N 31.2357E", exif = Buffer.from(`Exif\0\0MM\0*\0\0\0\x08\0\0${place}`, "latin1");
+  const photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0, exif.length + 2]), exif, Buffer.from([0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9])]);
+  const made = await upload("gb", "home.jpg", photo);
+  assert.equal(made.status, 201);
+  const kept = (await server.inject({ url: `/v1/documents/${made.body.documentId}/page`, headers: { authorization: `Bearer ${token.gb}` } })).rawPayload;
+  assert.ok(!kept.includes(place));
+  assert.equal((await upload("gb", "home.jpg", photo)).body.error.code, "DUPLICATE");
+});
