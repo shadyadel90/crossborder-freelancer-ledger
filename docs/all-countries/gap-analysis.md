@@ -13,8 +13,8 @@ Read from the code at `7a52998` on 27 December 2026.
 | Reminders on phone, web, email | Worked out and shown, never sent | ADR 0038 |
 | Exchange rates | Typed by hand | ADR 0035 |
 | Dashboard across countries | One table of three rows | ADR 0040 |
-| Put a wrong entry right | The server could. Screens changed only the amount | Done on the web: any field, the rate too, and removing an entry. Done on Android as well. The iPhone still changes only the amount |
-| The same payment on two pages | Counted twice without a word | ADR 0025. Done in the server, the database, the web and Android. The iPhone cannot answer yet |
+| Put a wrong entry right | The server could. Screens changed only the amount | Done on the web: any field, the rate too, and removing an entry. Done on Android and the iPhone as well |
+| The same payment on two pages | Counted twice without a word | ADR 0025. Done in the server, the database, the web, Android and the iPhone |
 | An old year keeps its rules | One pack for every year | ADR 0026 |
 | Hosting, stores, real sending | Not done | Waits for the owner's accounts |
 

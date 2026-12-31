@@ -28,5 +28,5 @@ One more question on some lines. The limits (45 days, 3 days, 3 percent) are gue
 - **The database holds the rule too.** It works the match out again and refuses an entry without an answer. Entries of one workspace are written one at a time, so two at the same moment cannot miss each other.
 - **Corrections are checked as well.** The entry being corrected is not a repeat of itself, and a pair that was answered once is not asked about again.
 - **The phone apps do not know the question yet.** Their requests stay as they are. A lock that needs an answer gets 409 `SAME_PAYMENT` with a text that says to open the web app. Nothing is saved, the line keeps waiting, and the other lines go on. An app that is installed already has no words for this code and shows its general error, until it has the question itself.
-- **Android asks since 31 December 2026.** It shows the entries from the refusal and sends the answer. An older Android app and the iPhone app still show the text.
+- **Android and the iPhone ask since 31 December 2026.** They show the entries from the refusal and send the answer. An older app still shows the text or its general error.
 - **The demo does not ask.** It has no server and its page is at its size limit.

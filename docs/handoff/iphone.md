@@ -52,7 +52,7 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 | `Stores/Loader.swift` | Loading, empty, error, offline and old values, for one thing and for a long list |
 | `Stores/CaptureStore.swift` | The outbox as the screen sees it |
 | `Stores/PageStore.swift` | One page and its reading |
-| `Stores/LineEditor.swift` | Copied, confirmed, locked |
+| `Stores/LineEditor.swift` | Copied, confirmed, locked. A correction too, and the question about the same payment |
 | `Text/Message.swift` | Every sentence in both languages |
 | `Text/Wording.swift` | Amounts, dates, counts and names of countries in one language, and what is said beside a figure or in place of one |
 | `Text/Typed.swift`, `Text/RuleNotes.swift` | What a person typed, tidied. Arabic for the notes of rule packs |
@@ -67,8 +67,8 @@ Then start the server in the repository's root with `npm ci && npm run db:local 
 | `OverviewView.swift` | Overview |
 | `DocumentsView.swift`, `Capture.swift` | Taking pages, the waiting ones, the ones on the server |
 | `PageView.swift` | One page: picture, lines, how it was read |
-| `LineView.swift` | A line or an entry by hand: fields, rate, confirm, lock |
-| `LedgerView.swift` | The ledger, one entry, a correction, an accountant's check |
+| `LineView.swift` | A line, an entry by hand or a correction: fields, rate, confirm, the same payment, lock |
+| `LedgerView.swift` | The ledger, one entry, removing it, an accountant's check |
 | `SetAsideView.swift`, `DatesView.swift` | Set-aside with its bands, how it is counted, what it leaves out and where the rules come from. Dates with their sources |
 | `AccountView.swift` | Account, CSV, password, invitation, sign out, close |
 | `Theme.swift`, `Parts.swift` | Colours, buttons, the disclaimer, rows for loading and trouble |
